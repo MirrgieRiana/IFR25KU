@@ -116,7 +116,7 @@ enum class TraitConditionCard(
     ),
     SUNSHINE_ENVIRONMENT(
         "sunshine_environment", Emoji.OUTDOOR, "Sunshine Environment", "日照環境",
-        { (if (it.level.dimensionTypeRegistration() isIn NATURAL_DIMENSION_TYPE_TAG) 1.0 else 0.0) * (it.level.lightProxy.getPermanentSkyLightLevel(it.blockPos) / 15.0) },
+        { (if (it.level.dimensionTypeRegistration() isIn NATURAL_DIMENSION_TYPE_TAG) 1.0 else 0.0) * (it.level.lightProxy.getPermanentSkyLightLevel(it.blockPos) / 15.0) }, // 地上世界として扱うディメンションでは、その位置に届く空の光の強さに比例する
     ),
     NATURAL(
         "natural", Emoji.NATURAL, "Natural", "天然",
@@ -150,7 +150,7 @@ enum class TraitConditionCard(
     ),
     NIGHT(
         "night", Emoji.MOON, "Night", "夜",
-        { if (it.level.dimensionTypeRegistration() isIn NATURAL_DIMENSION_TYPE_TAG && !it.level.isDaytime) 1.0 else 0.0 },
+        { if (it.level.dimensionTypeRegistration() isIn NATURAL_DIMENSION_TYPE_TAG && !it.level.isDaytime) 1.0 else 0.0 }, // 地上世界として扱うディメンションで、時間帯が夜なら成立する
     ),
     ;
 
