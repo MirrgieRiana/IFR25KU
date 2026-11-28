@@ -3,6 +3,7 @@ package miragefairy2024.mod.magicplant.contents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.Emoji
+import miragefairy2024.mod.NATURAL_DIMENSION_TYPE_TAG
 import miragefairy2024.mod.invoke
 import miragefairy2024.mod.magicplant.TraitCondition
 import miragefairy2024.mod.magicplant.TraitConditionContext
@@ -115,7 +116,7 @@ enum class TraitConditionCard(
     ),
     SUNSHINE_ENVIRONMENT(
         "sunshine_environment", Emoji.OUTDOOR, "Sunshine Environment", "日照環境",
-        { (if (it.level.dimensionType().natural) 1.0 else 0.0) * (it.level.lightProxy.getPermanentSkyLightLevel(it.blockPos) / 15.0) }, // 自然環境があるディメンションで、かつ空の光が届く位置にある
+        { (if (it.level.dimensionTypeRegistration() isIn NATURAL_DIMENSION_TYPE_TAG) 1.0 else 0.0) * (it.level.lightProxy.getPermanentSkyLightLevel(it.blockPos) / 15.0) }, // 自然環境があるディメンションで、かつ空の光が届く位置にある
     ),
     NATURAL(
         "natural", Emoji.NATURAL, "Natural", "天然",
@@ -125,7 +126,7 @@ enum class TraitConditionCard(
         "high_altitude", Emoji.UP, "High Altitude", "高地",
         {
             when {
-                it.level.dimensionType().natural -> (it.blockPos.y.toDouble() - 64.0) / 128.0 atLeast 0.0 atMost 1.0
+                it.level.dimensionTypeRegistration() isIn NATURAL_DIMENSION_TYPE_TAG -> (it.blockPos.y.toDouble() - 64.0) / 128.0 atLeast 0.0 atMost 1.0
                 it.level.getBiome(it.blockPos) isIn ConventionalBiomeTags.IS_NETHER -> 0.0
                 it.level.getBiome(it.blockPos) isIn ConventionalBiomeTags.IS_END -> 1.0
                 else -> 0.0
@@ -136,7 +137,7 @@ enum class TraitConditionCard(
         "low_altitude", Emoji.DOWN, "Low Altitude", "低地",
         {
             when {
-                it.level.dimensionType().natural -> -(it.blockPos.y.toDouble() - 64.0) / 128.0 atLeast 0.0 atMost 1.0
+                it.level.dimensionTypeRegistration() isIn NATURAL_DIMENSION_TYPE_TAG -> -(it.blockPos.y.toDouble() - 64.0) / 128.0 atLeast 0.0 atMost 1.0
                 it.level.getBiome(it.blockPos) isIn ConventionalBiomeTags.IS_NETHER -> 1.0
                 it.level.getBiome(it.blockPos) isIn ConventionalBiomeTags.IS_END -> 0.0
                 else -> 0.0
@@ -149,7 +150,7 @@ enum class TraitConditionCard(
     ),
     NIGHT(
         "night", Emoji.MOON, "Night", "夜",
-        { if (it.level.dimensionType().natural && !it.level.isDaytime) 1.0 else 0.0 }, // 空に天体がある環境で、時間帯が夜
+        { if (it.level.dimensionTypeRegistration() isIn NATURAL_DIMENSION_TYPE_TAG && !it.level.isDaytime) 1.0 else 0.0 }, // 自然環境があるディメンションで、時間帯が夜
     ),
     ;
 

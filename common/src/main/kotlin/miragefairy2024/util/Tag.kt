@@ -16,6 +16,7 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.dimension.DimensionType
 import net.minecraft.world.level.levelgen.structure.Structure
 import java.util.concurrent.CompletableFuture
 
@@ -29,6 +30,7 @@ fun Identifier.toStructureTag(): TagKey<Structure> = this.toTag(Registries.STRUC
 val TagKey<Block>.generator @JvmName("getBlockGenerator") get() = Pair(this, TagGenerator.BLOCK)
 val TagKey<Item>.generator @JvmName("getItemGenerator") get() = Pair(this, TagGenerator.ITEM)
 val TagKey<Biome>.generator @JvmName("getBiomeGenerator") get() = Pair(this, TagGenerator.BIOME)
+val TagKey<DimensionType>.generator @JvmName("getDimensionTypeGenerator") get() = Pair(this, TagGenerator.DIMENSION_TYPE)
 val TagKey<Structure>.generator @JvmName("getStructureGenerator") get() = Pair(this, TagGenerator.STRUCTURE)
 val TagKey<EntityType<*>>.generator @JvmName("getEntityTypeGenerator") get() = Pair(this, TagGenerator.ENTITY_TYPE)
 val TagKey<DamageType>.generator @JvmName("getDamageTypeGenerator") get() = Pair(this, TagGenerator.DAMAGE_TYPE)
@@ -53,6 +55,7 @@ class TagGenerator<T>(
             }
         }
         val BIOME = !TagGenerator(Registries.BIOME)
+        val DIMENSION_TYPE = !TagGenerator(Registries.DIMENSION_TYPE)
         val STRUCTURE = !TagGenerator(Registries.STRUCTURE)
         val ENTITY_TYPE = !TagGenerator(Registries.ENTITY_TYPE) { output, registriesFuture ->
             object : FabricTagsProvider.EntityTypeTagProvider(output, registriesFuture) {
