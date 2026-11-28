@@ -1,15 +1,10 @@
 package miragefairy2024.client.mod.recipeviewer.emi
 
-import dev.architectury.event.CompoundEventResult
-import dev.architectury.event.EventResult
-import dev.architectury.event.events.client.ClientGuiEvent
-import dev.architectury.event.events.client.ClientScreenInputEvent
-import dev.emi.emi.api.EmiApi
 import dev.emi.emi.api.widget.Bounds
-import dev.emi.emi.api.widget.SlotWidget
 import dev.emi.emi.api.widget.Widget
 import dev.emi.emi.screen.EmiScreenManager
 import dev.emi.emi.screen.RecipeScreen
+import dev.emi.emi.screen.WidgetGroup
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.ViewController
 import miragefairy2024.util.EventRegistry
@@ -22,45 +17,9 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 
 class EmiContainerWidget : Widget() {
 
-    companion object {
-        private var focusedContainer: EmiContainerWidget? = null
-
-        fun initKeyboardFocus() {
-            ClientGuiEvent.SET_SCREEN.register {
-                clearFocus()
-                CompoundEventResult.pass()
-            }
-            ClientGuiEvent.INIT_PRE.register { _, _ ->
-                clearFocus()
-                EventResult.pass()
-            }
-            ClientScreenInputEvent.MOUSE_CLICKED_PRE.register { _, _, _, _, _ ->
-                clearFocus()
-                EventResult.pass()
-            }
-            ClientScreenInputEvent.KEY_PRESSED_PRE.register { _, screen, keyCode, scanCode, modifiers ->
-                val container = focusedContainer
-                // EMI はカーソルの下にある Widget にしかキー入力を送らないのだ～🌱
-                if (container != null && screen is RecipeScreen && screen.getGroup(container) != null && !EmiApi.isSearchFocused() &&
-                    container.focusedSlot?.widget?.keyPressed(keyCode, scanCode, modifiers) == true
-                ) {
-                    EventResult.interruptFalse()
-                } else {
-                    EventResult.pass()
-                }
-            }
-        }
-
-        private fun clearFocus() {
-            focusedContainer?.focusedSlot = null
-            focusedContainer = null
-        }
-    }
-
     private class WidgetSlot(val widget: Widget)
 
     private val widgetSlots = mutableListOf<WidgetSlot>()
-    private var focusedSlot: WidgetSlot? = null
     var widgets = listOf<Widget>()
         private set
 
@@ -71,7 +30,6 @@ class EmiContainerWidget : Widget() {
         return Remover {
             widgetSlots -= widgetSlot
             widgets = widgetSlots.map { it.widget }
-            if (focusedSlot === widgetSlot) clearFocus()
         }
     }
 
@@ -101,26 +59,26 @@ class EmiContainerWidget : Widget() {
     }
 
     override fun mouseClicked(mouseX: Int, mouseY: Int, button: Int): Boolean {
-        val screen = Minecraft.getInstance().screen
-        val clicked = widgetSlots.toList().firstOrNull {
-            it.widget.bounds.contains(mouseX, mouseY) && it.widget.mouseClicked(mouseX, mouseY, button)
-        } ?: return false
-        val widget = clicked.widget
-        if (widget is EmiViewRendererWidget<*, *> && widget.isFocusable() && Minecraft.getInstance().screen === screen && clicked in widgetSlots) {
-            clearFocus()
-            focusedSlot = clicked
-            focusedContainer = this
+        return widgets.toList().any {
+            if (it.bounds.contains(mouseX, mouseY)) {
+                it.mouseClicked(mouseX, mouseY, button)
+            } else {
+                false
+            }
         }
-        return true
     }
 
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
         val screen = Minecraft.getInstance().screen as? RecipeScreen ?: return false
-        val group = screen.getGroup(this) ?: return false
+        val group: WidgetGroup = screen.getGroup(this) ?: return false
         val mouseX = EmiScreenManager.lastMouseX - group.x()
         val mouseY = EmiScreenManager.lastMouseY - group.y()
-        return widgets.any {
-            it is SlotWidget && it.bounds.contains(mouseX, mouseY) && it.keyPressed(keyCode, scanCode, modifiers)
+        return widgets.toList().any {
+            if (it.bounds.contains(mouseX, mouseY)) {
+                it.keyPressed(keyCode, scanCode, modifiers)
+            } else {
+                false
+            }
         }
     }
 
