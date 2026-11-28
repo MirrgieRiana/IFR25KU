@@ -2,16 +2,18 @@ package miragefairy2024.util
 
 import dev.architectury.networking.NetworkManager
 import dev.architectury.platform.Platform
+import miragefairy2024.ModContext
+import miragefairy2024.ModEvents
 import net.fabricmc.api.EnvType
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.phys.Vec3
 
-abstract class Channel<P>(packetId: ResourceLocation) {
+abstract class Channel<P>(packetId: Identifier) {
     val streamCodec = object : StreamCodec<RegistryFriendlyByteBuf, Payload<P>> {
         override fun encode(`object`: RegistryFriendlyByteBuf, object2: Payload<P>) {
             writeToBuf(`object`, object2.data)
@@ -44,6 +46,13 @@ fun <P> Channel<P>.sendToAround(level: ServerLevel, pos: Vec3, distance: Double,
         .filter { it.level().dimension() == level.dimension() }
         .filter { pos.distanceToSqr(it.position()) <= distance * distance }
     NetworkManager.sendToPlayers(players, Channel.Payload(this, packet))
+}
+
+context(_: ModContext)
+fun <P> Channel<P>.registerClientPacketReceiver(handler: (P) -> Unit) = ModEvents.onClientInit {
+    NetworkManager.registerReceiver(NetworkManager.Side.S2C, this.type, this.streamCodec) { buf, context ->
+        handler(buf.data)
+    }
 }
 
 fun <P> Channel<P>.registerServerPacketReceiver(handler: (ServerPlayer, P) -> Unit) {

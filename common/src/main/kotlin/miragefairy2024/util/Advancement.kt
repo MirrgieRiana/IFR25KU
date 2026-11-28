@@ -4,6 +4,7 @@ import kotlinx.coroutines.CompletableDeferred
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.mod.materials.MaterialCard
 import net.minecraft.advancements.Advancement
 import net.minecraft.advancements.AdvancementHolder
@@ -20,7 +21,7 @@ import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.Item
@@ -34,7 +35,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue
 object FairyJewelsLootTableHelper {
     val cache = mutableMapOf<Int, ResourceKey<LootTable>>()
 
-    context(ModContext)
+    context(_: ModContext)
     fun getOrInit(fairyJewels: Int): ResourceKey<LootTable> {
         return cache.getOrPut(fairyJewels) {
             val lootTableId = Registries.LOOT_TABLE with MirageFairy2024.identifier("jewels_$fairyJewels")
@@ -82,7 +83,7 @@ enum class AdvancementCardType(
 }
 
 class AdvancementCard(
-    private val identifier: ResourceLocation,
+    private val identifier: Identifier,
     private val context: Context,
     private val icon: () -> ItemStack,
     name: EnJa,
@@ -117,7 +118,7 @@ class AdvancementCard(
         fun visit(structure: ResourceKey<Structure>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
             return { registries ->
                 Pair(
-                    "visit_${structure.location().path}",
+                    "visit_${structure.location__MIGRATION2612_ReplaceMethod().path}",
                     PlayerTrigger.TriggerInstance.located(
                         LocationPredicate.Builder.inStructure(
                             registries.lookupOrThrow(Registries.STRUCTURE).getOrThrow(structure)
@@ -131,7 +132,7 @@ class AdvancementCard(
         fun visit(biome: ResourceKey<Biome>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
             return { registries ->
                 Pair(
-                    biome.location().path,
+                    biome.location__MIGRATION2612_ReplaceMethod().path,
                     PlayerTrigger.TriggerInstance.located(
                         LocationPredicate.Builder.inBiome(
                             registries.lookupOrThrow(Registries.BIOME).getOrThrow(biome)
@@ -152,7 +153,7 @@ class AdvancementCard(
     }
 
     sealed class Context
-    class Root(val texture: ResourceLocation) : Context()
+    class Root(val texture: Identifier) : Context()
     class Sub(val parent: suspend () -> AdvancementHolder) : Context()
 
     private val nameTranslation = Translation({ identifier.toLanguageKey("advancements", "title").replace('/', '.') }, name)
@@ -161,7 +162,7 @@ class AdvancementCard(
     private val deferred = CompletableDeferred<AdvancementHolder>()
     suspend fun await() = deferred.await()
 
-    context(ModContext)
+    context(_: ModContext)
     fun init() {
         check(nameTranslation.en.length <= 30) { "Advancement name is too long: $identifier = ${nameTranslation.en}" }
         check(nameTranslation.ja.length <= 18) { "Advancement name is too long: $identifier = ${nameTranslation.ja}" }

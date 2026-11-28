@@ -3,6 +3,7 @@ package miragefairy2024.mod.passiveskill
 import com.mojang.serialization.Codec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.migration.get__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.mod.fairy.SoulStream
 import miragefairy2024.mod.fairy.contains
 import miragefairy2024.mod.fairy.soulStream
@@ -24,7 +25,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
@@ -37,7 +38,7 @@ val PASSIVE_SKILL_OVERFLOWED_TRANSLATION = Translation({ "gui.${identifier.toLan
 val PASSIVE_SKILL_SUPPORTING_TRANSLATION = Translation({ "gui.${identifier.toLanguageKey()}.supporting" }, "Supporting other item", "他のアイテムを支援中")
 val PASSIVE_SKILL_EFFECTIVE_TRANSLATION = Translation({ "gui.${identifier.toLanguageKey()}.effective" }, "Effective", "発動中")
 
-context(ModContext)
+context(_: ModContext)
 fun initPassiveSkillExecution() {
 
     // プレイヤー追加データ登録
@@ -105,7 +106,7 @@ fun Player.findPassiveSkillProviders(): PassiveSkillProviders {
     val passiveSkillCount = this.getPassiveSkillCount()
 
     val providers = mutableListOf<Triple<ItemStack, PassiveSkillStatus, Slot<PassiveSkill>>>()
-    val passiveSkillSlotListTable = mutableMapOf<ResourceLocation, MutableList<Slot<PassiveSkill>>>()
+    val passiveSkillSlotListTable = mutableMapOf<Identifier, MutableList<Slot<PassiveSkill>>>()
 
     fun addItemStack(itemStack: ItemStack, enabled: Boolean) {
         val item = itemStack.item
@@ -221,7 +222,7 @@ class PassiveSkillResult() {
                 val value = PassiveSkillResult()
                 val size = buffer.readVarInt()
                 repeat(size) { _ ->
-                    val passiveSkillEffect = passiveSkillEffectRegistry.get(ResourceLocation.STREAM_CODEC.decode(buffer))!!
+                    val passiveSkillEffect = passiveSkillEffectRegistry.get__MIGRATION2612_ReplaceMethod(Identifier.STREAM_CODEC.decode(buffer))!!
                     fun <T : Any> f(passiveSkillEffect: PassiveSkillEffect<T>) {
                         val it = passiveSkillEffect.streamCodec().decode(buffer)
                         value.map[passiveSkillEffect] = it
@@ -235,7 +236,7 @@ class PassiveSkillResult() {
                 buffer.writeVarInt(value.map.size)
                 value.map.forEach { (passiveSkillEffect, it) ->
                     fun <T : Any> f(passiveSkillEffect: PassiveSkillEffect<T>) {
-                        ResourceLocation.STREAM_CODEC.encode(buffer, passiveSkillEffectRegistry.getKey(passiveSkillEffect)!!)
+                        Identifier.STREAM_CODEC.encode(buffer, passiveSkillEffectRegistry.getKey(passiveSkillEffect)!!)
                         passiveSkillEffect.streamCodec().encode(buffer, passiveSkillEffect.castOrThrow(it))
                     }
                     f(passiveSkillEffect)

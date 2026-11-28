@@ -10,23 +10,23 @@ import mirrg.kotlin.helium.join
 import mirrg.kotlin.helium.or
 import net.minecraft.core.Direction
 import net.minecraft.data.models.BlockModelGenerators
-import net.minecraft.data.models.blockstates.BlockStateGenerator
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.data.models.blockstates.BlockStateGenerator as BlockModelDefinitionGenerator // MIGRATION2612 ReplaceImport net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.properties.Property
 
 
 // registerBlockStateGeneration
 
-context(ModContext)
+context(_: ModContext)
 fun (() -> Block).registerBlockStateGeneration(creator: () -> JsonElement) = DataGenerationEvents.onGenerateBlockModel {
-    it.blockStateOutput.accept(object : BlockStateGenerator {
+    it.blockStateOutput.accept(object : BlockModelDefinitionGenerator {
         override fun get() = creator()
         override fun getBlock() = this@registerBlockStateGeneration()
     })
 }
 
-context(ModContext)
+context(_: ModContext)
 fun (() -> Block).registerVariantsBlockStateGeneration(entriesGetter: VariantsBlockStateGenerationRegistrationScope.() -> List<BlockStateVariantEntry>) = this.registerBlockStateGeneration {
     jsonObject(
         "variants" to jsonObject(
@@ -45,7 +45,7 @@ fun (() -> Block).registerVariantsBlockStateGeneration(entriesGetter: VariantsBl
     )
 }
 
-context(ModContext)
+context(_: ModContext)
 fun (() -> Block).registerSingletonBlockStateGeneration() = DataGenerationEvents.onGenerateBlockModel {
     it.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(this(), "block/" * this().getIdentifier()))
 }
@@ -69,7 +69,7 @@ enum class BlockStateVariantRotation(val degrees: Int) {
 
 class BlockStateVariant(
     private val parent: BlockStateVariant? = null,
-    private val model: ResourceLocation? = null,
+    private val model: Identifier? = null,
     private val x: BlockStateVariantRotation? = null,
     private val y: BlockStateVariantRotation? = null,
     private val uvlock: Boolean? = null,
@@ -83,7 +83,7 @@ class BlockStateVariant(
 }
 
 fun BlockStateVariant.with(
-    model: ResourceLocation? = null,
+    model: Identifier? = null,
     x: BlockStateVariantRotation? = null,
     y: BlockStateVariantRotation? = null,
     uvlock: Boolean? = null,
@@ -122,11 +122,11 @@ fun propertiesOf(vararg properties: PropertyEntry<*>) = listOf(*properties)
 
 object VariantsBlockStateGenerationRegistrationScope
 
-context(VariantsBlockStateGenerationRegistrationScope)
-fun normal(model: ResourceLocation) = listOf(propertiesOf() with BlockStateVariant(model = model))
+context(_: VariantsBlockStateGenerationRegistrationScope)
+fun normal(model: Identifier) = listOf(propertiesOf() with BlockStateVariant(model = model))
 
-context(VariantsBlockStateGenerationRegistrationScope)
-fun <T : Comparable<T>> List<BlockStateVariantEntry>.with(property: Property<T>, modelFunction: (ResourceLocation, PropertyEntry<T>) -> ResourceLocation): List<BlockStateVariantEntry> {
+context(_: VariantsBlockStateGenerationRegistrationScope)
+fun <T : Comparable<T>> List<BlockStateVariantEntry>.with(property: Property<T>, modelFunction: (Identifier, PropertyEntry<T>) -> Identifier): List<BlockStateVariantEntry> {
     return property.possibleValues.flatMap { value ->
         this.map { (properties, variant) ->
             val entry = property with value
@@ -135,12 +135,12 @@ fun <T : Comparable<T>> List<BlockStateVariantEntry>.with(property: Property<T>,
     }
 }
 
-context(VariantsBlockStateGenerationRegistrationScope)
+context(_: VariantsBlockStateGenerationRegistrationScope)
 infix fun <T : Comparable<T>> List<BlockStateVariantEntry>.with(property: Property<T>): List<BlockStateVariantEntry> {
     return this.with(property) { model, entry -> model * "_${entry.keyName}${entry.valueName}" }
 }
 
-context(VariantsBlockStateGenerationRegistrationScope)
+context(_: VariantsBlockStateGenerationRegistrationScope)
 fun List<BlockStateVariantEntry>.withHorizontalRotation(property: Property<Direction>): List<BlockStateVariantEntry> {
     return property.possibleValues.flatMap { value ->
         this.map { (properties, variant) ->

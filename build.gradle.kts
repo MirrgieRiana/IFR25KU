@@ -11,11 +11,11 @@ import tools.generateResizedImagesOfAllProjects
 import tools.getAllPngFilesInAllProjects
 
 plugins {
-    id("dev.architectury.loom") version "1.7-SNAPSHOT" apply false
+    id("dev.architectury.loom") version "1.9.436" apply false
     //id("maven-publish")
-    kotlin("jvm") version "2.0.0" apply false
+    kotlin("jvm") version "2.2.21" apply false
     id("architectury-plugin") version "3.4-SNAPSHOT"
-    id("com.github.johnrengelman.shadow") version "8.1.1" apply false
+    id("com.gradleup.shadow") version "9.2.2" apply false
     id("com.modrinth.minotaur") version "2.+"
     id("io.github.themrmilchmann.curseforge-publish") version "0.8.0"
     application
@@ -109,7 +109,7 @@ subprojects.filter { it.name in listOf("common", "fabric", "neoforge") }.f {
         tasks.withType<KotlinJvmCompile>().configureEach {
             compilerOptions {
                 jvmTarget.set(JvmTarget.JVM_21)
-                freeCompilerArgs.add("-Xcontext-receivers")
+                freeCompilerArgs.add("-Xcontext-parameters")
             }
         }
 
@@ -158,7 +158,8 @@ subprojects.filter { it.name in listOf("common", "fabric", "neoforge") }.f {
     }
 
     tasks.register<UnpackSourcesTask>("unpackSources") {
-        dependsOn(tasks.firstOrNull { it.name == "genSources" })
+        val genSourcesTask = tasks.firstOrNull { it.name == "genSources" }
+        if (genSourcesTask != null) dependsOn(genSourcesTask)
         outputDirectory = project.layout.projectDirectory.dir("unpackedSources")
     }
 

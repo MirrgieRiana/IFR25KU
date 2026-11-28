@@ -2,15 +2,21 @@ package miragefairy2024.mod.fairy
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.clientProxy
+import miragefairy2024.migration.get__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.util.Channel
+import miragefairy2024.util.registerClientPacketReceiver
 import miragefairy2024.util.registerServerToClientPayloadType
 import miragefairy2024.util.string
 import miragefairy2024.util.toIdentifier
 import net.minecraft.network.RegistryFriendlyByteBuf
 
-context(ModContext)
+context(_: ModContext)
 fun initGainFairyDreamChannel() {
     GainFairyDreamChannel.registerServerToClientPayloadType()
+    GainFairyDreamChannel.registerClientPacketReceiver { motif ->
+        clientProxy!!.addToast(FairyDreamToastScreenContent(motif.createFairyItemStack()).view)
+    }
 }
 
 object GainFairyDreamChannel : Channel<Motif>(MirageFairy2024.identifier("gain_fairy_dream")) {
@@ -20,6 +26,6 @@ object GainFairyDreamChannel : Channel<Motif>(MirageFairy2024.identifier("gain_f
 
     override fun readFromBuf(buf: RegistryFriendlyByteBuf): Motif {
         val motifId = buf.readUtf()
-        return motifRegistry.get(motifId.toIdentifier())!!
+        return motifRegistry.get__MIGRATION2612_ReplaceMethod(motifId.toIdentifier())!!
     }
 }

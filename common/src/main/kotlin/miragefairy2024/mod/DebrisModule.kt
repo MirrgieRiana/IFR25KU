@@ -5,6 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.PlacedItemFeature
+import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.registryOrThrow__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.mod.biome.FAIRY_BIOME_TAG
 import miragefairy2024.mod.biome.OldGrowthAmberForestBiomeCard
 import miragefairy2024.mod.biome.RetrospectiveCityBiomeCard
@@ -23,6 +25,7 @@ import miragefairy2024.mod.recipeviewer.views.XListView
 import miragefairy2024.mod.recipeviewer.views.XSpaceView
 import miragefairy2024.mod.recipeviewer.views.configure
 import miragefairy2024.mod.recipeviewer.views.plusAssign
+import miragefairy2024.mod.recipeviewer.views.tooltip
 import miragefairy2024.util.BiomeCondition
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.PlacementModifiersScope
@@ -46,7 +49,7 @@ import net.minecraft.core.RegistryAccess
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.BiomeTags
 import net.minecraft.util.valueproviders.IntProvider
 import net.minecraft.util.valueproviders.UniformInt
@@ -94,14 +97,14 @@ enum class DebrisCard(
     val identifier = MirageFairy2024.identifier("${path}_debris")
 
     companion object {
-        val CODEC: Codec<DebrisCard> = ResourceLocation.CODEC.xmap(
+        val CODEC: Codec<DebrisCard> = Identifier.CODEC.xmap(
             { identifier -> DebrisCard.entries.first { it.identifier == identifier } },
             { card -> card.identifier },
         )
     }
 }
 
-context(ModContext)
+context(_: ModContext)
 fun initDebrisModule() {
     DebrisRecipeViewerCategoryCard.init()
 
@@ -148,26 +151,27 @@ object DebrisRecipeViewerCategoryCard : RecipeViewerCategoryCard<DebrisCard>() {
     override fun createView(recipeEntry: RecipeEntry<DebrisCard>) = View {
         view += XListView().configure {
             view.sizingX = Sizing.FILL
-            val recipeText = recipeEntry.recipe.biomeCondition.getDisplayName()
-            view += TextView(recipeText).configure {
+            val condition = recipeEntry.recipe.biomeCondition
+            val label = TextView(condition.getDisplayName()).configure {
                 position.alignmentY = Alignment.CENTER
                 position.weight = 1.0
+                position.ignoreLayoutX = true
                 view.sizingX = Sizing.FILL
                 view.color = ColorPair.DARK_GRAY
                 view.shadow = false
                 view.scroll = true
-                when (val condition = recipeEntry.recipe.biomeCondition) {
-                    is BiomeCondition.Always -> Unit
-                    is BiomeCondition.BiomeKey -> view.tooltip = listOf(text { translate(condition.biomeKey.location().toLanguageKey("biome")) })
-                    is BiomeCondition.BiomeTag -> {
-                        val biomes = recipeEntry.registryAccess.registryOrThrow(Registries.BIOME)[condition.biomeTag].toList()
-                        val lines = mutableListOf<Component>()
-                        lines += biomes.sortedBy { it.unwrapKey().get().location() }.take(10).map {
-                            text { translate(it.unwrapKey().get().location().toLanguageKey("biome")) }
-                        }
-                        if (biomes.size > 10) lines += text { "..."() } // TODO 完全なリストGUI
-                        view.tooltip = lines
+            }
+            view += when (condition) {
+                is BiomeCondition.Always -> label
+                is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.location__MIGRATION2612_ReplaceMethod().toLanguageKey("biome")) })
+                is BiomeCondition.BiomeTag -> {
+                    val biomes = recipeEntry.registryAccess.registryOrThrow__MIGRATION2612_ReplaceMethod(Registries.BIOME)[condition.biomeTag].toList()
+                    val lines = mutableListOf<Component>()
+                    lines += biomes.sortedBy { it.unwrapKey().get().location__MIGRATION2612_ReplaceMethod() }.take(10).map {
+                        text { translate(it.unwrapKey().get().location__MIGRATION2612_ReplaceMethod().toLanguageKey("biome")) }
                     }
+                    if (biomes.size > 10) lines += text { "..."() } // TODO 完全なリストGUI
+                    label.tooltip(lines)
                 }
             }
             view += XSpaceView(2)

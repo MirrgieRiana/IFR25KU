@@ -16,7 +16,6 @@ import miragefairy2024.mod.recipeviewer.views.XSpaceView
 import miragefairy2024.mod.recipeviewer.views.configure
 import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.blue
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.lightPurple
@@ -26,7 +25,7 @@ import mirrg.kotlin.java.hydrogen.toOptional
 import net.minecraft.core.RegistryAccess
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.ComponentSerialization
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import java.util.Optional
@@ -57,26 +56,26 @@ class HarvestNotation(val seed: ItemStack, val crops: List<Crop>) {
             ).apply(instance, ::HarvestNotation)
         }
 
-        private val map = mutableMapOf<ResourceLocation, HarvestNotation>()
+        private val map = mutableMapOf<Identifier, HarvestNotation>()
 
-        fun register(id: ResourceLocation, harvestNotation: HarvestNotation) {
+        fun register(id: Identifier, harvestNotation: HarvestNotation) {
             check(id !in map) { "Duplicate registration: $id" }
             map[id] = harvestNotation
         }
 
-        fun getAll(): Map<ResourceLocation, HarvestNotation> = map
+        fun getAll(): Map<Identifier, HarvestNotation> = map
     }
 }
 
-context(ModContext)
+context(_: ModContext)
 fun (() -> Item).registerHarvestNotation(vararg crops: () -> HarvestNotation.Crop) = this.registerHarvestNotation(crops.asIterable())
 
-context(ModContext)
+context(_: ModContext)
 fun (() -> Item).registerHarvestNotation(crops: Iterable<() -> HarvestNotation.Crop>) = ModEvents.onInitialize {
     HarvestNotation.register(this().getIdentifier(), HarvestNotation(this().createItemStack(), crops.map { it() }))
 }
 
-context(ModContext)
+context(_: ModContext)
 fun initHarvestNotationModule() {
     HarvestNotationRecipeViewerCategoryCard.init()
 }

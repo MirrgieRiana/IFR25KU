@@ -58,7 +58,7 @@ import mirrg.kotlin.helium.toUpperCamelCase
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.data.models.model.ModelTemplates
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.ItemTags
 import net.minecraft.tags.TagKey
@@ -82,7 +82,7 @@ val buildersRodAdvancement = AdvancementCard(
     type = AdvancementCardType.NORMAL,
 )
 
-context(ModContext)
+context(_: ModContext)
 fun initToolCard() {
     MINEABLE_WITH_NOISE_BLOCK_TAG.enJa(EnJa("Mineable with noise", "ノイズで採掘可能"))
     toolsItemGroupCard.init()
@@ -97,8 +97,8 @@ class ToolCard(
     private val name: EnJa,
     private val poemList: PoemList,
     private val configuration: ToolConfiguration,
-    private val advancementCreator: (ToolCard.(ResourceLocation) -> AdvancementCard)? = null,
-    private val initializer: context(ModContext)ToolCard.() -> Unit = {},
+    private val advancementCreator: (ToolCard.(Identifier) -> AdvancementCard)? = null,
+    private val initializer: context(ModContext) ToolCard.() -> Unit = {},
 ) {
     @Suppress("unused", "MemberVisibilityCanBePrivate")
     companion object {
@@ -573,7 +573,7 @@ class ToolCard(
 
     val advancement = advancementCreator?.invoke(this, identifier)
 
-    context(ModContext)
+    context(modContext: ModContext)
     fun init() {
         item.register()
 
@@ -590,7 +590,7 @@ class ToolCard(
         if (advancement != null) advancement.init()
 
         configuration.init(this)
-        initializer(this@ModContext, this)
+        initializer(modContext, this)
     }
 }
 
@@ -598,11 +598,11 @@ private fun ToolCard(
     path: String,
     name: EnJa,
     configuration: ToolConfiguration,
-    advancementCreator: (ToolCard.(ResourceLocation) -> AdvancementCard)? = null,
-    initializer: context(ModContext)ToolCard.() -> Unit = {},
+    advancementCreator: (ToolCard.(Identifier) -> AdvancementCard)? = null,
+    initializer: context(ModContext) ToolCard.() -> Unit = {},
 ) = ToolCard(path, name, PoemList(null), configuration, advancementCreator, initializer)
 
-context(ModContext)
+context(_: ModContext)
 private fun registerPickaxeRecipeGeneration(item: () -> Item, input: TagKey<Item>) = registerShapedRecipeGeneration(item) {
     pattern("###")
     pattern(" R ")
@@ -611,7 +611,7 @@ private fun registerPickaxeRecipeGeneration(item: () -> Item, input: TagKey<Item
     define('R', tagOf(Shape.ROD, Material.WOOD))
 } on input
 
-context(ModContext)
+context(_: ModContext)
 private fun registerAxeRecipeGeneration(item: () -> Item, input: TagKey<Item>) = registerShapedRecipeGeneration(item) {
     pattern("##")
     pattern("#R")
@@ -620,7 +620,7 @@ private fun registerAxeRecipeGeneration(item: () -> Item, input: TagKey<Item>) =
     define('R', tagOf(Shape.ROD, Material.WOOD))
 } on input
 
-context(ModContext)
+context(_: ModContext)
 private fun registerShovelRecipeGeneration(item: () -> Item, input: TagKey<Item>) = registerShapedRecipeGeneration(item) {
     pattern("#")
     pattern("R")
@@ -629,7 +629,7 @@ private fun registerShovelRecipeGeneration(item: () -> Item, input: TagKey<Item>
     define('R', tagOf(Shape.ROD, Material.WOOD))
 } on input
 
-context(ModContext)
+context(_: ModContext)
 private fun registerHoeRecipeGeneration(item: () -> Item, input: TagKey<Item>) = registerShapedRecipeGeneration(item) {
     pattern("##")
     pattern(" R")
@@ -638,7 +638,7 @@ private fun registerHoeRecipeGeneration(item: () -> Item, input: TagKey<Item>) =
     define('R', tagOf(Shape.ROD, Material.WOOD))
 } on input
 
-context(ModContext)
+context(_: ModContext)
 private fun registerKnifeRecipeGeneration(item: () -> Item, input: TagKey<Item>) = registerShapedRecipeGeneration(item) {
     pattern("#")
     pattern("R")
@@ -646,7 +646,7 @@ private fun registerKnifeRecipeGeneration(item: () -> Item, input: TagKey<Item>)
     define('R', tagOf(Shape.ROD, Material.WOOD))
 } on input
 
-context(ModContext)
+context(_: ModContext)
 private fun registerScytheRecipeGeneration(item: () -> Item, input: TagKey<Item>) = registerShapedRecipeGeneration(item) {
     pattern(" ##")
     pattern("# R")
@@ -655,7 +655,7 @@ private fun registerScytheRecipeGeneration(item: () -> Item, input: TagKey<Item>
     define('R', tagOf(Shape.ROD, Material.WOOD))
 } on input
 
-context(ModContext)
+context(_: ModContext)
 private fun registerSwordRecipeGeneration(item: () -> Item, input: TagKey<Item>) = registerShapedRecipeGeneration(item) {
     pattern("#")
     pattern("#")
@@ -664,7 +664,7 @@ private fun registerSwordRecipeGeneration(item: () -> Item, input: TagKey<Item>)
     define('R', tagOf(Shape.ROD, Material.WOOD))
 } on input
 
-context(ModContext)
+context(_: ModContext)
 private fun registerBattleAxeRecipeGeneration(item: () -> Item, input: TagKey<Item>) = registerShapedRecipeGeneration(item) {
     pattern("###")
     pattern("#R#")

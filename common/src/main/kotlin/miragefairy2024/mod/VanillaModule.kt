@@ -3,6 +3,8 @@ package miragefairy2024.mod
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
+import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.registryOrThrow__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.mod.common.CustomizedRemainderRegistry
 import miragefairy2024.mod.materials.Material
 import miragefairy2024.mod.materials.Shape
@@ -19,14 +21,16 @@ import miragefairy2024.util.registerClientDebugItem
 import miragefairy2024.util.string
 import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.toItemTag
+import miragefairy2024.util.toTag
 import miragefairy2024.util.toTextureSource
 import miragefairy2024.util.writeAction
 import net.minecraft.core.registries.Registries
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes
 
-enum class ItemTagCard(identifier: ResourceLocation, val title: EnJa) {
+enum class ItemTagCard(identifier: Identifier, val title: EnJa) {
     ECHO_SHARDS(ResourceLocation("c", "echo_shards"), EnJa("Echo Shards", "残響の欠片")),
     PRISMARINE_SHARDS(ResourceLocation("c", "prismarine_shards"), EnJa("Prismarine Shards", "プリズマリンの欠片")),
     PLANT_TOOLS(MirageFairy2024.identifier("plant_tools"), EnJa("Plant Tools", "植物ツール")),
@@ -37,14 +41,16 @@ enum class ItemTagCard(identifier: ResourceLocation, val title: EnJa) {
     val tag = identifier.toItemTag()
 }
 
-enum class BlockTagCard(identifier: ResourceLocation, val title: EnJa) {
+enum class BlockTagCard(identifier: Identifier, val title: EnJa) {
     CONCRETE(MirageFairy2024.identifier("concrete"), EnJa("Concrete", "コンクリート")),
     ;
 
     val tag = identifier.toBlockTag()
 }
 
-context(ModContext)
+val NATURAL_DIMENSION_TYPE_TAG = MirageFairy2024.identifier("natural").toTag(Registries.DIMENSION_TYPE)
+
+context(_: ModContext)
 fun initVanillaModule() {
     ItemTagCard.entries.forEach { card ->
         card.tag.enJa(card.title)
@@ -77,6 +83,9 @@ fun initVanillaModule() {
     BlockTagCard.CONCRETE.tag.generator.registerChild { Blocks.GREEN_CONCRETE }
     BlockTagCard.CONCRETE.tag.generator.registerChild { Blocks.RED_CONCRETE }
     BlockTagCard.CONCRETE.tag.generator.registerChild { Blocks.BLACK_CONCRETE }
+
+    NATURAL_DIMENSION_TYPE_TAG.generator.registerChild(BuiltinDimensionTypes.OVERWORLD)
+    NATURAL_DIMENSION_TYPE_TAG.generator.registerChild(BuiltinDimensionTypes.OVERWORLD_CAVES)
 
 
     ModEvents.onInitialize {
@@ -111,13 +120,13 @@ fun initVanillaModule() {
 
 
     registerClientDebugItem("dump_biome_tags", Items.STRING.toTextureSource(), 0xFF00FF00.toInt()) { level, player, _, _ ->
-        val tags = level.registryAccess().registryOrThrow(Registries.BIOME).tagNames.toList()
+        val tags = level.registryAccess().registryOrThrow__MIGRATION2612_ReplaceMethod(Registries.BIOME).tagNames.toList()
         val sb = StringBuilder()
         tags.sortedBy { it.location() }.forEach { tag ->
             sb.append("${tag.location()}\n")
-            val biomes = level.registryAccess().registryOrThrow(Registries.BIOME)[tag].toList()
-            biomes.sortedBy { it.unwrapKey().get().location() }.forEach { biome ->
-                sb.append("  ${biome.unwrapKey().get().location().string}\n")
+            val biomes = level.registryAccess().registryOrThrow__MIGRATION2612_ReplaceMethod(Registries.BIOME)[tag].toList()
+            biomes.sortedBy { it.unwrapKey().get().location__MIGRATION2612_ReplaceMethod() }.forEach { biome ->
+                sb.append("  ${biome.unwrapKey().get().location__MIGRATION2612_ReplaceMethod().string}\n")
             }
         }
         writeAction(player, "dump_biome_tags.txt", sb.toString())

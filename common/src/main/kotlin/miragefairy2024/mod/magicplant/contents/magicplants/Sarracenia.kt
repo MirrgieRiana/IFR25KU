@@ -24,7 +24,7 @@ import miragefairy2024.util.surface
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.util.RandomSource
 import net.minecraft.world.level.biome.Biomes
 import net.minecraft.world.level.block.SoundType
@@ -49,6 +49,7 @@ object SarraceniaCard : AbstractVeropedaCard<SarraceniaBlock>() {
         { HarvestNotation.Crop(MaterialCard.SARRACENIA_LEAF.item().createItemStack(), TraitEffectKeyCard.LEAVES_PRODUCTION.traitEffectKey.name) },
         { HarvestNotation.Crop(MaterialCard.FAIRY_SCALES.item().createItemStack(), TraitEffectKeyCard.RARE_PRODUCTION.traitEffectKey.name) },
     )
+
     override fun getLeafDrops(count: Int, random: RandomSource) = listOf(MaterialCard.SARRACENIA_LEAF.item().createItemStack(count))
     override fun getRareDrops(count: Int, random: RandomSource) = listOf(MaterialCard.FAIRY_SCALES.item().createItemStack(count))
 
@@ -81,7 +82,7 @@ object SarraceniaCard : AbstractVeropedaCard<SarraceniaBlock>() {
         TraitCard.CARNIVOROUS_PLANT.trait to 0.05, // 食虫植物
     )
 
-    override fun createAdvancement(identifier: ResourceLocation) = AdvancementCard(
+    override fun createAdvancement(identifier: Identifier) = AdvancementCard(
         identifier = identifier,
         context = AdvancementCard.Sub { VeropedaCard.advancement!!.await() },
         icon = { iconItem().createItemStack() },
@@ -91,7 +92,7 @@ object SarraceniaCard : AbstractVeropedaCard<SarraceniaBlock>() {
         type = AdvancementCardType.NORMAL,
     )
 
-    context(ModContext)
+    context(_: ModContext)
     override fun init() {
         super.init()
 

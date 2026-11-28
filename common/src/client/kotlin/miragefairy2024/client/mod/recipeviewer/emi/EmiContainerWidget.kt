@@ -2,8 +2,13 @@ package miragefairy2024.client.mod.recipeviewer.emi
 
 import dev.emi.emi.api.widget.Bounds
 import dev.emi.emi.api.widget.Widget
+import miragefairy2024.mod.recipeviewer.view.IntPoint
+import miragefairy2024.mod.recipeviewer.view.ViewController
+import miragefairy2024.util.EventRegistry
 import miragefairy2024.util.Remover
-import net.minecraft.client.gui.GuiGraphics
+import miragefairy2024.util.fire
+import miragefairy2024.util.removeOn
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 
 class EmiContainerWidget : Widget() {
@@ -12,6 +17,8 @@ class EmiContainerWidget : Widget() {
 
     private val widgetSlots = mutableListOf<WidgetSlot>()
     var widgets = listOf<Widget>()
+        private set
+    private var mousePosition: IntPoint? = null
 
     fun add(widget: Widget): Remover {
         val widgetSlot = WidgetSlot(widget)
@@ -32,7 +39,9 @@ class EmiContainerWidget : Widget() {
         return Bounds(xMin, yMin, xMax - xMin, yMax - yMin)
     }
 
-    override fun render(draw: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
+    override fun render(draw: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        // キー押下には座標が渡されないので、EMI が描画時に渡すレシピ内の座標を覚えるのだ～🌱
+        mousePosition = IntPoint(mouseX, mouseY)
         widgets.forEach {
             it.render(draw, mouseX, mouseY, delta)
         }
@@ -59,11 +68,23 @@ class EmiContainerWidget : Widget() {
     }
 
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+        val mousePosition = mousePosition ?: return false
         return widgets.toList().any {
-            it.keyPressed(keyCode, scanCode, modifiers)
+            if (it.bounds.contains(mousePosition.x, mousePosition.y)) {
+                it.keyPressed(keyCode, scanCode, modifiers)
+            } else {
+                false
+            }
         }
     }
 
 }
 
-infix fun EmiContainerWidget.place(widget: Widget) = this.add(widget)
+infix fun EmiContainerWidget.place(widget: Widget): ViewController {
+    val onDetached = EventRegistry<() -> Unit>()
+    this.add(widget).removeOn(onDetached)
+    return object : ViewController {
+        override fun setOffset(offset: IntPoint) = throw UnsupportedOperationException("EMI does not support changing view offsets")
+        override fun detach() = onDetached.fire()
+    }
+}

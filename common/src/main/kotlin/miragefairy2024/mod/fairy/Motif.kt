@@ -3,6 +3,8 @@ package miragefairy2024.mod.fairy
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
+import miragefairy2024.migration.FabricRegistryBuilder__MIGRATION2612_Static // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.get__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.mod.Emoji
 import miragefairy2024.mod.FairyStatueFountainBlock
 import miragefairy2024.mod.FoodIngredientCategoryCard
@@ -66,7 +68,7 @@ import net.minecraft.core.Holder
 import net.minecraft.core.Registry
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.ItemTags
 import net.minecraft.tags.TagKey
@@ -84,10 +86,10 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 
 val motifRegistryKey: ResourceKey<Registry<Motif>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("motif"))
-val motifRegistry: Registry<Motif> = FabricRegistryBuilder.createSimple(motifRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+val motifRegistry: Registry<Motif> = FabricRegistryBuilder__MIGRATION2612_Static.createSimple__MIGRATION2612_ReplaceMethod(motifRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
 
 fun Motif.getIdentifier() = motifRegistry.getKey(this)
-fun ResourceLocation.toFairyMotif() = motifRegistry.get(this)
+fun Identifier.toFairyMotif() = motifRegistry.get__MIGRATION2612_ReplaceMethod(this)
 
 interface Motif {
     val displayName: Component
@@ -1296,8 +1298,8 @@ class ParentMotifs {
 // レシピ
 
 class MotifCardRecipes {
-    val recipes = mutableListOf<context(ModContext)(MotifCard) -> Unit>()
-    fun onInit(recipe: context(ModContext)(MotifCard) -> Unit): MotifCardRecipes {
+    val recipes = mutableListOf<context(ModContext) (MotifCard) -> Unit>()
+    fun onInit(recipe: context(ModContext) (MotifCard) -> Unit): MotifCardRecipes {
         recipes += recipe
         return this
     }
@@ -1335,7 +1337,7 @@ private operator fun MotifCardRecipes.plus(tag: TagKey<EntityType<*>>) = this.on
 // Initializer
 
 fun interface Initializer {
-    context(ModContext)
+    context(_: ModContext)
     fun init(motif: MotifCard)
 }
 
@@ -1437,13 +1439,13 @@ operator fun Motif.contains(child: Motif): Boolean = child == this || child.pare
 operator fun Motif?.contains(child: Motif?) = this == null || child != null && child in this
 
 
-context(ModContext)
+context(modContext: ModContext)
 fun initMotif() {
     MotifCard.entries.forEach { card ->
         Registration(motifRegistry, card.identifier) { card }.register()
         card.translation.enJa()
         card.recipes.recipes.forEach {
-            it(this@ModContext, card)
+            it(modContext, card)
         }
         card.initializers.forEach {
             it.init(card)

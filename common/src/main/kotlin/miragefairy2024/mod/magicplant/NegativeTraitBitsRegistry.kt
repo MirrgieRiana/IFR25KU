@@ -5,6 +5,7 @@ import dev.architectury.event.events.client.ClientCommandRegistrationEvent
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.clientProxy
+import miragefairy2024.migration.get__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.mod.common.CommandEvents
 import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
@@ -14,8 +15,8 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.string
 import miragefairy2024.util.success
 import miragefairy2024.util.text
-import net.minecraft.commands.arguments.ResourceLocationArgument
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.commands.arguments.ResourceLocationArgument as IdentifierArgument // MIGRATION2612 ReplaceImport net.minecraft.commands.arguments.IdentifierArgument
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 
 object NegativeTraitBitsRegistry {
     private val map: MutableMap<Trait, Int?> = mutableMapOf()
@@ -36,7 +37,7 @@ private val UNKNOWN_TRAIT_TRANSLATION = Translation({ IDENTIFIER.toLanguageKey("
 private val INVALID_BITS_FORMAT_TRANSLATION = Translation({ IDENTIFIER.toLanguageKey("commands", "invalid_bits_format") }, "Invalid bits format: %s", "ビットの形式が無効です: %s")
 private val SUCCESS_TRANSLATION = Translation({ IDENTIFIER.toLanguageKey("commands", "success") }, "Set negative trait bits for %s = %s", "特性 %s のネガティブビットを %s に設定しました")
 
-context(ModContext)
+context(_: ModContext)
 fun initNegativeTraitBits() {
     UNKNOWN_TRAIT_TRANSLATION.enJa()
     INVALID_BITS_FORMAT_TRANSLATION.enJa()
@@ -49,7 +50,7 @@ fun initNegativeTraitBits() {
                     .then(
                         ClientCommandRegistrationEvent.literal("negative")
                             .then(
-                                ClientCommandRegistrationEvent.argument("trait", ResourceLocationArgument.id())
+                                ClientCommandRegistrationEvent.argument("trait", IdentifierArgument.id())
                                     .suggests { _, builder ->
                                         traitRegistry.keySet().forEach {
                                             builder.suggest(it.string)
@@ -57,8 +58,8 @@ fun initNegativeTraitBits() {
                                         builder.buildFuture()
                                     }
                                     .executesThrowable { context ->
-                                        val id = context.getArgument("trait", ResourceLocation::class.java)
-                                        val trait = traitRegistry.get(id) ?: failure(text { UNKNOWN_TRAIT_TRANSLATION(id.string) })
+                                        val id = context.getArgument("trait", Identifier::class.java)
+                                        val trait = traitRegistry.get__MIGRATION2612_ReplaceMethod(id) ?: failure(text { UNKNOWN_TRAIT_TRANSLATION(id.string) })
                                         NegativeTraitBitsRegistry.set(trait, null)
                                         clientProxy!!.getClientPlayer()!!.sendSystemMessage(text { SUCCESS_TRANSLATION(trait.getName(), "ALL") })
                                         success()
@@ -72,8 +73,8 @@ fun initNegativeTraitBits() {
                                                 builder.buildFuture()
                                             }
                                             .executesThrowable { context ->
-                                                val id = context.getArgument("trait", ResourceLocation::class.java)
-                                                val trait = traitRegistry.get(id) ?: failure(text { UNKNOWN_TRAIT_TRANSLATION(id.string) })
+                                                val id = context.getArgument("trait", Identifier::class.java)
+                                                val trait = traitRegistry.get__MIGRATION2612_ReplaceMethod(id) ?: failure(text { UNKNOWN_TRAIT_TRANSLATION(id.string) })
                                                 val rawBits = context.getArgument("bits", String::class.java)
                                                 if (!rawBits.matches("""^[01_]{1,32}$""".toRegex())) failure(text { INVALID_BITS_FORMAT_TRANSLATION("$rawBits") })
                                                 val mask = rawBits.replace("_", "").fold(0) { acc, c -> (acc shl 1) or (c - '0') }

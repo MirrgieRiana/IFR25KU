@@ -2,6 +2,7 @@ package miragefairy2024.mod.passiveskill.conditions
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.mod.NATURAL_DIMENSION_TYPE_TAG
 import miragefairy2024.mod.passiveskill.PassiveSkillCondition
 import miragefairy2024.mod.passiveskill.PassiveSkillContext
 import miragefairy2024.util.Translation
@@ -20,7 +21,7 @@ import net.minecraft.tags.ItemTags
 import net.minecraft.world.level.biome.Biome
 
 enum class SimplePassiveSkillConditionCard(path: String, enName: String, jaName: String, private val function: (context: PassiveSkillContext) -> Boolean) : PassiveSkillCondition {
-    OVERWORLD("overworld", "Overworld", "地上世界", { it.level.dimensionType().natural }),
+    OVERWORLD("overworld", "Overworld", "地上世界", { it.level.dimensionTypeRegistration() isIn NATURAL_DIMENSION_TYPE_TAG }),
     OUTDOOR("outdoor", "Outdoor", "屋外", { it.level.isOutdoor(it.blockPos) }),
     INDOOR("indoor", "Indoor", "屋内", { !it.level.isOutdoor(it.blockPos) }),
     SKY_VISIBLE("sky_visible", "Sky Visible", "空が見える", { it.level.canSeeSky(it.blockPos) }),
@@ -48,7 +49,7 @@ enum class SimplePassiveSkillConditionCard(path: String, enName: String, jaName:
     override fun test(context: PassiveSkillContext, level: Double, mana: Double) = function(context)
     override val text = text { translation() }
 
-    context(ModContext)
+    context(_: ModContext)
     fun init() {
         translation.enJa()
     }

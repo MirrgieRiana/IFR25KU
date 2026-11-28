@@ -8,6 +8,7 @@ import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.Modules
+import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.mixins.api.TagBuilderApi
 import miragefairy2024.platformProxy
 import miragefairy2024.util.TagGenerator
@@ -24,13 +25,13 @@ import mirrg.kotlin.gson.hydrogen.toJsonElement
 import mirrg.kotlin.gson.hydrogen.toJsonWrapper
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput as FabricPackOutput // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.datagen.v1.FabricPackOutput
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider as FabricBlockLootSubProvider // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricDynamicRegistryProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider
-import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider
+import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider as SimpleFabricLootTableSubProvider // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider
 import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
@@ -47,7 +48,7 @@ import net.minecraft.data.models.BlockModelGenerators
 import net.minecraft.data.models.ItemModelGenerators
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.level.biome.FeatureSorter
 import net.minecraft.world.level.storage.loot.LootTable
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets
@@ -77,7 +78,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
     private fun common(pack: FabricDataGenerator.Pack) {
 
         // モデル
-        pack.addProvider { output: FabricDataOutput ->
+        pack.addProvider { output: FabricPackOutput ->
             object : FabricModelProvider(output) {
                 override fun generateBlockStateModels(blockStateModelGenerator: BlockModelGenerators) = DataGenerationEvents.onGenerateBlockModel.fire { it(blockStateModelGenerator) }
                 override fun generateItemModels(itemModelGenerator: ItemModelGenerators) = DataGenerationEvents.onGenerateItemModel.fire { it(itemModelGenerator) }
@@ -86,47 +87,47 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
 
         // タグ
         TagGenerator.entries.forEach {
-            pack.addProvider { output: FabricDataOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+            pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
                 it.createProvider(output, registriesFuture)
             }
         }
 
         // 戦利品
-        pack.addProvider { output: FabricDataOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+        pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             val registries = registriesFuture.join()
-            object : FabricBlockLootTableProvider(output, registriesFuture) {
+            object : FabricBlockLootSubProvider(output, registriesFuture) {
                 override fun generate() {
                     DataGenerationEvents.onGenerateBlockLootTable.fire { it(this, registries) }
                 }
             }
         }
-        pack.addProvider { output: FabricDataOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+        pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             val registries = registriesFuture.join()
-            object : SimpleFabricLootTableProvider(output, registriesFuture, LootContextParamSets.CHEST) {
+            object : SimpleFabricLootTableSubProvider(output, registriesFuture, LootContextParamSets.CHEST) {
                 override fun generate(exporter: BiConsumer<ResourceKey<LootTable>, LootTable.Builder>) {
                     DataGenerationEvents.onGenerateChestLootTable.fire { it({ lootTableId, builder -> exporter.accept(lootTableId, builder) }, registries) }
                 }
             }
         }
-        pack.addProvider { output: FabricDataOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+        pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             val registries = registriesFuture.join()
-            object : SimpleFabricLootTableProvider(output, registriesFuture, LootContextParamSets.ARCHAEOLOGY) {
+            object : SimpleFabricLootTableSubProvider(output, registriesFuture, LootContextParamSets.ARCHAEOLOGY) {
                 override fun generate(exporter: BiConsumer<ResourceKey<LootTable>, LootTable.Builder>) {
                     DataGenerationEvents.onGenerateArchaeologyLootTable.fire { it({ lootTableId, builder -> exporter.accept(lootTableId, builder) }, registries) }
                 }
             }
         }
-        pack.addProvider { output: FabricDataOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+        pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             val registries = registriesFuture.join()
-            object : SimpleFabricLootTableProvider(output, registriesFuture, LootContextParamSets.ENTITY) {
+            object : SimpleFabricLootTableSubProvider(output, registriesFuture, LootContextParamSets.ENTITY) {
                 override fun generate(exporter: BiConsumer<ResourceKey<LootTable>, LootTable.Builder>) {
                     DataGenerationEvents.onGenerateEntityLootTable.fire { it({ entityType, builder -> exporter.accept(entityType.defaultLootTable, builder) }, registries) }
                 }
             }
         }
-        pack.addProvider { output: FabricDataOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+        pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             val registries = registriesFuture.join()
-            object : SimpleFabricLootTableProvider(output, registriesFuture, LootContextParamSets.ADVANCEMENT_REWARD) {
+            object : SimpleFabricLootTableSubProvider(output, registriesFuture, LootContextParamSets.ADVANCEMENT_REWARD) {
                 override fun generate(exporter: BiConsumer<ResourceKey<LootTable>, LootTable.Builder>) {
                     DataGenerationEvents.onGenerateAdvancementRewardLootTable.fire { it({ lootTableId, builder -> exporter.accept(lootTableId, builder) }, registries) }
                 }
@@ -134,14 +135,14 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
         }
 
         // レシピ
-        pack.addProvider { output: FabricDataOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+        pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             object : FabricRecipeProvider(output, registriesFuture) {
                 override fun buildRecipes(recipeOutput: RecipeOutput) = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput) }
             }
         }
 
         // Dynamic系
-        pack.addProvider { output: FabricDataOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+        pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             object : FabricDynamicRegistryProvider(output, registriesFuture) {
                 override fun getName() = "World Gen"
                 override fun configure(registries: HolderLookup.Provider, entries: Entries) {
@@ -153,7 +154,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
         }
 
         // PlacedFeatureの循環検出
-        pack.addProvider { output: FabricDataOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+        pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             object : DataProvider {
                 override fun getName() = "Feature Order Cycle Validation"
                 override fun run(writer: CachedOutput): CompletableFuture<*> {
@@ -170,52 +171,25 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
         }
 
         // 翻訳
-        pack.addProvider { output: FabricDataOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+        pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             object : FabricLanguageProvider(output, "en_us", registriesFuture) {
                 override fun generateTranslations(holderLookupProvider: HolderLookup.Provider, translationBuilder: TranslationBuilder) = DataGenerationEvents.onGenerateEnglishTranslation.fire { it(translationBuilder) }
             }
         }
-        pack.addProvider { output: FabricDataOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+        pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             object : FabricLanguageProvider(output, "ja_jp", registriesFuture) {
                 override fun generateTranslations(holderLookupProvider: HolderLookup.Provider, translationBuilder: TranslationBuilder) = DataGenerationEvents.onGenerateJapaneseTranslation.fire { it(translationBuilder) }
             }
         }
 
-        // owoのNine Patch Texture
-        pack.addProvider { output: FabricDataOutput ->
-            object : DataProvider {
-                private val pathResolver = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "nine_patch_textures")
-                override fun getName() = "Nine Patch Textures"
-                override fun run(writer: CachedOutput): CompletableFuture<*> {
-                    val futures = mutableListOf<CompletableFuture<*>>()
-                    DataGenerationEvents.onGenerateNinePatchTexture.fire {
-                        it { identifier, card ->
-                            val data = jsonObject(
-                                "texture" to card.texture.string.jsonElement,
-                                "texture_width" to card.textureWidth.jsonElement,
-                                "texture_height" to card.textureHeight.jsonElement,
-                                "repeat" to card.repeat.jsonElement,
-                                "patch_size" to jsonObject(
-                                    "width" to card.patchWidth.jsonElement,
-                                    "height" to card.patchHeight.jsonElement,
-                                ),
-                            )
-                            futures.add(DataProvider.saveStable(writer, data, pathResolver.json(identifier)))
-                        }
-                    }
-                    return CompletableFuture.allOf(*futures.toTypedArray())
-                }
-            }
-        }
-
         // SE
-        pack.addProvider { output: FabricDataOutput ->
+        pack.addProvider { output: FabricPackOutput ->
             object : DataProvider {
                 private val destination = MirageFairy2024.identifier("sounds")
                 override fun getName() = "Sounds"
                 override fun run(writer: CachedOutput): CompletableFuture<*> {
 
-                    val map = mutableMapOf<String, Pair<String?, List<ResourceLocation>>>()
+                    val map = mutableMapOf<String, Pair<String?, List<Identifier>>>()
                     DataGenerationEvents.onGenerateSound.fire {
                         it { path, subtitle, sounds ->
                             map[path] = Pair(subtitle, sounds)
@@ -238,13 +212,13 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
         }
 
         // パーティクル
-        pack.addProvider { output: FabricDataOutput ->
+        pack.addProvider { output: FabricPackOutput ->
             object : DataProvider {
                 private val pathResolver = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "particles")
                 override fun getName() = "Particles"
                 override fun run(writer: CachedOutput): CompletableFuture<*> {
 
-                    val map = mutableMapOf<ResourceLocation, JsonElement>()
+                    val map = mutableMapOf<Identifier, JsonElement>()
                     DataGenerationEvents.onGenerateParticles.fire {
                         it { identifier, jsonElement ->
                             if (identifier in map) throw Exception("Duplicate particle definition for $identifier")
@@ -262,7 +236,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
         }
 
         // 進捗
-        pack.addProvider { output: FabricDataOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+        pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             AdvancementProvider(output, registriesFuture, listOf(object : AdvancementSubProvider {
                 override fun generate(registries: HolderLookup.Provider, writer: Consumer<AdvancementHolder>) {
                     runBlocking {
@@ -278,7 +252,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
 
         // レポート
         /** @see [net.minecraft.data.Main.createStandardGenerator] */
-        pack.addProvider { output: FabricDataOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+        pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             val itemListReport = ItemListReport(output, registriesFuture)
             object : DataProvider {
                 override fun getName() = itemListReport.name
@@ -305,7 +279,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 }
             }
         }
-        pack.addProvider { output: FabricDataOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+        pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             val blockListReport = BlockListReport(output, registriesFuture)
             object : DataProvider {
                 override fun getName() = blockListReport.name
@@ -337,20 +311,20 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
     }
 
     private fun neoForge(pack: FabricDataGenerator.Pack) {
-        pack.addProvider { output: FabricDataOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+        pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             object : DataProvider {
                 private val pathResolver = output.createPathProvider(PackOutput.Target.DATA_PACK, "data_maps")
                 override fun getName() = "Data Maps"
                 override fun run(writer: CachedOutput): CompletableFuture<*> {
                     val registries = registriesFuture.join()
-                    val registryMap = mutableMapOf<ResourceKey<out Registry<*>>, MutableMap<ResourceLocation, MutableMap<ResourceLocation, JsonElement>>>()
+                    val registryMap = mutableMapOf<ResourceKey<out Registry<*>>, MutableMap<Identifier, MutableMap<Identifier, JsonElement>>>()
                     DataGenerationEvents.onGenerateDataMap.fire {
                         it(object : DataMapConsumer {
-                            override fun <T> accept(registry: ResourceKey<Registry<T>>, type: ResourceLocation, target: ResourceKey<T>, data: JsonElement) {
+                            override fun <T> accept(registry: ResourceKey<Registry<T>>, type: Identifier, target: ResourceKey<T>, data: JsonElement) {
                                 val typeMap = registryMap.getOrPut(registry) { mutableMapOf() }
                                 val targetMap = typeMap.getOrPut(type) { mutableMapOf() }
-                                if (target.location() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.location()} in registry ${registry.location()}")
-                                targetMap[target.location()] = data
+                                if (target.location__MIGRATION2612_ReplaceMethod() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.location__MIGRATION2612_ReplaceMethod()} in registry ${registry.location__MIGRATION2612_ReplaceMethod()}")
+                                targetMap[target.location__MIGRATION2612_ReplaceMethod()] = data
                             }
                         }, registries)
                     }
@@ -360,7 +334,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             val jsonElement = jsonObject(
                                 "values" to targetMap.mapKeys { it.key.string }.jsonObject,
                             )
-                            val registryPath = (if (registry.location().namespace == "minecraft") "" else "${registry.location().namespace}/") + registry.location().path
+                            val registryPath = (if (registry.location__MIGRATION2612_ReplaceMethod().namespace == "minecraft") "" else "${registry.location__MIGRATION2612_ReplaceMethod().namespace}/") + registry.location__MIGRATION2612_ReplaceMethod().path
                             futures += DataProvider.saveStable(writer, jsonElement, pathResolver.json("$registryPath/" * type))
                         }
                     }

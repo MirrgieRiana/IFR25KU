@@ -2,10 +2,28 @@ package miragefairy2024.mod
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.mod.common.SlotType
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.magicplant.MagicPlantSeedItem
 import miragefairy2024.mod.magicplant.contents.magicplants.MirageFlowerCard
 import miragefairy2024.mod.materials.MaterialCard
+import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
+import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
+import miragefairy2024.mod.recipeviewer.view.ColorPair
+import miragefairy2024.mod.recipeviewer.view.Sizing
+import miragefairy2024.mod.recipeviewer.views.EmptyView
+import miragefairy2024.mod.recipeviewer.views.MultiLineTextView
+import miragefairy2024.mod.recipeviewer.views.SpaceView
+import miragefairy2024.mod.recipeviewer.views.StackView
+import miragefairy2024.mod.recipeviewer.views.View
+import miragefairy2024.mod.recipeviewer.views.XListView
+import miragefairy2024.mod.recipeviewer.views.YListView
+import miragefairy2024.mod.recipeviewer.views.YSpaceView
+import miragefairy2024.mod.recipeviewer.views.configure
+import miragefairy2024.mod.recipeviewer.views.createView
+import miragefairy2024.mod.recipeviewer.views.margin
+import miragefairy2024.mod.recipeviewer.views.menuSlotView
+import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EMPTY_ITEM_STACK
@@ -31,12 +49,13 @@ import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerShapedRecipeGeneration
+import miragefairy2024.util.registerViewScreen
 import miragefairy2024.util.set
 import miragefairy2024.util.text
 import miragefairy2024.util.toItemTag
 import mirrg.kotlin.helium.castOrNull
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType as ExtendedMenuType // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.menu.v1.ExtendedMenuType
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
@@ -88,7 +107,7 @@ enum class BagCard(
 
     companion object {
         val screenHandlerType = Registration(BuiltInRegistries.MENU, MirageFairy2024.identifier("bag")) {
-            ExtendedScreenHandlerType({ syncId, playerInventory, buf ->
+            ExtendedMenuType({ syncId, playerInventory, buf ->
                 createBagScreenHandler(syncId, playerInventory, buf)
             }, ByteBufCodecs.INT)
         }
@@ -121,7 +140,7 @@ enum class BagCard(
 }
 
 
-context(ModContext)
+context(_: ModContext)
 fun initBagModule() {
     BagCard.BAG_ITEM_TAG.enJa(EnJa("Bag", "カバン"))
 
@@ -141,6 +160,7 @@ fun initBagModule() {
 
 
     BagCard.screenHandlerType.register()
+    BagCard.screenHandlerType.registerViewScreen()
 
     BagCard.DESCRIPTION1_TRANSLATION.enJa()
     BagCard.DESCRIPTION2_TRANSLATION.enJa()
@@ -225,7 +245,7 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
         } else {
             -1
         }
-        user.openMenu(object : ExtendedScreenHandlerFactory<Int> {
+        user.openMenu(object : ExtendedMenuProvider<Int> {
             override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
                 return createBagScreenHandler(syncId, playerInventory, slotIndex)
             }
@@ -390,8 +410,96 @@ fun createBagScreenHandler(syncId: Int, playerInventory: Inventory, slotIndex: I
     }
 }
 
-open class BagScreenHandler(syncId: Int) : AbstractContainerMenu(BagCard.screenHandlerType(), syncId) {
+private const val PLAYER_INVENTORY_WIDTH = 9
+
+/** ホットバーを除いた段数なのだ～🌱 */
+private const val PLAYER_INVENTORY_HEIGHT = 3
+
+private const val PANEL_MARGIN = 7
+
+private const val INVENTORY_NAME_SPACE = 3
+
+private const val PLAYER_INVENTORY_NAME_SPACE = 1
+
+private const val HOTBAR_SPACE = 4
+
+private const val INVENTORY_NAME_MARGIN_X = 1
+
+open class BagScreenHandler(syncId: Int) : AbstractContainerMenu(BagCard.screenHandlerType(), syncId), ViewProviderMenu<Unit> {
     override fun stillValid(player: Player) = false
     override fun quickMoveStack(player: Player, slot: Int) = EMPTY_ITEM_STACK
     open val card: BagCard? = null
+
+    override fun createScreenState() = Unit
+
+    override fun createRootView(title: Component, playerInventoryTitle: Component, screenEventSource: ScreenEventSource, state: Unit) = BagScreenContent(this, title, playerInventoryTitle).view
+
+}
+
+private class BagScreenContent(menu: BagScreenHandler, title: Component, playerInventoryTitle: Component) {
+
+    val view = run {
+        val card = menu.card ?: return@run EmptyView()
+
+        /** インベントリの名前なのだ～🌱 */
+        fun inventoryNameView(name: Component) = MultiLineTextView().also {
+            it.text.value = name
+            it.color = ColorPair.DARK_GRAY
+            it.shadow = false
+        }
+
+        /** スロットを横に並べて、中央へ寄せた1行なのだ～🌱 */
+        fun slotRowView(count: Int, slotIndexFunction: (Int) -> Int) = View {
+            view += XListView().configure {
+                view.sizingX = Sizing.FILL
+
+                view += SpaceView().configure { position.weight = 1.0 }
+                repeat(count) { c ->
+                    view += menuSlotView(menu.slots[slotIndexFunction(c)], SlotType.NORMAL)
+                }
+                view += SpaceView().configure { position.weight = 1.0 }
+            }
+        }
+
+        View {
+            view += StackView().configure { // 外枠なのだ～🌱
+                view += NinePatchTextureCard.PANEL.createView()
+                view += YListView().configure { // 内枠なのだ～🌱
+                    view.sizingX = Sizing.FILL
+
+                    // 枠の横幅はスロットの個数で決まるため、名前の長さを混ぜないのだ～🌱
+                    view += inventoryNameView(title).configure {
+                        position.ignoreLayoutX = true
+                    }.margin(INVENTORY_NAME_MARGIN_X, 0)
+
+                    view += YSpaceView(INVENTORY_NAME_SPACE)
+
+                    // カバンのインベントリなのだ～🌱
+                    repeat(card.inventoryHeight) { r ->
+                        view += slotRowView(card.inventoryWidth) { c -> PLAYER_INVENTORY_WIDTH * (PLAYER_INVENTORY_HEIGHT + 1) + card.inventoryWidth * r + c }
+                    }
+
+                    view += YSpaceView(INVENTORY_NAME_SPACE)
+
+                    view += inventoryNameView(playerInventoryTitle).configure {
+                        position.ignoreLayoutX = true
+                    }.margin(INVENTORY_NAME_MARGIN_X, 0)
+
+                    view += YSpaceView(PLAYER_INVENTORY_NAME_SPACE)
+
+                    // プレイヤーのインベントリなのだ～🌱
+                    repeat(PLAYER_INVENTORY_HEIGHT) { r ->
+                        view += slotRowView(PLAYER_INVENTORY_WIDTH) { c -> PLAYER_INVENTORY_WIDTH * r + c }
+                    }
+
+                    view += YSpaceView(HOTBAR_SPACE)
+
+                    // ホットバーなのだ～🌱
+                    view += slotRowView(PLAYER_INVENTORY_WIDTH) { c -> PLAYER_INVENTORY_WIDTH * PLAYER_INVENTORY_HEIGHT + c }
+
+                }.margin(PANEL_MARGIN)
+            }
+        }
+    }
+
 }

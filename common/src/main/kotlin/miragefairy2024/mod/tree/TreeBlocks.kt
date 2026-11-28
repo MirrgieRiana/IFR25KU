@@ -54,7 +54,7 @@ import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.toItemTag
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.ItemTags
 import net.minecraft.tags.TagKey
@@ -87,7 +87,7 @@ interface TreeCard {
     fun getItemTag(): TagKey<Item>
     fun getBlockSetType(): BlockSetType
     fun getWoodType(): WoodType
-    fun getTreeGrowerName(): ResourceLocation
+    fun getTreeGrowerName(): Identifier
     fun getGiantTree(): ResourceKey<ConfiguredFeature<*, *>>
     fun getSmallTree(): ResourceKey<ConfiguredFeature<*, *>>
 }
@@ -280,7 +280,7 @@ abstract class TreeBlockCard(val configuration: TreeBlockConfiguration) {
     open suspend fun createItem(block: Block, properties: Item.Properties) = BlockItem(block, properties)
     val item = Registration(BuiltInRegistries.ITEM, identifier) { createItem(block.await(), Item.Properties()) }
 
-    context(ModContext)
+    context(_: ModContext)
     open fun init() {
 
         // 登録
@@ -311,7 +311,7 @@ fun createBaseWoodSetting(sound: Boolean = true): BlockBehaviour.Properties = Bl
     .let { if (sound) it.sound(SoundType.WOOD) else it }
     .ignitedByLava()
 
-context(ModContext)
+context(_: ModContext)
 fun initTreeBlocks() {
     TreeBlockCard.entries.forEach { card ->
         card.init()

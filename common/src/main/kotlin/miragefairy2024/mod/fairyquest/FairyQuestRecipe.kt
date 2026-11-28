@@ -6,6 +6,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.PlacedItemFeature
+import miragefairy2024.migration.FabricRegistryBuilder__MIGRATION2612_Static // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.get__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.mod.common.guiFullScreenTranslation
 import miragefairy2024.mod.materials.BlockMaterialCard
 import miragefairy2024.mod.materials.MaterialCard
@@ -64,7 +67,7 @@ import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.ItemLore
@@ -78,7 +81,7 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition
 
 val fairyQuestRecipeRegistryKey: ResourceKey<Registry<FairyQuestRecipe>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("fairy_quest_recipe"))
-val fairyQuestRecipeRegistry: Registry<FairyQuestRecipe> = FabricRegistryBuilder.createSimple(fairyQuestRecipeRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+val fairyQuestRecipeRegistry: Registry<FairyQuestRecipe> = FabricRegistryBuilder__MIGRATION2612_Static.createSimple__MIGRATION2612_ReplaceMethod(fairyQuestRecipeRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
 
 interface FairyQuestRecipe {
     val color: Int
@@ -409,7 +412,7 @@ val SET_FAIRY_QUEST_RECIPE_LOOT_FUNCTION_TYPE = LootItemFunctionType(SetFairyQue
 
 val FAIRY_QUEST_CARD_FEATURE = FairyQuestCardFeature(NoneFeatureConfiguration.CODEC)
 
-context(ModContext)
+context(_: ModContext)
 fun initFairyQuestRecipe() {
     FairyQuestRecipeCard.entries.forEach { card ->
         Registration(fairyQuestRecipeRegistry, card.identifier) { card }.register()
@@ -485,7 +488,7 @@ class FairyQuestCardFeature(codec: Codec<NoneFeatureConfiguration>) : PlacedItem
     override fun createItemStack(context: FeaturePlaceContext<NoneFeatureConfiguration>): ItemStack? {
 
         // レシピ抽選
-        val table = mutableListOf<Chance<ResourceLocation>>()
+        val table = mutableListOf<Chance<Identifier>>()
         FairyQuestRecipeCard.entries.forEach { recipe ->
             when (recipe.lootCategory) {
                 FairyQuestRecipeCard.LootCategory.NONE -> Unit
@@ -495,15 +498,15 @@ class FairyQuestCardFeature(codec: Codec<NoneFeatureConfiguration>) : PlacedItem
         }
         val recipeId = table.weightedRandom(context.random()) ?: return null // 有効なレシピが一つもない
 
-        return FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(fairyQuestRecipeRegistry.get(recipeId)!!) }
+        return FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(fairyQuestRecipeRegistry.get__MIGRATION2612_ReplaceMethod(recipeId)!!) }
     }
 }
 
-class SetFairyQuestRecipeLootFunction(conditions: List<LootItemCondition>, private val recipeId: ResourceLocation) : LootItemConditionalFunction(conditions) {
+class SetFairyQuestRecipeLootFunction(conditions: List<LootItemCondition>, private val recipeId: Identifier) : LootItemConditionalFunction(conditions) {
     companion object {
         val SERIALIZER: MapCodec<SetFairyQuestRecipeLootFunction> = RecordCodecBuilder.mapCodec { instance ->
             commonFields(instance)
-                .and(ResourceLocation.CODEC.fieldOf("id").forGetter { it.recipeId })
+                .and(Identifier.CODEC.fieldOf("id").forGetter { it.recipeId })
                 .apply(instance, ::SetFairyQuestRecipeLootFunction)
         }
     }
@@ -511,7 +514,7 @@ class SetFairyQuestRecipeLootFunction(conditions: List<LootItemCondition>, priva
     override fun getType() = SET_FAIRY_QUEST_RECIPE_LOOT_FUNCTION_TYPE
 
     override fun run(stack: ItemStack, context: LootContext): ItemStack {
-        stack.setFairyQuestRecipe(fairyQuestRecipeRegistry.get(recipeId)!!)
+        stack.setFairyQuestRecipe(fairyQuestRecipeRegistry.get__MIGRATION2612_ReplaceMethod(recipeId)!!)
         return stack
     }
 }
@@ -535,7 +538,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<FairyQuestRecipe>> {
         return fairyQuestRecipeRegistry.entrySet().map { (id, recipe) ->
-            RecipeEntry(registryAccess, id.location(), recipe, true)
+            RecipeEntry(registryAccess, id.location__MIGRATION2612_ReplaceMethod(), recipe, true)
         }
     }
 
@@ -551,6 +554,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
                 view += TextView(recipeEntry.recipe.title).configure {
                     position.alignmentY = Alignment.CENTER
                     position.weight = 1.0
+                    position.ignoreLayoutX = true
                     view.sizingX = Sizing.FILL
                     view.color = ColorPair.DARK_GRAY
                     view.shadow = false

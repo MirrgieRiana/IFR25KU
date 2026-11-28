@@ -1,8 +1,14 @@
 package miragefairy2024.client.mod.recipeviewer.rei
 
+import me.shedaniel.math.Point
 import me.shedaniel.rei.api.client.gui.widgets.Widget
+import miragefairy2024.mod.recipeviewer.view.IntPoint
+import miragefairy2024.mod.recipeviewer.view.ViewController
+import miragefairy2024.util.EventRegistry
 import miragefairy2024.util.Remover
-import net.minecraft.client.gui.GuiGraphics
+import miragefairy2024.util.fire
+import miragefairy2024.util.removeOn
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 
 // me.shedaniel.rei.impl.client.gui.widget.MergedWidget
 class ReiContainerWidget : Widget() {
@@ -11,6 +17,7 @@ class ReiContainerWidget : Widget() {
 
     private val widgetSlots = mutableListOf<WidgetSlot>()
     var widgets = listOf<Widget>()
+        private set
 
     fun add(widget: Widget): Remover {
         val widgetSlot = WidgetSlot(widget)
@@ -73,8 +80,13 @@ class ReiContainerWidget : Widget() {
 
 
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+        val mouse: Point = Widget.mouse()
         return widgets.toList().any {
-            it.keyPressed(keyCode, scanCode, modifiers)
+            if (it.containsMouse(mouse)) {
+                it.keyPressed(keyCode, scanCode, modifiers)
+            } else {
+                false
+            }
         }
     }
 
@@ -91,7 +103,7 @@ class ReiContainerWidget : Widget() {
     }
 
 
-    override fun render(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun render(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         widgets.forEach {
             it.render(guiGraphics, mouseX, mouseY, partialTick)
         }
@@ -105,4 +117,11 @@ class ReiContainerWidget : Widget() {
 
 }
 
-infix fun ReiContainerWidget.place(widget: Widget) = this.add(widget)
+infix fun ReiContainerWidget.place(widget: Widget): ViewController {
+    val onDetached = EventRegistry<() -> Unit>()
+    this.add(widget).removeOn(onDetached)
+    return object : ViewController {
+        override fun setOffset(offset: IntPoint) = throw UnsupportedOperationException("REI does not support changing view offsets")
+        override fun detach() = onDetached.fire()
+    }
+}
