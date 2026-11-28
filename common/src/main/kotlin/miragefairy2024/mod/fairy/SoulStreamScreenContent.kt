@@ -1,6 +1,7 @@
 package miragefairy2024.mod.fairy
 
 import miragefairy2024.MirageFairy2024
+import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.mod.AttachmentChangedEvent
 import miragefairy2024.mod.common.SlotType
 import miragefairy2024.mod.passiveskill.PassiveSkillEffect
@@ -35,9 +36,9 @@ import miragefairy2024.mod.recipeviewer.views.configure
 import miragefairy2024.mod.recipeviewer.views.connectScrollbar
 import miragefairy2024.mod.recipeviewer.views.margin
 import miragefairy2024.mod.recipeviewer.views.menuSlotView
-import miragefairy2024.mod.recipeviewer.views.onClick
 import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.mod.recipeviewer.views.tooltip
+import miragefairy2024.mod.recipeviewer.views.wrapClickable
 import miragefairy2024.util.ObservableValue
 import miragefairy2024.util.blue
 import miragefairy2024.util.bold
@@ -167,7 +168,7 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                                         view.alignmentX = Alignment.CENTER
                                         view.shadow = false
                                     }
-                                    passiveSkillEffectRegistry.entrySet().sortedBy { it.key.location() }.forEach { (_, effect) ->
+                                    passiveSkillEffectRegistry.entrySet().sortedBy { it.key.location__MIGRATION2612_ReplaceMethod() }.forEach { (_, effect) ->
                                         fun <T : Any> f(effect: PassiveSkillEffect<T>) {
                                             val samples = motifRegistry.entrySet()
                                                 .flatMap { it.value.passiveSkillSpecifications }
@@ -190,13 +191,16 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                                                             listOf(filter.text)
                                                         }
                                                     }
-                                                }.onClick {
-                                                    if (filter.identifier in enabledPassiveSkillEffectFilters.value) {
-                                                        enabledPassiveSkillEffectFilters.value = enabledPassiveSkillEffectFilters.value - filter.identifier
-                                                    } else {
-                                                        enabledPassiveSkillEffectFilters.value = enabledPassiveSkillEffectFilters.value + (filter.identifier to filter)
+                                                }.wrapClickable {
+                                                    view.narrationLabel = filter.text
+                                                    view.onClick.register {
+                                                        if (filter.identifier in enabledPassiveSkillEffectFilters.value) {
+                                                            enabledPassiveSkillEffectFilters.value = enabledPassiveSkillEffectFilters.value - filter.identifier
+                                                        } else {
+                                                            enabledPassiveSkillEffectFilters.value = enabledPassiveSkillEffectFilters.value + (filter.identifier to filter)
+                                                        }
+                                                        true
                                                     }
-                                                    true
                                                 }
                                             }
                                         }
@@ -207,7 +211,7 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                             view += scrollView
                             val scrollbarView = YFlatScrollbarView().configure {
                                 view.scrollbarColor = 0xA0FFFFFF.toInt()
-                                view.keyboardFocusable = false
+                                view.isAttachment = true
                             }
                             view += scrollbarView
                             connectScrollbar(scrollView.view, scrollbarView.view)
@@ -259,7 +263,7 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                         view += scrollView
                         val scrollbarView = YInventoryScrollbarView().configure {
                             view.scrollStep = scrollView.view.scrollStep
-                            view.keyboardFocusable = false
+                            view.isAttachment = true
                         }
                         view += scrollbarView
                         connectScrollbar(scrollView.view, scrollbarView.view)
@@ -396,7 +400,7 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                             view += scrollView
                             val scrollbarView = YFlatScrollbarView().configure {
                                 view.scrollbarColor = 0xA0FFFFFF.toInt()
-                                view.keyboardFocusable = false
+                                view.isAttachment = true
                             }
                             view += AlignView().configure {
                                 view.alignmentX = Alignment.END

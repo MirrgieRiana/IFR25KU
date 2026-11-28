@@ -7,6 +7,7 @@ import mirrg.kotlin.helium.Slot
 import net.minecraft.client.gui.ComponentPath
 import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractWidget
+import net.minecraft.client.gui.narration.NarratedElementType
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
 import net.minecraft.network.chat.Component
@@ -25,7 +26,7 @@ class VanillaViewRendererWidget<V : PlaceableView, S>(private val renderer: View
 
     fun getRenderOverflow() = renderer.getRenderOverflow(view, bounds2)
 
-    override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = renderer.render(view, state, bounds2, guiGraphics, mouseX, mouseY, isHovered, partialTick)
+    override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = renderer.render(view, state, bounds2, guiGraphics, mouseX, mouseY, isHovered, partialTick, isActive && isFocused)
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         // 前回の解放が届かなかった場合も、今回の押下で状態を更新するのだ～🌱
@@ -52,6 +53,9 @@ class VanillaViewRendererWidget<V : PlaceableView, S>(private val renderer: View
         return super.nextFocusPath(event)
     }
 
-    override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
+    override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) {
+        val narrationLabel = renderer.getNarrationLabel(view) ?: return
+        narrationElementOutput.add(NarratedElementType.TITLE, narrationLabel)
+    }
 
 }

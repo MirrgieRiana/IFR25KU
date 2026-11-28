@@ -4,10 +4,8 @@ import dev.architectury.event.events.client.ClientScreenInputEvent
 import dev.emi.emi.api.EmiApi
 import dev.emi.emi.screen.RecipeScreen
 import dev.emi.emi.screen.WidgetGroup
-import me.shedaniel.rei.api.client.gui.widgets.Widget
 import miragefairy2024.client.mod.recipeviewer.emi.EmiContainerWidget
 import miragefairy2024.client.mod.recipeviewer.emi.EmiViewRendererWidget
-import miragefairy2024.client.mod.recipeviewer.rei.ReiContainerWidget
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.ClickableView
 import mirrg.kotlin.helium.Slot
@@ -22,45 +20,12 @@ import org.lwjgl.glfw.GLFW
 import org.mockito.Mockito
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-class RecipeWidgetFocusTest {
+class EmiRecipeWidgetFocusTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
         Bootstrap.bootStrap()
-        ReiContainerWidget.initKeyboardFocus()
         EmiContainerWidget.initKeyboardFocus()
-    }
-
-    @Test
-    fun reiDispatchesKeyboardEventsToTheClickedWidgetUntilItIsRemoved() {
-        val minecraft: Minecraft = Mockito.mock(Minecraft::class.java)
-        Mockito.mockStatic(Minecraft::class.java).use { minecraftMock ->
-            minecraftMock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
-            val container = ReiContainerWidget()
-            val first: Widget = Mockito.mock(Widget::class.java)
-            val second: Widget = Mockito.mock(Widget::class.java)
-            val key = GLFW.GLFW_KEY_ENTER
-            Mockito.`when`(second.containsMouse(20.0, 10.0)).thenReturn(true)
-            Mockito.`when`(second.mouseClicked(20.0, 10.0, 0)).thenReturn(true)
-            Mockito.`when`(second.keyPressed(key, 0, 0)).thenReturn(true)
-            Mockito.`when`(second.keyReleased(key, 0, 0)).thenReturn(true)
-            Mockito.`when`(second.charTyped('a', 0)).thenReturn(true)
-            container.add(first)
-            val remover = container.add(second)
-
-            Assertions.assertFalse(container.keyPressed(key, 0, 0))
-            Assertions.assertTrue(container.mouseClicked(20.0, 10.0, 0))
-            Assertions.assertTrue(container.keyPressed(key, 0, 0))
-            Assertions.assertTrue(container.keyReleased(key, 0, 0))
-            Assertions.assertTrue(container.charTyped('a', 0))
-            remover.remove()
-            Assertions.assertFalse(container.keyPressed(key, 0, 0))
-            Assertions.assertFalse(container.keyReleased(key, 0, 0))
-            Assertions.assertFalse(container.charTyped('a', 0))
-            Mockito.verify(first, Mockito.never()).keyPressed(key, 0, 0)
-            Mockito.verify(first, Mockito.never()).keyReleased(key, 0, 0)
-            Mockito.verify(first, Mockito.never()).charTyped('a', 0)
-        }
     }
 
     @Test

@@ -22,6 +22,8 @@ object ClickableViewRenderer : ViewRenderer<ClickableView, Unit> {
 
     override fun isFocusable(view: ClickableView, state: Slot<Unit>) = true
 
+    override fun getNarrationLabel(view: ClickableView) = view.narrationLabel
+
     override fun mouseClicked(view: ClickableView, state: Slot<Unit>, bounds: IntRectangle, mouseX: Int, mouseY: Int, button: Int): Boolean {
         if (button != 0) return false
         return activate(view)
@@ -32,7 +34,7 @@ object ClickableViewRenderer : ViewRenderer<ClickableView, Unit> {
         return activate(view)
     }
 
-    override fun render(view: ClickableView, state: Slot<Unit>, bounds: IntRectangle, graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, isHovered: Boolean, delta: Float) {
+    override fun render(view: ClickableView, state: Slot<Unit>, bounds: IntRectangle, graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, isHovered: Boolean, delta: Float, isFocused: Boolean) {
         val color = view.hoverOverlayColor
         if (isHovered && color.alphaOfArgb != 0) {
             graphics.fill(
@@ -43,6 +45,9 @@ object ClickableViewRenderer : ViewRenderer<ClickableView, Unit> {
                 bounds.y2,
                 color,
             )
+        }
+        if (isFocused && bounds.sizeX > 0 && bounds.sizeY > 0) {
+            graphics.renderOutline(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, 0xFFFFFFFF.toInt())
         }
     }
 
