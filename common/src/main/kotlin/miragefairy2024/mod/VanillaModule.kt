@@ -21,12 +21,14 @@ import miragefairy2024.util.registerClientDebugItem
 import miragefairy2024.util.string
 import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.toItemTag
+import miragefairy2024.util.toTag
 import miragefairy2024.util.toTextureSource
 import miragefairy2024.util.writeAction
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes
 
 enum class ItemTagCard(identifier: Identifier, val title: EnJa) {
     ECHO_SHARDS(ResourceLocation("c", "echo_shards"), EnJa("Echo Shards", "残響の欠片")),
@@ -45,6 +47,8 @@ enum class BlockTagCard(identifier: Identifier, val title: EnJa) {
 
     val tag = identifier.toBlockTag()
 }
+
+val NATURAL_DIMENSION_TYPE_TAG = MirageFairy2024.identifier("natural").toTag(Registries.DIMENSION_TYPE)
 
 context(_: ModContext)
 fun initVanillaModule() {
@@ -79,6 +83,9 @@ fun initVanillaModule() {
     BlockTagCard.CONCRETE.tag.generator.registerChild { Blocks.GREEN_CONCRETE }
     BlockTagCard.CONCRETE.tag.generator.registerChild { Blocks.RED_CONCRETE }
     BlockTagCard.CONCRETE.tag.generator.registerChild { Blocks.BLACK_CONCRETE }
+
+    NATURAL_DIMENSION_TYPE_TAG.generator.registerChild(BuiltinDimensionTypes.OVERWORLD)
+    NATURAL_DIMENSION_TYPE_TAG.generator.registerChild(BuiltinDimensionTypes.OVERWORLD_CAVES)
 
 
     ModEvents.onInitialize {
