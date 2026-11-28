@@ -1,6 +1,8 @@
 package miragefairy2024.client.mod.magicplant
 
 import miragefairy2024.ModContext
+import miragefairy2024.client.migration.blit__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
+import miragefairy2024.client.migration.drawString__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
 import miragefairy2024.client.mixins.api.RenderingEvent
 import miragefairy2024.client.util.stack
 import miragefairy2024.mod.magicplant.CreativeGeneAmpouleItem
@@ -27,7 +29,7 @@ fun initMagicPlantClientModule() {
         graphics.pose().stack {
             graphics.pose().translate(x.toFloat() + 8.0F, y.toFloat() + 8.0F, 200.0F)
             graphics.pose().scale(0.25F, 0.25F, 1.0F)
-            graphics.blit(texture, 0, 0, 0F, 0F, 32, 32, 32, 32)
+            graphics.blit__MIGRATION2612_ReplaceMethod2(texture, 0, 0, 0F, 0F, 32, 32, 32, 32)
         }
     }
 
@@ -46,8 +48,8 @@ fun initMagicPlantClientModule() {
         graphics.pose().stack {
             graphics.fill(RenderType.guiOverlay(), x, y, x + 16, y + 8, 0x888B8B8B.toInt())
             graphics.pose().translate(0.0F, 0.0F, 200.0F)
-            if (plusBitCount > 0) graphics.drawString(font, "$plusBitCount", x, y, ChatFormatting.GREEN.color!!, false)
-            if (minusBitCount > 0) graphics.drawString(font, "$minusBitCount", x + 19 - 2 - font.width("$minusBitCount"), y, ChatFormatting.DARK_RED.color!!, false)
+            if (plusBitCount > 0) graphics.drawString__MIGRATION2612_ReplaceMethod2(font, "$plusBitCount", x, y, ChatFormatting.GREEN.color!!, false)
+            if (minusBitCount > 0) graphics.drawString__MIGRATION2612_ReplaceMethod2(font, "$minusBitCount", x + 19 - 2 - font.width("$minusBitCount"), y, ChatFormatting.DARK_RED.color!!, false)
         }
     }
 }

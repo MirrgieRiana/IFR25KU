@@ -28,6 +28,9 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 静的メソッドの単純な改名では、クラス名の末尾にも `__MIGRATION2612_Static` を付け、移行用のオブジェクトを経由します。
 比較元のソースは、静的メソッド用のヘルパーファイルとマーカー付きの import 行を除き、クラス名とメソッド名の接尾辞を取り除くと復元できます。
 
+後続の PR では、マーカー名の末尾に PR ごとの未使用の連番を付けます。たとえば、接尾辞 `__MIGRATION2612_ReplaceMethod2` と、マーカー `ReplaceMethod2`、`RemoveImport2`、`ReplaceImport2` は同じ PR の変更を示します。
+連番の付いた変更を復元するときは、その PR のヘルパーファイルと、同じ番号のマーカー付き import 行・接尾辞を除きます。
+
 ## ソースコードの入手
 
 ### `genSources` タスク - Minecraft のソースコードの jar を生成する

@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.SimpleHorizontalFacingBlock
+import miragefairy2024.migration.displayClientMessage__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.fairy.CondensedMotifChance
 import miragefairy2024.mod.fairy.FairyStatueCard
@@ -159,11 +160,11 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
 
         // 入力判定
         if (stack isNotIn MaterialCard.JEWEL_100.item()) { // 持っているアイテムが違う
-            if (level.isServer) player.displayClientMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
+            if (level.isServer) player.displayClientMessage__MIGRATION2612_ReplaceMethod2(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION // なぜかFAILにすると後続のイベントがキャンセルされない
         }
         if (stack.count < 1) { // 個数が足りない
-            if (level.isServer) player.displayClientMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
+            if (level.isServer) player.displayClientMessage__MIGRATION2612_ReplaceMethod2(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
             return ItemInteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
         }
 
@@ -231,7 +232,7 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
 
             return InteractionResult.CONSUME
         } else {
-            if (level.isServer) player.displayClientMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
+            if (level.isServer) player.displayClientMessage__MIGRATION2612_ReplaceMethod2(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
             return InteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
         }
     }
