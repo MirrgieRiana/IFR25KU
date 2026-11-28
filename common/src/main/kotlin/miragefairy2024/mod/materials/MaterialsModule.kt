@@ -1598,7 +1598,7 @@ fun initMaterialsModule() {
                 tag.generator.registerChild(card.item)
             }
         }
-        if (card.foodComponentCreator != null) ConventionalItemTags.FOODS.generator.registerChild(card.item)
+        if (card.foodComponentCreator != null && ConventionalItemTags.BERRY_FOODS !in card.tags.orEmpty()) ConventionalItemTags.FOODS.generator.registerChild(card.item)
         if (card.ore != null) {
             card.ore.tag.generator.registerChild(card.item)
             card.ore.shape.tag.generator.registerChild(card.ore.tag)

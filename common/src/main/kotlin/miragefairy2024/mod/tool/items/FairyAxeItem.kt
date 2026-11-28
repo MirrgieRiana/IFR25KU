@@ -37,9 +37,7 @@ open class FairyAxeConfiguration(
         val a = ((toolMaterialCard.toolMaterial.speed atLeast 4F atMost 8F) - 4F) / 4F
         this.attackSpeed = -3.2F + 0.2F * a
         this.tags += ItemTags.AXES
-        this.tags += ConventionalItemTags.TOOLS
         this.tags += ConventionalItemTags.MINING_TOOL_TOOLS
-        this.tags += ConventionalItemTags.ENCHANTABLES
         this.effectiveBlockTags += BlockTags.MINEABLE_WITH_AXE
     }
 }

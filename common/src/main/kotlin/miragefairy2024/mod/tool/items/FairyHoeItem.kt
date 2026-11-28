@@ -45,9 +45,7 @@ open class FairyHoeConfiguration(
         this.attackDamage = -toolMaterialCard.toolMaterial.attackDamageBonus
         this.attackSpeed = -4F + (toolMaterialCard.toolMaterial.attackDamageBonus + 1F) atMost 0F
         this.tags += ItemTags.HOES
-        this.tags += ConventionalItemTags.TOOLS
         this.tags += ConventionalItemTags.MINING_TOOL_TOOLS
-        this.tags += ConventionalItemTags.ENCHANTABLES
         this.effectiveBlockTags += BlockTags.MINEABLE_WITH_HOE
     }
 }
