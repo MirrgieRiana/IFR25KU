@@ -28,6 +28,7 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.plus
 import miragefairy2024.util.text
 import miragefairy2024.util.toEntryStack
+import mirrg.kotlin.helium.CachingEvaluator
 import mirrg.kotlin.helium.max
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.network.chat.Component
@@ -100,11 +101,11 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
         val MAX_SIZE = IntPoint(150, 130)
     }
 
-    private var heightCache = 0
+    private var heightCache: CachingEvaluator<Int>? = null
     private var sizeCache = mutableMapOf<RecipeViewerCategoryCard.RecipeEntry<R>, IntPoint>()
 
     private fun resetCache() {
-        heightCache = 0
+        heightCache = null
         sizeCache.clear()
     }
 
@@ -121,7 +122,7 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
         override fun getTitle(): Component = card.displayName
         override fun getIcon(): Renderer = card.getIcon().toEntryStack()
         override fun getDisplayWidth(display: SupportedDisplay<R>) = 5 + getSize(display.recipeEntry).x + 5
-        override fun getDisplayHeight() = 5 + heightCache + 5
+        override fun getDisplayHeight() = 5 + (heightCache?.getOrNull() ?: 0) + 5
         override fun setupDisplay(display: SupportedDisplay<R>, bounds: Rectangle): List<Widget> {
             val containerWidget = ReiContainerWidget()
             val view = card.createView(display.recipeEntry)
@@ -142,28 +143,34 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
     }
 
     fun registerDisplays(registry: DisplayRegistry) {
-        val recipeManager = registry.recipeManager
         val recipeEntries = card.createRecipeEntries(BasicDisplay.registryAccess())
 
         resetCache()
 
         // 高さの事前計算
-        RecipeViewerEvents.recipeViewerCategoryCardRecipeManagerBridges.getAllImmediately().forEach { bridge ->
-            if (bridge.card === card) {
-                fun <I : RecipeInput, R : Recipe<I>> calculateMaxHeight(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
-                    recipeManager.getAllRecipesFor(bridge.recipeType).forEach {
-                        val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), it.id(), it.value(), false)
-                        val view = bridge.card.createView(recipeEntry)
-                        view.initSizeCalculation(renderingProxy, { MAX_SIZE.x - 5 - 5 }, { MAX_SIZE.y - 5 - 5 })
-                        heightCache = heightCache max view.evaluateActualSizeY()
+        val heightCache = CachingEvaluator {
+            val recipeManager = registry.recipeManager
+            var maxHeight = 0
+            RecipeViewerEvents.recipeViewerCategoryCardRecipeManagerBridges.getAllImmediately().forEach { bridge ->
+                if (bridge.card === card) {
+                    fun <I : RecipeInput, R : Recipe<I>> calculateMaxHeight(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
+                        recipeManager.getAllRecipesFor(bridge.recipeType).forEach {
+                            val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), it.id(), it.value(), false)
+                            val view = bridge.card.createView(recipeEntry)
+                            view.initSizeCalculation(renderingProxy, { MAX_SIZE.x - 5 - 5 }, { MAX_SIZE.y - 5 - 5 })
+                            maxHeight = maxHeight max view.evaluateActualSizeY()
+                        }
                     }
+                    calculateMaxHeight(bridge)
                 }
-                calculateMaxHeight(bridge)
             }
+            recipeEntries.forEach {
+                maxHeight = maxHeight max getSize(it).y
+            }
+            maxHeight
         }
-        recipeEntries.forEach {
-            heightCache = heightCache max getSize(it).y
-        }
+        heightCache.evaluate()
+        this.heightCache = heightCache
 
         // レシピ登録
         recipeEntries.forEach {
