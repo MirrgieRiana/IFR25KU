@@ -2,16 +2,12 @@ package miragefairy2024.client.mod.recipeviewer.emi
 
 import dev.emi.emi.api.widget.Bounds
 import dev.emi.emi.api.widget.Widget
-import dev.emi.emi.screen.EmiScreenManager
-import dev.emi.emi.screen.RecipeScreen
-import dev.emi.emi.screen.WidgetGroup
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.ViewController
 import miragefairy2024.util.EventRegistry
 import miragefairy2024.util.Remover
 import miragefairy2024.util.fire
 import miragefairy2024.util.removeOn
-import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 
@@ -22,6 +18,7 @@ class EmiContainerWidget : Widget() {
     private val widgetSlots = mutableListOf<WidgetSlot>()
     var widgets = listOf<Widget>()
         private set
+    private var mousePosition: IntPoint? = null
 
     fun add(widget: Widget): Remover {
         val widgetSlot = WidgetSlot(widget)
@@ -43,6 +40,8 @@ class EmiContainerWidget : Widget() {
     }
 
     override fun render(draw: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        // キー押下には座標が渡されないので、EMI が描画時に渡すレシピ内の座標を覚えるのだ～🌱
+        mousePosition = IntPoint(mouseX, mouseY)
         widgets.forEach {
             it.render(draw, mouseX, mouseY, delta)
         }
@@ -69,12 +68,9 @@ class EmiContainerWidget : Widget() {
     }
 
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-        val screen = Minecraft.getInstance().screen as? RecipeScreen ?: return false
-        val group: WidgetGroup = screen.getGroup(this) ?: return false
-        val mouseX = EmiScreenManager.lastMouseX - group.x()
-        val mouseY = EmiScreenManager.lastMouseY - group.y()
+        val mousePosition = mousePosition ?: return false
         return widgets.toList().any {
-            if (it.bounds.contains(mouseX, mouseY)) {
+            if (it.bounds.contains(mousePosition.x, mousePosition.y)) {
                 it.keyPressed(keyCode, scanCode, modifiers)
             } else {
                 false
