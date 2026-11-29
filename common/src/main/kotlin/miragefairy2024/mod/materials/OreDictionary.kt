@@ -6,17 +6,21 @@ import miragefairy2024.util.enJa
 context(_: ModContext)
 fun initOreDictionary() {
 
-    MaterialCard.entries.mapNotNull { it.ore }.distinct().forEach {
+    val ores = OreCard.entries.mapNotNull { it.ore }
+
+    val itemOres = (MaterialCard.entries.mapNotNull { it.ore } + ores).distinct()
+    itemOres.forEach {
         it.tag.enJa(it.title)
     }
-    MaterialCard.entries.mapNotNull { it.ore }.distinct().map { it.shape }.distinct().forEach {
+    itemOres.map { it.shape }.distinct().forEach {
         it.tag.enJa(it.title)
     }
 
-    BlockMaterialCard.entries.mapNotNull { it.ore }.distinct().forEach {
+    val blockOres = (BlockMaterialCard.entries.mapNotNull { it.ore } + ores).distinct()
+    blockOres.forEach {
         it.blockTag.enJa(it.title)
     }
-    BlockMaterialCard.entries.mapNotNull { it.ore }.distinct().map { it.shape }.distinct().forEach {
+    blockOres.map { it.shape }.distinct().forEach {
         it.blockTag.enJa(it.title)
     }
 

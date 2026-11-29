@@ -328,11 +328,6 @@ fun initOresModule() {
 
     }
 
-    OreCard.entries.mapNotNull { it.ore }.distinct().forEach {
-        it.tag.enJa(it.title)
-        it.blockTag.enJa(it.title)
-    }
-
     /**
      * @param countPerCube
      * 目安:
