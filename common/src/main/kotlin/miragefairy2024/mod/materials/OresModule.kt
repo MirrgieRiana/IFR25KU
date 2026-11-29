@@ -1,14 +1,16 @@
-package miragefairy2024.mod
+package miragefairy2024.mod.materials
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.OreBlock
+import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.biome.DeepFairyForestBiomeCard
 import miragefairy2024.mod.biome.OldGrowthAmberForestBiomeCard
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.enchantment.contents.STICKY_MINING_BLOCK_TAG
-import miragefairy2024.mod.materials.BlockMaterialCard
-import miragefairy2024.mod.materials.MaterialCard
+import miragefairy2024.mod.poem
+import miragefairy2024.mod.registerPoem
+import miragefairy2024.mod.registerPoemGeneration
 import miragefairy2024.util.BiomeSelectorScope
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.Model
