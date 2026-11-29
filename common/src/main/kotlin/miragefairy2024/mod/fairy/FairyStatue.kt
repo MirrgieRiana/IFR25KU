@@ -157,13 +157,12 @@ fun initFairyStatue() {
         // レンダリング
         card.block.registerVariantsBlockStateGeneration { normal("block/" * card.block().getIdentifier()).withHorizontalRotation(HorizontalDirectionalBlock.FACING) }
         card.block.registerModelDataModelGeneration {
-            val baseTexture = ("block/" * card.identifier * "_base").string
             ModelData(
                 parent = MirageFairy2024.identifier("block/fairy_statue_template"),
                 textures = ModelTexturesData(
-                    "particle" to baseTexture,
+                    "particle" to ("block/" * card.identifier * "_base").string,
                     "case" to ("block/" * card.identifier * "_case").string,
-                    "base" to baseTexture,
+                    "base" to ("block/" * card.identifier * "_base").string,
                     "end" to ("block/" * card.identifier * "_end").string,
                 ),
             )
