@@ -37,6 +37,11 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 `ReplaceMethod4` が付いたタグ取得の呼び出しは、26.1.2 への移行時に `getTagOrEmpty(tag)` に置き換え、ヘルパーの定義と `RemoveImport4` の付いた import 行を除きます。
 比較元のソースは、呼び出しを添字構文に戻し、拡張関数の定義を `operator fun get` に戻して移行先の式を示すコメントを取り除き、元の `import miragefairy2024.util.get` を復元すると一致します。
 
+`Registry<T>.getTag(tag)` の呼び出しと `Registry<T>.tagNames` の参照は、接尾辞 `__MIGRATION2612_ReplaceMethod5` が付いた拡張関数と拡張プロパティをそれぞれ経由します。
+`ReplaceMethod5` には 26.1.2 の `get(tag)` と `listTagIds()` を移行先として記録します。
+`FairyDreamTable` と `FairyDreamRecipeRecipeViewerCategoryCard` には、26.1.2 の非 null 型境界に合わせて `T : Any` を先行適用しています。
+比較元のソースを復元するときは、連番付きの変更の復元手順に加えて、この 2 クラスの `<T : Any>` を `<T>` に戻します。
+
 ### 静的フィールド変更マーカー
 
 `MobEffects` の静的フィールド参照は、接尾辞 `__MIGRATION2612_Static3` のオブジェクトにある、接尾辞 `__MIGRATION2612_ReplaceField3` の読み取り専用プロパティを経由します。
