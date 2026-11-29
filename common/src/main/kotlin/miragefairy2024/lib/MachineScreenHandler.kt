@@ -10,6 +10,7 @@ import net.minecraft.world.inventory.ContainerData
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.Level
 
 open class MachineScreenHandler(private val card: MachineCard<*, *, *>, private val arguments: Arguments) : AbstractContainerMenu(card.screenHandlerType(), arguments.syncId) {
 
@@ -24,7 +25,7 @@ open class MachineScreenHandler(private val card: MachineCard<*, *, *>, private 
     interface GuiSlotConfiguration {
         val x: Int
         val y: Int
-        fun isValid(itemStack: ItemStack): Boolean
+        fun isValid(itemStack: ItemStack, level: Level?): Boolean
         fun getTooltip(): List<Component>?
     }
 
@@ -35,8 +36,8 @@ open class MachineScreenHandler(private val card: MachineCard<*, *, *>, private 
         fun decode(data: Short): Int
     }
 
-    class MachineSlot(val configuration: GuiSlotConfiguration, inventory: Container, index: Int) : Slot(inventory, index, configuration.x, configuration.y) {
-        override fun mayPlace(stack: ItemStack) = configuration.isValid(stack)
+    class MachineSlot(val configuration: GuiSlotConfiguration, inventory: Container, index: Int, private val player: Player) : Slot(inventory, index, configuration.x, configuration.y) {
+        override fun mayPlace(stack: ItemStack) = configuration.isValid(stack, player.level())
     }
 
     init {
@@ -54,7 +55,7 @@ open class MachineScreenHandler(private val card: MachineCard<*, *, *>, private 
             addSlot(Slot(arguments.playerInventory, c, 8 + c * 18, y + 18 * 3 + 4))
         }
         card.guiSlotConfigurations.forEachIndexed { index, configuration ->
-            addSlot(MachineSlot(configuration, arguments.inventory, index))
+            addSlot(MachineSlot(configuration, arguments.inventory, index, arguments.playerInventory.player))
         }
 
         @Suppress("LeakingThis")

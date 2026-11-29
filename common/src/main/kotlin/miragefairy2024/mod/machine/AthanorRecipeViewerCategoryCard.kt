@@ -1,7 +1,7 @@
 package miragefairy2024.mod.machine
 
-import dev.architectury.registry.fuel.FuelRegistry
 import miragefairy2024.MirageFairy2024
+import miragefairy2024.clientProxy
 import miragefairy2024.mod.recipeviewer.toSecondsTextAsTicks
 import miragefairy2024.mod.recipeviewer.view.Alignment
 import miragefairy2024.mod.recipeviewer.view.ColorPair
@@ -28,11 +28,12 @@ import miragefairy2024.util.EnJa
 import miragefairy2024.util.IngredientStack
 import miragefairy2024.util.toIngredientStack
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.world.level.Level
 
 object AthanorRecipeViewerCategoryCard : SimpleMachineRecipeViewerCategoryCard<AthanorRecipe>() {
     override fun getId() = MirageFairy2024.identifier("athanor")
     override fun getName() = EnJa("Athanor", "アタノール")
-    private fun getFuelIngredientStack(): IngredientStack = BuiltInRegistries.ITEM.filter { FuelRegistry.get(it.defaultInstance) != 0 }.toIngredientStack()
+    private fun getFuelIngredientStack(level: Level?): IngredientStack = BuiltInRegistries.ITEM.filter { AthanorCard.getFuelValue(it.defaultInstance, level) != 0 }.toIngredientStack()
     override fun getRecipeCard() = AthanorRecipeCard
     override fun getMachineCard() = AthanorCard
     override fun getScreenClickAreas() = listOf(Pair(getMachineCard().screenHandlerType.key, IntRectangle(85, 40, 24, 17)))
@@ -49,7 +50,7 @@ object AthanorRecipeViewerCategoryCard : SimpleMachineRecipeViewerCategoryCard<A
             view += createInputSlot(recipeEntry, 1, IntPoint(18, 39) - p)
             view += createInputSlot(recipeEntry, 2, IntPoint(62, 39) - p)
             view += createInputSlot(recipeEntry, 3, IntPoint(40, 61) - p)
-            view += CatalystSlotView(getFuelIngredientStack()).noBackground().noMargin().configure {
+            view += CatalystSlotView(getFuelIngredientStack(clientProxy?.getClientPlayer()?.level())).noBackground().noMargin().configure {
                 position = AbsoluteView.Offset(IntPoint(40, 39) - p)
             }
             view += FuelView().configure {

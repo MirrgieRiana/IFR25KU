@@ -47,7 +47,7 @@ abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockE
         private val insertDirections: Set<Direction> = setOf(),
         private val extractDirections: Set<Direction> = setOf(),
     ) : MachineBlockEntity.InventorySlotConfiguration, MachineScreenHandler.GuiSlotConfiguration {
-        override fun isValid(itemStack: ItemStack) = true
+        override fun isValid(itemStack: ItemStack, level: Level?) = true
         override fun getTooltip() = null
         override fun canInsert(direction: Direction) = direction in insertDirections
         override fun canExtract(direction: Direction) = direction in extractDirections

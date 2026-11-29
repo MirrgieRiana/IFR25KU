@@ -87,7 +87,7 @@ abstract class FairyBuildingCard<B : FairyBuildingBlock, E : FairyBuildingBlockE
         val tooltipGetter: (() -> List<Component>)? = null,
         val filter: (ItemStack) -> Boolean = { true },
     ) : MachineBlockEntity.InventorySlotConfiguration, MachineScreenHandler.GuiSlotConfiguration {
-        override fun isValid(itemStack: ItemStack) = filter(itemStack)
+        override fun isValid(itemStack: ItemStack, level: Level?) = filter(itemStack)
         override fun canInsert(direction: Direction) = direction in insertDirections
         override fun canExtract(direction: Direction) = direction in extractDirections
         override val isObservable = animation != null

@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState
 abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: MachineCard<*, E, *>, pos: BlockPos, state: BlockState) : BaseContainerBlockEntity(card.blockEntityType(), pos, state), WorldlyContainer, RenderingProxyBlockEntity {
 
     interface InventorySlotConfiguration {
-        fun isValid(itemStack: ItemStack): Boolean
+        fun isValid(itemStack: ItemStack, level: Level?): Boolean
         fun canInsert(direction: Direction): Boolean
         fun canExtract(direction: Direction): Boolean
         val isObservable: Boolean
@@ -63,7 +63,7 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
     // Container
 
     protected open fun createInventory(): BlockEntityStorage {
-        return InventoryBlockEntityStorage(card.inventorySlotConfigurations.size, object : BlockEntityStorage.Callback {
+        return InventoryBlockEntityStorage(card.inventorySlotConfigurations.size, { level }, object : BlockEntityStorage.Callback {
             override fun onDataChanged() {
                 // TODO スロットアップデートのための軽量カスタムパケット
                 level?.sendBlockUpdated(worldPosition, blockState, blockState, Block.UPDATE_ALL)
@@ -245,7 +245,7 @@ interface BlockEntityStorage {
     fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor
 }
 
-class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntityStorage.Callback) : BlockEntityStorage {
+class InventoryBlockEntityStorage(size: Int, private val getLevel: () -> Level?, private val callback: BlockEntityStorage.Callback) : BlockEntityStorage {
 
     private val inventory = MutableList(size) { EMPTY_ITEM_STACK }
     private var isDataChanged = false
@@ -281,7 +281,7 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
                 }
             }
 
-            override fun isValid(itemStack: ItemStack) = configuration.isValid(itemStack)
+            override fun isValid(itemStack: ItemStack) = configuration.isValid(itemStack, getLevel())
 
             override fun canInsert(actualSide: Direction) = configuration.canInsert(actualSide)
 
