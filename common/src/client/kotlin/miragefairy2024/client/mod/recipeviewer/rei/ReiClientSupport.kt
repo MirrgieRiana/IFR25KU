@@ -121,17 +121,27 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
 
     @Volatile
     private var heightCache = HeightCache()
-    private val sizeCache = mutableMapOf<RecipeViewerCategoryCard.RecipeEntry<R>, IntPoint>()
+    private val sizeCacheLock = Any()
+    private var sizeCache = mutableMapOf<RecipeViewerCategoryCard.RecipeEntry<R>, IntPoint>()
 
     private fun getSize(recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>): IntPoint {
-        return synchronized(sizeCache) {
-            sizeCache.getOrPut(recipeEntry) {
-                // 切断前に始まった計測の結果は、差し替え前のキャッシュに書き込むのだ～🌱
-                val cache = heightCache
-                val view = card.createView(recipeEntry)
-                view.initSizeCalculation(renderingProxy, { MAX_SIZE.x - 5 - 5 }, { MAX_SIZE.y - 5 - 5 })
-                val size = view.evaluateActualSize()
-                cache.maxHeight = maxOf(cache.maxHeight, size.y)
+        val sizes: MutableMap<RecipeViewerCategoryCard.RecipeEntry<R>, IntPoint>
+        val heightCache: HeightCache
+        synchronized(sizeCacheLock) {
+            val size = sizeCache[recipeEntry]
+            if (size != null) return size
+            // レシピ登録や切断の前に始まった計測は、計測開始時のキャッシュに書き込むのだ～🌱
+            sizes = sizeCache
+            heightCache = this.heightCache
+        }
+
+        val view = card.createView(recipeEntry)
+        view.initSizeCalculation(renderingProxy, { MAX_SIZE.x - 5 - 5 }, { MAX_SIZE.y - 5 - 5 })
+        val size = view.evaluateActualSize()
+
+        return synchronized(sizeCacheLock) {
+            sizes.getOrPut(recipeEntry) {
+                heightCache.maxHeight = maxOf(heightCache.maxHeight, size.y)
                 size
             }
         }
@@ -165,8 +175,8 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
     fun registerDisplays(registry: DisplayRegistry) {
         val recipeEntries = card.createRecipeEntries(BasicDisplay.registryAccess())
 
-        synchronized(sizeCache) {
-            sizeCache.clear()
+        synchronized(sizeCacheLock) {
+            sizeCache = mutableMapOf()
         }
 
         // レシピ登録
