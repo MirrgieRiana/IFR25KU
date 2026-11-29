@@ -120,7 +120,7 @@ fun <T : RecipeBuilder> registerRecipeGeneration(
     block: T.() -> Unit = {},
 ): RecipeGenerationSettings<T> {
     val settings = RecipeGenerationSettings<T>()
-    DataGenerationEvents.onGenerateRecipe {
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
         val builder = creator(settings.recipeCategory, item(), count)
         settings.listeners.forEach { listener ->
             listener(builder)
@@ -128,7 +128,7 @@ fun <T : RecipeBuilder> registerRecipeGeneration(
         if (!settings.noGroup) builder.group(item())
         block(builder)
         val identifier = settings.idModifiers.fold(item().getIdentifier()) { id, idModifier -> idModifier(id) }
-        builder.save(it, identifier)
+        builder.save(recipeOutput, identifier)
     }
     return settings
 }
@@ -156,7 +156,7 @@ fun registerSmeltingRecipeGeneration(
     block: SimpleCookingRecipeBuilder.() -> Unit = {},
 ): RecipeGenerationSettings<SimpleCookingRecipeBuilder> {
     val settings = RecipeGenerationSettings<SimpleCookingRecipeBuilder>()
-    DataGenerationEvents.onGenerateRecipe {
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
         val builder = SimpleCookingRecipeBuilder.smelting(input().toIngredient(), RecipeCategory.MISC, output(), experience.toFloat(), cookingTime)
         builder.group(output())
         settings.listeners.forEach { listener ->
@@ -164,7 +164,7 @@ fun registerSmeltingRecipeGeneration(
         }
         block(builder)
         val identifier = settings.idModifiers.fold(output().getIdentifier()) { id, idModifier -> idModifier(id) }
-        builder.save(it, identifier)
+        builder.save(recipeOutput, identifier)
     }
     return settings
 }
@@ -178,7 +178,7 @@ fun registerBlastingRecipeGeneration(
     block: SimpleCookingRecipeBuilder.() -> Unit = {},
 ): RecipeGenerationSettings<SimpleCookingRecipeBuilder> {
     val settings = RecipeGenerationSettings<SimpleCookingRecipeBuilder>()
-    DataGenerationEvents.onGenerateRecipe {
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
         val builder = SimpleCookingRecipeBuilder.blasting(input().toIngredient(), RecipeCategory.MISC, output(), experience.toFloat(), cookingTime)
         builder.group(output())
         settings.listeners.forEach { listener ->
@@ -186,7 +186,7 @@ fun registerBlastingRecipeGeneration(
         }
         block(builder)
         val identifier = settings.idModifiers.fold(output().getIdentifier() * "_from_blasting") { id, idModifier -> idModifier(id) }
-        builder.save(it, identifier)
+        builder.save(recipeOutput, identifier)
     }
     return settings
 }
@@ -223,8 +223,8 @@ fun registerSpecialRecipe(
 
     serializer = SimpleCraftingRecipeSerializer(::SpecialCraftingRecipeImpl)
     Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
-    DataGenerationEvents.onGenerateRecipe {
-        SpecialRecipeBuilder.special(::SpecialCraftingRecipeImpl).save(it, identifier.string)
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
+        SpecialRecipeBuilder.special(::SpecialCraftingRecipeImpl).save(recipeOutput, identifier.string)
     }
 }
 
@@ -405,6 +405,6 @@ fun (() -> Item).registerFuel(ticks: Int) = ModEvents.onInitialize {
 }
 
 context(_: ModContext)
-fun registerStonecutterRecipeGeneration(input: () -> Item, output: () -> Item, count: Int = 1, category: RecipeCategory = RecipeCategory.BUILDING_BLOCKS) = DataGenerationEvents.onGenerateRecipe {
-    RecipeProvider.stonecutterResultFromBase(it, category, output(), input(), count)
+fun registerStonecutterRecipeGeneration(input: () -> Item, output: () -> Item, count: Int = 1, category: RecipeCategory = RecipeCategory.BUILDING_BLOCKS) = DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
+    RecipeProvider.stonecutterResultFromBase(recipeOutput, category, output(), input(), count)
 }
