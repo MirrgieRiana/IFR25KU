@@ -112,20 +112,13 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
     private var heightCacheGeneration = 0L
     private var sizeCache = mutableMapOf<RecipeViewerCategoryCard.RecipeEntry<R>, IntPoint>()
 
-    private fun resetHeightCache(generation: Long) {
-        if (heightCacheGeneration != generation) {
-            heightCache = null
-            heightCacheGeneration = generation
-        }
-    }
-
     private fun getSize(recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>): IntPoint {
-        val sizes: MutableMap<RecipeViewerCategoryCard.RecipeEntry<R>, IntPoint>
+        val sizeCache2: MutableMap<RecipeViewerCategoryCard.RecipeEntry<R>, IntPoint>
         val generation: Long
         synchronized(cacheLock) {
             val size = sizeCache[recipeEntry]
             if (size != null) return size
-            sizes = sizeCache
+            sizeCache2 = sizeCache
             generation = connectionGeneration.get()
         }
 
@@ -134,9 +127,12 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
         val size = view.evaluateActualSize()
 
         return synchronized(cacheLock) {
-            sizes.getOrPut(recipeEntry) {
+            sizeCache2.getOrPut(recipeEntry) {
                 if (generation == connectionGeneration.get()) {
-                    resetHeightCache(generation)
+                    if (heightCacheGeneration != generation) {
+                        heightCache = null
+                        heightCacheGeneration = generation
+                    }
                     heightCache = maxOf(heightCache ?: 0, size.y)
                 }
                 size
@@ -151,8 +147,8 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
         override fun getDisplayWidth(display: SupportedDisplay<R>) = 5 + getSize(display.recipeEntry).x + 5
         override fun getDisplayHeight(): Int {
             return synchronized(cacheLock) {
-                resetHeightCache(connectionGeneration.get())
-                5 + (heightCache ?: 0) + 5
+                val height = if (heightCacheGeneration == connectionGeneration.get()) heightCache else null
+                5 + (height ?: 0) + 5
             }
         }
         override fun setupDisplay(display: SupportedDisplay<R>, bounds: Rectangle): List<Widget> {
