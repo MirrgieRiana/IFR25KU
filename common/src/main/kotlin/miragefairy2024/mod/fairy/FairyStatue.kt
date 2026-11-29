@@ -20,7 +20,8 @@ import miragefairy2024.util.ItemGroupCard
 import miragefairy2024.util.ItemLootPoolEntry
 import miragefairy2024.util.LootPool
 import miragefairy2024.util.LootTable
-import miragefairy2024.util.Model
+import miragefairy2024.util.ModelData
+import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
 import miragefairy2024.util.createItemStack
@@ -46,15 +47,12 @@ import miragefairy2024.util.string
 import miragefairy2024.util.text
 import miragefairy2024.util.times
 import miragefairy2024.util.toIdentifier
-import miragefairy2024.util.with
 import miragefairy2024.util.withHorizontalRotation
 import miragefairy2024.util.wrapper
 import mirrg.kotlin.helium.castOrNull
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.TextureSlot // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TextureSlot
-import net.minecraft.data.models.model.TexturedModel // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TexturedModel
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.Packet
@@ -88,9 +86,6 @@ object FairyStatue {
         FairyStatueCard.FAIRY_STATUE.item().createItemStack().also { it.setFairyMotif(motifRegistry.entrySet().random().value) }
     }
     val descriptionTranslation = Translation({ "block.${MirageFairy2024.identifier("fairy_statue").toLanguageKey()}.description" }, "Fairy dream can be obtained", "妖精の夢を獲得可能")
-    val CASE: TextureSlot = TextureSlot.create("case")
-    val BASE: TextureSlot = TextureSlot.create("base")
-    val END: TextureSlot = TextureSlot.create("end")
 }
 
 class FairyStatueCard(
@@ -109,15 +104,15 @@ class FairyStatueCard(
     val poemList = PoemList(0)
         .poem(poem)
         .text(PoemType.DESCRIPTION, text { FairyStatue.descriptionTranslation() })
-    val texturedModelFactory = TexturedModel.Provider {
-        val model = Model(MirageFairy2024.identifier("block/fairy_statue_template"), TextureSlot.PARTICLE, FairyStatue.CASE, FairyStatue.BASE, FairyStatue.END)
-        model.with(
-            TextureSlot.PARTICLE to "block/" * identifier * "_base",
-            FairyStatue.CASE to "block/" * identifier * "_case",
-            FairyStatue.BASE to "block/" * identifier * "_base",
-            FairyStatue.END to "block/" * identifier * "_end",
-        )
-    }
+    val modelData = ModelData(
+        parent = MirageFairy2024.identifier("block/fairy_statue_template"),
+        textures = ModelTexturesData(
+            "base" to ("block/" * identifier * "_base").string,
+            "case" to ("block/" * identifier * "_case").string,
+            "end" to ("block/" * identifier * "_end").string,
+            "particle" to ("block/" * identifier * "_base").string,
+        ),
+    )
 
     companion object {
         val entries = mutableListOf<FairyStatueCard>()
@@ -170,7 +165,7 @@ fun initFairyStatue() {
 
         // レンダリング
         card.block.registerVariantsBlockStateGeneration { normal("block/" * card.block().getIdentifier()).withHorizontalRotation(HorizontalDirectionalBlock.FACING) }
-        card.block.registerModelGeneration(card.texturedModelFactory)
+        card.block.registerModelGeneration(card.modelData)
         card.block.registerCutoutRenderLayer()
         card.blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
         card.item.registerGeneratedModelGeneration()
