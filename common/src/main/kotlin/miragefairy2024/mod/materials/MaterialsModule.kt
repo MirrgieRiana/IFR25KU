@@ -85,6 +85,7 @@ import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.registerSinglePoolChestLoot
 import miragefairy2024.util.registerSmeltingRecipeGeneration
 import miragefairy2024.util.registerSpecialRecipe
+import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toItemTag
 import miragefairy2024.util.using
@@ -1720,6 +1721,7 @@ data class Ore(val shape: Shape, val material: Material)
 
 val Ore.title get() = EnJa("${this.material.prefix.en} ${this.shape.title.en}", "${this.material.prefix.ja}の${this.shape.title.ja}")
 val Ore.tag get() = ResourceLocation("c", "${this.shape.path}/${this.material.path}").toItemTag()
+val Ore.blockTag get() = ResourceLocation("c", "${this.shape.path}/${this.material.path}").toBlockTag()
 val Ore.ingredient get() = this.tag.toIngredient()
 fun tagOf(shape: Shape, material: Material) = Ore(shape, material).tag
 fun ingredientOf(shape: Shape, material: Material) = Ore(shape, material).ingredient
@@ -1743,6 +1745,7 @@ enum class Shape(val path: String, val title: EnJa) {
 }
 
 val Shape.tag get() = ResourceLocation("c", this.path).toItemTag()
+val Shape.blockTag get() = ResourceLocation("c", this.path).toBlockTag()
 
 enum class Material(val path: String, val prefix: EnJa) {
     WOOD("wooden", EnJa("Wooden", "木")),
