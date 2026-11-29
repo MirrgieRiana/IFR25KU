@@ -10,13 +10,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.TreeSet;
 
 @Mixin(TagBuilder.class)
 public class TagBuilderMixin {
     @Inject(method = "build", at = @At("RETURN"), cancellable = true)
     private void build(CallbackInfoReturnable<List<TagEntry>> cir) {
         if (TagBuilderApi.sorting) {
-            cir.setReturnValue(cir.getReturnValue().stream().sorted(Comparator.comparing(TagEntry::toString)).toList());
+            TreeSet<TagEntry> entries = new TreeSet<>(Comparator.comparing(TagEntry::toString));
+            entries.addAll(cir.getReturnValue());
+            cir.setReturnValue(List.copyOf(entries));
         }
     }
 }
