@@ -72,10 +72,10 @@ class FairyCollectorScreen(card: FairyCollectorCard, arguments: Arguments<FairyC
     override fun renderTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
         super.renderTooltip(context, x, y)
         run {
-            if (x in this.leftPos + 19 until this.leftPos + 19 + 18 && y in this.topPos + 28 until this.topPos + 28 + 4) {
+            if (x in this.leftPos + 14 until this.leftPos + 14 + 18 && y in this.topPos + 28 until this.topPos + 28 + 4) {
                 context.renderTooltip(font, listOf(text { "${menu.collectionProgress} / 10000 (+${menu.collectionSpeed * 20}/s)"() }), Optional.empty(), x, y)
             }
-            if (x in this.leftPos + 76 until this.leftPos + 76 + 18 && y in this.topPos + 28 until this.topPos + 28 + 4) {
+            if (x in this.leftPos + 80 until this.leftPos + 80 + 18 && y in this.topPos + 28 until this.topPos + 28 + 4) {
                 context.renderTooltip(font, listOf(text { "${menu.sortProgress} / 10000 (+${menu.sortSpeed * 20}/s)"() }), Optional.empty(), x, y)
             }
         }
