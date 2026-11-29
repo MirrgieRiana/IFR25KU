@@ -53,6 +53,7 @@ import net.minecraft.world.level.levelgen.placement.CaveSurface
 import net.minecraft.world.level.levelgen.placement.CountPlacement
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement
 import net.minecraft.world.level.levelgen.placement.PlacedFeature
+import net.minecraft.world.level.levelgen.placement.PlacementModifier
 import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement
 
 val onResinCement get() = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.normal, BlockMaterialCard.RESIN_CEMENT.block())))
@@ -151,12 +152,14 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
             val onGrassBlock = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.normal, Blocks.GRASS_BLOCK)))
             val onCoarseDirt = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.normal, Blocks.COARSE_DIRT)))
 
-            fun patch(tries: Int, xzSpread: Int, ySpread: Int, groundBlock: Block) = listOf(
-                CountPlacement.of(tries),
-                RandomOffsetPlacement.of(UniformInt.of(0, xzSpread), UniformInt.of(0, ySpread)),
-                RandomOffsetPlacement.of(UniformInt.of(-xzSpread, 0), UniformInt.of(-ySpread, 0)),
-                BlockPredicateFilter.forPredicate(BlockPredicate.allOf(BlockPredicate.matchesBlocks(Blocks.AIR), BlockPredicate.matchesBlocks(BlockPos.ZERO.below(), groundBlock))),
-            )
+            fun patch(tries: Int, xzSpread: Int, ySpread: Int, groundBlock: Block): List<PlacementModifier> {
+                return listOf(
+                    CountPlacement.of(tries),
+                    RandomOffsetPlacement.of(UniformInt.of(0, xzSpread), UniformInt.of(0, ySpread)),
+                    RandomOffsetPlacement.of(UniformInt.of(-xzSpread, 0), UniformInt.of(-ySpread, 0)),
+                    BlockPredicateFilter.forPredicate(BlockPredicate.allOf(BlockPredicate.matchesBlocks(Blocks.AIR), BlockPredicate.matchesBlocks(BlockPos.ZERO.below(), groundBlock))),
+                )
+            }
 
             // プラノキの巨木
             Feature.TREE.generator(MirageFairy2024.identifier("giant_plastic_tree_old_growth_amber_forest")) {
