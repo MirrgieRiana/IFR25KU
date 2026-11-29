@@ -315,8 +315,6 @@ fun initOresModule() {
 
         card.baseStoneType.mineableTag.generator.registerChild(card.block)
         card.baseStoneType.needsToolTag?.generator?.registerChild(card.block)
-        ConventionalBlockTags.ORES.generator.registerChild(card.block)
-        ConventionalItemTags.ORES.generator.registerChild(card.item)
 
         card.tags.forEach {
             it.generator.registerChild(card.block)
@@ -324,8 +322,16 @@ fun initOresModule() {
         if (card.ore != null) {
             card.ore.tag.generator.registerChild(card.item)
             card.ore.blockTag.generator.registerChild(card.block)
+        } else {
+            ConventionalItemTags.ORES.generator.registerChild(card.item)
+            ConventionalBlockTags.ORES.generator.registerChild(card.block)
         }
 
+    }
+
+    OreCard.entries.mapNotNull { it.ore }.distinct().forEach {
+        it.shape.tag.generator.registerChild(it.tag)
+        it.shape.blockTag.generator.registerChild(it.blockTag)
     }
 
     /**
