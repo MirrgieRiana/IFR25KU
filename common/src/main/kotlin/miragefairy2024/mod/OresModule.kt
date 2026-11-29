@@ -12,6 +12,7 @@ import miragefairy2024.mod.materials.Material
 import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.mod.materials.Ore
 import miragefairy2024.mod.materials.Shape
+import miragefairy2024.mod.materials.blockTag
 import miragefairy2024.mod.materials.tag
 import miragefairy2024.mod.materials.title
 import miragefairy2024.util.BiomeSelectorScope
@@ -43,7 +44,6 @@ import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.registerSingletonBlockStateGeneration
 import miragefairy2024.util.string
 import miragefairy2024.util.times
-import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.unaryPlus
 import miragefairy2024.util.uniformOre
 import miragefairy2024.util.with
@@ -325,20 +325,16 @@ fun initOresModule() {
         card.tags.forEach {
             it.generator.registerChild(card.block)
         }
+        if (card.ore != null) {
+            card.ore.tag.generator.registerChild(card.item)
+            card.ore.blockTag.generator.registerChild(card.block)
+        }
 
     }
 
-    OreCard.entries.groupBy { it.ore }.forEach { (ore, cards) ->
-        ore ?: return@forEach
-        val itemTag = ore.tag
-        val blockTag = itemTag.location().toBlockTag()
-        val title = EnJa(ore.title.en, "${ore.material.prefix.ja}${ore.shape.title.ja}")
-        blockTag.enJa(title)
-        itemTag.enJa(title)
-        cards.forEach { card ->
-            blockTag.generator.registerChild(card.block)
-            itemTag.generator.registerChild(card.item)
-        }
+    OreCard.entries.mapNotNull { it.ore }.distinct().forEach {
+        it.tag.enJa(it.title)
+        it.blockTag.enJa(it.title)
     }
 
     /**
