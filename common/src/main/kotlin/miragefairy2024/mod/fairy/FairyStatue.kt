@@ -39,7 +39,7 @@ import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
-import miragefairy2024.util.registerModelGeneration
+import miragefairy2024.util.registerModelDataGeneration
 import miragefairy2024.util.registerRenderingProxyBlockEntityRendererFactory
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.sortedEntrySet
@@ -104,15 +104,6 @@ class FairyStatueCard(
     val poemList = PoemList(0)
         .poem(poem)
         .text(PoemType.DESCRIPTION, text { FairyStatue.descriptionTranslation() })
-    val modelData = ModelData(
-        parent = MirageFairy2024.identifier("block/fairy_statue_template"),
-        textures = ModelTexturesData(
-            "base" to ("block/" * identifier * "_base").string,
-            "case" to ("block/" * identifier * "_case").string,
-            "end" to ("block/" * identifier * "_end").string,
-            "particle" to ("block/" * identifier * "_base").string,
-        ),
-    )
 
     companion object {
         val entries = mutableListOf<FairyStatueCard>()
@@ -165,7 +156,18 @@ fun initFairyStatue() {
 
         // レンダリング
         card.block.registerVariantsBlockStateGeneration { normal("block/" * card.block().getIdentifier()).withHorizontalRotation(HorizontalDirectionalBlock.FACING) }
-        card.block.registerModelGeneration(card.modelData)
+        card.block.registerModelDataGeneration {
+            val baseTexture = ("block/" * card.identifier * "_base").string
+            ModelData(
+                parent = MirageFairy2024.identifier("block/fairy_statue_template"),
+                textures = ModelTexturesData(
+                    "particle" to baseTexture,
+                    "case" to ("block/" * card.identifier * "_case").string,
+                    "base" to baseTexture,
+                    "end" to ("block/" * card.identifier * "_end").string,
+                ),
+            )
+        }
         card.block.registerCutoutRenderLayer()
         card.blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
         card.item.registerGeneratedModelGeneration()
