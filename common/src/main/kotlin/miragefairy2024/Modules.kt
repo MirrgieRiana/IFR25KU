@@ -17,7 +17,6 @@ import miragefairy2024.mod.initFoodIngredientsModule
 import miragefairy2024.mod.initHarvestNotationModule
 import miragefairy2024.mod.initIfrEncyclopedia
 import miragefairy2024.mod.initLastFoodModule
-import miragefairy2024.mod.initOresModule
 import miragefairy2024.mod.initPoemModule
 import miragefairy2024.mod.initRecipeGroupModule
 import miragefairy2024.mod.initSoundEventModule
@@ -27,7 +26,6 @@ import miragefairy2024.mod.initTooltipViewerModule
 import miragefairy2024.mod.initVanillaModule
 import miragefairy2024.mod.machine.initMachineModule
 import miragefairy2024.mod.magicplant.initMagicPlantModule
-import miragefairy2024.mod.materials.initBlockMaterialsModule
 import miragefairy2024.mod.materials.initMaterialsModule
 import miragefairy2024.mod.particle.initParticleModule
 import miragefairy2024.mod.passiveskill.initPassiveSkillModule
@@ -44,8 +42,6 @@ fun initModules() {
     initPoemModule()
     initStatusEffectModule()
     initMaterialsModule()
-    initBlockMaterialsModule()
-    initOresModule()
     initDepositedSulfurModule()
     initMagicPlantModule()
     initTreeModule()

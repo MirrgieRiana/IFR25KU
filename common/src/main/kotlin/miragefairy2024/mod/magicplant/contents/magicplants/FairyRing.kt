@@ -3,9 +3,9 @@ package miragefairy2024.mod.magicplant.contents.magicplants
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.lib.placePlacedItem
-import miragefairy2024.mod.OreCard
 import miragefairy2024.mod.materials.BlockMaterialCard
 import miragefairy2024.mod.materials.MaterialCard
+import miragefairy2024.mod.materials.OreCard
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.isIn
 import net.minecraft.core.BlockPos

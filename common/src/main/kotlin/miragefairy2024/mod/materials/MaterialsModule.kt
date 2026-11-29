@@ -3,7 +3,7 @@ package miragefairy2024.mod.materials
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-import miragefairy2024.migration.MobEffects__MIGRATION2612_Static3 // MIGRATION2612 RemoveImport3
+import miragefairy2024.migration.MobEffects__MIGRATION2612_Static3
 import miragefairy2024.mod.FoodIngredientCategoryCard
 import miragefairy2024.mod.FoodIngredients
 import miragefairy2024.mod.FoodIngredientsRegistry
@@ -56,7 +56,6 @@ import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.RecipeGenerationSettings
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.SpecialRecipeResult
 import miragefairy2024.util.Translation
 import miragefairy2024.util.createItemStack
@@ -85,7 +84,6 @@ import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.registerSinglePoolChestLoot
 import miragefairy2024.util.registerSmeltingRecipeGeneration
 import miragefairy2024.util.registerSpecialRecipe
-import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toItemTag
 import miragefairy2024.util.using
@@ -1578,6 +1576,11 @@ val MINA_DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identif
 
 context(modContext: ModContext)
 fun initMaterialsModule() {
+
+    initBlockMaterialsModule()
+    initOresModule()
+    initOreDictionary()
+
     MaterialCard.entries.forEach { card ->
         card.item.register()
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
@@ -1606,13 +1609,6 @@ fun initMaterialsModule() {
     APPEARANCE_RATE_BONUS_TRANSLATION.enJa()
     MINA_DESCRIPTION_TRANSLATION.enJa()
     DrinkItem.FLAMING_TRANSLATION.enJa()
-
-    MaterialCard.entries.mapNotNull { it.ore }.distinct().forEach {
-        it.tag.enJa(it.title)
-    }
-    MaterialCard.entries.mapNotNull { it.ore }.distinct().map { it.shape }.distinct().forEach {
-        it.tag.enJa(it.title)
-    }
 
     // ミラジウム圧縮
     registerCompressionRecipeGeneration(MaterialCard.MIRAGIUM_NUGGET.item, { MaterialCard.MIRAGIUM_NUGGET.ore!!.ingredient }, MaterialCard.MIRAGIUM_INGOT.item, { MaterialCard.MIRAGIUM_INGOT.ore!!.ingredient })
@@ -1715,82 +1711,4 @@ fun initMaterialsModule() {
         define('S', tagOf(Shape.ROD, Material.WOOD))
     } on ItemTagCard.SAP.tag modId MirageFairy2024.MOD_ID from ItemTagCard.SAP.tag
 
-}
-
-data class Ore(val shape: Shape, val material: Material)
-
-val Ore.title get() = EnJa("${this.material.prefix.en} ${this.shape.title.en}", "${this.material.prefix.ja}の${this.shape.title.ja}")
-val Ore.tag get() = ResourceLocation("c", "${this.shape.path}/${this.material.path}").toItemTag()
-val Ore.blockTag get() = ResourceLocation("c", "${this.shape.path}/${this.material.path}").toBlockTag()
-val Ore.ingredient get() = this.tag.toIngredient()
-fun tagOf(shape: Shape, material: Material) = Ore(shape, material).tag
-fun ingredientOf(shape: Shape, material: Material) = Ore(shape, material).ingredient
-
-enum class Shape(val path: String, val title: EnJa) {
-    TINY_DUST("tiny_dusts", EnJa("Tiny Dusts", "微粉")),
-    DUST("dusts", EnJa("Dusts", "粉")),
-    NUGGET("nuggets", EnJa("Nuggets", "塊")),
-    INGOT("ingots", EnJa("Ingots", "インゴット")),
-    ROD("rods", EnJa("Rods", "棒")),
-    GEM("gems", EnJa("Gems", "ジェム")),
-    ORE("ores", EnJa("Ores", "鉱石")),
-    SHARD("shards", EnJa("Shards", "欠片")),
-    STORAGE_BLOCKS("storage_blocks", EnJa("Storage Blocks", "保管用ブロック")),
-
-    /** 原石 */
-    RAW_MATERIAL("raw_materials", EnJa("Raw Materials", "原石")),
-
-    /** ブロック */
-    STORAGE_BLOCK("storage_blocks", EnJa("Blocks", "ブロック")),
-}
-
-val Shape.tag get() = ResourceLocation("c", this.path).toItemTag()
-val Shape.blockTag get() = ResourceLocation("c", this.path).toBlockTag()
-
-enum class Material(val path: String, val prefix: EnJa) {
-    WOOD("wooden", EnJa("Wooden", "木")),
-
-    COPPER("copper", EnJa("Copper", "銅")),
-    IRON("iron", EnJa("Iron", "鉄")),
-    GOLD("gold", EnJa("Golden", "金")),
-    NETHERITE("netherite", EnJa("Netherite", "ネザライト")),
-
-    AMETHYST("amethyst", EnJa("Amethyst", "アメジスト")),
-    QUARTZ("quartz", EnJa("Quartz", "クォーツ")),
-    DIAMOND("diamond", EnJa("Diamond", "ダイヤモンド")),
-    EMERALD("emerald", EnJa("Emerald", "エメラルド")),
-
-    FLINT("flint", EnJa("Flint", "火打石")),
-    COAL("coal", EnJa("Coal", "石炭")),
-    LAPIS("lapis", EnJa("Lapis Lazuli", "ラピスラズリ")),
-    PRISMARINE("prismarine", EnJa("Prismarine", "プリズマリン")),
-    REDSTONE("redstone", EnJa("Redstone", "レッドストーン")),
-    GLOWSTONE("glowstone", EnJa("Glowstone", "グロウストーン")),
-
-    XARPITE("xarpite", EnJa("Xarpite", "紅天石")),
-    MIRANAGITE("miranagite", EnJa("Miranagite", "蒼天石")),
-    CHAOS_STONE("chaos_stone", EnJa("Chaos Stone", "混沌の石")),
-    NOISE("noise", EnJa("Noise", "ノイズ")),
-    FAIRY_CRYSTAL("fairy_crystal", EnJa("Fairy Crystal", "フェアリークリスタル")),
-    PHANTOM_DROP("phantom_drop", EnJa("Phantom Drop", "幻想の雫")),
-    MIRAGIUM("miragium", EnJa("Miragium", "ミラジウム")),
-    LILAGIUM("lilagium", EnJa("Lilagium", "リラジウム")),
-    MIRAGIDIAN("miragidian", EnJa("Miragidian", "ミラジディアン")),
-    LUMINITE("luminite", EnJa("Luminite", "ルミナイト")),
-    CALCULITE("calculite", EnJa("Calculite", "理天石")),
-    RESONITE("resonite", EnJa("Resonite", "共鳴石")),
-    PROMINITE("prominite", EnJa("Prominite", "プロミナイト")),
-    HAIMEVISKA_ROSIN("haimeviska_rosin", EnJa("Haimeviska Resin", "ハイメヴィスカの涙")),
-    FAIRY_PLASTIC("fairy_plastic", EnJa("Fairy Plastic", "妖精のプラスチック")),
-    FAIRY_RUBBER("fairy_rubber", EnJa("Fairy Rubber", "夜のかけら")),
-    ASH("ash", EnJa("Ash", "灰")),
-    SALTPETER("saltpeter", EnJa("Saltpeter", "硝石")),
-    MAGNETITE("magnetite", EnJa("Magnetite", "磁鉄鉱")),
-    FLUORITE("fluorite", EnJa("Fluorite", "蛍石")),
-    SULFUR("sulfur", EnJa("Sulfur", "硫黄")),
-    NEPHRITE("nephrite", EnJa("Nephrite", "ネフライト")),
-    TOPAZ("topaz", EnJa("Topaz", "トパーズ")),
-    RETINITE("retinite", EnJa("Retinite", "レチナイト")),
-    COPAL("copal", EnJa("Copal", "コーパル")),
-    BISMUTH("bismuth", EnJa("Bismuth", "ビスマス")),
 }

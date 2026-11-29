@@ -100,19 +100,19 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
         val MAX_SIZE = IntPoint(150, 130)
     }
 
-    private var heightCache = 0
-    private var sizeCache = mutableMapOf<RecipeViewerCategoryCard.RecipeEntry<R>, IntPoint>()
-
-    private fun resetCache() {
-        heightCache = 0
-        sizeCache.clear()
-    }
+    private val cacheLock = Any()
+    private var heightCache: Int? = null
+    private val sizeCache = mutableMapOf<RecipeViewerCategoryCard.RecipeEntry<R>, IntPoint>()
 
     private fun getSize(recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>): IntPoint {
-        return sizeCache.getOrPut(recipeEntry) {
-            val view = card.createView(recipeEntry)
-            view.initSizeCalculation(renderingProxy, { MAX_SIZE.x - 5 - 5 }, { MAX_SIZE.y - 5 - 5 })
-            view.evaluateActualSize()
+        return synchronized(cacheLock) {
+            sizeCache.getOrPut(recipeEntry) {
+                val view = card.createView(recipeEntry)
+                view.initSizeCalculation(renderingProxy, { MAX_SIZE.x - 5 - 5 }, { MAX_SIZE.y - 5 - 5 })
+                val size = view.evaluateActualSize()
+                heightCache = (heightCache ?: 0) max size.y
+                size
+            }
         }
     }
 
@@ -121,7 +121,7 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
         override fun getTitle(): Component = card.displayName
         override fun getIcon(): Renderer = card.getIcon().toEntryStack()
         override fun getDisplayWidth(display: SupportedDisplay<R>) = 5 + getSize(display.recipeEntry).x + 5
-        override fun getDisplayHeight() = 5 + heightCache + 5
+        override fun getDisplayHeight() = synchronized(cacheLock) { 5 + (heightCache ?: 0) + 5 }
         override fun setupDisplay(display: SupportedDisplay<R>, bounds: Rectangle): List<Widget> {
             val containerWidget = ReiContainerWidget()
             val view = card.createView(display.recipeEntry)
@@ -142,27 +142,10 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
     }
 
     fun registerDisplays(registry: DisplayRegistry) {
-        val recipeManager = registry.recipeManager
         val recipeEntries = card.createRecipeEntries(BasicDisplay.registryAccess())
 
-        resetCache()
-
-        // 高さの事前計算
-        RecipeViewerEvents.recipeViewerCategoryCardRecipeManagerBridges.getAllImmediately().forEach { bridge ->
-            if (bridge.card === card) {
-                fun <I : RecipeInput, R : Recipe<I>> calculateMaxHeight(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
-                    recipeManager.getAllRecipesFor(bridge.recipeType).forEach {
-                        val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), it.id(), it.value(), false)
-                        val view = bridge.card.createView(recipeEntry)
-                        view.initSizeCalculation(renderingProxy, { MAX_SIZE.x - 5 - 5 }, { MAX_SIZE.y - 5 - 5 })
-                        heightCache = heightCache max view.evaluateActualSizeY()
-                    }
-                }
-                calculateMaxHeight(bridge)
-            }
-        }
-        recipeEntries.forEach {
-            heightCache = heightCache max getSize(it).y
+        synchronized(cacheLock) {
+            sizeCache.clear()
         }
 
         // レシピ登録
