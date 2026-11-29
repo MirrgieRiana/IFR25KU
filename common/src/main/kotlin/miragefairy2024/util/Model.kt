@@ -202,8 +202,4 @@ context(_: ModContext)
 fun (() -> Block).registerModelGeneration(texturedModelFactory: TexturedModel.Provider) = registerModelGeneration({ "block/" * this().getIdentifier() }) { texturedModelFactory.get(this()) }
 
 context(_: ModContext)
-fun (() -> Block).registerModelDataGeneration(modelDataCreator: () -> ModelData) {
-    this.registerModelGeneration {
-        Model { modelDataCreator() }.with()
-    }
-}
+fun (() -> Block).registerModelDataGeneration(modelDataCreator: () -> ModelData) = this.registerModelGeneration { Model { modelDataCreator() }.with() } }
