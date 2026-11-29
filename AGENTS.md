@@ -39,6 +39,8 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 
 `Registry<T>.getTag(tag)` の呼び出しと `Registry<T>.tagNames` の参照は、接尾辞 `__MIGRATION2612_ReplaceMethod5` が付いた拡張関数と拡張プロパティをそれぞれ経由します。
 `ReplaceMethod5` には 26.1.2 の `get(tag)` と `listTagIds()` を移行先として記録します。
+`FairyDreamTable` と `FairyDreamRecipeRecipeViewerCategoryCard` には、26.1.2 の非 null 型境界に合わせて `T : Any` を先行適用しています。
+比較元のソースを復元するときは、連番付きの変更の復元手順に加えて、この 2 クラスの `<T : Any>` を `<T>` に戻します。
 
 ### 静的フィールド変更マーカー
 

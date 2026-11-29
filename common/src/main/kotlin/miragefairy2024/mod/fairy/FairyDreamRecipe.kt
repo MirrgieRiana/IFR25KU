@@ -66,7 +66,7 @@ fun initFairyDreamRecipe() {
     EntityTypeFairyDreamRecipeRecipeViewerCategoryCard.init()
 }
 
-class FairyDreamTable<T>(val registry: Registry<T>) {
+class FairyDreamTable<T : Any>(val registry: Registry<T>) {
     private val entries = mutableListOf<Pair<T, Motif>>()
     private val tagEntries = mutableListOf<Pair<TagKey<T>, Motif>>()
 
@@ -93,7 +93,7 @@ class FairyDreamTable<T>(val registry: Registry<T>) {
     fun getDisplayMap() = mapPair.second
 }
 
-abstract class FairyDreamRecipeRecipeViewerCategoryCard<T> : RecipeViewerCategoryCard<Pair<Motif, List<T>>>() {
+abstract class FairyDreamRecipeRecipeViewerCategoryCard<T : Any> : RecipeViewerCategoryCard<Pair<Motif, List<T>>>() {
     abstract fun getTypePath(): String
     override fun getId() = MirageFairy2024.identifier("${getTypePath()}_fairy_dream_recipe")
     abstract fun getTypeName(): EnJa
