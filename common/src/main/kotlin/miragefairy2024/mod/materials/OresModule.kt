@@ -45,8 +45,6 @@ import miragefairy2024.util.uniformOre
 import miragefairy2024.util.with
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.data.models.model.TextureSlot // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.data.models.model.TexturedModel // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TexturedModel
@@ -91,7 +89,7 @@ enum class OreCard(
     val dropItem: () -> Item,
     experience: Pair<Int, Int>,
     val tags: List<TagKey<Block>> = emptyList(),
-    val ore: Ore? = null,
+    val ore: Ore,
 ) {
     MAGNETITE_ORE(
         "magnetite_ore", "Magnetite Ore", "磁鉄鉱鉱石",
@@ -319,17 +317,12 @@ fun initOresModule() {
         card.tags.forEach {
             it.generator.registerChild(card.block)
         }
-        if (card.ore != null) {
-            card.ore.tag.generator.registerChild(card.item)
-            card.ore.blockTag.generator.registerChild(card.block)
-        } else {
-            ConventionalItemTags.ORES.generator.registerChild(card.item)
-            ConventionalBlockTags.ORES.generator.registerChild(card.block)
-        }
+        card.ore.tag.generator.registerChild(card.item)
+        card.ore.blockTag.generator.registerChild(card.block)
 
     }
 
-    OreCard.entries.mapNotNull { it.ore }.distinct().forEach {
+    OreCard.entries.map { it.ore }.distinct().forEach {
         it.shape.tag.generator.registerChild(it.tag)
         it.shape.blockTag.generator.registerChild(it.blockTag)
     }
