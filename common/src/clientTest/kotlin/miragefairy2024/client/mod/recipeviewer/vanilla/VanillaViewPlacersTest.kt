@@ -51,7 +51,7 @@ import miragefairy2024.util.observe
 import miragefairy2024.util.register
 import miragefairy2024.util.text
 import net.minecraft.SharedConstants
-import net.minecraft.Util
+import net.minecraft.Util // MIGRATION2612 ReplaceImport7 net.minecraft.util.Util
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.GameNarrator
 import net.minecraft.client.InputType
