@@ -26,9 +26,7 @@ import miragefairy2024.mod.initTooltipViewerModule
 import miragefairy2024.mod.initVanillaModule
 import miragefairy2024.mod.machine.initMachineModule
 import miragefairy2024.mod.magicplant.initMagicPlantModule
-import miragefairy2024.mod.materials.initBlockMaterialsModule
 import miragefairy2024.mod.materials.initMaterialsModule
-import miragefairy2024.mod.materials.initOresModule
 import miragefairy2024.mod.particle.initParticleModule
 import miragefairy2024.mod.passiveskill.initPassiveSkillModule
 import miragefairy2024.mod.placeditem.initPlacedItemModule
@@ -44,8 +42,6 @@ fun initModules() {
     initPoemModule()
     initStatusEffectModule()
     initMaterialsModule()
-    initBlockMaterialsModule()
-    initOresModule()
     initDepositedSulfurModule()
     initMagicPlantModule()
     initTreeModule()

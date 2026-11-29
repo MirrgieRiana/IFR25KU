@@ -1577,6 +1577,8 @@ val MINA_DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identif
 context(modContext: ModContext)
 fun initMaterialsModule() {
 
+    initBlockMaterialsModule()
+    initOresModule()
     initOreDictionary()
 
     MaterialCard.entries.forEach { card ->
