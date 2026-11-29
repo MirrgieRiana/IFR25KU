@@ -237,7 +237,7 @@ fun <R : SimpleMachineRecipe> registerSimpleMachineRecipeGeneration(
 ): RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<R>> {
     require(outputs.isNotEmpty())
     val settings = RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<R>>()
-    DataGenerationEvents.onGenerateRecipe {
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
         val builder = SimpleMachineRecipeJsonBuilder(card, RecipeCategory.MISC, inputs.map { p -> p() }, outputs.map { p -> p() }, duration)
         builder.group(outputs.first()().item)
         settings.listeners.forEach { listener ->
@@ -245,7 +245,7 @@ fun <R : SimpleMachineRecipe> registerSimpleMachineRecipeGeneration(
         }
         block(builder)
         val identifier = settings.idModifiers.fold(outputs.first()().item.getIdentifier()) { id, idModifier -> idModifier(id) }
-        builder.save(it, identifier)
+        builder.save(recipeOutput, identifier)
     }
     return settings
 }
