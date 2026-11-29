@@ -14,6 +14,33 @@
     },
     {
       "type": "minecraft:biome"
+    },
+    {
+      "type": "miragefairy2024:random_patch",
+      "tries": 96,
+      "xz_spread": 7,
+      "y_spread": 3
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": "minecraft:air"
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": "minecraft:grass_block",
+            "offset": [
+              0,
+              -1,
+              0
+            ]
+          }
+        ]
+      }
     }
   ]
 }
