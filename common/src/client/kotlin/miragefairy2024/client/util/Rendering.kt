@@ -7,6 +7,8 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.Tesselator
 import com.mojang.blaze3d.vertex.VertexFormat
+import miragefairy2024.client.migration.drawCenteredString__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
+import miragefairy2024.client.migration.drawString__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
 import miragefairy2024.mod.NinePatchTextureCard
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import mirrg.kotlin.helium.atLeast
@@ -51,16 +53,16 @@ fun Font.ellipsize(text: FormattedText, maxWidth: Int, ellipsis: FormattedText):
 }
 
 fun GuiGraphicsExtractor.drawRightText(textRenderer: Font, text: String, rightX: Int, y: Int, color: Int, shadow: Boolean) {
-    this.drawString(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
+    this.drawString__MIGRATION2612_ReplaceMethod2(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
 }
 
 fun GuiGraphicsExtractor.drawRightText(textRenderer: Font, text: Component, rightX: Int, y: Int, color: Int, shadow: Boolean) {
     val orderedText = text.visualOrderText
-    this.drawString(textRenderer, orderedText, rightX - textRenderer.width(orderedText), y, color, shadow)
+    this.drawString__MIGRATION2612_ReplaceMethod2(textRenderer, orderedText, rightX - textRenderer.width(orderedText), y, color, shadow)
 }
 
 fun GuiGraphicsExtractor.drawRightText(textRenderer: Font, text: FormattedCharSequence, rightX: Int, y: Int, color: Int, shadow: Boolean) {
-    this.drawString(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
+    this.drawString__MIGRATION2612_ReplaceMethod2(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
 }
 
 // net.minecraft.client.gui.components.AbstractWidget#renderScrollingString
@@ -75,11 +77,11 @@ fun GuiGraphicsExtractor.drawScrollingString(font: Font, text: FormattedCharSequ
         val delta = sin((PI / 2) * cos((PI * 2) * seconds / speed)) / 2.0 + 0.5
         val leftOffset = Mth.lerp(delta, 0.0, overflowX.toDouble())
         this.enableScissor(minX, minY, maxX, maxY)
-        this.drawString(font, text, minX - leftOffset.toInt(), y, color)
+        this.drawString__MIGRATION2612_ReplaceMethod2(font, text, minX - leftOffset.toInt(), y, color)
         this.disableScissor()
     } else {
         val x = Mth.clamp(centerX, minX + textWidth / 2, maxX - textWidth / 2)
-        this.drawCenteredString(font, text, x, y, color)
+        this.drawCenteredString__MIGRATION2612_ReplaceMethod2(font, text, x, y, color)
     }
 }
 
@@ -124,7 +126,7 @@ fun GuiGraphicsExtractor.drawScrollingString(
     this.pose().last().pose().transformPosition(input1, output1)
     this.enableScissor(output0.x.roundToInt(), output0.y.roundToInt(), output1.x.roundToInt(), output1.y.roundToInt())
     try {
-        this.drawString(font, text, x.roundToInt(), y, color, dropShadow)
+        this.drawString__MIGRATION2612_ReplaceMethod2(font, text, x.roundToInt(), y, color, dropShadow)
     } finally {
         this.disableScissor()
     }

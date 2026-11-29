@@ -28,6 +28,19 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 静的メソッドの単純な改名では、クラス名の末尾にも `__MIGRATION2612_Static` を付け、移行用のオブジェクトを経由します。
 比較元のソースは、静的メソッド用のヘルパーファイルとマーカー付きの import 行を除き、クラス名とメソッド名の接尾辞を取り除くと復元できます。
 
+後続の PR では、マーカー名の末尾に PR ごとの未使用の連番を付けます。たとえば、接尾辞 `__MIGRATION2612_ReplaceMethod2` と、マーカー `ReplaceMethod2`、`RemoveImport2`、`ReplaceImport2` は同じ PR の変更を示します。
+連番の付いた変更を復元するときは、その PR のヘルパーファイルと、同じ番号の `RemoveImport` マーカーが付いた import 行を除き、呼び出しの接尾辞を取り除きます。
+
+### 静的フィールド変更マーカー
+
+`MobEffects` の静的フィールド参照は、接尾辞 `__MIGRATION2612_Static3` のオブジェクトにある、接尾辞 `__MIGRATION2612_ReplaceField3` の読み取り専用プロパティを経由します。
+ゲッターの `/* MIGRATION2612 ReplaceField3 <移行先の式> */` に 26.1.2 のフィールド参照を記録し、参照側の import の末尾に `// MIGRATION2612 RemoveImport3` を付けています。
+比較元のソースは、このヘルパーファイルと `RemoveImport3` が付いた import 行を除き、オブジェクト名とプロパティ名の接尾辞を取り除くと復元できます。
+
+### 文字描画のアルファ
+
+26.1.2 の `GuiGraphicsExtractor.text` はアルファ 0 の文字を描画しないため、妖精物流の処理能力表示と魔法植物の差分数字では、先行して不透明アルファ `FF` を明示しています。
+
 ## ソースコードの入手
 
 ### `genSources` タスク - Minecraft のソースコードの jar を生成する

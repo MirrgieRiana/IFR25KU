@@ -53,7 +53,7 @@ fun registerBlockFamily(texturedModelProvider: TexturedModel.Provider, baseBlock
         platformProxy!!.setFullBlock(blockFamilyProvider, "block/" * baseBlock().getIdentifier())
         blockFamilyProvider.generateFor(family)
     }
-    DataGenerationEvents.onGenerateRecipe {
-        RecipeProvider.generateRecipes(it, family, FeatureFlagSet.of(FeatureFlags.VANILLA))
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
+        RecipeProvider.generateRecipes(recipeOutput, family, FeatureFlagSet.of(FeatureFlags.VANILLA))
     }
 }
