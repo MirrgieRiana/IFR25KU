@@ -29,7 +29,11 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 比較元のソースは、静的メソッド用のヘルパーファイルとマーカー付きの import 行を除き、クラス名とメソッド名の接尾辞を取り除くと復元できます。
 
 後続の PR では、マーカー名の末尾に PR ごとの未使用の連番を付けます。たとえば、接尾辞 `__MIGRATION2612_ReplaceMethod2` と、マーカー `ReplaceMethod2`、`RemoveImport2`、`ReplaceImport2` は同じ PR の変更を示します。
-連番の付いた変更を復元するときは、その PR のヘルパーファイルと、同じ番号のマーカー付き import 行・接尾辞を除きます。
+連番の付いた変更を復元するときは、その PR のヘルパーファイルと、同じ番号の `RemoveImport` マーカーが付いた import 行を除き、呼び出しの接尾辞を取り除きます。
+
+### 文字描画のアルファ
+
+26.1.2 の `GuiGraphicsExtractor.text` はアルファ 0 の文字を描画しないため、妖精物流の処理能力表示と魔法植物の差分数字では、先行して不透明アルファ `FF` を明示しています。
 
 ## ソースコードの入手
 

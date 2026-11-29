@@ -108,8 +108,6 @@ open class SimpleMachineRecipe(
                 { it.consumptionChance },
                 ::Input,
             )
-
-            val EMPTY = Input(Ingredient.EMPTY, 0)
         }
     }
 

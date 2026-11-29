@@ -13,6 +13,7 @@ import miragefairy2024.mod.magicplant.negativeBitCount
 import miragefairy2024.mod.magicplant.positiveBitCount
 import miragefairy2024.mod.magicplant.texture
 import miragefairy2024.util.register
+import mirrg.kotlin.hydrogen.argbOf
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.RenderType
@@ -48,8 +49,8 @@ fun initMagicPlantClientModule() {
         graphics.pose().stack {
             graphics.fill(RenderType.guiOverlay(), x, y, x + 16, y + 8, 0x888B8B8B.toInt())
             graphics.pose().translate(0.0F, 0.0F, 200.0F)
-            if (plusBitCount > 0) graphics.drawString__MIGRATION2612_ReplaceMethod2(font, "$plusBitCount", x, y, ChatFormatting.GREEN.color!!, false)
-            if (minusBitCount > 0) graphics.drawString__MIGRATION2612_ReplaceMethod2(font, "$minusBitCount", x + 19 - 2 - font.width("$minusBitCount"), y, ChatFormatting.DARK_RED.color!!, false)
+            if (plusBitCount > 0) graphics.drawString__MIGRATION2612_ReplaceMethod2(font, "$plusBitCount", x, y, argbOf(0xFF, ChatFormatting.GREEN.color!!), false)
+            if (minusBitCount > 0) graphics.drawString__MIGRATION2612_ReplaceMethod2(font, "$minusBitCount", x + 19 - 2 - font.width("$minusBitCount"), y, argbOf(0xFF, ChatFormatting.DARK_RED.color!!), false)
         }
     }
 }
