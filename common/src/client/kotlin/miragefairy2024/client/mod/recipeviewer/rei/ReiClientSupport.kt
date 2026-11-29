@@ -129,11 +129,9 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
         return synchronized(cacheLock) {
             sizeCache2.getOrPut(recipeEntry) {
                 if (generation == connectionGeneration.get()) {
-                    if (heightCacheGeneration != generation) {
-                        heightCache = null
-                        heightCacheGeneration = generation
-                    }
-                    heightCache = maxOf(heightCache ?: 0, size.y)
+                    val previousHeight = if (heightCacheGeneration == generation) heightCache else null
+                    heightCache = maxOf(previousHeight ?: 0, size.y)
+                    heightCacheGeneration = generation
                 }
                 size
             }
