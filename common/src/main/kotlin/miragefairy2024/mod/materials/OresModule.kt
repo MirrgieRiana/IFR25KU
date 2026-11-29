@@ -201,7 +201,6 @@ enum class OreCard(
     ),
     ;
 
-    val ore = Ore(Shape.ORE, material)
     val identifier = MirageFairy2024.identifier(path)
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         val settings = when (baseStoneType) {
@@ -251,6 +250,7 @@ enum class OreCard(
         OreBlock(UniformInt.of(experience.first, experience.second), settings)
     }
     val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    val ore = Ore(Shape.ORE, material)
     val texturedModelFactory = TexturedModel.Provider {
         OreModelCard.model.with(
             TextureSlot.BACK to baseStoneType.baseStoneTexture,
