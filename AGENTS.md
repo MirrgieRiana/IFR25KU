@@ -54,8 +54,8 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 
 ### アタノールの燃料判定
 
-燃料スロット、燃料消費、レシピビューアーの燃料一覧には、先行して `Level` を渡しています。
-26.1.2 では `AthanorCard.getFuelValue` で `level.fuelValues()` を使います。1.21.1 ではワールドが未設定の場合も従来と同じ燃料値を返します。
+燃料スロット、燃料消費、レシピビューアーの燃料一覧には、先行して非 null の `Level` を渡しています。
+26.1.2 では `AthanorCard.getFuelValue` で `level.fuelValues()` を使います。1.21.1 では従来どおり `FuelRegistry.get(itemStack)` を使います。
 
 ## ソースコードの入手
 

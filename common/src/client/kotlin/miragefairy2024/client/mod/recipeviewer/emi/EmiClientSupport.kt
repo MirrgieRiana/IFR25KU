@@ -30,6 +30,7 @@ import mirrg.kotlin.helium.Single
 import net.minecraft.client.Minecraft
 import net.minecraft.world.item.crafting.Recipe
 import net.minecraft.world.item.crafting.RecipeInput
+import net.minecraft.world.level.Level
 import java.util.Objects
 
 object EmiClientEvents {
@@ -80,11 +81,12 @@ fun initEmiClientSupport() {
     RecipeViewerEvents.recipeViewerCategoryCardRecipeManagerBridges.subscribe { bridge ->
         EmiClientEvents.onRegisterGeneral { registry ->
             fun <I : RecipeInput, R : Recipe<I>> f(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
+                val level = Minecraft.getInstance().level ?: return
                 val support = EmiClientSupport.get(bridge.card)
-                registry.recipeManager.getAllRecipesFor(bridge.recipeType).forEach { holder ->
+                level.recipeManager.getAllRecipesFor(bridge.recipeType).forEach { holder ->
                     if (bridge.recipeClass.isInstance(holder.value())) {
-                        val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(Minecraft.getInstance().level!!.registryAccess(), holder.id(), holder.value(), false)
-                        registry.addRecipe(SupportedEmiRecipe(support, recipeEntry))
+                        val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(level.registryAccess(), holder.id(), holder.value(), false)
+                        registry.addRecipe(SupportedEmiRecipe(support, recipeEntry, level))
                     }
                 }
             }
@@ -123,18 +125,19 @@ class EmiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
     }
 
     fun register(registry: EmiRegistry) {
+        val level = Minecraft.getInstance().level ?: return
         registry.addCategory(emiRecipeCategory.first)
         card.getWorkstations().forEach {
             registry.addWorkstation(emiRecipeCategory.first, it.toEmiStack())
         }
-        card.createRecipeEntries(Minecraft.getInstance().level!!.registryAccess()).forEach {
-            registry.addRecipe(SupportedEmiRecipe(this, it))
+        card.createRecipeEntries(level.registryAccess()).forEach {
+            registry.addRecipe(SupportedEmiRecipe(this, it, level))
         }
     }
 
 }
 
-class SupportedEmiRecipe<R>(val support: EmiClientSupport<R>, val recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>) : EmiRecipe {
+class SupportedEmiRecipe<R>(val support: EmiClientSupport<R>, val recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>, level: Level) : EmiRecipe {
     override fun getCategory() = support.emiRecipeCategory.first
     override fun getId() = if (recipeEntry.isSynthetic) "/${support.card.getId().pathString}/" * recipeEntry.id else recipeEntry.id
     override fun getInputs(): List<EmiIngredient> = support.card.getInputs(recipeEntry).filter { !it.isCatalyst }.map { it.ingredientStack.toEmiIngredient() }
@@ -142,7 +145,7 @@ class SupportedEmiRecipe<R>(val support: EmiClientSupport<R>, val recipeEntry: R
     override fun getOutputs(): List<EmiStack> = support.card.getOutputs(recipeEntry).map { EmiStack.of(it) }
 
     private val sizeCache = run {
-        val view = support.card.createView(recipeEntry)
+        val view = support.card.createView(recipeEntry, level)
         view.initSizeCalculation(renderingProxy, { EmiClientSupport.MAX_SIZE.x - 5 - 5 }, { EmiClientSupport.MAX_SIZE.y - 5 - 5 })
         view.evaluateActualSize()
     }
@@ -150,9 +153,10 @@ class SupportedEmiRecipe<R>(val support: EmiClientSupport<R>, val recipeEntry: R
     override fun getDisplayWidth() = 1 + sizeCache.x + 1
     override fun getDisplayHeight() = 1 + sizeCache.y + 1
     override fun addWidgets(widgets: WidgetHolder) {
+        val level = Minecraft.getInstance().level ?: return
         val widgets2 = mutableListOf<Widget>()
         val containerWidget = EmiContainerWidget()
-        val view = support.card.createView(recipeEntry)
+        val view = support.card.createView(recipeEntry, level)
         view.initSizeCalculation(renderingProxy, { EmiClientSupport.MAX_SIZE.x - 5 - 5 }, { EmiClientSupport.MAX_SIZE.y - 5 - 5 })
         view.attachTo(IntPoint(1, 1)) { view2, bounds ->
             EMI_VIEW_PLACER_REGISTRY.place(EmiViewPlacerContext(widgets2, containerWidget, this), view2, bounds)

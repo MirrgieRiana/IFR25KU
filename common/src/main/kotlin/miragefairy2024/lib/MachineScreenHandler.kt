@@ -25,7 +25,7 @@ open class MachineScreenHandler(private val card: MachineCard<*, *, *>, private 
     interface GuiSlotConfiguration {
         val x: Int
         val y: Int
-        fun isValid(itemStack: ItemStack, level: Level?): Boolean
+        fun isValid(itemStack: ItemStack, level: Level): Boolean
         fun getTooltip(): List<Component>?
     }
 

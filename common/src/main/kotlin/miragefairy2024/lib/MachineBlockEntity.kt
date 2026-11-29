@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState
 abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: MachineCard<*, E, *>, pos: BlockPos, state: BlockState) : BaseContainerBlockEntity(card.blockEntityType(), pos, state), WorldlyContainer, RenderingProxyBlockEntity {
 
     interface InventorySlotConfiguration {
-        fun isValid(itemStack: ItemStack, level: Level?): Boolean
+        fun isValid(itemStack: ItemStack, level: Level): Boolean
         fun canInsert(direction: Direction): Boolean
         fun canExtract(direction: Direction): Boolean
         val isObservable: Boolean
@@ -63,7 +63,7 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
     // Container
 
     protected open fun createInventory(): BlockEntityStorage {
-        return InventoryBlockEntityStorage(card.inventorySlotConfigurations.size, { level }, object : BlockEntityStorage.Callback {
+        return InventoryBlockEntityStorage(card.inventorySlotConfigurations.size, object : BlockEntityStorage.Callback {
             override fun onDataChanged() {
                 // TODO スロットアップデートのための軽量カスタムパケット
                 level?.sendBlockUpdated(worldPosition, blockState, blockState, Block.UPDATE_ALL)
@@ -122,7 +122,10 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
         return itemStack
     }
 
-    override fun canPlaceItem(slot: Int, stack: ItemStack) = inventorySlotAccessors.getOrNull(slot)?.isValid(stack) ?: false
+    override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
+        val level = level ?: return false
+        return inventorySlotAccessors.getOrNull(slot)?.isValid(stack, level) ?: false
+    }
 
     abstract fun getActualSide(side: Direction): Direction
 
@@ -245,7 +248,7 @@ interface BlockEntityStorage {
     fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor
 }
 
-class InventoryBlockEntityStorage(size: Int, private val getLevel: () -> Level?, private val callback: BlockEntityStorage.Callback) : BlockEntityStorage {
+class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntityStorage.Callback) : BlockEntityStorage {
 
     private val inventory = MutableList(size) { EMPTY_ITEM_STACK }
     private var isDataChanged = false
@@ -281,7 +284,7 @@ class InventoryBlockEntityStorage(size: Int, private val getLevel: () -> Level?,
                 }
             }
 
-            override fun isValid(itemStack: ItemStack) = configuration.isValid(itemStack, getLevel())
+            override fun isValid(itemStack: ItemStack, level: Level) = configuration.isValid(itemStack, level)
 
             override fun canInsert(actualSide: Direction) = configuration.canInsert(actualSide)
 
@@ -304,7 +307,7 @@ interface InventorySlotAccessor {
     fun get(): ItemStack
     fun set(itemStack: ItemStack)
     fun onChanged()
-    fun isValid(itemStack: ItemStack): Boolean
+    fun isValid(itemStack: ItemStack, level: Level): Boolean
     fun canInsert(actualSide: Direction): Boolean
     fun canExtract(actualSide: Direction): Boolean
     val dropItem: Boolean
@@ -314,7 +317,7 @@ class ProxyInventorySlotAccessor(private val inventorySlotAccessorGetter: () -> 
     override fun get() = inventorySlotAccessorGetter()?.get() ?: EMPTY_ITEM_STACK
     override fun set(itemStack: ItemStack) = inventorySlotAccessorGetter()?.set(itemStack) ?: Unit
     override fun onChanged() = inventorySlotAccessorGetter()?.onChanged() ?: Unit
-    override fun isValid(itemStack: ItemStack) = inventorySlotAccessorGetter()?.isValid(itemStack) ?: false
+    override fun isValid(itemStack: ItemStack, level: Level) = inventorySlotAccessorGetter()?.isValid(itemStack, level) ?: false
     override fun canInsert(actualSide: Direction) = inventorySlotAccessorGetter()?.canInsert(actualSide) ?: false
     override fun canExtract(actualSide: Direction) = inventorySlotAccessorGetter()?.canExtract(actualSide) ?: false
     override val dropItem = false

@@ -60,7 +60,7 @@ object FairyPassiveSupplierCard : FairyLogisticsCard<FairyPassiveSupplierBlock, 
         override val x: Int,
         override val y: Int,
     ) : MachineBlockEntity.InventorySlotConfiguration, MachineScreenHandler.GuiSlotConfiguration {
-        override fun isValid(itemStack: ItemStack, level: Level?) = itemStack isIn FairyCard.item()
+        override fun isValid(itemStack: ItemStack, level: Level) = itemStack isIn FairyCard.item()
         override fun canInsert(direction: Direction) = true
         override fun canExtract(direction: Direction) = true
         override val isObservable = false

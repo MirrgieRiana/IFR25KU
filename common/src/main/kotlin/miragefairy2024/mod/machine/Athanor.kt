@@ -95,7 +95,7 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
         SlotConfiguration(40, 61, setOf(Direction.SOUTH), setOf()),
     )
     val fuelSlot = object : SlotConfiguration(40, 39, setOf(Direction.UP), setOf()) {
-        override fun isValid(itemStack: ItemStack, level: Level?) = getFuelValue(itemStack, level) != 0
+        override fun isValid(itemStack: ItemStack, level: Level) = getFuelValue(itemStack, level) != 0
     }
     override val outputSlots = listOf(
         SlotConfiguration(120, 30, setOf(), setOf(Direction.DOWN)),
@@ -112,7 +112,7 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
     override val recipeType = AthanorRecipeCard.type
 
     @Suppress("UNUSED_PARAMETER")
-    fun getFuelValue(itemStack: ItemStack, level: Level?) = FuelRegistry.get(itemStack)
+    fun getFuelValue(itemStack: ItemStack, level: Level) = FuelRegistry.get(itemStack)
 
     override fun createAdvancement() = AdvancementCard(
         identifier = identifier,

@@ -70,7 +70,7 @@ object AuraReflectorFurnaceCard : SimpleMachineCard<AuraReflectorFurnaceBlock, A
         SlotConfiguration(65, 17, setOf(Direction.EAST), setOf()),
     )
     val fuelSlot = object : SlotConfiguration(47, 53, setOf(Direction.NORTH, Direction.SOUTH), setOf()) {
-        override fun isValid(itemStack: ItemStack, level: Level?) = AuraReflectorFurnaceRecipe.getFuelValue(itemStack) != null
+        override fun isValid(itemStack: ItemStack, level: Level) = AuraReflectorFurnaceRecipe.getFuelValue(itemStack) != null
     }
     override val outputSlots = listOf(
         SlotConfiguration(123, 35, setOf(), setOf(Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.DOWN)),
