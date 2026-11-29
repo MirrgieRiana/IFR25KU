@@ -36,8 +36,8 @@ open class MachineScreenHandler(private val card: MachineCard<*, *, *>, private 
         fun decode(data: Short): Int
     }
 
-    class MachineSlot(val configuration: GuiSlotConfiguration, inventory: Container, index: Int, private val player: Player) : Slot(inventory, index, configuration.x, configuration.y) {
-        override fun mayPlace(stack: ItemStack) = configuration.isValid(stack, player.level())
+    class MachineSlot(val configuration: GuiSlotConfiguration, inventory: Container, index: Int, private val level: Level) : Slot(inventory, index, configuration.x, configuration.y) {
+        override fun mayPlace(stack: ItemStack) = configuration.isValid(stack, level)
     }
 
     init {
@@ -54,8 +54,9 @@ open class MachineScreenHandler(private val card: MachineCard<*, *, *>, private 
         repeat(9) { c ->
             addSlot(Slot(arguments.playerInventory, c, 8 + c * 18, y + 18 * 3 + 4))
         }
+        val level = arguments.playerInventory.player.level()
         card.guiSlotConfigurations.forEachIndexed { index, configuration ->
-            addSlot(MachineSlot(configuration, arguments.inventory, index, arguments.playerInventory.player))
+            addSlot(MachineSlot(configuration, arguments.inventory, index, level))
         }
 
         @Suppress("LeakingThis")
