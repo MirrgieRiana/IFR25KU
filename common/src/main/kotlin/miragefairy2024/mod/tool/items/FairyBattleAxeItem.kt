@@ -6,6 +6,7 @@ import miragefairy2024.mod.tool.ToolMaterialCard
 import miragefairy2024.mod.tool.axeAttackDamageBonus
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.tags.BlockTags
@@ -35,6 +36,7 @@ open class FairyBattleAxeConfiguration(
         this.attackSpeed = -3.2F + 0.2F * a
         this.miningDamage = 2
         this.tags += ItemTags.AXES
+        this.tags += ConventionalItemTags.MELEE_WEAPON_TOOLS
         this.effectiveBlockTags += BlockTags.MINEABLE_WITH_AXE
     }
 }
