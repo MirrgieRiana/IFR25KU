@@ -31,6 +31,12 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 後続の PR では、マーカー名の末尾に PR ごとの未使用の連番を付けます。たとえば、接尾辞 `__MIGRATION2612_ReplaceMethod2` と、マーカー `ReplaceMethod2`、`RemoveImport2`、`ReplaceImport2` は同じ PR の変更を示します。
 連番の付いた変更を復元するときは、その PR のヘルパーファイルと、同じ番号の `RemoveImport` マーカーが付いた import 行を除き、呼び出しの接尾辞を取り除きます。
 
+### レジストリのタグ取得マーカー
+
+`Registry<T>` のタグ取得に使う拡張演算子は、26.1.2 のメンバと衝突するため、接尾辞 `__MIGRATION2612_ReplaceMethod4` の付いた通常の拡張関数として呼び出します。
+`ReplaceMethod4` が付いたタグ取得の呼び出しは、26.1.2 への移行時に `getTagOrEmpty(tag)` に置き換え、ヘルパーの定義と `RemoveImport4` の付いた import 行を除きます。
+比較元のソースは、呼び出しを添字構文に戻し、拡張関数の定義を `operator fun get` に戻して移行先の式を示すコメントを取り除き、元の `import miragefairy2024.util.get` を復元すると一致します。
+
 ### 静的フィールド変更マーカー
 
 `MobEffects` の静的フィールド参照は、接尾辞 `__MIGRATION2612_Static3` のオブジェクトにある、接尾辞 `__MIGRATION2612_ReplaceField3` の読み取り専用プロパティを経由します。
