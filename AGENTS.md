@@ -52,6 +52,10 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 
 26.1.2 の `GuiGraphicsExtractor.text` はアルファ 0 の文字を描画しないため、妖精物流の処理能力表示と魔法植物の差分数字では、先行して不透明アルファ `FF` を明示しています。
 
+### REI のアタノールレシピの同期
+
+#885 の表示寸法の計測と、#627 の REI シリアライザーおよび共通プラグインの移行を取り込んだソースに、`docs/mc26-migration/athanor-rei-server.patch` を適用します。
+
 ## ソースコードの入手
 
 ### `genSources` タスク - Minecraft のソースコードの jar を生成する

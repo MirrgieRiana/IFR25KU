@@ -1,0 +1,126 @@
+diff --git a/common/src/client/kotlin/miragefairy2024/client/mod/recipeviewer/rei/ReiClientSupport.kt b/common/src/client/kotlin/miragefairy2024/client/mod/recipeviewer/rei/ReiClientSupport.kt
+index a32b1d0..bfea777 100644
+--- a/common/src/client/kotlin/miragefairy2024/client/mod/recipeviewer/rei/ReiClientSupport.kt
++++ b/common/src/client/kotlin/miragefairy2024/client/mod/recipeviewer/rei/ReiClientSupport.kt
+@@ -17,7 +17,6 @@ import miragefairy2024.ReusableInitializationEventRegistry
+ import miragefairy2024.client.mod.recipeviewer.ScreenClassRegistry
+ import miragefairy2024.client.mod.recipeviewer.renderingProxy
+ import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
+-import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCardRecipeManagerBridge
+ import miragefairy2024.mod.recipeviewer.RecipeViewerEvents
+ import miragefairy2024.mod.recipeviewer.rei.ReiSupport
+ import miragefairy2024.mod.recipeviewer.rei.SupportedDisplay
+@@ -32,8 +31,6 @@ import mirrg.kotlin.helium.max
+ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+ import net.minecraft.network.chat.Component
+ import net.minecraft.world.inventory.AbstractContainerMenu
+-import net.minecraft.world.item.crafting.Recipe
+-import net.minecraft.world.item.crafting.RecipeInput
+ 
+ object ReiClientEvents {
+     val onRegisterCategories = ReusableInitializationEventRegistry<(CategoryRegistry) -> Unit>()
+@@ -74,19 +71,6 @@ fun initReiClientSupport() {
+             ReiClientSupport.get(card).registerScreens(registry)
+         }
+     }
+-
+-    RecipeViewerEvents.recipeViewerCategoryCardRecipeManagerBridges.subscribe { bridge ->
+-        ReiClientEvents.onRegisterDisplays { registry ->
+-            fun <I : RecipeInput, R : Recipe<I>> f(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
+-                val support = ReiSupport.get(bridge.card)
+-                registry.registerRecipeFiller(bridge.recipeClass, bridge.recipeType) { holder ->
+-                    val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), holder.id(), holder.value(), false)
+-                    SupportedDisplay(support, recipeEntry)
+-                }
+-            }
+-            f(bridge)
+-        }
+-    }
+ }
+ 
+ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {
+diff --git a/common/src/main/kotlin/miragefairy2024/mod/recipeviewer/rei/ReiSupport.kt b/common/src/main/kotlin/miragefairy2024/mod/recipeviewer/rei/ReiSupport.kt
+index 07efe17..f1cb134 100644
+--- a/common/src/main/kotlin/miragefairy2024/mod/recipeviewer/rei/ReiSupport.kt
++++ b/common/src/main/kotlin/miragefairy2024/mod/recipeviewer/rei/ReiSupport.kt
+@@ -8,8 +8,11 @@ import me.shedaniel.rei.api.common.display.basic.BasicDisplay
+ import me.shedaniel.rei.api.common.entry.comparison.EntryComparator
+ import me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry
+ import me.shedaniel.rei.api.common.plugins.REIPlugin
++import me.shedaniel.rei.api.common.registry.display.ServerDisplayRegistry
+ import miragefairy2024.ModContext
+ import miragefairy2024.ReusableInitializationEventRegistry
++import miragefairy2024.mod.machine.AthanorRecipe
++import miragefairy2024.mod.machine.AthanorRecipeViewerCategoryCard
+ import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
+ import miragefairy2024.mod.recipeviewer.RecipeViewerEvents
+ import miragefairy2024.util.get
+@@ -25,6 +28,7 @@ import net.minecraft.resources.RegistryOps
+ import java.util.Objects
+ 
+ object ReiEvents {
++    val onRegisterDisplays = ReusableInitializationEventRegistry<(ServerDisplayRegistry) -> Unit>()
+     val onRegisterDisplaySerializer = ReusableInitializationEventRegistry<(DisplaySerializerRegistry) -> Unit>()
+     val onRegisterItemComparators = ReusableInitializationEventRegistry<(ItemComparatorRegistry) -> Unit>()
+ }
+@@ -40,6 +44,18 @@ fun hasRei(): Boolean {
+ 
+ context(_: ModContext)
+ fun initReiSupport() {
++    ReiEvents.onRegisterDisplays { registry ->
++        val card = AthanorRecipeViewerCategoryCard
++        val recipeCard = card.getRecipeCard()
++        val support = ReiSupport.get(card)
++        registry.beginRecipeFiller<AthanorRecipe, SupportedDisplay<AthanorRecipe>>(recipeCard.recipeClass)
++            .filterType(recipeCard.type)
++            .fill { holder ->
++                val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), holder.id().identifier(), holder.value(), false)
++                SupportedDisplay(support, recipeEntry)
++            }
++    }
++
+     RecipeViewerEvents.recipeViewerCategoryCards.subscribe { card ->
+         ReiEvents.onRegisterDisplaySerializer { registry ->
+             ReiSupport.get(card).registerDisplaySerializer(registry)
+diff --git a/fabric/src/main/kotlin/miragefairy2024/fabric/MirageFairy2024FabricReiServerPlugin.kt b/fabric/src/main/kotlin/miragefairy2024/fabric/MirageFairy2024FabricReiServerPlugin.kt
+index 3b971d6..430a23d 100644
+--- a/fabric/src/main/kotlin/miragefairy2024/fabric/MirageFairy2024FabricReiServerPlugin.kt
++++ b/fabric/src/main/kotlin/miragefairy2024/fabric/MirageFairy2024FabricReiServerPlugin.kt
+@@ -3,10 +3,15 @@ package miragefairy2024.fabric
+ import me.shedaniel.rei.api.common.display.DisplaySerializerRegistry
+ import me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry
+ import me.shedaniel.rei.api.common.plugins.REICommonPlugin
++import me.shedaniel.rei.api.common.registry.display.ServerDisplayRegistry
+ import miragefairy2024.mod.recipeviewer.rei.ReiEvents
+ 
+ @Suppress("unused")
+ class MirageFairy2024FabricReiServerPlugin : REICommonPlugin {
++    override fun registerDisplays(registry: ServerDisplayRegistry) {
++        ReiEvents.onRegisterDisplays.fire { it(registry) }
++    }
++
+     override fun registerDisplaySerializer(registry: DisplaySerializerRegistry) {
+         ReiEvents.onRegisterDisplaySerializer.fire { it(registry) }
+     }
+diff --git a/neoforge/src/main/kotlin/miragefairy2024/neoforge/MirageFairy2024NeoForgeReiServerPlugin.kt b/neoforge/src/main/kotlin/miragefairy2024/neoforge/MirageFairy2024NeoForgeReiServerPlugin.kt
+index 534d8e1..7f6a0af 100644
+--- a/neoforge/src/main/kotlin/miragefairy2024/neoforge/MirageFairy2024NeoForgeReiServerPlugin.kt
++++ b/neoforge/src/main/kotlin/miragefairy2024/neoforge/MirageFairy2024NeoForgeReiServerPlugin.kt
+@@ -3,12 +3,17 @@ package miragefairy2024.neoforge
+ import me.shedaniel.rei.api.common.display.DisplaySerializerRegistry
+ import me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry
+ import me.shedaniel.rei.api.common.plugins.REICommonPlugin
++import me.shedaniel.rei.api.common.registry.display.ServerDisplayRegistry
+ import me.shedaniel.rei.forge.REIPluginCommon
+ import miragefairy2024.mod.recipeviewer.rei.ReiEvents
+ 
+ @REIPluginCommon
+ @Suppress("unused")
+ class MirageFairy2024NeoForgeReiServerPlugin : REICommonPlugin {
++    override fun registerDisplays(registry: ServerDisplayRegistry) {
++        ReiEvents.onRegisterDisplays.fire { it(registry) }
++    }
++
+     override fun registerDisplaySerializer(registry: DisplaySerializerRegistry) {
+         ReiEvents.onRegisterDisplaySerializer.fire { it(registry) }
+     }
