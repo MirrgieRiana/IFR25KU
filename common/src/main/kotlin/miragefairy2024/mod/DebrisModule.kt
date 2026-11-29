@@ -33,7 +33,7 @@ import miragefairy2024.util.Registration
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.flower
 import miragefairy2024.util.generator
-import miragefairy2024.util.get
+import miragefairy2024.util.get__MIGRATION2612_ReplaceMethod4 // MIGRATION2612 RemoveImport4
 import miragefairy2024.util.invoke
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
@@ -165,7 +165,7 @@ object DebrisRecipeViewerCategoryCard : RecipeViewerCategoryCard<DebrisCard>() {
                 is BiomeCondition.Always -> label
                 is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.location__MIGRATION2612_ReplaceMethod().toLanguageKey("biome")) })
                 is BiomeCondition.BiomeTag -> {
-                    val biomes = recipeEntry.registryAccess.registryOrThrow__MIGRATION2612_ReplaceMethod(Registries.BIOME)[condition.biomeTag].toList()
+                    val biomes = recipeEntry.registryAccess.registryOrThrow__MIGRATION2612_ReplaceMethod(Registries.BIOME).get__MIGRATION2612_ReplaceMethod4(condition.biomeTag).toList()
                     val lines = mutableListOf<Component>()
                     lines += biomes.sortedBy { it.unwrapKey().get().location__MIGRATION2612_ReplaceMethod() }.take(10).map {
                         text { translate(it.unwrapKey().get().location__MIGRATION2612_ReplaceMethod().toLanguageKey("biome")) }
