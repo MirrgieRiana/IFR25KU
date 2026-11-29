@@ -1119,7 +1119,8 @@ fun initBlockMaterialsModule() {
         it.blockTag.enJa(it.title)
     }
     BlockMaterialCard.entries.mapNotNull { it.ore }.distinct().map { it.shape }.distinct().forEach {
-        it.blockTag.enJa(it.title)
+        val title = if (it == Shape.STORAGE_BLOCKS) EnJa(it.title.en, "保管用ブロック") else it.title
+        it.blockTag.enJa(title)
     }
 
     // 耐霊石の分解レシピ
