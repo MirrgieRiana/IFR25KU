@@ -3,7 +3,7 @@ package miragefairy2024.mod.materials
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-import miragefairy2024.migration.MobEffects__MIGRATION2612_Static3 // MIGRATION2612 RemoveImport3
+import miragefairy2024.migration.MobEffects__MIGRATION2612_Static3
 import miragefairy2024.mod.FoodIngredientCategoryCard
 import miragefairy2024.mod.FoodIngredients
 import miragefairy2024.mod.FoodIngredientsRegistry
@@ -56,7 +56,6 @@ import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.RecipeGenerationSettings
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.SpecialRecipeResult
 import miragefairy2024.util.Translation
 import miragefairy2024.util.createItemStack
@@ -85,7 +84,6 @@ import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.registerSinglePoolChestLoot
 import miragefairy2024.util.registerSmeltingRecipeGeneration
 import miragefairy2024.util.registerSpecialRecipe
-import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toItemTag
 import miragefairy2024.util.using
@@ -1578,6 +1576,9 @@ val MINA_DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identif
 
 context(modContext: ModContext)
 fun initMaterialsModule() {
+
+    initOreDictionary()
+
     MaterialCard.entries.forEach { card ->
         card.item.register()
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
@@ -1606,13 +1607,6 @@ fun initMaterialsModule() {
     APPEARANCE_RATE_BONUS_TRANSLATION.enJa()
     MINA_DESCRIPTION_TRANSLATION.enJa()
     DrinkItem.FLAMING_TRANSLATION.enJa()
-
-    MaterialCard.entries.mapNotNull { it.ore }.distinct().forEach {
-        it.tag.enJa(it.title)
-    }
-    MaterialCard.entries.mapNotNull { it.ore }.distinct().map { it.shape }.distinct().forEach {
-        it.tag.enJa(it.title)
-    }
 
     // ミラジウム圧縮
     registerCompressionRecipeGeneration(MaterialCard.MIRAGIUM_NUGGET.item, { MaterialCard.MIRAGIUM_NUGGET.ore!!.ingredient }, MaterialCard.MIRAGIUM_INGOT.item, { MaterialCard.MIRAGIUM_INGOT.ore!!.ingredient })
