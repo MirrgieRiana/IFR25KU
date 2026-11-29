@@ -110,24 +110,15 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
     private val cacheLock = Any()
     private var heightCache: Int? = null
     private var heightCacheGeneration = 0L
-    private var sizeCache = mutableMapOf<RecipeViewerCategoryCard.RecipeEntry<R>, IntPoint>()
+    private val sizeCache = mutableMapOf<RecipeViewerCategoryCard.RecipeEntry<R>, IntPoint>()
 
     private fun getSize(recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>): IntPoint {
-        val sizeCache2: MutableMap<RecipeViewerCategoryCard.RecipeEntry<R>, IntPoint>
-        val connectionGeneration2: Long
-        synchronized(cacheLock) {
-            val size = sizeCache[recipeEntry]
-            if (size != null) return size
-            sizeCache2 = sizeCache
-            connectionGeneration2 = connectionGeneration.get()
-        }
-
-        val view = card.createView(recipeEntry)
-        view.initSizeCalculation(renderingProxy, { MAX_SIZE.x - 5 - 5 }, { MAX_SIZE.y - 5 - 5 })
-        val size = view.evaluateActualSize()
-
         return synchronized(cacheLock) {
-            sizeCache2.getOrPut(recipeEntry) {
+            sizeCache.getOrPut(recipeEntry) {
+                val connectionGeneration2 = connectionGeneration.get()
+                val view = card.createView(recipeEntry)
+                view.initSizeCalculation(renderingProxy, { MAX_SIZE.x - 5 - 5 }, { MAX_SIZE.y - 5 - 5 })
+                val size = view.evaluateActualSize()
                 if (connectionGeneration2 == connectionGeneration.get()) {
                     val previousHeight = if (heightCacheGeneration == connectionGeneration2) heightCache else null
                     heightCache = maxOf(previousHeight ?: 0, size.y)
@@ -172,7 +163,7 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
         val recipeEntries = card.createRecipeEntries(BasicDisplay.registryAccess())
 
         synchronized(cacheLock) {
-            sizeCache = mutableMapOf()
+            sizeCache.clear()
         }
 
         // レシピ登録
