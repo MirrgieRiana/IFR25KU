@@ -13,4 +13,11 @@ fun initOreDictionary() {
         it.tag.enJa(it.title)
     }
 
+    BlockMaterialCard.entries.mapNotNull { it.ore }.distinct().forEach {
+        it.blockTag.enJa(it.title)
+    }
+    BlockMaterialCard.entries.mapNotNull { it.ore }.distinct().map { it.shape }.distinct().forEach {
+        it.blockTag.enJa(it.title)
+    }
+
 }
