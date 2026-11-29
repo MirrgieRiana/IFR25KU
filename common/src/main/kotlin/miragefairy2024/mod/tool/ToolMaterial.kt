@@ -22,6 +22,9 @@ import net.minecraft.world.item.Tiers
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.block.Block
 
+private val MIRAGE_STEM_REPAIR_TAG = MirageFairy2024.identifier("repair_materials/mirage_stem").toItemTag()
+private val BEDROCK_REPAIR_TAG = MirageFairy2024.identifier("repair_materials/bedrock").toItemTag()
+
 enum class FairyToolMaterials(
     private val miningLevel: Tiers,
     private val durability: Int,
@@ -47,7 +50,7 @@ enum class FairyToolMaterials(
     TOPAZ(Tiers.DIAMOND, 1285, 6.5F, 4.0F, 1.5F, 12, { ingredientOf(Shape.GEM, Material.TOPAZ) }),
     FLINT(Tiers.STONE, 150, 3.5F, 1.5F, 1.0F, 6, { ingredientOf(Shape.GEM, Material.FLINT) }),
 
-    MIRAGE(Tiers.WOOD, 48, 1.6F, 0.0F, 0.0F, 17, { MaterialCard.MIRAGE_STEM.item().toIngredient() }),
+    MIRAGE(Tiers.WOOD, 48, 1.6F, 0.0F, 0.0F, 17, { MIRAGE_STEM_REPAIR_TAG.toIngredient() }),
     MIRAGIUM(Tiers.IRON, 478, 2.0F, 2.0F, 0.0F, 26, { ingredientOf(Shape.INGOT, Material.MIRAGIUM) }),
     LILAGIUM(Tiers.IRON, 505, 2.0F, 2.0F, 0.0F, 9, { ingredientOf(Shape.INGOT, Material.LILAGIUM) }),
     MIRAGIDIAN(Tiers.NETHERITE, 7826, 7.0F, 2.5F, 1.5F, 2, { ingredientOf(Shape.GEM, Material.MIRAGIDIAN) }),
@@ -65,7 +68,7 @@ enum class FairyToolMaterials(
     COPAL(Tiers.IRON, 182, 5.0F, 1.5F, 1.5F, 19, { ingredientOf(Shape.GEM, Material.COPAL) }),
     FAIRY_PLASTIC(Tiers.IRON, 966, 3.0F, 2.0F, 0.0F, 24, { ingredientOf(Shape.GEM, Material.FAIRY_PLASTIC) }),
 
-    NEUTRONIUM(Tiers.NETHERITE, Int.MAX_VALUE - 100, 8.0F, 3.0F, 3.0F, 10, { Items.BEDROCK.toIngredient() }),
+    NEUTRONIUM(Tiers.NETHERITE, Int.MAX_VALUE - 100, 8.0F, 3.0F, 3.0F, 10, { BEDROCK_REPAIR_TAG.toIngredient() }),
     ;
 
     override fun getUses() = durability
@@ -139,6 +142,9 @@ enum class ToolMaterialCard(val toolMaterial: Tier, path: String, val title: EnJ
 
 context(_: ModContext)
 fun initToolMaterial() {
+
+    MIRAGE_STEM_REPAIR_TAG.generator.registerChild { MaterialCard.MIRAGE_STEM.item() }
+    BEDROCK_REPAIR_TAG.generator.registerChild { Items.BEDROCK }
 
     ToolMaterialCard.entries.forEach { card ->
         card.tag.enJa(card.title)
