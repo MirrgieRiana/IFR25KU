@@ -42,6 +42,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.BlockAndTintGetter
 import net.minecraft.world.level.FoliageColor
 import net.minecraft.world.level.GrassColor
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
@@ -64,6 +65,7 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun getClientPlayer(): Player? = Minecraft.getInstance().player
+    override fun getClientLevel(): Level? = Minecraft.getInstance().level
 
     override fun getBlockColorProvider(block: Block): BlockColorProvider {
         return BlockColorProvider { blockState, level, blockPos, tintIndex ->

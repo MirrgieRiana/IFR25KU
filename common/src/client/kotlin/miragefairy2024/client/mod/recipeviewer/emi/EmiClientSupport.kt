@@ -30,7 +30,6 @@ import mirrg.kotlin.helium.Single
 import net.minecraft.client.Minecraft
 import net.minecraft.world.item.crafting.Recipe
 import net.minecraft.world.item.crafting.RecipeInput
-import net.minecraft.world.level.Level
 import java.util.Objects
 
 object EmiClientEvents {
@@ -86,7 +85,7 @@ fun initEmiClientSupport() {
                 level.recipeManager.getAllRecipesFor(bridge.recipeType).forEach { holder ->
                     if (bridge.recipeClass.isInstance(holder.value())) {
                         val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(level.registryAccess(), holder.id(), holder.value(), false)
-                        registry.addRecipe(SupportedEmiRecipe(support, recipeEntry, level))
+                        registry.addRecipe(support, recipeEntry)
                     }
                 }
             }
@@ -131,32 +130,31 @@ class EmiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
             registry.addWorkstation(emiRecipeCategory.first, it.toEmiStack())
         }
         card.createRecipeEntries(level.registryAccess()).forEach {
-            registry.addRecipe(SupportedEmiRecipe(this, it, level))
+            registry.addRecipe(this, it)
         }
     }
 
 }
 
-class SupportedEmiRecipe<R>(val support: EmiClientSupport<R>, val recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>, level: Level) : EmiRecipe {
+private fun <R> EmiRegistry.addRecipe(support: EmiClientSupport<R>, recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>) {
+    val view = support.card.createView(recipeEntry) ?: return
+    view.initSizeCalculation(renderingProxy, { EmiClientSupport.MAX_SIZE.x - 5 - 5 }, { EmiClientSupport.MAX_SIZE.y - 5 - 5 })
+    this.addRecipe(SupportedEmiRecipe(support, recipeEntry, view.evaluateActualSize()))
+}
+
+class SupportedEmiRecipe<R>(val support: EmiClientSupport<R>, val recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>, private val size: IntPoint) : EmiRecipe {
     override fun getCategory() = support.emiRecipeCategory.first
     override fun getId() = if (recipeEntry.isSynthetic) "/${support.card.getId().pathString}/" * recipeEntry.id else recipeEntry.id
     override fun getInputs(): List<EmiIngredient> = support.card.getInputs(recipeEntry).filter { !it.isCatalyst }.map { it.ingredientStack.toEmiIngredient() }
     override fun getCatalysts(): List<EmiIngredient> = support.card.getInputs(recipeEntry).filter { it.isCatalyst }.map { it.ingredientStack.toEmiIngredient() }
     override fun getOutputs(): List<EmiStack> = support.card.getOutputs(recipeEntry).map { EmiStack.of(it) }
 
-    private val sizeCache = run {
-        val view = support.card.createView(recipeEntry, level)
-        view.initSizeCalculation(renderingProxy, { EmiClientSupport.MAX_SIZE.x - 5 - 5 }, { EmiClientSupport.MAX_SIZE.y - 5 - 5 })
-        view.evaluateActualSize()
-    }
-
-    override fun getDisplayWidth() = 1 + sizeCache.x + 1
-    override fun getDisplayHeight() = 1 + sizeCache.y + 1
+    override fun getDisplayWidth() = 1 + size.x + 1
+    override fun getDisplayHeight() = 1 + size.y + 1
     override fun addWidgets(widgets: WidgetHolder) {
-        val level = Minecraft.getInstance().level ?: return
+        val view = support.card.createView(recipeEntry) ?: return
         val widgets2 = mutableListOf<Widget>()
         val containerWidget = EmiContainerWidget()
-        val view = support.card.createView(recipeEntry, level)
         view.initSizeCalculation(renderingProxy, { EmiClientSupport.MAX_SIZE.x - 5 - 5 }, { EmiClientSupport.MAX_SIZE.y - 5 - 5 })
         view.attachTo(IntPoint(1, 1)) { view2, bounds ->
             EMI_VIEW_PLACER_REGISTRY.place(EmiViewPlacerContext(widgets2, containerWidget, this), view2, bounds)

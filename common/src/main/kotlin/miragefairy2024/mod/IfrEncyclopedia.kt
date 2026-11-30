@@ -54,7 +54,6 @@ import net.minecraft.core.RegistryAccess
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.level.Level
 
 class IfrEncyclopediaEntryCard(
     path: String,
@@ -238,7 +237,7 @@ object IfrEncyclopediaRecipeViewerCategoryCard : RecipeViewerCategoryCard<IfrEnc
         }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<IfrEncyclopediaEntryCard>, level: Level) = View {
+    override fun createView(recipeEntry: RecipeEntry<IfrEncyclopediaEntryCard>) = View {
         val pageIndex = ObservableValue(0)
         val pageCount = ObservableValue(0)
 

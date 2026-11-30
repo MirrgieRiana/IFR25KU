@@ -31,7 +31,6 @@ import miragefairy2024.util.translate
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
-import net.minecraft.world.level.Level
 
 val COMMON_MOTIF_RECIPES = mutableListOf<CommonMotifRecipe>()
 
@@ -74,7 +73,7 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
             .map { (recipe, id) -> RecipeEntry(registryAccess, id, recipe, true) }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<CommonMotifRecipe>, level: Level) = View {
+    override fun createView(recipeEntry: RecipeEntry<CommonMotifRecipe>) = View {
         view += XListView().configure {
             view.sizingX = Sizing.FILL
             val condition = recipeEntry.recipe.biomeCondition

@@ -55,7 +55,6 @@ import net.minecraft.util.valueproviders.IntProvider
 import net.minecraft.util.valueproviders.UniformInt
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-import net.minecraft.world.level.Level
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration
 import net.minecraft.world.level.levelgen.placement.PlacementModifier
@@ -149,7 +148,7 @@ object DebrisRecipeViewerCategoryCard : RecipeViewerCategoryCard<DebrisCard>() {
         return DebrisCard.entries.map { RecipeEntry(registryAccess, it.identifier, it, true) }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<DebrisCard>, level: Level) = View {
+    override fun createView(recipeEntry: RecipeEntry<DebrisCard>) = View {
         view += XListView().configure {
             view.sizingX = Sizing.FILL
             val condition = recipeEntry.recipe.biomeCondition

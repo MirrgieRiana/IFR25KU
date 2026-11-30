@@ -15,6 +15,7 @@ import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.BlockGetter
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
@@ -29,6 +30,7 @@ interface ClientProxy<S : Any> {
     fun registerCutoutRenderLayer(block: () -> Block)
     fun registerTranslucentRenderLayer(block: () -> Block)
     fun getClientPlayer(): Player?
+    fun getClientLevel(): Level?
     fun getBlockColorProvider(block: Block): BlockColorProvider?
     fun registerBlockColorProvider(block: () -> Block, provider: BlockColorProvider)
     fun getGrassBlockColorProvider(): BlockColorProvider

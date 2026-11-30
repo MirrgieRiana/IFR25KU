@@ -28,7 +28,6 @@ import net.minecraft.network.chat.ComponentSerialization
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.level.Level
 import java.util.Optional
 
 class HarvestNotation(val seed: ItemStack, val crops: List<Crop>) {
@@ -95,7 +94,7 @@ object HarvestNotationRecipeViewerCategoryCard : RecipeViewerCategoryCard<Harves
         }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<HarvestNotation>, level: Level) = View {
+    override fun createView(recipeEntry: RecipeEntry<HarvestNotation>) = View {
         view += XListView().configure {
             view += CatalystSlotView(recipeEntry.recipe.seed.toIngredientStack())
             view += XSpaceView(2)
