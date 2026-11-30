@@ -12,12 +12,10 @@ import miragefairy2024.ModContext
 import miragefairy2024.ReusableInitializationEventRegistry
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
 import miragefairy2024.mod.recipeviewer.RecipeViewerEvents
-import miragefairy2024.util.CompoundTag
-import miragefairy2024.util.get
 import miragefairy2024.util.toEntryIngredient
-import miragefairy2024.util.wrapper
 import mirrg.kotlin.helium.Single
 import mirrg.kotlin.java.hydrogen.toOptional
+import net.minecraft.core.RegistryAccess
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
 import net.minecraft.resources.RegistryOps
@@ -73,19 +71,22 @@ class ReiSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {
         Single(CategoryIdentifier.of(card.getId()))
     }
 
+    private fun getDisplayCodec(registryAccess: RegistryAccess) = card.getRecipeEntryCodec(registryAccess)
+        .fieldOf("RecipeEntry")
+        .xmap({ SupportedDisplay(this, it) }, { it.recipeEntry })
+
     val displaySerializer: Single<DisplaySerializer<SupportedDisplay<R>>> by lazy { // 非ロード環境用のSingle
         Single(object : DisplaySerializer<SupportedDisplay<R>> {
             override fun save(tag: CompoundTag, display: SupportedDisplay<R>): CompoundTag {
-                val ops = RegistryOps.create(NbtOps.INSTANCE, BasicDisplay.registryAccess())
-                val recipeEntryTag = card.getRecipeEntryCodec(BasicDisplay.registryAccess()).encodeStart(ops, display.recipeEntry).orThrow
-                return CompoundTag("RecipeEntry" to recipeEntryTag)
+                val registryAccess = BasicDisplay.registryAccess()
+                val ops = RegistryOps.create(NbtOps.INSTANCE, registryAccess)
+                return getDisplayCodec(registryAccess).codec().encodeStart(ops, display).orThrow as CompoundTag
             }
 
             override fun read(tag: CompoundTag): SupportedDisplay<R> {
-                val ops = RegistryOps.create(NbtOps.INSTANCE, BasicDisplay.registryAccess())
-                val recipeEntryTag = tag.wrapper["RecipeEntry"].get()
-                val recipeEntry = card.getRecipeEntryCodec(BasicDisplay.registryAccess()).decode(ops, recipeEntryTag).orThrow.first
-                return SupportedDisplay(this@ReiSupport, recipeEntry)
+                val registryAccess = BasicDisplay.registryAccess()
+                val ops = RegistryOps.create(NbtOps.INSTANCE, registryAccess)
+                return getDisplayCodec(registryAccess).codec().parse(ops, tag).orThrow
             }
         })
     }
