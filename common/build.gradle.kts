@@ -58,7 +58,7 @@ tasks.register<Test>("clientTest") {
     useJUnitPlatform()
 }
 
-// runServer runDatagenでArchitectury Transformerがクライアント用のクラスを変換しようとして落ちる対策のために成果物を分ける
+// runServer で Architectury Transformer がクライアント用のクラスを変換しようとして落ちるので、成果物を分けるのだ～🌱
 configurations.create("mainNamedElements") {
     isCanBeResolved = false
     isCanBeConsumed = true
