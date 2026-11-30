@@ -6,7 +6,6 @@
     "AbstractBlockMixin",
     "BlockBehaviourMixin",
     "BlockMixin",
-    "DataGeneratorMixin",
     "LivingEntityMixin",
     "PlayerEntityMixin",
     "ServerGamePacketListenerImplMixin",

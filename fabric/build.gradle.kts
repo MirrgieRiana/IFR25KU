@@ -87,7 +87,7 @@ run {
         runs {
             // これにより、datagen API を実行する新しい gradle タスク "runDatagen" が追加されます。
             register("datagen") {
-                inherit(runs["server"])
+                inherit(runs["client"])
                 name("Data Generation")
                 vmArg("-Dfabric-api.datagen")
                 vmArg("-Dfabric-api.datagen.output-dir=$outputDir")
@@ -102,8 +102,12 @@ run {
     val inputFiles = files(
         tasks.named("compileJava"),
         tasks.named("compileKotlin"),
+        tasks.named("compileClientJava"),
+        tasks.named("compileClientKotlin"),
         project(":common").tasks.named("compileJava"),
         project(":common").tasks.named("compileKotlin"),
+        project(":common").tasks.named("compileClientJava"),
+        project(":common").tasks.named("compileClientKotlin"),
     )
     tasks.named<JavaExec>("runDatagen") {
         onlyIf {
@@ -124,7 +128,7 @@ run {
         runs {
             // これにより、datagen API を実行する新しい gradle タスク "runDatagenNeoForge" が追加されます。
             register("datagenNeoForge") {
-                inherit(runs["server"])
+                inherit(runs["client"])
                 name("NeoForge Data Generation")
                 vmArg("-Dfabric-api.datagen")
                 vmArg("-Dfabric-api.datagen.output-dir=$outputDir")
@@ -139,8 +143,12 @@ run {
     val inputFiles = files(
         tasks.named("compileJava"),
         tasks.named("compileKotlin"),
+        tasks.named("compileClientJava"),
+        tasks.named("compileClientKotlin"),
         project(":common").tasks.named("compileJava"),
         project(":common").tasks.named("compileKotlin"),
+        project(":common").tasks.named("compileClientJava"),
+        project(":common").tasks.named("compileClientKotlin"),
     )
     tasks.named<JavaExec>("runDatagenNeoForge") {
         onlyIf {
