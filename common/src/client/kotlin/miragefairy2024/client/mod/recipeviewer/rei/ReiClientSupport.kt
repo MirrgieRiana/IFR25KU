@@ -21,6 +21,7 @@ import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCardRecipeManagerBri
 import miragefairy2024.mod.recipeviewer.RecipeViewerEvents
 import miragefairy2024.mod.recipeviewer.rei.ReiSupport
 import miragefairy2024.mod.recipeviewer.rei.SupportedDisplay
+import miragefairy2024.mod.recipeviewer.rei.createDisplay
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.ViewPlacerRegistry
 import miragefairy2024.mod.recipeviewer.view.evaluateActualSize
@@ -80,8 +81,7 @@ fun initReiClientSupport() {
             fun <I : RecipeInput, R : Recipe<I>> f(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
                 val support = ReiSupport.get(bridge.card)
                 registry.registerRecipeFiller(bridge.recipeClass, bridge.recipeType) { holder ->
-                    val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), holder.id(), holder.value(), false)
-                    SupportedDisplay(support, recipeEntry)
+                    support.createDisplay(holder)
                 }
             }
             f(bridge)
