@@ -23,7 +23,6 @@ val ItemStack.isNotEmpty get() = !this.isEmpty
 val ItemStack.notEmptyOrNull get() = if (this.isNotEmpty) this else null
 
 fun ItemStack.toNbt(registries: HolderLookup.Provider): Tag {
-    check(this.isNotEmpty) { "Cannot encode empty ItemStack" }
     return ItemStack.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), this).getOrThrow()
 }
 
