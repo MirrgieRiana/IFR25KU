@@ -137,7 +137,8 @@ class EmiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
 }
 
 private fun <R> EmiRegistry.addRecipe(support: EmiClientSupport<R>, recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>) {
-    val view = support.card.createView(recipeEntry) ?: return
+    val level = Minecraft.getInstance().level ?: return
+    val view = support.card.createView(recipeEntry, level)
     view.initSizeCalculation(renderingProxy, { EmiClientSupport.MAX_SIZE.x - 5 - 5 }, { EmiClientSupport.MAX_SIZE.y - 5 - 5 })
     this.addRecipe(SupportedEmiRecipe(support, recipeEntry, view.evaluateActualSize()))
 }
@@ -152,7 +153,8 @@ class SupportedEmiRecipe<R>(val support: EmiClientSupport<R>, val recipeEntry: R
     override fun getDisplayWidth() = 1 + size.x + 1
     override fun getDisplayHeight() = 1 + size.y + 1
     override fun addWidgets(widgets: WidgetHolder) {
-        val view = support.card.createView(recipeEntry) ?: return
+        val level = Minecraft.getInstance().level ?: return
+        val view = support.card.createView(recipeEntry, level)
         val widgets2 = mutableListOf<Widget>()
         val containerWidget = EmiContainerWidget()
         view.initSizeCalculation(renderingProxy, { EmiClientSupport.MAX_SIZE.x - 5 - 5 }, { EmiClientSupport.MAX_SIZE.y - 5 - 5 })

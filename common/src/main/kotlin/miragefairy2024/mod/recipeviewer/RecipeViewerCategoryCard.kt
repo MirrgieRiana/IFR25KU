@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.Level
 
 abstract class RecipeViewerCategoryCard<R> {
 
@@ -53,7 +54,7 @@ abstract class RecipeViewerCategoryCard<R> {
 
     open fun getScreenClickAreas(): List<Pair<ResourceKey<MenuType<*>>, IntRectangle>> = listOf()
 
-    abstract fun createView(recipeEntry: RecipeEntry<R>): View?
+    abstract fun createView(recipeEntry: RecipeEntry<R>, level: Level): View
 
     context(_: ModContext)
     open fun init() {

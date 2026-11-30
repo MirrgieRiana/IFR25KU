@@ -23,6 +23,7 @@ import miragefairy2024.mod.recipeviewer.views.noBackground
 import miragefairy2024.mod.recipeviewer.views.noMargin
 import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.util.EnJa
+import net.minecraft.world.level.Level
 
 object FermentationBarrelRecipeViewerCategoryCard : SimpleMachineRecipeViewerCategoryCard<FermentationBarrelRecipe>() {
     override fun getId() = MirageFairy2024.identifier("fermentation_barrel")
@@ -31,7 +32,7 @@ object FermentationBarrelRecipeViewerCategoryCard : SimpleMachineRecipeViewerCat
     override fun getMachineCard() = FermentationBarrelCard
     override fun getScreenClickAreas() = listOf(Pair(getMachineCard().screenHandlerType.key, IntRectangle(76, 27, 24, 17)))
 
-    override fun createView(recipeEntry: RecipeEntry<FermentationBarrelRecipe>) = View {
+    override fun createView(recipeEntry: RecipeEntry<FermentationBarrelRecipe>, level: Level) = View {
         val imageBound = IntRectangle(30, 16, 120, 40)
         val bounds = imageBound.grow(6, 2)
         val p = bounds.offset

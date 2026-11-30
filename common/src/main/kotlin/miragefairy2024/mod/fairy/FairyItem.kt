@@ -99,6 +99,7 @@ import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.level.Level
 import java.math.BigInteger
 import kotlin.math.log
 import kotlin.math.roundToInt
@@ -482,7 +483,7 @@ object FairyFamilyRecipeViewerCategoryCard : RecipeViewerCategoryCard<FairyFamil
         }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<FairyFamilyNotation>) = View {
+    override fun createView(recipeEntry: RecipeEntry<FairyFamilyNotation>, level: Level) = View {
         view += YListView().configure {
             view.sizingX = Sizing.FILL
             view.sizingY = Sizing.FILL

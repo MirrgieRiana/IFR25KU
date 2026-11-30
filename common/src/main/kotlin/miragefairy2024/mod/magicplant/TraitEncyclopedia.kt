@@ -54,6 +54,7 @@ import miragefairy2024.util.toIngredientStack
 import mirrg.kotlin.hydrogen.formatAs
 import net.minecraft.core.RegistryAccess
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.Level
 
 private val identifier = MirageFairy2024.identifier("trait_encyclopedia")
 private val DEFAULT_TRAIT_TRANSLATION = Translation({ identifier.toLanguageKey("gui", "default_trait") }, EnJa("Default Trait", "初期状態で発現"))
@@ -82,7 +83,7 @@ object TraitEncyclopediaRecipeViewerCategoryCard : RecipeViewerCategoryCard<Trai
         }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<Trait>) = View {
+    override fun createView(recipeEntry: RecipeEntry<Trait>, level: Level) = View {
         val pageIndex = ObservableValue(0)
         val pageCount = ObservableValue(0)
 
