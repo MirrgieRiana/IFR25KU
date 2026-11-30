@@ -52,6 +52,11 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 
 26.1.2 の `GuiGraphicsExtractor.text` はアルファ 0 の文字を描画しないため、妖精物流の処理能力表示と魔法植物の差分数字では、先行して不透明アルファ `FF` を明示しています。
 
+### アタノールの燃料判定
+
+アタノールの燃料スロットと燃料消費には、先行して非 null の `Level` を渡しています。
+26.1.2 では `AthanorCard.getFuelValue` で `level.fuelValues()` を使います。1.21.1 では従来どおり `FuelRegistry.get(itemStack)` を使います。
+
 ## ソースコードの入手
 
 ### `genSources` タスク - Minecraft のソースコードの jar を生成する
