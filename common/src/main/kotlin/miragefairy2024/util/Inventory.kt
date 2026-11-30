@@ -6,6 +6,7 @@ import mirrg.kotlin.helium.unit
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtOps
 import net.minecraft.world.Container
 import net.minecraft.world.WorldlyContainer
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -253,10 +254,10 @@ fun List<ItemStack>.writeToNbt(nbt: CompoundTag, registries: HolderLookup.Provid
     val nbtList = NbtList()
     this.forEachIndexed { slotIndex, itemStack ->
         if (itemStack.isNotEmpty) {
-            var itemCompound = CompoundTag()
+            val itemCompound = CompoundTag()
             itemCompound.wrapper["Slot"].byte.set(slotIndex.toByte())
-            itemCompound = itemStack.save(registries, itemCompound) as CompoundTag
-            nbtList.add(itemCompound)
+            val ops = registries.createSerializationContext(NbtOps.INSTANCE)
+            nbtList.add(ItemStack.CODEC.encode(itemStack, ops, itemCompound).getOrThrow() as CompoundTag)
         }
     }
     nbt.put("Items", nbtList)
