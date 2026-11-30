@@ -10,7 +10,7 @@
     "PlayerEntityMixin",
     "ServerGamePacketListenerImplMixin",
     "ServerLevelMixin",
-    "TagBuilderMixin"
+    "TagsProviderMixin"
   ],
   "injectors": {
     "defaultRequire": 1
