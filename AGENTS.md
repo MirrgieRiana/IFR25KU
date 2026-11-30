@@ -10,6 +10,10 @@
 
 マイグレーションのために行った特別な措置は、本セクションに簡潔に記述しなければなりません。
 
+### レシピビューの Level
+
+EMI と REI は、サイズ計測と表示の直前にクライアントの `Level` を取得し、`createView` に渡します。`Level` を取得できなければ、サイズ 0 の `EmptyView` を使用します。
+
 ### クラス変更マーカー
 
 次のように書くことで、正規表現によって、新しいクラスに簡単に切り替えできるようになります。
@@ -51,12 +55,6 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 ### 文字描画のアルファ
 
 26.1.2 の `GuiGraphicsExtractor.text` はアルファ 0 の文字を描画しないため、妖精物流の処理能力表示と魔法植物の差分数字では、先行して不透明アルファ `FF` を明示しています。
-
-### アタノールの燃料判定
-
-燃料スロットと燃料消費には、先行して非 null の `Level` を渡しています。
-レシピビューアーでは、EMI と REI が `createView` を呼ぶ直前にクライアントの `Level` を取得して渡します。`Level` を取得できなければ `createView` を呼びません。
-26.1.2 では `AthanorCard.getFuelValue` で `level.fuelValues()` を使います。1.21.1 では従来どおり `FuelRegistry.get(itemStack)` を使います。
 
 ## ソースコードの入手
 

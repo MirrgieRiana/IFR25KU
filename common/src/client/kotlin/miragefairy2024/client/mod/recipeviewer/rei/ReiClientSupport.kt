@@ -24,6 +24,7 @@ import miragefairy2024.mod.recipeviewer.rei.SupportedDisplay
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.ViewPlacerRegistry
 import miragefairy2024.mod.recipeviewer.view.evaluateActualSize
+import miragefairy2024.mod.recipeviewer.views.EmptyView
 import miragefairy2024.util.invoke
 import miragefairy2024.util.plus
 import miragefairy2024.util.text
@@ -105,13 +106,14 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
     private var heightCache: Int? = null
     private val sizeCache = mutableMapOf<RecipeViewerCategoryCard.RecipeEntry<R>, IntPoint>()
 
-    private fun getSize(recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>): IntPoint? {
+    private fun getSize(recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>): IntPoint {
         return synchronized(cacheLock) {
             sizeCache.getOrPut(recipeEntry) {
-                val level = Minecraft.getInstance().level ?: return null
-                val view = card.createView(recipeEntry, level)
+                val level = Minecraft.getInstance().level
+                val view = if (level != null) card.createView(recipeEntry, level) else EmptyView()
                 view.initSizeCalculation(renderingProxy, { MAX_SIZE.x - 5 - 5 }, { MAX_SIZE.y - 5 - 5 })
                 val size = view.evaluateActualSize()
+                if (level == null) return size
                 heightCache = (heightCache ?: 0) max size.y
                 size
             }
@@ -122,11 +124,11 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
         override fun getCategoryIdentifier() = ReiSupport.get(card).categoryIdentifier.first
         override fun getTitle(): Component = card.displayName
         override fun getIcon(): Renderer = card.getIcon().toEntryStack()
-        override fun getDisplayWidth(display: SupportedDisplay<R>) = 5 + (getSize(display.recipeEntry)?.x ?: 0) + 5
+        override fun getDisplayWidth(display: SupportedDisplay<R>) = 5 + getSize(display.recipeEntry).x + 5
         override fun getDisplayHeight() = synchronized(cacheLock) { 5 + (heightCache ?: 0) + 5 }
         override fun setupDisplay(display: SupportedDisplay<R>, bounds: Rectangle): List<Widget> {
-            val level = Minecraft.getInstance().level ?: return emptyList()
-            val view = card.createView(display.recipeEntry, level)
+            val level = Minecraft.getInstance().level
+            val view = if (level != null) card.createView(display.recipeEntry, level) else EmptyView()
             val containerWidget = ReiContainerWidget()
             view.initSizeCalculation(renderingProxy, { MAX_SIZE.x - 5 - 5 }, { MAX_SIZE.y - 5 - 5 })
             view.attachTo(IntPoint(bounds.x + 5, bounds.y + 5)) { view2, bounds ->

@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState
 abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: MachineCard<*, E, *>, pos: BlockPos, state: BlockState) : BaseContainerBlockEntity(card.blockEntityType(), pos, state), WorldlyContainer, RenderingProxyBlockEntity {
 
     interface InventorySlotConfiguration {
-        fun isValid(itemStack: ItemStack, level: Level): Boolean
+        fun isValid(itemStack: ItemStack): Boolean
         fun canInsert(direction: Direction): Boolean
         fun canExtract(direction: Direction): Boolean
         val isObservable: Boolean
@@ -122,10 +122,7 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
         return itemStack
     }
 
-    override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
-        val level = level ?: return false
-        return inventorySlotAccessors.getOrNull(slot)?.isValid(stack, level) ?: false
-    }
+    override fun canPlaceItem(slot: Int, stack: ItemStack) = inventorySlotAccessors.getOrNull(slot)?.isValid(stack) ?: false
 
     abstract fun getActualSide(side: Direction): Direction
 
@@ -284,7 +281,7 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
                 }
             }
 
-            override fun isValid(itemStack: ItemStack, level: Level) = configuration.isValid(itemStack, level)
+            override fun isValid(itemStack: ItemStack) = configuration.isValid(itemStack)
 
             override fun canInsert(actualSide: Direction) = configuration.canInsert(actualSide)
 
@@ -307,7 +304,7 @@ interface InventorySlotAccessor {
     fun get(): ItemStack
     fun set(itemStack: ItemStack)
     fun onChanged()
-    fun isValid(itemStack: ItemStack, level: Level): Boolean
+    fun isValid(itemStack: ItemStack): Boolean
     fun canInsert(actualSide: Direction): Boolean
     fun canExtract(actualSide: Direction): Boolean
     val dropItem: Boolean
@@ -317,7 +314,7 @@ class ProxyInventorySlotAccessor(private val inventorySlotAccessorGetter: () -> 
     override fun get() = inventorySlotAccessorGetter()?.get() ?: EMPTY_ITEM_STACK
     override fun set(itemStack: ItemStack) = inventorySlotAccessorGetter()?.set(itemStack) ?: Unit
     override fun onChanged() = inventorySlotAccessorGetter()?.onChanged() ?: Unit
-    override fun isValid(itemStack: ItemStack, level: Level) = inventorySlotAccessorGetter()?.isValid(itemStack, level) ?: false
+    override fun isValid(itemStack: ItemStack) = inventorySlotAccessorGetter()?.isValid(itemStack) ?: false
     override fun canInsert(actualSide: Direction) = inventorySlotAccessorGetter()?.canInsert(actualSide) ?: false
     override fun canExtract(actualSide: Direction) = inventorySlotAccessorGetter()?.canExtract(actualSide) ?: false
     override val dropItem = false

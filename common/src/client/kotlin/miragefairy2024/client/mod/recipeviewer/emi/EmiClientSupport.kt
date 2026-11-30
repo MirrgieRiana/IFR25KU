@@ -19,6 +19,7 @@ import miragefairy2024.mod.recipeviewer.RecipeViewerEvents
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.ViewPlacerRegistry
 import miragefairy2024.mod.recipeviewer.view.evaluateActualSize
+import miragefairy2024.mod.recipeviewer.views.EmptyView
 import miragefairy2024.util.invoke
 import miragefairy2024.util.pathString
 import miragefairy2024.util.plus
@@ -85,7 +86,7 @@ fun initEmiClientSupport() {
                 level.recipeManager.getAllRecipesFor(bridge.recipeType).forEach { holder ->
                     if (bridge.recipeClass.isInstance(holder.value())) {
                         val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(level.registryAccess(), holder.id(), holder.value(), false)
-                        registry.addRecipe(support, recipeEntry)
+                        registry.addRecipe(SupportedEmiRecipe(support, recipeEntry))
                     }
                 }
             }
@@ -130,31 +131,42 @@ class EmiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
             registry.addWorkstation(emiRecipeCategory.first, it.toEmiStack())
         }
         card.createRecipeEntries(level.registryAccess()).forEach {
-            registry.addRecipe(this, it)
+            registry.addRecipe(SupportedEmiRecipe(this, it))
         }
     }
 
 }
 
-private fun <R> EmiRegistry.addRecipe(support: EmiClientSupport<R>, recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>) {
-    val level = Minecraft.getInstance().level ?: return
-    val view = support.card.createView(recipeEntry, level)
-    view.initSizeCalculation(renderingProxy, { EmiClientSupport.MAX_SIZE.x - 5 - 5 }, { EmiClientSupport.MAX_SIZE.y - 5 - 5 })
-    this.addRecipe(SupportedEmiRecipe(support, recipeEntry, view.evaluateActualSize()))
-}
-
-class SupportedEmiRecipe<R>(val support: EmiClientSupport<R>, val recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>, private val size: IntPoint) : EmiRecipe {
+class SupportedEmiRecipe<R>(val support: EmiClientSupport<R>, val recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>) : EmiRecipe {
     override fun getCategory() = support.emiRecipeCategory.first
     override fun getId() = if (recipeEntry.isSynthetic) "/${support.card.getId().pathString}/" * recipeEntry.id else recipeEntry.id
     override fun getInputs(): List<EmiIngredient> = support.card.getInputs(recipeEntry).filter { !it.isCatalyst }.map { it.ingredientStack.toEmiIngredient() }
     override fun getCatalysts(): List<EmiIngredient> = support.card.getInputs(recipeEntry).filter { it.isCatalyst }.map { it.ingredientStack.toEmiIngredient() }
     override fun getOutputs(): List<EmiStack> = support.card.getOutputs(recipeEntry).map { EmiStack.of(it) }
 
-    override fun getDisplayWidth() = 1 + size.x + 1
-    override fun getDisplayHeight() = 1 + size.y + 1
+    private var sizeCache: IntPoint? = null
+
+    init {
+        getSize()
+    }
+
+    @Synchronized
+    private fun getSize(): IntPoint {
+        val cachedSize = sizeCache
+        if (cachedSize != null) return cachedSize
+        val level = Minecraft.getInstance().level
+        val view = if (level != null) support.card.createView(recipeEntry, level) else EmptyView()
+        view.initSizeCalculation(renderingProxy, { EmiClientSupport.MAX_SIZE.x - 5 - 5 }, { EmiClientSupport.MAX_SIZE.y - 5 - 5 })
+        val size = view.evaluateActualSize()
+        if (level != null) sizeCache = size
+        return size
+    }
+
+    override fun getDisplayWidth() = 1 + getSize().x + 1
+    override fun getDisplayHeight() = 1 + getSize().y + 1
     override fun addWidgets(widgets: WidgetHolder) {
-        val level = Minecraft.getInstance().level ?: return
-        val view = support.card.createView(recipeEntry, level)
+        val level = Minecraft.getInstance().level
+        val view = if (level != null) support.card.createView(recipeEntry, level) else EmptyView()
         val widgets2 = mutableListOf<Widget>()
         val containerWidget = EmiContainerWidget()
         view.initSizeCalculation(renderingProxy, { EmiClientSupport.MAX_SIZE.x - 5 - 5 }, { EmiClientSupport.MAX_SIZE.y - 5 - 5 })
