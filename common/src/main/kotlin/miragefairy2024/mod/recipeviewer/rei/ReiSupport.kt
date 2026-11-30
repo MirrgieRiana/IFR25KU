@@ -96,14 +96,14 @@ class ReiSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {
 
 }
 
-fun <R : Recipe<*>> ReiSupport<R>.createDisplay(recipeHolder: RecipeHolder<R>): SupportedDisplay<R> {
-    val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), recipeHolder.id(), recipeHolder.value(), false)
-    return SupportedDisplay(this, recipeEntry)
-}
-
 class SupportedDisplay<R>(val support: ReiSupport<R>, val recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>) : Display {
     override fun getInputEntries() = support.card.getInputs(recipeEntry).map { it.ingredientStack.toEntryIngredient() }
     override fun getOutputEntries() = support.card.getOutputs(recipeEntry).map { it.toEntryIngredient() }
     override fun getCategoryIdentifier() = support.categoryIdentifier.first
     override fun getDisplayLocation() = recipeEntry.takeIf { !it.isSynthetic }?.id.toOptional()
+}
+
+fun <R : Recipe<*>> ReiSupport<R>.createDisplay(recipeHolder: RecipeHolder<R>): SupportedDisplay<R> {
+    val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), recipeHolder.id(), recipeHolder.value(), false)
+    return SupportedDisplay(this, recipeEntry)
 }
