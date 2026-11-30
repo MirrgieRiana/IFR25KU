@@ -12,12 +12,6 @@
 一般的なリファクタリングなど、マイグレーションのために行った特別な措置でないものは、本セクションに記述してはいけません。
 ここはあなたの作業ログを書くためのゴミ貯めではありません。
 
-### レシピビューの Level
-
-EMI と REI は、サイズ計測と表示の直前にクライアントの `Level` を取得し、`createView` に渡します。`Level` を取得できなければ、サイズ 0 の `EmptyView` を使用します。
-
-ビュー内のレジストリ参照には、`createView` の引数の `Level` を使います。アタノールの燃料一覧は、26.1.2 への移行時に、この `Level` から `fuelValues()` を取得して燃料判定に渡します。
-
 ### クラス変更マーカー
 
 次のように書くことで、正規表現によって、新しいクラスに簡単に切り替えできるようになります。
@@ -62,7 +56,7 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 
 ### アタノールの燃料判定
 
-アタノールの燃料スロットと燃料消費には、先行して非 null の `Level` を渡しています。
+アタノールの燃料スロット、燃料消費、レシピビューの燃料一覧は、非 null の `Level` を `AthanorCard.getFuelValue` に渡します。
 26.1.2 では `AthanorCard.getFuelValue` で `level.fuelValues()` を使います。1.21.1 では従来どおり `FuelRegistry.get(itemStack)` を使います。
 
 ## ソースコードの入手
