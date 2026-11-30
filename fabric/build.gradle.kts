@@ -113,7 +113,7 @@ run {
         onlyIf {
             if (!markerFile.exists()) return@onlyIf true
             val lastRun = markerFile.lastModified()
-            inputFiles.asFileTree.any { it.lastModified() > lastRun }
+            inputFiles.files.any { it.lastModified() > lastRun }
         }
         doLast {
             markerFile.parentFile.mkdirs()
@@ -154,7 +154,7 @@ run {
         onlyIf {
             if (!markerFile.exists()) return@onlyIf true
             val lastRun = markerFile.lastModified()
-            inputFiles.asFileTree.any { it.lastModified() > lastRun }
+            inputFiles.files.any { it.lastModified() > lastRun }
         }
         doLast {
             markerFile.parentFile.mkdirs()
