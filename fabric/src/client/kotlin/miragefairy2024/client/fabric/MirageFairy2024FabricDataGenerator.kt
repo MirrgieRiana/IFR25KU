@@ -1,4 +1,4 @@
-package miragefairy2024.fabric
+package miragefairy2024.client.fabric
 
 import com.google.gson.JsonElement
 import kotlinx.coroutines.launch
@@ -6,11 +6,8 @@ import kotlinx.coroutines.runBlocking
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
-import miragefairy2024.ModContext
-import miragefairy2024.Modules
 import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.mixins.api.TagBuilderApi
-import miragefairy2024.platformProxy
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.get
 import miragefairy2024.util.string
@@ -58,11 +55,6 @@ import java.util.function.Consumer
 
 object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
     override fun onInitializeDataGenerator(fabricDataGenerator: FabricDataGenerator) {
-        with(ModContext()) {
-            platformProxy = FabricPlatformProxy()
-            Modules.init()
-            initFabricModule()
-        }
         DataGenerationEvents.onInitializeDataGenerator.fire { it() }
 
         val pack = fabricDataGenerator.createPack()

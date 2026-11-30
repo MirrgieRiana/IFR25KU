@@ -200,3 +200,7 @@ fun (() -> Item).registerBlockGeneratedModelGeneration(block: () -> Block) = thi
 context(_: ModContext)
 @JvmName("registerBlockModelGeneration")
 fun (() -> Block).registerModelGeneration(texturedModelFactory: TexturedModel.Provider) = registerModelGeneration({ "block/" * this().getIdentifier() }) { texturedModelFactory.get(this()) }
+
+context(_: ModContext)
+@JvmName("registerBlockModelDataModelGeneration")
+fun (() -> Block).registerModelDataModelGeneration(modelDataCreator: () -> ModelData) = this.registerModelGeneration { Model { modelDataCreator() }.with() }

@@ -21,6 +21,8 @@ import mirrg.kotlin.java.hydrogen.toOptional
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
 import net.minecraft.resources.RegistryOps
+import net.minecraft.world.item.crafting.Recipe
+import net.minecraft.world.item.crafting.RecipeHolder
 import java.util.Objects
 
 object ReiEvents {
@@ -99,4 +101,9 @@ class SupportedDisplay<R>(val support: ReiSupport<R>, val recipeEntry: RecipeVie
     override fun getOutputEntries() = support.card.getOutputs(recipeEntry).map { it.toEntryIngredient() }
     override fun getCategoryIdentifier() = support.categoryIdentifier.first
     override fun getDisplayLocation() = recipeEntry.takeIf { !it.isSynthetic }?.id.toOptional()
+}
+
+fun <R : Recipe<*>> ReiSupport<R>.createDisplay(recipeHolder: RecipeHolder<R>): SupportedDisplay<R> {
+    val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), recipeHolder.id(), recipeHolder.value(), false)
+    return SupportedDisplay(this, recipeEntry)
 }
