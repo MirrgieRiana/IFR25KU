@@ -255,12 +255,12 @@ fun List<ItemStack>.writeToNbt(nbt: CompoundTag, registries: HolderLookup.Provid
     val nbtList = NbtList()
     this.forEachIndexed { slotIndex, itemStack ->
         if (itemStack.isNotEmpty) {
-            val ops = registries.createSerializationContext(NbtOps.INSTANCE)
-            nbtList.add(ItemStack.CODEC.encode(
-                itemStack,
-                ops,
-                CompoundTag("Slot" to ByteTag.valueOf(slotIndex.toByte())),
-            ).getOrThrow() as CompoundTag)
+            var itemCompound = CompoundTag("Slot" to ByteTag.valueOf(slotIndex.toByte()))
+                .let {
+                    val ops = registries.createSerializationContext(NbtOps.INSTANCE)
+                    ItemStack.CODEC.encode(itemStack, ops, it).getOrThrow() as CompoundTag
+                }
+            nbtList.add(itemCompound)
         }
     }
     nbt.put("Items", nbtList)
