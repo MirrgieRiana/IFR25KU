@@ -12,7 +12,30 @@
 一般的なリファクタリングなど、マイグレーションのために行った特別な措置でないものは、本セクションに記述してはいけません。
 ここはあなたの作業ログを書くためのゴミ貯めではありません。
 
-### クラス変更マーカー
+### マーカーフォーマット
+
+マーカー本体は、次の形式です。
+
+```
+テンプレート：
+MIGRATION2612_${PR 番号}_${キャメルの任意の識別子}
+
+例：
+MIGRATION2612_123_FooBar
+```
+
+識別子に使用する場合は、`__` によって結合してください。
+
+```
+例：
+ExampleClass__MIGRATION2612_123_FooBar
+getExampleValue__MIGRATION2612_123_FooBar
+exampleValue__MIGRATION2612_123_FooBar
+```
+
+### エントリー
+
+#### クラス変更マーカー
 
 次のように書くことで、正規表現によって、新しいクラスに簡単に切り替えできるようになります。
 また、必然的に、ソースコードの本体においても、前もって新しいクラス名で記述することになります。
@@ -21,7 +44,7 @@
 import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 ```
 
-### メソッド変更マーカー
+#### メソッド変更マーカー
 
 単純なメソッド改名では、呼び出し名の末尾に `__MIGRATION2612_ReplaceMethod` を付け、移行用の拡張関数を経由します。
 拡張関数には `/* MIGRATION2612 ReplaceMethod <移行先の式> */` を、呼び出し側の import には行末に `// MIGRATION2612 RemoveImport` を付けます。
@@ -33,7 +56,7 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 後続の PR では、マーカー名の末尾に PR ごとの未使用の連番を付けます。たとえば、接尾辞 `__MIGRATION2612_ReplaceMethod2` と、マーカー `ReplaceMethod2`、`RemoveImport2`、`ReplaceImport2` は同じ PR の変更を示します。
 連番の付いた変更を復元するときは、その PR のヘルパーファイルと、同じ番号の `RemoveImport` マーカーが付いた import 行を除き、呼び出しの接尾辞を取り除きます。
 
-### レジストリのタグ取得マーカー
+#### レジストリのタグ取得マーカー
 
 `Registry<T>` のタグ取得に使う拡張演算子は、26.1.2 のメンバと衝突するため、接尾辞 `__MIGRATION2612_ReplaceMethod4` の付いた通常の拡張関数として呼び出します。
 `ReplaceMethod4` が付いたタグ取得の呼び出しは、26.1.2 への移行時に `getTagOrEmpty(tag)` に置き換え、ヘルパーの定義と `RemoveImport4` の付いた import 行を除きます。
@@ -44,17 +67,17 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 `FairyDreamTable` と `FairyDreamRecipeRecipeViewerCategoryCard` には、26.1.2 の非 null 型境界に合わせて `T : Any` を先行適用しています。
 比較元のソースを復元するときは、連番付きの変更の復元手順に加えて、この 2 クラスの `<T : Any>` を `<T>` に戻します。
 
-### 静的フィールド変更マーカー
+#### 静的フィールド変更マーカー
 
 `MobEffects` の静的フィールド参照は、接尾辞 `__MIGRATION2612_Static3` のオブジェクトにある、接尾辞 `__MIGRATION2612_ReplaceField3` の読み取り専用プロパティを経由します。
 ゲッターの `/* MIGRATION2612 ReplaceField3 <移行先の式> */` に 26.1.2 のフィールド参照を記録し、参照側の import の末尾に `// MIGRATION2612 RemoveImport3` を付けています。
 比較元のソースは、このヘルパーファイルと `RemoveImport3` が付いた import 行を除き、オブジェクト名とプロパティ名の接尾辞を取り除くと復元できます。
 
-### 文字描画のアルファ
+#### 文字描画のアルファ
 
 26.1.2 の `GuiGraphicsExtractor.text` はアルファ 0 の文字を描画しないため、妖精物流の処理能力表示と魔法植物の差分数字では、先行して不透明アルファ `FF` を明示しています。
 
-### アタノールの燃料判定
+#### アタノールの燃料判定
 
 26.1.2 では `AthanorCard.getFuelValue` で `level.fuelValues()` を使います。1.21.1 では従来どおり `FuelRegistry.get(itemStack)` を使います。
 
