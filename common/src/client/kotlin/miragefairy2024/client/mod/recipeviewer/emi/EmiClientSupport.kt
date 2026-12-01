@@ -81,12 +81,10 @@ fun initEmiClientSupport() {
     RecipeViewerEvents.recipeViewerCategoryCardRecipeManagerBridges.subscribe { bridge ->
         EmiClientEvents.onRegisterGeneral { registry ->
             fun <I : RecipeInput, R : Recipe<I>> f(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
-                // ここで抜ける状況は切断時で、そのときは EMI がリロード途中の登録結果を破棄するので、ここで戻っていいのだ～🌱
-                val level = Minecraft.getInstance().level ?: return
                 val support = EmiClientSupport.get(bridge.card)
-                level.recipeManager.getAllRecipesFor(bridge.recipeType).forEach { holder ->
+                registry.recipeManager.getAllRecipesFor(bridge.recipeType).forEach { holder ->
                     if (bridge.recipeClass.isInstance(holder.value())) {
-                        val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(level.registryAccess(), holder.id(), holder.value(), false)
+                        val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(Minecraft.getInstance().level!!.registryAccess(), holder.id(), holder.value(), false)
                         registry.addRecipe(SupportedEmiRecipe(support, recipeEntry))
                     }
                 }
@@ -126,13 +124,11 @@ class EmiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
     }
 
     fun register(registry: EmiRegistry) {
-        // 切断時に省いたカテゴリは、次の接続で EMI が登録し直すのだ～🌱
-        val level = Minecraft.getInstance().level ?: return
         registry.addCategory(emiRecipeCategory.first)
         card.getWorkstations().forEach {
             registry.addWorkstation(emiRecipeCategory.first, it.toEmiStack())
         }
-        card.createRecipeEntries(level.registryAccess()).forEach {
+        card.createRecipeEntries(Minecraft.getInstance().level!!.registryAccess()).forEach {
             registry.addRecipe(SupportedEmiRecipe(this, it))
         }
     }
@@ -156,10 +152,10 @@ class SupportedEmiRecipe<R>(val support: EmiClientSupport<R>, val recipeEntry: R
     override fun getDisplayWidth() = 1 + sizeCache.x + 1
     override fun getDisplayHeight() = 1 + sizeCache.y + 1
     override fun addWidgets(widgets: WidgetHolder) {
-        val level = Minecraft.getInstance().level
-        val view = if (level != null) support.card.createView(recipeEntry, level) else EmptyView()
         val widgets2 = mutableListOf<Widget>()
         val containerWidget = EmiContainerWidget()
+        val level = Minecraft.getInstance().level
+        val view = if (level != null) support.card.createView(recipeEntry, level) else EmptyView()
         view.initSizeCalculation(renderingProxy, { EmiClientSupport.MAX_SIZE.x - 5 - 5 }, { EmiClientSupport.MAX_SIZE.y - 5 - 5 })
         view.attachTo(IntPoint(1, 1)) { view2, bounds ->
             EMI_VIEW_PLACER_REGISTRY.place(EmiViewPlacerContext(widgets2, containerWidget, this), view2, bounds)
