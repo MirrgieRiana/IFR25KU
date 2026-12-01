@@ -1,6 +1,7 @@
 package miragefairy2024.util
 
 import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -224,12 +225,16 @@ fun registerSpecialRecipe(
     }
 
     serializer = object : RecipeSerializer<SpecialCraftingRecipeImpl> {
-        private val codec: MapCodec<SpecialCraftingRecipeImpl> = CraftingBookCategory.CODEC.fieldOf("category")
-            .orElse(CraftingBookCategory.MISC)
-            .xmap(::SpecialCraftingRecipeImpl) { it.category() }
-        private val streamCodec: StreamCodec<RegistryFriendlyByteBuf, SpecialCraftingRecipeImpl> = CraftingBookCategory.STREAM_CODEC
-            .map(::SpecialCraftingRecipeImpl) { it.category() }
-            .cast()
+        private val codec: MapCodec<SpecialCraftingRecipeImpl> = RecordCodecBuilder.mapCodec { instance ->
+            instance.group(
+                CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter { it.category() },
+            ).apply(instance, ::SpecialCraftingRecipeImpl)
+        }
+        private val streamCodec: StreamCodec<RegistryFriendlyByteBuf, SpecialCraftingRecipeImpl> = StreamCodec.composite(
+            CraftingBookCategory.STREAM_CODEC,
+            { it.category() },
+            ::SpecialCraftingRecipeImpl,
+        )
 
         override fun codec() = codec
         override fun streamCodec() = streamCodec
