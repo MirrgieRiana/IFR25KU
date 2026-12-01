@@ -1494,7 +1494,6 @@ class MaterialCard(
             poemList: PoemList?,
             input: () -> Item,
             effect: suspend (FoodProperties.Builder) -> FoodProperties.Builder,
-            tags: List<TagKey<Item>>,
         ): MaterialCard {
             return !MaterialCard(
                 path, enName, jaName,
@@ -1507,7 +1506,7 @@ class MaterialCard(
                         .build()
                 },
                 creator = { FoodItem(it) },
-                tags = tags,
+                tags = listOf(ConventionalItemTags.FOODS),
             ) {
                 // 琥珀糖は寒天と甘味を煮溶かして固め、数日かけて乾燥させる干菓子なのだ～🌱
                 // 寒天の代わりに乾燥した昆布を使い、長い乾燥工程をアタノールの加工時間で表現するのだ～🌱
@@ -1531,35 +1530,30 @@ class MaterialCard(
             null,
             { Items.SUGAR },
             { it.effect(MobEffectInstance(MobEffects__MIGRATION2612_Static3.MOVEMENT_SPEED__MIGRATION2612_ReplaceField3, 20 * 60 * 2), 1.0F) },
-            tags = listOf(ConventionalItemTags.FOODS),
         )
         val PLASTIC_TREE_SAP_KOHAKUTO = createKohakuto(
             "plastic_tree_sap_kohakuto", "Plastic Tree Sap Kohakuto", "プラノキの樹液の琥珀糖",
             PoemList(1).poem("Elastic organic polymer.", "粘つく砂糖の宿る石。"),
             PLASTIC_TREE_SAP.item,
             { it.effect(MobEffectInstance(stickyMiningStatusEffect.awaitHolder(), 20 * 60 * 30), 1.0F) },
-            tags = listOf(ConventionalItemTags.FOODS),
         )
         val HAIMEVISKA_SAP_KOHAKUTO = createKohakuto(
             "haimeviska_sap_kohakuto", "Haimeviska Sap Kohakuto", "ハイメヴィスカの樹液の琥珀糖",
             PoemList(1).poem("Steganographic agarose tablet.", "琥珀の中のデジャヴュー。"),
             HAIMEVISKA_SAP.item,
             { it.effect(MobEffectInstance(experienceStatusEffect.awaitHolder(), 20 * 8), 1.0F) },
-            tags = listOf(ConventionalItemTags.FOODS),
         )
         val BLACK_TREACLE_KOHAKUTO = createKohakuto(
             "black_treacle_kohakuto", "Black Treacle Kohakuto", "黒蜜の琥珀糖",
             null,
             BLACK_TREACLE.item,
             { it.effect(MobEffectInstance(MobEffects__MIGRATION2612_Static3.MOVEMENT_SPEED__MIGRATION2612_ReplaceField3, 20 * 60 * 2, 1), 1.0F) },
-            tags = listOf(ConventionalItemTags.FOODS),
         )
         val MERRRRIA_DROP_KOHAKUTO = createKohakuto(
             "merrrria_drop_kohakuto", "Merrrria Drop Kohakuto", "月のしずくの琥珀糖",
             PoemList(3).poem("Interaction with the shine aura.", "妖精の目に映る世界。"),
             MERRRRIA_DROP.item,
             { it.effect(MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 60 * 30 + 20 * 10), 1.0F) },
-            tags = listOf(ConventionalItemTags.FOODS),
         )
         val PHANTOM_DROP_KOHAKUTO = createKohakuto(
             "phantom_drop_kohakuto", "Phantom Drop Kohakuto", "幻想の雫の琥珀糖",
@@ -1570,7 +1564,6 @@ class MaterialCard(
                     .effect(MobEffectInstance(MobEffects.REGENERATION, 20 * 30, 1), 1.0F)
                     .effect(MobEffectInstance(MobEffects.LUCK, 20 * 60 * 30, 1), 1.0F)
             },
-            tags = listOf(ConventionalItemTags.FOODS),
         )
     }
 
