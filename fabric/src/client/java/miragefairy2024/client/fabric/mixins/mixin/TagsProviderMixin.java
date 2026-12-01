@@ -1,6 +1,6 @@
-package miragefairy2024.mixins.mixin;
+package miragefairy2024.client.fabric.mixins.mixin;
 
-import miragefairy2024.mixins.api.TagsProviderApi;
+import miragefairy2024.client.fabric.mixins.api.TagsProviderApi;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.tags.TagEntry;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,6 +13,7 @@ import java.util.TreeSet;
 
 @Mixin(TagsProvider.class)
 public class TagsProviderMixin {
+    // TagsProvider.run で全エントリの検証後に作る TagFile のエントリ一覧を差し替えるのだ～🌱
     @ModifyArg(method = "method_27046", at = @At(value = "INVOKE", target = "Lnet/minecraft/tags/TagFile;<init>(Ljava/util/List;Z)V"), index = 0)
     private List<TagEntry> sortAndDeduplicateEntries(List<TagEntry> entries) {
         if (!TagsProviderApi.sorting) return entries;
