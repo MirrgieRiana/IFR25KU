@@ -4,8 +4,6 @@ import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.migration.get__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
-import miragefairy2024.migration.readResourceLocation__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
-import miragefairy2024.migration.writeResourceLocation__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.util.Channel
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
@@ -15,6 +13,7 @@ import miragefairy2024.util.registerServerToClientPayloadType
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundSource
 
@@ -41,7 +40,7 @@ enum class SoundEventCard(val path: String, en: String, ja: String, soundPaths: 
 
 object SoundEventChannel : Channel<SoundEventPacket>(MirageFairy2024.identifier("sound")) {
     override fun writeToBuf(buf: RegistryFriendlyByteBuf, packet: SoundEventPacket) {
-        buf.writeResourceLocation__MIGRATION2612_ReplaceMethod(BuiltInRegistries.SOUND_EVENT.getKey(packet.soundEvent)!!)
+        Identifier.STREAM_CODEC.encode(buf, BuiltInRegistries.SOUND_EVENT.getKey(packet.soundEvent)!!)
         buf.writeBlockPos(packet.pos)
         buf.writeUtf(packet.category.name)
         buf.writeFloat(packet.volume)
@@ -50,7 +49,7 @@ object SoundEventChannel : Channel<SoundEventPacket>(MirageFairy2024.identifier(
     }
 
     override fun readFromBuf(buf: RegistryFriendlyByteBuf): SoundEventPacket {
-        val soundEvent = BuiltInRegistries.SOUND_EVENT.get__MIGRATION2612_ReplaceMethod(buf.readResourceLocation__MIGRATION2612_ReplaceMethod())!!
+        val soundEvent = BuiltInRegistries.SOUND_EVENT.get__MIGRATION2612_ReplaceMethod(Identifier.STREAM_CODEC.decode(buf))!!
         val pos = buf.readBlockPos()
         val category = buf.readUtf().let { name -> SoundSource.entries.first { it.name == name } }
         val volume = buf.readFloat()

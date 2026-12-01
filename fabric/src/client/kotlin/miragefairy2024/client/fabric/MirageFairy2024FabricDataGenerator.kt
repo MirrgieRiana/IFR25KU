@@ -43,6 +43,7 @@ import net.minecraft.data.info.BlockListReport
 import net.minecraft.data.info.ItemListReport
 import net.minecraft.data.models.BlockModelGenerators // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.BlockModelGenerators
 import net.minecraft.data.models.ItemModelGenerators // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.ItemModelGenerators
+import net.minecraft.data.models.blockstates.BlockStateGenerator as BlockModelDefinitionGenerator // MIGRATION2612 ReplaceImport net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
@@ -72,7 +73,20 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
         // モデル
         pack.addProvider { output: FabricPackOutput ->
             object : FabricModelProvider(output) {
-                override fun generateBlockStateModels(blockStateModelGenerator: BlockModelGenerators) = DataGenerationEvents.onGenerateBlockModel.fire { it(blockStateModelGenerator) }
+                override fun generateBlockStateModels(blockStateModelGenerator: BlockModelGenerators) {
+                    DataGenerationEvents.onGenerateBlockModel.fire {
+                        it(blockStateModelGenerator)
+                    }
+                    DataGenerationEvents.onGenerateBlockState.fire {
+                        it { block, creator ->
+                            blockStateModelGenerator.blockStateOutput.accept(object : BlockModelDefinitionGenerator {
+                                override fun get() = creator()
+                                override fun getBlock() = block
+                            })
+                        }
+                    }
+                }
+
                 override fun generateItemModels(itemModelGenerator: ItemModelGenerators) = Unit
             }
         }
