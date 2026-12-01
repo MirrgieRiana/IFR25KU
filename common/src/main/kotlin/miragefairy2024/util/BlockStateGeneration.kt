@@ -17,8 +17,8 @@ import net.minecraft.world.level.block.state.properties.Property
 // registerBlockStateGeneration
 
 context(_: ModContext)
-fun (() -> Block).registerBlockStateGeneration(creator: () -> JsonElement) = DataGenerationEvents.onGenerateBlockState { register ->
-    register(this(), creator)
+fun (() -> Block).registerBlockStateGeneration(creator: () -> JsonElement) = DataGenerationEvents.onGenerateBlockState {
+    it(this(), creator)
 }
 
 context(_: ModContext)
