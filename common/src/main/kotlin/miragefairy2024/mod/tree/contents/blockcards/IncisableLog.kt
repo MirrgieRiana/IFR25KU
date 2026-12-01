@@ -13,6 +13,6 @@ class TreeIncisableLogBlockCard(configuration: TreeBlockConfiguration) : Abstrac
     context(_: ModContext)
     override fun init() {
         super.init()
-        registerModelGeneration(block) { it.logWithHorizontal(block()) }
+        registerLogWithHorizontalModelGeneration()
     }
 }

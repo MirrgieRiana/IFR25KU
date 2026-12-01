@@ -29,6 +29,8 @@ object DataGenerationEvents {
 
     val onGenerateBlockModel = InitializationEventRegistry<(BlockModelGenerators) -> Unit>()
     val onGenerateBlockState = InitializationEventRegistry<((Block, () -> JsonElement) -> Unit) -> Unit>()
+    val onGenerateLogWithHorizontalModel = InitializationEventRegistry<((Block) -> Unit) -> Unit>()
+    val onGenerateWoodModel = InitializationEventRegistry<((Block, Block) -> Unit) -> Unit>()
     val onGenerateBlockLootTable = InitializationEventRegistry<(FabricBlockLootSubProvider, HolderLookup.Provider) -> Unit>()
     val onGenerateChestLootTable = InitializationEventRegistry<((ResourceKey<LootTable>, LootTable.Builder) -> Unit, HolderLookup.Provider) -> Unit>()
     val onGenerateArchaeologyLootTable = InitializationEventRegistry<((ResourceKey<LootTable>, LootTable.Builder) -> Unit, HolderLookup.Provider) -> Unit>()
