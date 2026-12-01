@@ -35,8 +35,13 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 
 ### キー割り当てのコンストラクター
 
+Minecraft 1.21.1 のバニラには `KeyMapping.Category` が存在しないため、先行移行ではカテゴリを `String` のまま扱います。
+
 26.1.2 への移行時は、キー登録の `KeyMapping.CATEGORY_GAMEPLAY` を `"key.categories.gameplay"` に、`KeyMapping.CATEGORY_INVENTORY` を `"key.categories.inventory"` に置き換えます。
 `KeyMapping__MIGRATION2612_ReplaceConstructor` 内にコメントアウトした `when` を `KeyMappingCard.init()` へ移してコンストラクターに `KeyMapping.Category` を渡し、移行用関数を削除します。
+
+移行後は、`KeyMappingCard` の `category` 引数を `KeyMapping.Category` に変更し、キー登録 4 箇所からバニラの `GAMEPLAY` または `INVENTORY` を直接渡すようにリファクタリングします。
+この変更で、`init()` の `when` を削除し、受け取ったカテゴリをそのままコンストラクターに渡せるようにします。
 
 ### レジストリのタグ取得マーカー
 
