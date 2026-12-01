@@ -81,7 +81,7 @@ fun initEmiClientSupport() {
     RecipeViewerEvents.recipeViewerCategoryCardRecipeManagerBridges.subscribe { bridge ->
         EmiClientEvents.onRegisterGeneral { registry ->
             fun <I : RecipeInput, R : Recipe<I>> f(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
-                // 切断時は EMI がリロード途中の登録結果を破棄するので、ここで戻れるのだ～🌱
+                // ここで抜ける状況は切断時で、そのときは EMI がリロード途中の登録結果を破棄するので、ここで戻っていいのだ～🌱
                 val level = Minecraft.getInstance().level ?: return
                 val support = EmiClientSupport.get(bridge.card)
                 level.recipeManager.getAllRecipesFor(bridge.recipeType).forEach { holder ->
