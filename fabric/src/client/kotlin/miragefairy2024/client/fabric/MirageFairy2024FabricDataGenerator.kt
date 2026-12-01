@@ -85,11 +85,6 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             })
                         }
                     }
-                    DataGenerationEvents.onGenerateWoodModel.fire {
-                        it { parent, block ->
-                            blockStateModelGenerator.woodProvider(parent).wood(block)
-                        }
-                    }
                 }
 
                 override fun generateItemModels(itemModelGenerator: ItemModelGenerators) = Unit

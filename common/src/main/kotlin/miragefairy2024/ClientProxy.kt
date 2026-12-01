@@ -51,6 +51,7 @@ interface ClientProxy<S : Any> {
     fun ellipsizeText(text: FormattedText, maxWidth: Int, ellipsis: FormattedText): FormattedCharSequence
 
     fun generateLogWithHorizontal(blockModelGenerators: BlockModelGenerators, block: Block)
+    fun generateWood(blockModelGenerators: BlockModelGenerators, textureSource: Block, block: Block)
 }
 
 fun interface BlockColorProvider {

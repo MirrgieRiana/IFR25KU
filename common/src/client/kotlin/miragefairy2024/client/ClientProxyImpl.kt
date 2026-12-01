@@ -132,6 +132,10 @@ class ClientProxyImpl : ClientProxy<Screen> {
     override fun generateLogWithHorizontal(blockModelGenerators: BlockModelGenerators, block: Block) {
         blockModelGenerators.woodProvider(block).logWithHorizontal(block)
     }
+
+    override fun generateWood(blockModelGenerators: BlockModelGenerators, textureSource: Block, block: Block) {
+        blockModelGenerators.woodProvider(textureSource).wood(block)
+    }
 }
 
 class RenderingProxyBlockEntityRenderer<T>(

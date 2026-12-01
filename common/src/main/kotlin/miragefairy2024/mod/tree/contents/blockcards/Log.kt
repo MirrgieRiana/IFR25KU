@@ -37,8 +37,8 @@ abstract class AbstractTreeLogBlockCard(configuration: TreeBlockConfiguration) :
     }
 
     context(_: ModContext)
-    protected fun registerWoodModelGeneration(parent: () -> Block) = DataGenerationEvents.onGenerateWoodModel {
-        it(parent(), block())
+    protected fun registerWoodModelGeneration(parent: () -> Block) = DataGenerationEvents.onGenerateBlockModel {
+        clientProxy!!.generateWood(it, parent(), block())
     }
 
     context(_: ModContext)
