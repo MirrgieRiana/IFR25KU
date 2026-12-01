@@ -1,5 +1,7 @@
 package miragefairy2024.mod.materials.contents
 
+import java.util.function.Consumer
+import net.minecraft.world.item.component.TooltipDisplay
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.util.Translation
 import miragefairy2024.util.createItemStack
@@ -14,14 +16,14 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.stats.Stats
 import net.minecraft.util.StringUtil
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.InteractionResultHolder
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemUtils
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.TooltipFlag
-import net.minecraft.world.item.UseAnim
+import net.minecraft.world.item.ItemUseAnimation
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.gameevent.GameEvent
 
@@ -30,10 +32,10 @@ class DrinkItem(settings: Properties, private val flaming: Int? = null) : FoodIt
         val FLAMING_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("drink").toLanguageKey()}.burning" }, "Flaming", "炎上")
     }
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
 
-        if (flaming != null) tooltipComponents += text { (FLAMING_TRANSLATION() + " (${StringUtil.formatTickDuration(flaming * 20, context.tickRate())}"() + ")"()).red }
+        if (flaming != null) tooltipComponents.accept(text { (FLAMING_TRANSLATION() + " (${StringUtil.formatTickDuration(flaming * 20, context.tickRate())}"() + ")"()).red })
     }
 
     override fun finishUsingItem(stack: ItemStack, level: Level, user: LivingEntity): ItemStack {
@@ -53,6 +55,6 @@ class DrinkItem(settings: Properties, private val flaming: Int? = null) : FoodIt
     }
 
     override fun getUseDuration(stack: ItemStack, entity: LivingEntity) = 32
-    override fun getUseAnimation(stack: ItemStack) = UseAnim.DRINK
-    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> = ItemUtils.startUsingInstantly(level, user, hand)
+    override fun getUseAnimation(stack: ItemStack) = ItemUseAnimation.DRINK
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult = ItemUtils.startUsingInstantly(level, user, hand)
 }

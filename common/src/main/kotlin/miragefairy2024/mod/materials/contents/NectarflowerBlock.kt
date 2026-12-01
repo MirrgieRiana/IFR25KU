@@ -5,11 +5,11 @@ import miragefairy2024.mod.materials.BlockMaterialCard
 import miragefairy2024.util.isIn
 import net.minecraft.core.BlockPos
 import net.minecraft.world.level.BlockGetter
-import net.minecraft.world.level.block.BushBlock
+import net.minecraft.world.level.block.VegetationBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.shapes.CollisionContext
 
-class NectarflowerBlock(settings: Properties) : BushBlock(settings) {
+class NectarflowerBlock(settings: Properties) : VegetationBlock(settings) {
     companion object {
         val CODEC: MapCodec<NectarflowerBlock> = simpleCodec(::NectarflowerBlock)
     }

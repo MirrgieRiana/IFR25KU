@@ -1,6 +1,12 @@
 {
   "type": "minecraft:tree",
   "config": {
+    "below_trunk_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "miragefairy2024:resin_cement"
+      }
+    },
     "decorators": [
       {
         "type": "miragefairy2024:plastic_tree_family",
@@ -11,12 +17,6 @@
         "log": "miragefairy2024:plastic_tree_log"
       }
     ],
-    "dirt_provider": {
-      "type": "minecraft:simple_state_provider",
-      "state": {
-        "Name": "miragefairy2024:resin_cement"
-      }
-    },
     "foliage_placer": {
       "type": "miragefairy2024:giant_plastic_tree"
     },
@@ -31,7 +31,6 @@
         }
       }
     },
-    "force_dirt": false,
     "ignore_vines": true,
     "minimum_size": {
       "type": "minecraft:two_layers_feature_size",

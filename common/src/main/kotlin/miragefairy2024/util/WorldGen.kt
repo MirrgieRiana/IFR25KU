@@ -17,10 +17,11 @@ import net.minecraft.core.registries.Registries
 import net.minecraft.data.worldgen.BootstrapContext
 import net.minecraft.data.worldgen.placement.PlacementUtils
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.tags.BiomeTags
+import net.minecraft.tags.FeatureTags
 import net.minecraft.tags.TagKey
-import net.minecraft.util.random.SimpleWeightedRandomList
+import net.minecraft.util.random.WeightedList
 import net.minecraft.util.valueproviders.ConstantInt
 import net.minecraft.util.valueproviders.IntProvider
 import net.minecraft.util.valueproviders.WeightedListInt
@@ -29,12 +30,16 @@ import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.levelgen.GenerationStep
 import net.minecraft.world.level.levelgen.VerticalAnchor
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature
 import net.minecraft.world.level.levelgen.feature.Feature
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
+import net.minecraft.world.level.levelgen.feature.stateproviders.RuleBasedStateProvider
 import net.minecraft.world.level.levelgen.placement.BiomeFilter
 import net.minecraft.world.level.levelgen.placement.CountPlacement
 import net.minecraft.world.level.levelgen.placement.EnvironmentScanPlacement
@@ -61,17 +66,17 @@ infix fun Holder<ConfiguredFeature<*, *>>.with(placementModifiers: List<Placemen
 // Init
 
 context(context: BootstrapContext<*>)
-operator fun <T> ResourceKey<Registry<T>>.get(key: ResourceKey<T>): Holder<T> {
+operator fun <T : Any> ResourceKey<Registry<T>>.get(key: ResourceKey<T>): Holder<T> {
     return context.lookup(this).getOrThrow(key)
 }
 
 context(context: BootstrapContext<*>)
-operator fun <T> ResourceKey<Registry<T>>.get(key: TagKey<T>): HolderSet.Named<T> {
+operator fun <T : Any> ResourceKey<Registry<T>>.get(key: TagKey<T>): HolderSet.Named<T> {
     return context.lookup(this).getOrThrow(key)
 }
 
 context(_: ModContext)
-fun <T : Any> registerDynamicGeneration(registryKey: ResourceKey<out Registry<T>>, identifier: ResourceLocation, creator: BootstrapContext<T>.() -> T): ResourceKey<T> {
+fun <T : Any> registerDynamicGeneration(registryKey: ResourceKey<out Registry<T>>, identifier: Identifier, creator: BootstrapContext<T>.() -> T): ResourceKey<T> {
     val key = registryKey with identifier
     registerDynamicGeneration(key, creator)
     return key
@@ -90,11 +95,11 @@ fun <T : Any> registerDynamicGeneration(key: ResourceKey<T>, creator: BootstrapC
     }
 }
 
-class FeatureGenerationScope<C : FeatureConfiguration>(val feature: Feature<C>, val identifier: ResourceLocation)
-class ConfiguredFeatureGenerationScope<C : FeatureConfiguration>(val configuredFeatureKey: ResourceKey<ConfiguredFeature<*, *>>, val identifier: ResourceLocation)
+class FeatureGenerationScope<C : FeatureConfiguration>(val feature: Feature<C>, val identifier: Identifier)
+class ConfiguredFeatureGenerationScope<C : FeatureConfiguration>(val configuredFeatureKey: ResourceKey<ConfiguredFeature<*, *>>, val identifier: Identifier)
 
 context(_: ModContext)
-fun <C : FeatureConfiguration> Feature<C>.generator(identifier: ResourceLocation, block: FeatureGenerationScope<C>.() -> Unit) {
+fun <C : FeatureConfiguration> Feature<C>.generator(identifier: Identifier, block: FeatureGenerationScope<C>.() -> Unit) {
     block(FeatureGenerationScope(this, identifier))
 }
 
@@ -112,6 +117,23 @@ fun <C : FeatureConfiguration> registerConfiguredFeature(configuredFeatureKey: R
         scope.feature with configurationCreator()
     }
     return configuredFeatureKey
+}
+
+context(_: ModContext, _: FeatureGenerationScope<SimpleBlockConfiguration>)
+fun registerFlowerConfiguredFeature(suffix: String? = null, configurationCreator: () -> SimpleBlockConfiguration): ResourceKey<ConfiguredFeature<*, *>> {
+    val key = registerConfiguredFeature(suffix, configurationCreator)
+    FeatureTags.CAN_SPAWN_FROM_BONE_MEAL.generator.registerChild(key)
+    return key
+}
+
+fun plantConfiguration(state: BlockState, ground: Block? = null): SimpleBlockConfiguration {
+    val predicate = if (ground == null) {
+        BlockPredicate.ONLY_IN_AIR_PREDICATE
+    } else {
+        BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN.unitVec3i, ground))
+    }
+    // 骨粉で生成するときも空気と下地の条件を評価するのだ～🌱
+    return SimpleBlockConfiguration(RuleBasedStateProvider.ifTrueThenProvide(predicate, BlockStateProvider.simple(state)))
 }
 
 context(_: ModContext, scope: FeatureGenerationScope<C>)
@@ -161,19 +183,19 @@ context(_: BiomeSelectorScope) val nether: Predicate<BiomeSelectionContext> get(
 context(_: BiomeSelectorScope) val end: Predicate<BiomeSelectionContext> get() = +BiomeTags.IS_END // 上と同じ
 context(_: BiomeSelectorScope) operator fun ResourceKey<Biome>.unaryPlus(): Predicate<BiomeSelectionContext> = BiomeSelectors.includeByKey(this)
 context(_: BiomeSelectorScope) operator fun TagKey<Biome>.unaryPlus(): Predicate<BiomeSelectionContext> = BiomeSelectors.tag(this)
-context(_: BiomeSelectorScope) operator fun BiomeCondition.unaryPlus(): Predicate<BiomeSelectionContext> = Predicate { this.test(it.biomeRegistryEntry) }
+context(_: BiomeSelectorScope) operator fun BiomeCondition.unaryPlus(): Predicate<BiomeSelectionContext> = Predicate { this.test(it.biomeHolder) }
 context(_: BiomeSelectorScope) operator fun Predicate<BiomeSelectionContext>.not(): Predicate<BiomeSelectionContext> = this.negate()
 context(_: BiomeSelectorScope) operator fun Predicate<BiomeSelectionContext>.times(other: Predicate<BiomeSelectionContext>): Predicate<BiomeSelectionContext> = this.and(other)
 context(_: BiomeSelectorScope) operator fun Predicate<BiomeSelectionContext>.plus(other: Predicate<BiomeSelectionContext>): Predicate<BiomeSelectionContext> = this.or(other)
-context(_: BiomeSelectorScope) operator fun TemperatureCategory.unaryPlus(): Predicate<BiomeSelectionContext> = Predicate { it.biomeRegistryEntry.temperatureCategory == this }
-context(_: BiomeSelectorScope) operator fun HumidityCategory.unaryPlus(): Predicate<BiomeSelectionContext> = Predicate { it.biomeRegistryEntry.humidityCategory == this }
+context(_: BiomeSelectorScope) operator fun TemperatureCategory.unaryPlus(): Predicate<BiomeSelectionContext> = Predicate { it.biomeHolder.temperatureCategory == this }
+context(_: BiomeSelectorScope) operator fun HumidityCategory.unaryPlus(): Predicate<BiomeSelectionContext> = Predicate { it.biomeHolder.humidityCategory == this }
 context(_: BiomeSelectorScope) val cold get() = +TemperatureCategory.LOW
 context(_: BiomeSelectorScope) val warm get() = +TemperatureCategory.MEDIUM
 context(_: BiomeSelectorScope) val hot get() = +TemperatureCategory.HIGH
 context(_: BiomeSelectorScope) val arid get() = +HumidityCategory.LOW
 context(_: BiomeSelectorScope) val mesic get() = +HumidityCategory.MEDIUM
 context(_: BiomeSelectorScope) val humid get() = +HumidityCategory.HIGH
-context(magicPlantCard: MagicPlantCard<*>, _: BiomeSelectorScope) val defaultTraits get(): Predicate<BiomeSelectionContext> = Predicate { magicPlantCard.hasEnvironmentAdaptation(false, it.biomeRegistryEntry.temperatureCategory, it.biomeRegistryEntry.humidityCategory) }
+context(magicPlantCard: MagicPlantCard<*>, _: BiomeSelectorScope) val defaultTraits get(): Predicate<BiomeSelectionContext> = Predicate { magicPlantCard.hasEnvironmentAdaptation(false, it.biomeHolder.temperatureCategory, it.biomeHolder.humidityCategory) }
 
 
 // PlacementModifier
@@ -188,7 +210,7 @@ fun randomIntCount(count: Double): List<PlacementModifier> {
     val rate = ((count - min.toDouble()) * 100).roundToInt()
     if (rate == 0) return count(min)
     if (rate == 100) return count(min + 1)
-    val dataPool = SimpleWeightedRandomList.builder<IntProvider>()
+    val dataPool = WeightedList.builder<IntProvider>()
         .add(ConstantInt.of(min), 100 - rate)
         .add(ConstantInt.of(min + 1), rate)
         .build()
@@ -198,6 +220,9 @@ fun randomIntCount(count: Double): List<PlacementModifier> {
 
 context(_: PlacementModifiersScope)
 fun count(count: Int): List<PlacementModifier> = listOf(CountPlacement.of(count))
+
+context(_: PlacementModifiersScope)
+fun scatter(tries: Int, xzSpread: Int, ySpread: Int): List<PlacementModifier> = count(tries) + RandomOffsetPlacement.ofTriangle(xzSpread, ySpread)
 
 context(_: PlacementModifiersScope)
 fun per(chance: Int): List<PlacementModifier> = listOf(RarityFilter.onAverageOnceEvery(chance))
@@ -308,7 +333,7 @@ fun StructureProcessorList(vararg processors: StructureProcessor): StructureProc
 }
 
 context(_: BootstrapContext<*>)
-fun SinglePoolElement(location: ResourceLocation, processorsKey: ResourceKey<StructureProcessorList>, projection: StructureTemplatePool.Projection): StructurePoolElement {
+fun SinglePoolElement(location: Identifier, processorsKey: ResourceKey<StructureProcessorList>, projection: StructureTemplatePool.Projection): StructurePoolElement {
     return StructurePoolElement.single(location.string, Registries.PROCESSOR_LIST[processorsKey]).apply(projection)
 }
 

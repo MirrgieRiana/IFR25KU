@@ -25,7 +25,7 @@ import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.max
 import mirrg.kotlin.helium.min
 import net.minecraft.client.gui.ComponentPath
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractContainerWidget
 import net.minecraft.client.gui.components.events.GuiEventListener
 import net.minecraft.client.gui.narration.NarratableEntry
@@ -37,6 +37,9 @@ import net.minecraft.client.gui.screens.Screen
 import org.lwjgl.glfw.GLFW
 import java.util.Optional
 import kotlin.math.roundToInt
+import net.minecraft.client.input.CharacterEvent
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
 
 /** 子 Widget の描画・入力・フォーカス・読み上げを中継するスクロール領域なのだ～🌱 */
 abstract class VanillaScrollContainerViewWidget(
@@ -46,7 +49,7 @@ abstract class VanillaScrollContainerViewWidget(
     context: VanillaViewPlacerContext,
     registry: ViewPlacerRegistry<VanillaViewPlacerContext>,
 ) :
-    AbstractContainerWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }), MouseCaptureContainer {
+    AbstractContainerWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }, defaultSettings(view.scrollStep)), MouseCaptureContainer {
 
 
     // Widget の登録なのだ～🌱
@@ -104,6 +107,7 @@ abstract class VanillaScrollContainerViewWidget(
 
     protected abstract val viewportLength: Int
     protected abstract fun evaluateContentLength(): Int
+    override fun contentHeight() = view.childView.evaluateActualSizeY()
 
     private fun evaluateMaxScrollOffset() = evaluateContentLength() - viewportLength atLeast 0
 
@@ -174,7 +178,7 @@ abstract class VanillaScrollContainerViewWidget(
         return super.getChildAt(mouseX, mouseY)
     }
 
-    override fun renderWidget(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
 
         // 子要素の描画なのだ～🌱
         val xMin = x
@@ -212,14 +216,14 @@ abstract class VanillaScrollContainerViewWidget(
 
                 }
 
-                widget.render(guiGraphics, mouseX, mouseY, partialTick)
+                widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)
             }
         } finally {
             guiGraphics.disableScissor()
         }
 
         if (isActive && isFocused && focused == null && width > 0 && height > 0) {
-            guiGraphics.renderOutline(x, y, width, height, 0xFFFFFFFF.toInt())
+            guiGraphics.outline(x, y, width, height, 0xFFFFFFFF.toInt())
         }
 
     }
@@ -229,7 +233,10 @@ abstract class VanillaScrollContainerViewWidget(
 
     override fun hasMouseCapture(button: Int) = !disposed && button in pressedWidgetRegistrations
 
-    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val button = event.button()
         pressedWidgetRegistrations -= button
         if (button == 0) isDragging = false
         if (!isActive) return false
@@ -242,7 +249,7 @@ abstract class VanillaScrollContainerViewWidget(
             if (!widgetRegistration.interactive) return@any false
             // 途中で除外された子は除くのだ～🌱
             if (widgetRegistration !in widgetRegistrations) return@any false
-            if (widgetRegistration.widget.mouseClicked(mouseX, mouseY, button)) {
+            if (widgetRegistration.widget.mouseClicked(event, doubleClick)) {
                 // クリック処理中に解除・破棄される場合があるため、処理後の登録状態を確認するのだ～🌱
                 if (!disposed) {
                     if (widgetRegistration in widgetRegistrations) {
@@ -260,16 +267,18 @@ abstract class VanillaScrollContainerViewWidget(
         }
     }
 
-    override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
+    override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
+        val button = event.button()
         if (button !in pressedWidgetRegistrations) return false
-        pressedWidgetRegistrations[button]?.widget?.mouseDragged(mouseX, mouseY, button, dragX, dragY)
+        pressedWidgetRegistrations[button]?.widget?.mouseDragged(event, dragX, dragY)
         return true
     }
 
-    override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        val button = event.button()
         if (button == 0) isDragging = false
         if (button !in pressedWidgetRegistrations) return false
-        pressedWidgetRegistrations.remove(button)?.widget?.mouseReleased(mouseX, mouseY, button)
+        pressedWidgetRegistrations.remove(button)?.widget?.mouseReleased(event)
         return true
     }
 
@@ -327,15 +336,21 @@ abstract class VanillaScrollContainerViewWidget(
         // 無効なコンテナなら null を返すのだ～🌱
         if (!isActive) return null
 
-        // バニラの他コンテナの実装では、InitialFocus 時に最初の要素を選択したりしているから、その代わりなのだ～🌱
-        val actualEvent = if (event is FocusNavigationEvent.InitialFocus) FocusNavigationEvent.TabNavigation(true) else event
+        fun createSelfFocusPath(): ComponentPath? {
+            // 表示位置を変えられない場合は、自身をフォーカス候補から外すのだ～🌱
+            if (evaluateMaxScrollOffset() <= 0 && scrollOffsetValue.value == 0.0) return null
+            return object : ComponentPath {
+                override fun component() = this@VanillaScrollContainerViewWidget
 
-        // super.nextFocusPath() に子の探索を任せるのだ～🌱
-        val path = super.nextFocusPath(actualEvent)
+                override fun applyFocus(focused: Boolean) {
+                    // 領域本体を選ぶときに、以前の子の参照を解除するのだ～🌱
+                    if (focused) this@VanillaScrollContainerViewWidget.focused = null
+                    this@VanillaScrollContainerViewWidget.isFocused = focused
+                }
+            }
+        }
 
-        // 子への経路があればそれを、なければ自身をフォーカス先にするのだ～🌱
-        if (path != null) {
-            // 子を次のフォーカス先にするのだ～🌱
+        fun createChildFocusPath(path: ComponentPath): ComponentPath {
             return object : ComponentPath {
                 override fun component() = path.component()
 
@@ -350,20 +365,61 @@ abstract class VanillaScrollContainerViewWidget(
                     }
                 }
             }
-        } else {
-            // スクロールの余地がなく、かつ現在位置が初期位置の場合は、移動の操作が不可能なので、自身をフォーカスしないのだ～🌱
-            if (evaluateMaxScrollOffset() <= 0 && scrollOffsetValue.value == 0.0) return null
-            // 既にフォーカスされている場合は、次のフォーカス先に選ばないのだ～🌱
-            if (isFocused) return null
-            // 自身を次のフォーカス先にするのだ～🌱
-            return object : ComponentPath {
-                override fun component() = this@VanillaScrollContainerViewWidget
+        }
 
-                override fun applyFocus(focused: Boolean) {
-                    // その経路の適用時に、以前の子の参照を解除するのだ～🌱
-                    if (focused) this@VanillaScrollContainerViewWidget.focused = null
-                    this@VanillaScrollContainerViewWidget.isFocused = focused
+        when (event) {
+            is FocusNavigationEvent.InitialFocus -> {
+                // GUI を開いた直後に自動的にフォーカスを行う際のイベントなのだ～🌱
+
+                // バニラの他コンテナの実装では InitialFocus 時に最初の要素を選択したりしているから、その代用として Tab 扱いで子を検索するのだ～🌱
+                val path = super.nextFocusPath(FocusNavigationEvent.TabNavigation(true))
+                if (path != null) return createChildFocusPath(path)
+
+                // フォーカス可能な子要素がない場合でも、勝手にスクロール領域本体をフォーカスしないのだ～🌱
+                return null
+            }
+
+            is FocusNavigationEvent.TabNavigation -> {
+                val forward = event.forward()
+                if (forward) {
+                    // 順方向の Tab 移動なのだ～🌱
+
+                    // 領域本体や子要素がまだフォーカスされていないときは、まず、領域本体のフォーカスを試みるのだ～🌱
+                    if (!isFocused) {
+                        val path = createSelfFocusPath()
+                        if (path != null) return path
+                    }
+
+                    // フォーカス可能な子がいれば、それにするのだ～🌱
+                    val path = super.nextFocusPath(event)
+                    if (path != null) return createChildFocusPath(path)
+
+                    // フォーカスできるものがもう何も残ってないのだ～🌱
+                    return null
+                } else {
+                    // 逆方向の Tab 移動なのだ～🌱
+
+                    // 既に領域本体がフォーカスされている場合は、何もフォーカスしないのだ～🌱
+                    if (isFocused && focused == null) return null
+
+                    // フォーカス可能な子がいれば、それにするのだ～🌱
+                    val path = super.nextFocusPath(event)
+                    if (path != null) return createChildFocusPath(path)
+
+                    // フォーカス可能な子がいなかったので、領域本体のフォーカスを試みるのだ～🌱
+                    return createSelfFocusPath()
                 }
+            }
+
+            else -> {
+                // Tab じゃないフォーカスの移動なのだ～🌱
+
+                // フォーカス可能な子がいれば、それにするのだ～🌱
+                val path = super.nextFocusPath(event)
+                if (path != null) return createChildFocusPath(path)
+
+                // フォーカス可能な子がいなければ、領域本体がフォーカスを持っていないときのみ、領域本体のフォーカスを試みるのだ～🌱
+                return if (!isFocused) createSelfFocusPath() else null
             }
         }
     }
@@ -381,11 +437,12 @@ abstract class VanillaScrollContainerViewWidget(
     protected abstract val backwardKey: Int
     protected abstract val forwardKey: Int
 
-    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    override fun keyPressed(event: KeyEvent): Boolean {
+        val keyCode = event.key()
         if (!isActive) return false
         if (!isFocused) return false
         val listener = focused
-        if (listener != null && listener.keyPressed(keyCode, scanCode, modifiers)) return true
+        if (listener != null && listener.keyPressed(event)) return true
         // 子が選択されている間は、矢印キーをスクロールで消費せず、Screen のフォーカス移動へ渡すのだ～🌱
         if (listener != null && (keyCode == backwardKey || keyCode == forwardKey)) return false
         val handled = when (keyCode) {
@@ -401,18 +458,18 @@ abstract class VanillaScrollContainerViewWidget(
         return handled
     }
 
-    override fun keyReleased(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    override fun keyReleased(event: KeyEvent): Boolean {
         if (!isActive) return false
         if (!isFocused) return false
         val listener = focused ?: return false
-        return listener.keyReleased(keyCode, scanCode, modifiers)
+        return listener.keyReleased(event)
     }
 
-    override fun charTyped(codePoint: Char, modifiers: Int): Boolean {
+    override fun charTyped(event: CharacterEvent): Boolean {
         if (!isActive) return false
         if (!isFocused) return false
         val listener = focused ?: return false
-        return listener.charTyped(codePoint, modifiers)
+        return listener.charTyped(event)
     }
 
 
@@ -420,12 +477,12 @@ abstract class VanillaScrollContainerViewWidget(
 
     private var lastNarratable: NarratableEntry? = null
 
-    private fun getNarratables() = children().filter { it.isActive }
+    private fun getActiveNarratables() = children().filter { it.isActive }
 
     override fun narrationPriority(): NarratableEntry.NarrationPriority {
         if (!isActive) return NarratableEntry.NarrationPriority.NONE
         if (isFocused && focused == null) return NarratableEntry.NarrationPriority.FOCUSED
-        return getNarratables().fold(NarratableEntry.NarrationPriority.NONE) { priority, widget -> priority max widget.narrationPriority() }
+        return getActiveNarratables().fold(NarratableEntry.NarrationPriority.NONE) { priority, widget -> priority max widget.narrationPriority() }
     }
 
     override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) {
@@ -433,7 +490,7 @@ abstract class VanillaScrollContainerViewWidget(
             narrationElementOutput.add(NarratedElementType.TITLE, text { SCROLL_AREA_TRANSLATION() })
             return
         }
-        val narratables = getNarratables().sortedBy { it.tabOrderGroup }
+        val narratables = getActiveNarratables().sortedBy { it.tabOrderGroup }
         val result = Screen.findNarratableWidget(narratables, lastNarratable) ?: return
         if (result.priority.isTerminal) lastNarratable = result.entry
         if (narratables.size > 1) {

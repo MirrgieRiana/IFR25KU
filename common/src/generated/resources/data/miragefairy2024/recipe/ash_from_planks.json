@@ -5,9 +5,7 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": {
-        "tag": "minecraft:planks"
-      }
+      "Ingredient": "#minecraft:planks"
     }
   ],
   "outputs": [

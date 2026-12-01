@@ -6,7 +6,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import net.minecraft.util.RandomSource
 import net.minecraft.util.valueproviders.IntProvider
-import net.minecraft.world.level.LevelSimulatedReader
+import net.minecraft.util.valueproviders.IntProviders
+import net.minecraft.world.level.WorldGenLevel
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType
@@ -15,8 +16,8 @@ object SmallHaimeviskaFoliagePlacerCard {
     val identifier = MirageFairy2024.identifier("small_haimeviska")
     private val codec: MapCodec<SmallHaimeviskaFoliagePlacer> = RecordCodecBuilder.mapCodec { instance ->
         instance.group(
-            IntProvider.codec(0, 16).fieldOf("radius").forGetter { it.radiusProvider },
-            IntProvider.codec(0, 16).fieldOf("offset").forGetter { it.offsetProvider },
+            IntProviders.codec(0, 16).fieldOf("radius").forGetter { it.radiusProvider },
+            IntProviders.codec(0, 16).fieldOf("offset").forGetter { it.offsetProvider },
             Codec.intRange(0, 16).fieldOf("height").forGetter { it.height },
         ).apply(instance, ::SmallHaimeviskaFoliagePlacer)
     }
@@ -30,7 +31,7 @@ class SmallHaimeviskaFoliagePlacer(radius: IntProvider, offset: IntProvider, val
     override fun type() = SmallHaimeviskaFoliagePlacerCard.type
 
     override fun createFoliage(
-        level: LevelSimulatedReader,
+        level: WorldGenLevel,
         blockSetter: FoliageSetter,
         random: RandomSource,
         config: TreeConfiguration,

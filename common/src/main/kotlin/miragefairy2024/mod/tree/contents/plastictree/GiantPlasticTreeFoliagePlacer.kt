@@ -4,7 +4,7 @@ import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import net.minecraft.util.RandomSource
 import net.minecraft.util.valueproviders.ConstantInt
-import net.minecraft.world.level.LevelSimulatedReader
+import net.minecraft.world.level.WorldGenLevel
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType
@@ -21,7 +21,7 @@ object GiantPlasticTreeFoliagePlacer : FoliagePlacer(ConstantInt.of(3), Constant
     override fun type() = GiantPlasticTreeFoliagePlacerCard.type
 
     override fun createFoliage(
-        level: LevelSimulatedReader,
+        level: WorldGenLevel,
         blockSetter: FoliageSetter,
         random: RandomSource,
         config: TreeConfiguration,

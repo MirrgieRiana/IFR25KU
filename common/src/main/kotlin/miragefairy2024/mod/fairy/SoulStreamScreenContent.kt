@@ -35,9 +35,9 @@ import miragefairy2024.mod.recipeviewer.views.configure
 import miragefairy2024.mod.recipeviewer.views.connectScrollbar
 import miragefairy2024.mod.recipeviewer.views.margin
 import miragefairy2024.mod.recipeviewer.views.menuSlotView
-import miragefairy2024.mod.recipeviewer.views.onClick
 import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.mod.recipeviewer.views.tooltip
+import miragefairy2024.mod.recipeviewer.views.wrapClickable
 import miragefairy2024.util.ObservableValue
 import miragefairy2024.util.blue
 import miragefairy2024.util.bold
@@ -51,7 +51,7 @@ import miragefairy2024.util.red
 import miragefairy2024.util.register
 import miragefairy2024.util.text
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.player.Player
 
 private val SELECTED_FILTER_TEXT_COLOR = ColorPair(0xFFFFAA00.toInt(), 0xFFFFAA00.toInt())
@@ -63,9 +63,15 @@ private val BUTTON_14_BACKGROUND = LayeredImageButtonView.Sprites(
     MirageFairy2024.identifier("button_14/background_focused"),
 )
 
-abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Component, screenEventSource: ScreenEventSource) {
+abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Component, screenEventSource: ScreenEventSource, state: State) {
 
-    protected abstract val enabledPassiveSkillEffectFilters: ObservableValue<Map<ResourceLocation, PassiveSkillEffectFilter<*>>>
+    class State {
+        var filterScrollOffset = 0.0
+        var storageScrollOffset = 0.0
+        var effectScrollOffset = 0.0
+    }
+
+    protected abstract val enabledPassiveSkillEffectFilters: ObservableValue<Map<Identifier, PassiveSkillEffectFilter<*>>>
     protected abstract val enableGlobalFairyHighlight: ObservableValue<Boolean>
 
     protected abstract val toggleCollectionEnabledKeyMappingText: Component
@@ -139,6 +145,10 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                             view.sizingY = Sizing.FILL
 
                             val scrollView = YScrollContainerView().configure {
+                                view.scrollOffsetY.value = state.filterScrollOffset
+                                view.scrollOffsetY.register { _, offset ->
+                                    state.filterScrollOffset = offset
+                                }
                                 position.weight = 1.0
                                 // 長すぎるテキストで UI を壊さないためなのだ～🌱
                                 position.ignoreLayoutX = true
@@ -157,7 +167,7 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                                         view.alignmentX = Alignment.CENTER
                                         view.shadow = false
                                     }
-                                    passiveSkillEffectRegistry.entrySet().sortedBy { it.key.location() }.forEach { (_, effect) ->
+                                    passiveSkillEffectRegistry.entrySet().sortedBy { it.key.identifier() }.forEach { (_, effect) ->
                                         fun <T : Any> f(effect: PassiveSkillEffect<T>) {
                                             val samples = motifRegistry.entrySet()
                                                 .flatMap { it.value.passiveSkillSpecifications }
@@ -180,13 +190,16 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                                                             listOf(filter.text)
                                                         }
                                                     }
-                                                }.onClick {
-                                                    if (filter.identifier in enabledPassiveSkillEffectFilters.value) {
-                                                        enabledPassiveSkillEffectFilters.value = enabledPassiveSkillEffectFilters.value - filter.identifier
-                                                    } else {
-                                                        enabledPassiveSkillEffectFilters.value = enabledPassiveSkillEffectFilters.value + (filter.identifier to filter)
+                                                }.wrapClickable {
+                                                    view.narrationLabel = filter.text
+                                                    view.onClick.register {
+                                                        if (filter.identifier in enabledPassiveSkillEffectFilters.value) {
+                                                            enabledPassiveSkillEffectFilters.value = enabledPassiveSkillEffectFilters.value - filter.identifier
+                                                        } else {
+                                                            enabledPassiveSkillEffectFilters.value = enabledPassiveSkillEffectFilters.value + (filter.identifier to filter)
+                                                        }
+                                                        true
                                                     }
-                                                    true
                                                 }
                                             }
                                         }
@@ -197,6 +210,7 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                             view += scrollView
                             val scrollbarView = YFlatScrollbarView().configure {
                                 view.scrollbarColor = 0xA0FFFFFF.toInt()
+                                view.isAttachment = true
                             }
                             view += scrollbarView
                             connectScrollbar(scrollView.view, scrollbarView.view)
@@ -234,6 +248,10 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                         position.weight = 1.0
 
                         val scrollView = YScrollContainerView().configure {
+                            view.scrollOffsetY.value = state.storageScrollOffset
+                            view.scrollOffsetY.register { _, offset ->
+                                state.storageScrollOffset = offset
+                            }
                             view.scrollStep = SlotType.NORMAL.viewTexture.size.y
                             view += YListView().configure {
                                 (9 * 3 + 9 + 9 until menu.slots.size).chunked(9).forEach { indices ->
@@ -244,6 +262,7 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                         view += scrollView
                         val scrollbarView = YInventoryScrollbarView().configure {
                             view.scrollStep = scrollView.view.scrollStep
+                            view.isAttachment = true
                         }
                         view += scrollbarView
                         connectScrollbar(scrollView.view, scrollbarView.view)
@@ -371,11 +390,16 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                             var effectList = collectEffectList()
                             val effectListDynamicView = DynamicView(createEffectListView(effectList))
                             val scrollView = YScrollContainerView().configure {
+                                view.scrollOffsetY.value = state.effectScrollOffset
+                                view.scrollOffsetY.register { _, offset ->
+                                    state.effectScrollOffset = offset
+                                }
                                 view += effectListDynamicView
                             }
                             view += scrollView
                             val scrollbarView = YFlatScrollbarView().configure {
                                 view.scrollbarColor = 0xA0FFFFFF.toInt()
+                                view.isAttachment = true
                             }
                             view += AlignView().configure {
                                 view.alignmentX = Alignment.END

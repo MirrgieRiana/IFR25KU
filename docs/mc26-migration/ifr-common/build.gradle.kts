@@ -32,45 +32,23 @@ loom {
     enableTransitiveAccessWideners = true
 }
 
-val preparePortedSources = tasks.register<Sync>("preparePortedSources") {
-    from(repositoryRoot) {
-        include("common/src/**/*.kt", "common/src/**/*.java")
-        include("fabric/src/**/*.kt", "fabric/src/**/*.java")
-        include("neoforge/src/**/*.kt", "neoforge/src/**/*.java")
-        include("common/src/main/resources/miragefairy2024.mixins.json", "common/src/client/resources/miragefairy2024.client.mixins.json")
-        include("fabric/src/main/resources/fabric.mod.json", "fabric/src/main/resources/miragefairy2024.fabric.mixins.json", "fabric/src/main/resources/miragefairy2024.accesswidener")
-        include("fabric/src/client/resources/miragefairy2024.client.fabric.mixins.json", "neoforge/src/main/resources/miragefairy2024.client.neoforge.mixins.json")
-    }
-    into(layout.buildDirectory.dir("portedSources"))
-
-    val migrationPatch = layout.projectDirectory.file("sources-26.1.2.patch")
-    inputs.file(migrationPatch)
-    doLast {
-        val outputPath = destinationDir.relativeTo(repositoryRoot.asFile).invariantSeparatorsPath
-        providers.exec {
-            workingDir(repositoryRoot.asFile)
-            commandLine("git", "apply", "--no-index", "--directory=$outputPath", "--", migrationPatch.asFile.absolutePath)
-        }.result.get().assertNormalExitValue()
-    }
-}
-
-val portedCommon = preparePortedSources.map { it.destinationDir.resolve("common/src") }
-val portedFabric = preparePortedSources.map { it.destinationDir.resolve("fabric/src") }
+val commonSources = repositoryRoot.dir("common/src")
+val fabricSources = repositoryRoot.dir("fabric/src")
 val migrationFabric = providers.gradleProperty("migrationFabric").isPresent
 val migrationSources = providers.gradleProperty("migrationSources").orNull?.split(",").orEmpty()
 val migrationClientSources = providers.gradleProperty("migrationClientSources").orNull?.split(",").orEmpty()
 
 sourceSets.main {
-    kotlin.srcDir(portedCommon.map { it.resolve("main/kotlin") })
-    resources.srcDir(portedCommon.map { it.resolve("main/resources") })
+    kotlin.srcDir(commonSources.dir("main/kotlin"))
+    resources.srcDir(commonSources.dir("main/resources"))
     if (utilitiesOnly) {
         kotlin.include("miragefairy2024/util/**")
     } else {
-        java.srcDir(portedCommon.map { it.resolve("main/java") })
+        java.srcDir(commonSources.dir("main/java"))
         if (migrationFabric) {
-            kotlin.srcDir(portedFabric.map { it.resolve("main/kotlin") })
-            java.srcDir(portedFabric.map { it.resolve("main/java") })
-            resources.srcDir(portedFabric.map { it.resolve("main/resources") })
+            kotlin.srcDir(fabricSources.dir("main/kotlin"))
+            java.srcDir(fabricSources.dir("main/java"))
+            resources.srcDir(fabricSources.dir("main/resources"))
         }
         if (migrationSources.isNotEmpty()) {
             kotlin.include(migrationSources)
@@ -80,13 +58,13 @@ sourceSets.main {
 }
 
 sourceSets.named("client") {
-    kotlin.srcDir(portedCommon.map { it.resolve("client/kotlin") })
-    java.srcDir(portedCommon.map { it.resolve("client/java") })
-    resources.srcDir(portedCommon.map { it.resolve("client/resources") })
+    kotlin.srcDir(commonSources.dir("client/kotlin"))
+    java.srcDir(commonSources.dir("client/java"))
+    resources.srcDir(commonSources.dir("client/resources"))
     if (migrationFabric) {
-        kotlin.srcDir(portedFabric.map { it.resolve("client/kotlin") })
-        java.srcDir(portedFabric.map { it.resolve("client/java") })
-        resources.srcDir(portedFabric.map { it.resolve("client/resources") })
+        kotlin.srcDir(fabricSources.dir("client/kotlin"))
+        java.srcDir(fabricSources.dir("client/java"))
+        resources.srcDir(fabricSources.dir("client/resources"))
     }
     if (migrationClientSources.isNotEmpty()) {
         kotlin.include(migrationClientSources)

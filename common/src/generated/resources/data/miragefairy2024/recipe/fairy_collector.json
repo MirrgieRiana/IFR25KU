@@ -3,12 +3,8 @@
   "category": "misc",
   "group": "miragefairy2024:fairy_collector",
   "key": {
-    "#": {
-      "item": "miragefairy2024:fairy_house"
-    },
-    "C": {
-      "item": "minecraft:chest"
-    }
+    "#": "miragefairy2024:fairy_house",
+    "C": "minecraft:chest"
   },
   "pattern": [
     " C ",
@@ -16,7 +12,6 @@
     " C "
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:fairy_collector"
   }
 }

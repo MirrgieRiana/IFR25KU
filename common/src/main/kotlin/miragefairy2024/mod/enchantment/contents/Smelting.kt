@@ -5,7 +5,10 @@ import miragefairy2024.mixins.api.BlockCallback
 import miragefairy2024.mod.enchantment.EnchantmentCard
 import miragefairy2024.util.get
 import mirrg.kotlin.java.hydrogen.orNull
+import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.Registries
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.item.crafting.SingleRecipeInput
 import net.minecraft.world.item.enchantment.EnchantmentHelper
@@ -15,10 +18,16 @@ fun initSmelting() {
     BlockCallback.GET_DROPS_BY_ENTITY.register { state, level, _, _, _, tool, drops ->
         val smeltingLevel = EnchantmentHelper.getItemEnchantmentLevel(level.registryAccess()[Registries.ENCHANTMENT, EnchantmentCard.SMELTING.key], tool)
         if (smeltingLevel == 0) return@register drops
-        if (!tool.isCorrectToolForDrops(state)) return@register drops
+        val correctTool = when (tool) {
+            is ItemStack -> tool.isCorrectToolForDrops(state)
+            is ItemStackTemplate -> tool.create().isCorrectToolForDrops(state)
+            else -> tool[DataComponents.TOOL]?.isCorrectForDrops(state) == true
+        }
+        if (!correctTool) return@register drops
         drops.map {
-            val recipe = level.recipeManager.getRecipeFor(RecipeType.SMELTING, SingleRecipeInput(it), level).orNull ?: return@map it
-            val result = recipe.value.getResultItem(level.registryAccess())
+            val input = SingleRecipeInput(it)
+            val recipe = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, input, level).orNull ?: return@map it
+            val result = recipe.value.assemble(input)
             if (result.isEmpty) return@map it
             result.copyWithCount(it.count)
         }

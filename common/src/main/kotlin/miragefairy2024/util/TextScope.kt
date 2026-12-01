@@ -20,13 +20,13 @@ context(_: TextScope)
 fun translate(key: String): Component = Component.translatable(key)
 
 context(_: TextScope)
-fun translate(key: String, vararg args: Any?): Component = Component.translatable(key, *args)
+fun translate(key: String, vararg args: Any): Component = Component.translatable(key, *args)
 
 context(_: TextScope)
 operator fun Component.plus(text: Component): Component = Component.empty().append(this).append(text)
 
 context(_: TextScope)
 operator fun File.invoke() = Component.literal(name).withStyle {
-    it.withHoverEvent(HoverEvent(HoverEvent.Action.SHOW_TEXT, text { absoluteFile.canonicalPath() }))
-    it.withClickEvent(ClickEvent(ClickEvent.Action.OPEN_FILE, absoluteFile.canonicalPath))
+    it.withHoverEvent(HoverEvent.ShowText(text { absoluteFile.canonicalPath() }))
+    it.withClickEvent(ClickEvent.OpenFile(absoluteFile.canonicalPath))
 }.underline

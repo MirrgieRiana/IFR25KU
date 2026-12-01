@@ -31,6 +31,8 @@ import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
@@ -127,17 +129,17 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
     override fun getThis() = this
 
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        collectionProgress = nbt.wrapper["CollectionProgress"].int.get() ?: 0
-        sortProgress = nbt.wrapper["SortProgress"].int.get() ?: 0
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        collectionProgress = input.getIntOr("CollectionProgress", 0)
+        sortProgress = input.getIntOr("SortProgress", 0)
         updateCache()
     }
 
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        nbt.wrapper["CollectionProgress"].int.set(collectionProgress)
-        nbt.wrapper["SortProgress"].int.set(sortProgress)
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        output.putInt("CollectionProgress", collectionProgress)
+        output.putInt("SortProgress", sortProgress)
     }
 
 

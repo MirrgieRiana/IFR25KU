@@ -100,7 +100,7 @@ fun initPlasticTree() {
                 BlockStateProvider.simple(TreeBlockCard.PLASTIC_TREE_LEAVES.block()),
                 SmallPlasticTreeFoliagePlacer(ConstantInt.of(1), ConstantInt.of(0), 0),
                 TwoLayersFeatureSize(1, 0, 1),
-            ).dirt(BlockStateProvider.simple(BlockMaterialCard.RESIN_CEMENT.block())).ignoreVines().decorators(listOf(createTreeDecorator())).build()
+            ).belowTrunkProvider(BlockStateProvider.simple(BlockMaterialCard.RESIN_CEMENT.block())).ignoreVines().decorators(listOf(createTreeDecorator())).build()
         }
     }
     Feature.TREE.generator(MirageFairy2024.identifier("giant_plastic_tree")) {
@@ -111,7 +111,7 @@ fun initPlasticTree() {
                 BlockStateProvider.simple(TreeBlockCard.PLASTIC_TREE_LEAVES.block()),
                 GiantPlasticTreeFoliagePlacer,
                 TwoLayersFeatureSize(1, 1, 2),
-            ).dirt(BlockStateProvider.simple(BlockMaterialCard.RESIN_CEMENT.block())).ignoreVines().decorators(listOf(createTreeDecorator())).build()
+            ).belowTrunkProvider(BlockStateProvider.simple(BlockMaterialCard.RESIN_CEMENT.block())).ignoreVines().decorators(listOf(createTreeDecorator())).build()
         }
     }
 

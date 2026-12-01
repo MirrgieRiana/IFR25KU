@@ -1,5 +1,6 @@
 package miragefairy2024.mod.magicplant
 
+import miragefairy2024.isModelDataGeneration
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -13,6 +14,8 @@ import miragefairy2024.mod.recipeviewer.registerIdentificationDataComponentTypes
 import miragefairy2024.mod.registerHarvestNotation
 import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
+import miragefairy2024.util.itemProperties
+import miragefairy2024.util.withId
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EnJa
@@ -29,9 +32,8 @@ import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.tags.BlockTags
-import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.IntegerProperty
@@ -39,9 +41,8 @@ import net.minecraft.world.level.material.PushReaction
 
 @Suppress("LeakingThis") // ブートストラップ問題のため解決不可能なので妥協する
 abstract class MagicPlantCard<B : MagicPlantBlock> {
-    companion object {
-        fun createCommonSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().noCollission().randomTicks().pushReaction(PushReaction.DESTROY)
-    }
+    protected fun createCommonSettings(): BlockBehaviour.Properties =
+        BlockBehaviour.Properties.of().withId(blockIdentifier).noCollision().randomTicks().pushReaction(PushReaction.DESTROY)
 
     abstract fun getBlockPath(): String
     val blockIdentifier = MirageFairy2024.identifier(getBlockPath())
@@ -55,7 +56,7 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
     abstract fun getItemPath(): String
     val itemIdentifier = MirageFairy2024.identifier(getItemPath())
     abstract val itemName: EnJa
-    val item = Registration(BuiltInRegistries.ITEM, itemIdentifier) { MagicPlantSeedItem(block.await(), Item.Properties()) }
+    val item = Registration(BuiltInRegistries.ITEM, itemIdentifier) { MagicPlantSeedItem(block.await(), itemIdentifier.itemProperties()) }
 
     private fun createBlockEntity(blockPos: BlockPos, blockState: BlockState) = MagicPlantBlockEntity(this, blockPos, blockState)
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, blockIdentifier) { BlockEntityType(::createBlockEntity, setOf(block.await())) }
@@ -64,14 +65,14 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
     abstract val poem: EnJa
     abstract val classification: EnJa
 
-    abstract val family: ResourceLocation
+    abstract val family: Identifier
     open val defaultTraitBits: Map<Trait, Int> = mapOf()
     open val randomTraitChances: Map<Trait, Double> = mapOf()
 
     open val baseGrowth = 0.03
     abstract val drops: List<() -> HarvestNotation.Crop>
 
-    open fun createAdvancement(identifier: ResourceLocation): AdvancementCard? = null
+    open fun createAdvancement(identifier: Identifier): AdvancementCard? = null
     val advancement = createAdvancement(blockIdentifier)
 
     context(_: ModContext)
@@ -88,7 +89,7 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
 
         // 見た目
         block.registerCutoutRenderLayer()
-        item.registerGeneratedModelGeneration()
+        if (isModelDataGeneration) item.registerGeneratedModelGeneration()
 
         // 翻訳
         block.enJa(blockName)

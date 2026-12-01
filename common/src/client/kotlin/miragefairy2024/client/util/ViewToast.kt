@@ -10,10 +10,11 @@ import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.view.View
 import miragefairy2024.util.Remover
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.Font
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.toasts.Toast
-import net.minecraft.client.gui.components.toasts.ToastComponent
+import net.minecraft.client.gui.components.toasts.ToastManager
 
 /** View を Screen なしで表示するトーストなのだ～🌱 */
 class ViewToast(rootView: View) : Toast {
@@ -22,6 +23,7 @@ class ViewToast(rootView: View) : Toast {
 
     private val widgetSlots = mutableListOf<WidgetSlot>()
     private var size = IntPoint.ZERO
+    private var visibility = Toast.Visibility.SHOW
 
     private val viewAdapter = ViewAdapter(object : ViewAdapterHost {
 
@@ -61,13 +63,18 @@ class ViewToast(rootView: View) : Toast {
     override fun width() = size.x
     override fun height() = size.y
 
-    override fun render(guiGraphics: GuiGraphics, toastComponent: ToastComponent, timeSinceLastVisible: Long): Toast.Visibility {
+    override fun getWantedVisibility() = visibility
+
+    override fun update(toastManager: ToastManager, timeSinceLastVisible: Long) {
+        visibility = if (timeSinceLastVisible >= 5000.0 * toastManager.notificationDisplayTimeMultiplier) Toast.Visibility.HIDE else Toast.Visibility.SHOW
+    }
+
+    override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, font: Font, timeSinceLastVisible: Long) {
         viewAdapter.beforeRender()
-        val partialTick = Minecraft.getInstance().timer.getGameTimeDeltaPartialTick(true)
+        val partialTick = Minecraft.getInstance().deltaTracker.getGameTimeDeltaPartialTick(true)
         widgetSlots.forEach {
-            it.widget.render(guiGraphics, -1000, -1000, partialTick)
+            it.widget.extractRenderState(guiGraphics, -1000, -1000, partialTick)
         }
-        return if (timeSinceLastVisible >= 5000.0 * toastComponent.notificationDisplayTimeMultiplier) Toast.Visibility.HIDE else Toast.Visibility.SHOW
     }
 
 }

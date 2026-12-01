@@ -5,6 +5,7 @@ import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
+import miragefairy2024.util.itemProperties
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EnJa
@@ -13,15 +14,14 @@ import miragefairy2024.util.dummyUnitStreamCodec
 import miragefairy2024.util.enJa
 import miragefairy2024.util.register
 import miragefairy2024.util.times
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.inventory.SimpleContainerData
 import net.minecraft.world.item.BlockItem
-import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockBehaviour
@@ -41,7 +41,7 @@ abstract class MachineCard<B : Block, E : MachineBlockEntity<E>, H : MachineScre
 
     // Specification
 
-    abstract fun createIdentifier(): ResourceLocation
+    abstract fun createIdentifier(): Identifier
     val identifier = createIdentifier()
 
     abstract fun createName(): EnJa
@@ -78,14 +78,14 @@ abstract class MachineCard<B : Block, E : MachineBlockEntity<E>, H : MachineScre
 
     // Item
 
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
 
 
     // ScreenHandler
 
     abstract fun createScreenHandler(arguments: MachineScreenHandler.Arguments): H
     val screenHandlerType = Registration(BuiltInRegistries.MENU, identifier) {
-        ExtendedScreenHandlerType({ syncId, playerInventory, _ ->
+        ExtendedMenuType({ syncId, playerInventory, _ ->
             val arguments = MachineScreenHandler.Arguments(
                 syncId,
                 playerInventory,

@@ -1,5 +1,7 @@
 package miragefairy2024.mod.tool.items
 
+import java.util.function.Consumer
+import net.minecraft.world.item.component.TooltipDisplay
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModifyItemEnchantmentsHandler
 import miragefairy2024.mod.common.BlockPosesOutline
@@ -27,19 +29,21 @@ import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.stats.Stats
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.InteractionResultHolder
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Tier
-import net.minecraft.world.item.TieredItem
+import net.minecraft.world.item.ToolMaterial
+import miragefairy2024.mod.tool.applyToolMaterialProperties
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
 import net.minecraft.world.level.ClipContext
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
@@ -68,33 +72,32 @@ class FairyUncreationRodItem(override val configuration: FairyUncreationRodConfi
         return true
     }
 
-    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
+    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         super.hurtEnemy(stack, target, attacker)
         postHitImpl(stack, target, attacker)
-        return true
     }
 
-    override fun inventoryTick(stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) {
-        super.inventoryTick(stack, level, entity, slot, selected)
-        inventoryTickImpl(stack, level, entity, slot, selected)
+    override fun inventoryTick(stack: ItemStack, level: ServerLevel, entity: Entity, slot: EquipmentSlot?) {
+        super.inventoryTick(stack, level, entity, slot)
+        inventoryTickImpl(stack, level, entity)
     }
 
-    override fun modifyItemEnchantments(itemStack: ItemStack, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
+    override fun modifyItemEnchantments(itemStack: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
 
     override fun isFoil(stack: ItemStack) = super.isFoil(stack) || hasGlintImpl(stack)
 
 }
 
-open class UncreationRodItem(toolMaterial: Tier, private val range: Int, settings: Properties) : TieredItem(toolMaterial, settings), RenderBlockPosesOutlineListenerItem {
+open class UncreationRodItem(toolMaterial: ToolMaterial, private val range: Int, settings: Properties) : Item(settings.applyToolMaterialProperties(toolMaterial)), RenderBlockPosesOutlineListenerItem {
     companion object {
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("uncreation_rod").toLanguageKey()}.description" }, "Break blocks when used", "使用時、ブロックを破壊")
         val DESCRIPTION_SNEAKING_USE_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("uncreation_rod").toLanguageKey()}.description.sneaking_use" }, "While sneaking: Ignore block states", "スニーク中は状態の違いを無視")
     }
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
-        tooltipComponents += text { DESCRIPTION_TRANSLATION().yellow }
-        tooltipComponents += text { DESCRIPTION_SNEAKING_USE_TRANSLATION().yellow }
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
+        tooltipComponents.accept(text { DESCRIPTION_TRANSLATION().yellow })
+        tooltipComponents.accept(text { DESCRIPTION_SNEAKING_USE_TRANSLATION().yellow })
     }
 
     /**
@@ -140,7 +143,7 @@ open class UncreationRodItem(toolMaterial: Tier, private val range: Int, setting
             val isTargetBlock = if (ignoresBlockStateProperties) wallBlockState.block === targetBlockState.block else wallBlockState == targetBlockState
             if (!isTargetBlock) return@blockVisitor false // 壁が対象ブロックでない
 
-            if (level.getBlockState(airBlockPos).isSolidRender(level, airBlockPos)) return@blockVisitor false // 壁の手前が塞がっている
+            if (level.getBlockState(airBlockPos).isSolidRender()) return@blockVisitor false // 壁の手前が塞がっている
 
             true
         }.map { it.second.relative(wallDirection) }
@@ -162,15 +165,15 @@ open class UncreationRodItem(toolMaterial: Tier, private val range: Int, setting
         )
     }
 
-    override fun use(level: Level, player: Player, usedHand: InteractionHand): InteractionResultHolder<ItemStack> {
+    override fun use(level: Level, player: Player, usedHand: InteractionHand): InteractionResult {
         val toolItemStack = player.getItemInHand(usedHand)
 
         val blockHitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE)
-        if (blockHitResult.type != HitResult.Type.BLOCK) return InteractionResultHolder.fail(toolItemStack) // ブロックをタゲっていない
+        if (blockHitResult.type != HitResult.Type.BLOCK) return InteractionResult.FAIL // ブロックをタゲっていない
 
         val sequence = getDestinationBlockPoses(level, player, toolItemStack, blockHitResult)
 
-        if (player !is ServerPlayer) return InteractionResultHolder.success(toolItemStack) // 破壊はサーバー側でのみ行う
+        if (player !is ServerPlayer) return InteractionResult.SUCCESS // 破壊はサーバー側でのみ行う
 
         var count = 0
         run finish@{
@@ -183,18 +186,14 @@ open class UncreationRodItem(toolMaterial: Tier, private val range: Int, setting
                 count++
 
                 // ツールの使用
-                toolItemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(usedHand))
+                toolItemStack.hurtAndBreak(1, player, usedHand.asEquipmentSlot())
                 player.awardStat(Stats.ITEM_USED.get(this))
 
                 if (toolItemStack.isEmpty || toolItemStack.durability <= 1) return@finish false // ツールの耐久が枯渇
             }
         }
 
-        return if (count > 0) InteractionResultHolder.success(toolItemStack) else InteractionResultHolder.fail(toolItemStack)
-    }
-
-    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
-        return true
+        return if (count > 0) InteractionResult.SUCCESS else InteractionResult.FAIL
     }
 
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {

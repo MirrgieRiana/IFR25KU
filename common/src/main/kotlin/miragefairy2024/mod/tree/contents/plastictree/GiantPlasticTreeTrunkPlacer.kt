@@ -10,7 +10,7 @@ import mirrg.kotlin.helium.max
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.util.RandomSource
-import net.minecraft.world.level.LevelSimulatedReader
+import net.minecraft.world.level.WorldGenLevel
 import net.minecraft.world.level.block.RotatedPillarBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration
@@ -34,7 +34,7 @@ object GiantPlasticTreeTrunkPlacer : TrunkPlacer(15, 7, 0) {
 
     // 中心にまっすぐな2x2の主幹を建てて、そこから斜め上に向かう枝を、方角を大きく変えながら何本も伸ばすのだ～🌱
     override fun placeTrunk(
-        level: LevelSimulatedReader,
+        level: WorldGenLevel,
         blockSetter: BiConsumer<BlockPos, BlockState>,
         random: RandomSource,
         freeTreeHeight: Int,

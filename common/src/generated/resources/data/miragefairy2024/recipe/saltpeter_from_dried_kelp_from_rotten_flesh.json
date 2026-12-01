@@ -5,15 +5,11 @@
   "inputs": [
     {
       "Amount": 8,
-      "Ingredient": {
-        "item": "minecraft:dried_kelp"
-      }
+      "Ingredient": "minecraft:dried_kelp"
     },
     {
       "Amount": 4,
-      "Ingredient": {
-        "item": "minecraft:rotten_flesh"
-      }
+      "Ingredient": "minecraft:rotten_flesh"
     }
   ],
   "outputs": [

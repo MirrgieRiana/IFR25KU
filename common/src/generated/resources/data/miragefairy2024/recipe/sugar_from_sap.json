@@ -5,15 +5,11 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": {
-        "tag": "miragefairy2024:sap"
-      }
+      "Ingredient": "#miragefairy2024:sap"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:glass_bottle"
-      }
+      "Ingredient": "minecraft:glass_bottle"
     }
   ],
   "outputs": [

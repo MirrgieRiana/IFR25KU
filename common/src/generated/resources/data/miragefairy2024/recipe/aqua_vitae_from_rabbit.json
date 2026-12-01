@@ -5,21 +5,15 @@
   "inputs": [
     {
       "Amount": 29,
-      "Ingredient": {
-        "item": "minecraft:rabbit"
-      }
+      "Ingredient": "minecraft:rabbit"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "miragefairy2024:ethanol"
-      }
+      "Ingredient": "miragefairy2024:ethanol"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:glass_bottle"
-      }
+      "Ingredient": "minecraft:glass_bottle"
     }
   ],
   "outputs": [

@@ -19,6 +19,7 @@ import net.minecraft.data.worldgen.placement.VegetationPlacements
 import net.minecraft.tags.BiomeTags
 import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.level.WorldGenLevel
+import net.minecraft.world.attribute.EnvironmentAttributes
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.biome.BiomeGenerationSettings
 import net.minecraft.world.level.biome.BiomeSpecialEffects
@@ -54,19 +55,19 @@ object RetrospectiveCityBiomeCard : BiomeCard(
             .hasPrecipitation(true)
             .temperature(0.4F)
             .downfall(0.4F)
+            .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, 0x1E2123)
+            .setAttribute(EnvironmentAttributes.FOG_COLOR, 0xC0D8FF)
+            .setAttribute(EnvironmentAttributes.SKY_COLOR, 0x78A7FF)
             .specialEffects(
                 BiomeSpecialEffects.Builder()
                     .waterColor(0x5D7C8C)
-                    .waterFogColor(0x1E2123)
-                    .fogColor(0xC0D8FF)
-                    .skyColor(0x78A7FF)
                     .grassColorOverride(0xCCA672)
                     .foliageColorOverride(0x9E6045)
                     .build()
             )
             .mobSpawnSettings(MobSpawnSettings.Builder().also { spawnSettings ->
                 BiomeDefaultFeatures.plainsSpawns(spawnSettings)
-                spawnSettings.addSpawn(MobCategory.MONSTER, MobSpawnSettings.SpawnerData(ChaosCubeCard.entityType(), 2, 1, 4))
+                spawnSettings.addSpawn(MobCategory.MONSTER, 2, MobSpawnSettings.SpawnerData(ChaosCubeCard.entityType(), 1, 4))
             }.build())
             .generationSettings(BiomeGenerationSettings.Builder(placedFeatureLookup, configuredCarverLookup).also { lookupBackedBuilder ->
 
@@ -92,7 +93,8 @@ object RetrospectiveCityBiomeCard : BiomeCard(
                 BiomeDefaultFeatures.addPlainVegetation(lookupBackedBuilder)
                 lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_DEAD_BUSH)
                 BiomeDefaultFeatures.addDefaultMushrooms(lookupBackedBuilder)
-                BiomeDefaultFeatures.addDefaultExtraVegetation(lookupBackedBuilder)
+                lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_PUMPKIN)
+                lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_SUGAR_CANE)
 
             }.build()).build()
     }
@@ -136,7 +138,7 @@ object RetrospectiveCityBiomeCard : BiomeCard(
     }
 }
 
-val onRetrospectiveCityFloor get() = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesTag(Direction.DOWN.normal, RETROSPECTIVE_CITY_FLOOR_BLOCK_TAG)))
+val onRetrospectiveCityFloor get() = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesTag(Direction.DOWN.unitVec3i, RETROSPECTIVE_CITY_FLOOR_BLOCK_TAG)))
 
 fun checkConflict(level: WorldGenLevel, blockPos: BlockPos, height: Int): Pair<Int, Int>? {
 
@@ -156,7 +158,7 @@ fun checkConflict(level: WorldGenLevel, blockPos: BlockPos, height: Int): Pair<I
     var up = 0
     while (true) {
         if (level.getBlockState(blockPos.above(up)).isConflicting()) return null // そのマスに建物を構成するブロックがある
-        if (blockPos.y + up >= level.maxBuildHeight) return null // ワールドの高さ制限に達しているので抜ける
+        if (blockPos.y + up > level.maxY) return null // ワールドの高さ制限に達しているので抜ける
         if (up + 1 >= height) break // 現在の高さが最大高さに到達しているので抜ける
         if (!level.isEmptyBlock(blockPos.above(up + 1))) break // これより上に拡張できないので抜ける
         up++

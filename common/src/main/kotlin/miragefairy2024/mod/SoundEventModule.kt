@@ -12,6 +12,7 @@ import miragefairy2024.util.registerServerToClientPayloadType
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundSource
 
@@ -38,7 +39,7 @@ enum class SoundEventCard(val path: String, en: String, ja: String, soundPaths: 
 
 object SoundEventChannel : Channel<SoundEventPacket>(MirageFairy2024.identifier("sound")) {
     override fun writeToBuf(buf: RegistryFriendlyByteBuf, packet: SoundEventPacket) {
-        buf.writeResourceLocation(BuiltInRegistries.SOUND_EVENT.getKey(packet.soundEvent)!!)
+        Identifier.STREAM_CODEC.encode(buf, BuiltInRegistries.SOUND_EVENT.getKey(packet.soundEvent)!!)
         buf.writeBlockPos(packet.pos)
         buf.writeUtf(packet.category.name)
         buf.writeFloat(packet.volume)
@@ -47,7 +48,7 @@ object SoundEventChannel : Channel<SoundEventPacket>(MirageFairy2024.identifier(
     }
 
     override fun readFromBuf(buf: RegistryFriendlyByteBuf): SoundEventPacket {
-        val soundEvent = BuiltInRegistries.SOUND_EVENT.get(buf.readResourceLocation())!!
+        val soundEvent = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.STREAM_CODEC.decode(buf))!!
         val pos = buf.readBlockPos()
         val category = buf.readUtf().let { name -> SoundSource.entries.first { it.name == name } }
         val volume = buf.readFloat()

@@ -13,7 +13,7 @@ import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.int
 import miragefairy2024.util.mergeInventory
 import miragefairy2024.util.normal
-import miragefairy2024.util.readFromNbt
+import miragefairy2024.util.readInventory
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerVariantsBlockStateGeneration
@@ -22,14 +22,17 @@ import miragefairy2024.util.times
 import miragefairy2024.util.toInventoryDelegate
 import miragefairy2024.util.withHorizontalRotation
 import miragefairy2024.util.wrapper
-import miragefairy2024.util.writeToNbt
+import miragefairy2024.util.writeInventory
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.world.Containers
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.RecipeType
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.state.BlockState
@@ -47,7 +50,7 @@ abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockE
         private val insertDirections: Set<Direction> = setOf(),
         private val extractDirections: Set<Direction> = setOf(),
     ) : MachineBlockEntity.InventorySlotConfiguration, MachineScreenHandler.GuiSlotConfiguration {
-        override fun isValid(itemStack: ItemStack) = true
+        override fun isValid(itemStack: ItemStack, level: Level) = true
         override fun getTooltip() = null
         override fun canInsert(direction: Direction) = direction in insertDirections
         override fun canExtract(direction: Direction) = direction in extractDirections
@@ -63,7 +66,7 @@ abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockE
 
     abstract val recipeType: RecipeType<R>
 
-    fun match(level: Level, inventory: SimpleMachineRecipeInput) = level.recipeManager.getRecipeFor(recipeType, inventory, level).getOrNull()
+    fun match(level: Level, inventory: SimpleMachineRecipeInput) = (level as? ServerLevel)?.recipeAccess()?.getRecipeFor(recipeType, inventory, level)?.getOrNull()
 
     context(_: ModContext)
     override fun init() {
@@ -96,22 +99,22 @@ abstract class SimpleMachineBlock(card: SimpleMachineCard<*, *, *, *>) : Horizon
 
 abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private val card: SimpleMachineCard<*, E, *, *>, pos: BlockPos, state: BlockState) : MachineBlockEntity<E>(card, pos, state) {
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
         craftingInventory.reset()
-        nbt.wrapper["CraftingInventory"].compound.get()?.let { craftingInventory.readFromNbt(it, registries) }
+        craftingInventory.readInventory(input.childOrEmpty("CraftingInventory"))
         waitingInventory.reset()
-        nbt.wrapper["WaitingInventory"].compound.get()?.let { waitingInventory.readFromNbt(it, registries) }
-        progressMax = nbt.wrapper["ProgressMax"].int.get() ?: 0
-        progress = nbt.wrapper["Progress"].int.get() ?: 0
+        waitingInventory.readInventory(input.childOrEmpty("WaitingInventory"))
+        progressMax = input.getIntOr("ProgressMax", 0)
+        progress = input.getIntOr("Progress", 0)
     }
 
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        nbt.wrapper["CraftingInventory"].compound.set(craftingInventory.writeToNbt(registries))
-        nbt.wrapper["WaitingInventory"].compound.set(waitingInventory.writeToNbt(registries))
-        nbt.wrapper["ProgressMax"].int.set(progressMax)
-        nbt.wrapper["Progress"].int.set(progress)
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        craftingInventory.writeInventory(output.child("CraftingInventory"))
+        waitingInventory.writeInventory(output.child("WaitingInventory"))
+        output.putInt("ProgressMax", progressMax)
+        output.putInt("Progress", progress)
     }
 
     override fun setChanged() {

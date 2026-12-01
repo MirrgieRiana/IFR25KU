@@ -87,7 +87,7 @@ abstract class FairyBuildingCard<B : FairyBuildingBlock, E : FairyBuildingBlockE
         val tooltipGetter: (() -> List<Component>)? = null,
         val filter: (ItemStack) -> Boolean = { true },
     ) : MachineBlockEntity.InventorySlotConfiguration, MachineScreenHandler.GuiSlotConfiguration {
-        override fun isValid(itemStack: ItemStack) = filter(itemStack)
+        override fun isValid(itemStack: ItemStack, level: Level) = filter(itemStack)
         override fun canInsert(direction: Direction) = direction in insertDirections
         override fun canExtract(direction: Direction) = direction in extractDirections
         override val isObservable = animation != null
@@ -151,13 +151,13 @@ abstract class FairyBuildingBlock(private val card: FairyBuildingCard<*, *, *>) 
     }
 
     @Suppress("OVERRIDE_DEPRECATION")
-    override fun getLightBlock(state: BlockState, level: BlockGetter, pos: BlockPos) = 6
+    override fun getLightDampening(state: BlockState) = 6
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun hasAnalogOutputSignal(state: BlockState) = true
 
     @Suppress("OVERRIDE_DEPRECATION")
-    override fun getAnalogOutputSignal(state: BlockState, level: Level, pos: BlockPos) = card.blockEntityAccessor.castOrNull(level.getBlockEntity(pos))?.getComparatorOutput() ?: 0
+    override fun getAnalogOutputSignal(state: BlockState, level: Level, pos: BlockPos, direction: Direction) = card.blockEntityAccessor.castOrNull(level.getBlockEntity(pos))?.getComparatorOutput() ?: 0
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun isPathfindable(state: BlockState, pathComputationType: PathComputationType) = false
@@ -284,11 +284,11 @@ class FairyAnimation(private val inventorySlotIndex: Int, private val animation:
         val cPitch = pitch + pitchSpeed * tickDelta
         val yawOffset = when (animation.motion) {
             Motion.NONE -> 0F
-            Motion.FAIRY -> Mth.sin((ticks.toFloat() + tickDelta) * 0.03F) * 3F
+            Motion.FAIRY -> Mth.sin(((ticks.toFloat() + tickDelta) * 0.03F).toDouble()) * 3F
         }
         val pitchOffset = when (animation.motion) {
             Motion.NONE -> 0F
-            Motion.FAIRY -> Mth.sin((ticks.toFloat() + tickDelta) * 0.08F) * 5F
+            Motion.FAIRY -> Mth.sin(((ticks.toFloat() + tickDelta) * 0.08F).toDouble()) * 5F
         }
 
         renderingProxy.stack {

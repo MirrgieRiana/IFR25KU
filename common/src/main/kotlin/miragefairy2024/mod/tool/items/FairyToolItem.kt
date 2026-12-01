@@ -12,8 +12,10 @@ import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.Tool
+import net.minecraft.world.item.component.Weapon
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
 import net.minecraft.world.level.Level
@@ -32,13 +34,15 @@ fun initFairyToolItem() {
 }
 
 
-class FairyToolProperties(private val tool: Tool) : Item.Properties() {
-    override fun <T : Any> component(component: DataComponentType<T>, value: T): Item.Properties {
-        return if (component == DataComponents.TOOL) {
-            super.component(DataComponents.TOOL, tool)
-        } else {
-            super.component(component, value)
-        }
+class FairyToolProperties(
+    private val miningRules: List<Tool.Rule>,
+    private val miningDamage: Int,
+    private val attackDurabilityCost: Int?,
+) : Item.Properties() {
+    override fun <T : Any> component(component: DataComponentType<T>, value: T): Item.Properties = when (value) {
+        is Tool -> super.component(DataComponents.TOOL, Tool(miningRules, 1F, miningDamage, value.canDestroyBlocksInCreative()))
+        is Weapon -> super.component(DataComponents.WEAPON, if (attackDurabilityCost != null) Weapon(attackDurabilityCost, value.disableBlockingForSeconds()) else value)
+        else -> super.component(component, value)
     }
 }
 
@@ -69,13 +73,13 @@ fun <I> I.onKilled(entity: LivingEntity, attacker: LivingEntity, damageSource: D
     }
 }
 
-fun <I> I.inventoryTickImpl(stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) where I : Item, I : FairyToolItem {
+fun <I> I.inventoryTickImpl(stack: ItemStack, level: Level, entity: Entity) where I : Item, I : FairyToolItem {
     configuration.onInventoryTickListeners.forEach {
-        it(this, stack, level, entity, slot, selected)
+        it(this, stack, level, entity)
     }
 }
 
-fun <I> I.modifyItemEnchantmentsImpl(itemStack: ItemStack, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) where I : Item, I : FairyToolItem {
+fun <I> I.modifyItemEnchantmentsImpl(itemStack: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) where I : Item, I : FairyToolItem {
     configuration.modifyItemEnchantmentsHandlers.forEach {
         it.modifyItemEnchantments(itemStack, mutableItemEnchantments, enchantmentLookup)
     }

@@ -41,9 +41,11 @@ import miragefairy2024.mod.tree.contents.plastictree.PLASTIC_TREE_CARD
 import miragefairy2024.mod.tree.contents.plastictree.PlasticTreeLeavesBlock
 import miragefairy2024.mod.tree.contents.plastictree.PlasticTreeLogBlock
 import miragefairy2024.mod.tree.contents.plastictreefamily.PlasticTreeFamilySaplingBlock
+import miragefairy2024.util.itemProperties
+import miragefairy2024.util.withId
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
 import miragefairy2024.util.register
@@ -54,7 +56,7 @@ import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.toItemTag
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.ItemTags
 import net.minecraft.tags.TagKey
@@ -87,7 +89,7 @@ interface TreeCard {
     fun getItemTag(): TagKey<Item>
     fun getBlockSetType(): BlockSetType
     fun getWoodType(): WoodType
-    fun getTreeGrowerName(): ResourceLocation
+    fun getTreeGrowerName(): Identifier
     fun getGiantTree(): ResourceKey<ConfiguredFeature<*, *>>
     fun getSmallTree(): ResourceKey<ConfiguredFeature<*, *>>
 }
@@ -124,8 +126,8 @@ private fun TreeBlockConfiguration.leaves(sapling: () -> TreeBlockCard, extraDro
 private fun TreeBlockConfiguration.chargeableLeaves(sapling: () -> TreeBlockCard, extraDrop: (() -> Item)?) = this.leavesBase().let { TreeChargeableLeavesBlockCard(it, sapling, extraDrop) }
 private fun TreeBlockConfiguration.log() = this.logBase().let { TreeIncisableLogBlockCard(it) }
 private fun TreeBlockConfiguration.wood(log: () -> TreeBlockCard) = this.woodBase().block { { RotatedPillarBlock(it) } }.let { TreeWoodBlockCard(it, log) }
-private fun TreeBlockConfiguration.strippedLog(log: () -> TreeBlockCard) = this.woodBase().tag(ResourceLocation("c", "stripped_logs").toBlockTag(), ResourceLocation("c", "stripped_logs").toItemTag()).block { { RotatedPillarBlock(it) } }.let { TreeStrippedLogBlockCard(it, log) }
-private fun TreeBlockConfiguration.strippedWood(strippedLog: () -> TreeBlockCard, wood: () -> TreeBlockCard) = this.woodBase().tag(ResourceLocation("c", "stripped_woods").toBlockTag(), ResourceLocation("c", "stripped_woods").toItemTag()).block { { RotatedPillarBlock(it) } }.let { TreeStrippedWoodBlockCard(it, strippedLog, wood) }
+private fun TreeBlockConfiguration.strippedLog(log: () -> TreeBlockCard) = this.woodBase().tag(Identifier("c", "stripped_logs").toBlockTag(), Identifier("c", "stripped_logs").toItemTag()).block { { RotatedPillarBlock(it) } }.let { TreeStrippedLogBlockCard(it, log) }
+private fun TreeBlockConfiguration.strippedWood(strippedLog: () -> TreeBlockCard, wood: () -> TreeBlockCard) = this.woodBase().tag(Identifier("c", "stripped_woods").toBlockTag(), Identifier("c", "stripped_woods").toItemTag()).block { { RotatedPillarBlock(it) } }.let { TreeStrippedWoodBlockCard(it, strippedLog, wood) }
 private fun TreeBlockConfiguration.incisedLog(log: () -> TreeBlockCard) = this.logBase().let { TreeIncisedLogBlockCard(it, log) }
 private fun TreeBlockConfiguration.drippingLog(log: () -> TreeBlockCard, sap: () -> Item, rosin: () -> Item) = this.logBase().let { TreeDrippingLogBlockCard(it, log, sap, rosin) }
 private fun TreeBlockConfiguration.hollowLog(log: () -> TreeBlockCard, wisp: () -> Item) = this.logBase().let { TreeHollowLogBlockCard(it, log, wisp) }
@@ -133,7 +135,7 @@ private fun TreeBlockConfiguration.planks(input: () -> TreeBlockCard) = this.tag
 private fun TreeBlockConfiguration.slab(base: () -> TreeBlockCard) = this.tag(BlockTags.WOODEN_SLABS, ItemTags.WOODEN_SLABS).block { { SlabBlock(it) } }.let { TreePlanksSlabBlockCard(it) { base().block } }
 private fun TreeBlockConfiguration.stairs(base: () -> TreeBlockCard) = this.tag(BlockTags.WOODEN_STAIRS, ItemTags.WOODEN_STAIRS).block { { StairBlock(base().block.await().defaultBlockState(), it) } }.let { TreePlanksStairsBlockCard(it) { base().block } }
 private fun TreeBlockConfiguration.fence(parent: () -> TreeBlockCard) = this.tag(BlockTags.WOODEN_FENCES, ItemTags.WOODEN_FENCES).block { { FenceBlock(it) } }.let { TreePlanksFenceBlockCard(it) { parent().block() } }
-private fun TreeBlockConfiguration.fenceGate(parent: () -> TreeBlockCard) = this.tag(BlockTags.FENCE_GATES, ItemTags.FENCE_GATES).tag(ResourceLocation("c", "fence_gates/wooden").toBlockTag(), ResourceLocation("c", "fence_gates/wooden").toItemTag()).block { { FenceGateBlock(this.tree.getWoodType(), it) } }.let { TreePlanksFenceGateBlockCard(it) { parent().block() } }
+private fun TreeBlockConfiguration.fenceGate(parent: () -> TreeBlockCard) = this.tag(BlockTags.FENCE_GATES, ItemTags.FENCE_GATES).tag(Identifier("c", "fence_gates/wooden").toBlockTag(), Identifier("c", "fence_gates/wooden").toItemTag()).block { { FenceGateBlock(this.tree.getWoodType(), it) } }.let { TreePlanksFenceGateBlockCard(it) { parent().block() } }
 private fun TreeBlockConfiguration.button(parent: () -> TreeBlockCard) = this.tag(BlockTags.WOODEN_BUTTONS, ItemTags.WOODEN_BUTTONS).block { { ButtonBlock(this.tree.getBlockSetType(), 30, it) } }.let { TreePlanksButtonBlockCard(it) { parent().block() } }
 private fun TreeBlockConfiguration.pressurePlate(parent: () -> TreeBlockCard) = this.tag(BlockTags.WOODEN_PRESSURE_PLATES, ItemTags.WOODEN_PRESSURE_PLATES).block { { PressurePlateBlock(this.tree.getBlockSetType(), it) } }.let { TreePlanksPressurePlateBlockCard(it) { parent().block() } }
 private fun TreeBlockConfiguration.door(parent: () -> TreeBlockCard) = this.tag(BlockTags.WOODEN_DOORS, ItemTags.WOODEN_DOORS).block { { DoorBlock(this.tree.getBlockSetType(), it) } }.let { TreeDoorBlockCard(it) { parent().block() } }
@@ -274,11 +276,11 @@ abstract class TreeBlockCard(val configuration: TreeBlockConfiguration) {
     open fun createSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of()
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         val initial: suspend (BlockBehaviour.Properties) -> Block = { it: BlockBehaviour.Properties -> Block(it) }
-        configuration.blockCreatorConverters.fold(initial) { a, b -> b(a) }(createSettings())
+        configuration.blockCreatorConverters.fold(initial) { a, b -> b(a) }(createSettings().withId(identifier))
     }
 
     open suspend fun createItem(block: Block, properties: Item.Properties) = BlockItem(block, properties)
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { createItem(block.await(), Item.Properties()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { createItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
 
     context(_: ModContext)
     open fun init() {

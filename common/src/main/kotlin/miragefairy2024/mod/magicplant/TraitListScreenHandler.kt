@@ -3,6 +3,7 @@ package miragefairy2024.mod.magicplant
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.NinePatchTextureCard
+import miragefairy2024.mod.common.guiFullScreenTranslation
 import miragefairy2024.mod.magicplant.contents.getTraitPower
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
@@ -32,13 +33,14 @@ import miragefairy2024.mod.recipeviewer.views.createView
 import miragefairy2024.mod.recipeviewer.views.fixedContentSizeX
 import miragefairy2024.mod.recipeviewer.views.fixedContentSizeY
 import miragefairy2024.mod.recipeviewer.views.margin
-import miragefairy2024.mod.recipeviewer.views.onClick
 import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.mod.recipeviewer.views.tooltip
+import miragefairy2024.mod.recipeviewer.views.wrapClickable
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
 import miragefairy2024.util.darkGray
 import miragefairy2024.util.enJa
+import miragefairy2024.util.fire
 import miragefairy2024.util.invoke
 import miragefairy2024.util.join
 import miragefairy2024.util.plus
@@ -47,7 +49,7 @@ import miragefairy2024.util.registerViewScreen
 import miragefairy2024.util.style
 import miragefairy2024.util.text
 import mirrg.kotlin.hydrogen.formatAs
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.RegistryFriendlyByteBuf
@@ -61,7 +63,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 
 val traitListScreenHandlerType = Registration(BuiltInRegistries.MENU, MirageFairy2024.identifier("trait_list")) {
-    ExtendedScreenHandlerType({ syncId, playerInventory, buf ->
+    ExtendedMenuType({ syncId, playerInventory, buf ->
         TraitListScreenHandler(syncId, playerInventory, ContainerLevelAccess.NULL, buf.first, buf.second)
     }, TraitListScreenHandler.STREAM_CODEC)
 }
@@ -75,7 +77,7 @@ fun initTraitListScreenHandler() {
     traitListScreenTranslation.enJa()
 }
 
-class TraitListScreenHandler(syncId: Int, val playerInventory: Inventory, val context: ContainerLevelAccess, val traitStacks: TraitStacks, val blockPos: BlockPos) : AbstractContainerMenu(traitListScreenHandlerType(), syncId), ViewProviderMenu {
+class TraitListScreenHandler(syncId: Int, val playerInventory: Inventory, val context: ContainerLevelAccess, val traitStacks: TraitStacks, val blockPos: BlockPos) : AbstractContainerMenu(traitListScreenHandlerType(), syncId), ViewProviderMenu<TraitListScreenContent.State> {
     companion object {
         val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Pair<TraitStacks, BlockPos>> = StreamCodec.composite(
             TraitStacks.STREAM_CODEC,
@@ -89,11 +91,19 @@ class TraitListScreenHandler(syncId: Int, val playerInventory: Inventory, val co
     override fun stillValid(player: Player) = true
     override fun quickMoveStack(player: Player, slot: Int): ItemStack = slots[slot].item
 
-    override fun createRootView(title: Component, playerInventoryTitle: Component, screenEventSource: ScreenEventSource) = TraitListScreenContent(this, title).view
+    override fun createScreenState() = TraitListScreenContent.State()
+
+    override fun createRootView(title: Component, playerInventoryTitle: Component, screenEventSource: ScreenEventSource, state: TraitListScreenContent.State) = TraitListScreenContent(this, title, state).view
 
 }
 
-private class TraitListScreenContent(menu: TraitListScreenHandler, title: Component) {
+class TraitListScreenContent(menu: TraitListScreenHandler, title: Component, state: State) {
+
+    class State {
+        var selectedTrait: Trait? = null
+        var listScrollOffset = 0.0
+        var poemScrollOffset = 0.0
+    }
 
     val view = run {
         val level: Level = menu.playerInventory.player.level()
@@ -172,6 +182,10 @@ private class TraitListScreenContent(menu: TraitListScreenHandler, title: Compon
                         view.sizingY = Sizing.FILL
 
                         val scrollView = YScrollContainerView().configure {
+                            view.scrollOffsetY.value = state.poemScrollOffset
+                            view.scrollOffsetY.register { _, offset ->
+                                state.poemScrollOffset = offset
+                            }
                             view += MultiLineTextView().configure {
                                 view.text.value = trait.text
                                 view.shadow = false
@@ -180,14 +194,22 @@ private class TraitListScreenContent(menu: TraitListScreenHandler, title: Compon
                         view += scrollView
                         val scrollbarView = YFlatScrollbarView().configure {
                             view.scrollbarColor = 0xA0FFFFFF.toInt()
-                            view.keyboardFocusable = false
+                            view.isAttachment = true
                         }
                         view += AlignView().configure {
                             view.alignmentX = Alignment.END
                             view += scrollbarView
                         }
                         connectScrollbar(scrollView.view, scrollbarView.view)
-                    }
+                    }.wrapClickable {
+                        view.hoverOverlayColor = 0x00000000
+                        view.onClick.register {
+                            onOpenTraitEncyclopediaPageScreen.fire {
+                                if (it(trait)) return@register true
+                            }
+                            false
+                        }
+                    }.tooltip(text { guiFullScreenTranslation() })
 
                 }
             }
@@ -203,7 +225,8 @@ private class TraitListScreenContent(menu: TraitListScreenHandler, title: Compon
 
                     val traitStackList = menu.traitStacks.traitStackList
 
-                    val cardContentDynamicView = DynamicView(if (traitStackList.isNotEmpty()) createTraitCardView(traitStackList.first()) else EmptyView())
+                    val selectedTraitStack = traitStackList.firstOrNull { it.trait == state.selectedTrait } ?: traitStackList.firstOrNull()
+                    val cardContentDynamicView = DynamicView(if (selectedTraitStack != null) createTraitCardView(selectedTraitStack) else EmptyView())
 
                     // GUI名
                     view += MultiLineTextView().configure {
@@ -237,6 +260,10 @@ private class TraitListScreenContent(menu: TraitListScreenHandler, title: Compon
                             view.sizingY = Sizing.FILL
 
                             val scrollView = YScrollContainerView().configure {
+                                view.scrollOffsetY.value = state.listScrollOffset
+                                view.scrollOffsetY.register { _, offset ->
+                                    state.listScrollOffset = offset
+                                }
                                 position.weight = 1.0
 
                                 view += YListView().configure {
@@ -261,9 +288,14 @@ private class TraitListScreenContent(menu: TraitListScreenHandler, title: Compon
                                                 texts.join(" "())
                                             }
                                             view.shadow = false
-                                        }.onClick {
-                                            cardContentDynamicView.content.value = createTraitCardView(traitStack)
-                                            true
+                                        }.wrapClickable {
+                                            view.narrationLabel = trait.getName()
+                                            view.onClick.register {
+                                                state.selectedTrait = trait
+                                                state.poemScrollOffset = 0.0
+                                                cardContentDynamicView.content.value = createTraitCardView(traitStack)
+                                                true
+                                            }
                                         }
 
                                     }
@@ -272,7 +304,7 @@ private class TraitListScreenContent(menu: TraitListScreenHandler, title: Compon
                             view += scrollView
                             val scrollbarView = YFlatScrollbarView().configure {
                                 view.scrollbarColor = 0xA0FFFFFF.toInt()
-                                view.keyboardFocusable = false
+                                view.isAttachment = true
                             }
                             view += scrollbarView
                             connectScrollbar(scrollView.view, scrollbarView.view)

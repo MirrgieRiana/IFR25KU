@@ -8,6 +8,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -26,14 +27,14 @@ import java.util.stream.Stream;
 public class EnchantmentHelperMixin {
     @Inject(method = "getAvailableEnchantmentResults", at = @At("RETURN"))
     private static void getPossibleEntries(int power, ItemStack stack, Stream<Holder<Enchantment>> possibleEnchantments, CallbackInfoReturnable<List<EnchantmentInstance>> info) {
-        info.getReturnValue().removeIf(entry -> entry.enchantment instanceof ItemFilteringEnchantment && !((ItemFilteringEnchantment) entry.enchantment).isAcceptableItemOnEnchanting(stack));
+        info.getReturnValue().removeIf(entry -> entry.enchantment() instanceof ItemFilteringEnchantment && !((ItemFilteringEnchantment) entry.enchantment()).isAcceptableItemOnEnchanting(stack));
     }
 
     @Inject(
         method = "getItemEnchantmentLevel",
         at = @At(
             value = "INVOKE_ASSIGN",
-            target = "Lnet/minecraft/world/item/ItemStack;getOrDefault(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;",
+            target = "Lnet/minecraft/world/item/ItemInstance;getOrDefault(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;",
             ordinal = 0,
             shift = At.Shift.BY,
             by = 2
@@ -41,7 +42,7 @@ public class EnchantmentHelperMixin {
     )
     private static void getItemEnchantmentLevel(
         Holder<Enchantment> enchantment,
-        ItemStack stack,
+        ItemInstance stack,
         CallbackInfoReturnable<Integer> cir,
         @Local(ordinal = 0) LocalRef<ItemEnchantments> itemEnchantments
     ) {

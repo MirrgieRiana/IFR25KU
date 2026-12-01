@@ -1,15 +1,14 @@
 package miragefairy2024.client.mod.particle
 
-import com.mojang.blaze3d.vertex.VertexConsumer
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import net.minecraft.client.Camera
 import net.minecraft.client.particle.ParticleProvider
-import net.minecraft.client.particle.ParticleRenderType
 import net.minecraft.client.particle.SpriteSet
-import net.minecraft.client.particle.TextureSheetParticle
-import net.minecraft.client.renderer.LightTexture
+import net.minecraft.client.particle.SingleQuadParticle
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState
 import net.minecraft.core.particles.SimpleParticleType
+import net.minecraft.util.LightCoordsUtil
 import net.minecraft.util.Mth
 import org.joml.Quaternionf
 
@@ -51,13 +50,13 @@ private const val OUTER_LAYER_SPIN_TICKS = -54.0F
 /** 瞬きの位相から、[minRate] 倍と 1 倍の間を正弦で往復する倍率を求めるのだ～🌱 */
 private fun getTwinkleFactor(ticks: Float, minRate: Float): Float {
     val phase = ticks / TWINKLE_PERIOD_TICKS * Mth.TWO_PI
-    val rate = (Mth.sin(phase) + 1.0F) / 2.0F
+    val rate = (Mth.sin(phase.toDouble()) + 1.0F) / 2.0F
     return Mth.lerp(rate, minRate, 1.0F)
 }
 
 fun createSparkleParticleFactory() = { spriteProvider: SpriteSet ->
-    ParticleProvider<SimpleParticleType> { _, level, x, y, z, _, _, _ ->
-        object : TextureSheetParticle(level, x, y, z) {
+    ParticleProvider<SimpleParticleType> { _, level, x, y, z, _, _, _, _ ->
+        object : SingleQuadParticle(level, x, y, z, spriteProvider.first()) {
 
             /** 描いている最中のレイヤーの、表示サイズの倍率なのだ～🌱 */
             private var layerScale = 1.0F
@@ -65,15 +64,15 @@ fun createSparkleParticleFactory() = { spriteProvider: SpriteSet ->
             init {
                 quadSize *= 0.4F + Math.random().toFloat() * 0.2F
                 lifetime = LIFETIME_TICKS
-                pickSprite(spriteProvider)
+                setSprite(spriteProvider.get(random))
             }
 
-            override fun getRenderType(): ParticleRenderType = AdditiveParticleRenderType
+            override fun getLayer() = additiveParticleLayer
 
-            /** [net.minecraft.client.particle.GlowParticle.getLightColor] と同じく、周りの明るさに関わらず自分で光るのだ～🌱 */
-            override fun getLightColor(partialTick: Float): Int {
-                val originalLightColor = super.getLightColor(partialTick)
-                return LightTexture.pack(15, LightTexture.sky(originalLightColor))
+            /** [net.minecraft.client.particle.GlowParticle.getLightCoords] と同じく、周りの明るさに関わらず自分で光るのだ～🌱 */
+            override fun getLightCoords(partialTick: Float): Int {
+                val originalLightColor = super.getLightCoords(partialTick)
+                return LightCoordsUtil.pack(15, LightCoordsUtil.sky(originalLightColor))
             }
 
             // 瞬きは、1 枚のテクスチャの表示サイズを伸び縮みさせることで表すのだ～🌱
@@ -87,9 +86,9 @@ fun createSparkleParticleFactory() = { spriteProvider: SpriteSet ->
 
             /**
              * 同じテクスチャを、大きさと回転の向きだけを変えて 2 枚重ねるのだ～🌱
-             * [net.minecraft.client.particle.SingleQuadParticle.render] は 1 枚しか描かないから、レイヤーごとに向きを組み立てて描くのだ～🌱
+             * [net.minecraft.client.particle.SingleQuadParticle.extract] は 1 枚しか描かないから、レイヤーごとに向きを組み立てて描くのだ～🌱
              */
-            override fun render(buffer: VertexConsumer, camera: Camera, partialTicks: Float) {
+            override fun extract(renderState: QuadParticleRenderState, camera: Camera, partialTicks: Float) {
                 /**
                  * @param spinTicks 負の値にすると、内側とは逆向きに回るのだ～🌱
                  */
@@ -99,7 +98,7 @@ fun createSparkleParticleFactory() = { spriteProvider: SpriteSet ->
                     val quaternion = Quaternionf()
                     facingCameraMode.setRotation(quaternion, camera, partialTicks)
                     quaternion.rotateZ((age.toFloat() + partialTicks) / spinTicks * Mth.TWO_PI)
-                    renderRotatedQuad(buffer, camera, quaternion, partialTicks)
+                    extractRotatedQuad(renderState, camera, quaternion, partialTicks)
                 }
 
                 renderLayer(INNER_LAYER_SCALE, INNER_LAYER_SPIN_TICKS)

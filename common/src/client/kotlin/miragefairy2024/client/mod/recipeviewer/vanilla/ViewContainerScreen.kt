@@ -1,6 +1,7 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
 import com.mojang.blaze3d.platform.Window
+import miragefairy2024.client.mixins.api.ContainerScreenLayout
 import miragefairy2024.client.mixins.api.SlotHovering
 import miragefairy2024.client.mod.recipeviewer.renderingProxy
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
@@ -8,20 +9,24 @@ import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.view.View
 import miragefairy2024.mod.recipeviewer.view.contains
+import miragefairy2024.mod.recipeviewer.view.grow
+import miragefairy2024.mod.recipeviewer.view.intersect
 import miragefairy2024.util.Remover
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.events.GuiEventListener
 import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.Slot
 
 /** 中身をViewのツリーで組むメニューの画面の土台なのだ～🌱 */
-abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInventory: Inventory, title: Component) : AbstractContainerScreen<T>(menu, playerInventory, title), SlotHovering {
+abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInventory: Inventory, title: Component) : AbstractContainerScreen<T>(menu, playerInventory, title), SlotHovering, ContainerScreenLayout {
 
     protected abstract fun createRootView(screenEventSource: ScreenEventSource): View
 
@@ -32,6 +37,7 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
      * キーが存在して値が `null` の場合、そのスロットは配置解除済みなのだ～🌱
      */
     private val slotPlacementMap = mutableMapOf<Int, SlotPlacement?>()
+    private var viewSize = IntPoint.ZERO
 
     private val viewAdapter = ViewAdapter(object : ViewAdapterHost {
 
@@ -47,8 +53,7 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
 
         override fun getUiOffset() = IntPoint(this@ViewContainerScreen.leftPos, this@ViewContainerScreen.topPos)
         override fun setUiSize(uiSize: IntPoint) {
-            this@ViewContainerScreen.imageWidth = uiSize.x
-            this@ViewContainerScreen.imageHeight = uiSize.y
+            viewSize = uiSize
         }
 
         override fun init() {
@@ -98,17 +103,9 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         viewAdapter.tick()
     }
 
-    private var slotScissorEnabled = false
-
-    override fun render(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         viewAdapter.beforeRender()
-        try {
-            super.render(guiGraphics, mouseX, mouseY, partialTick)
-        } finally {
-            // 通常は通らないのだ～🌱
-            disableSlotScissor(guiGraphics)
-        }
-        renderTooltip(guiGraphics, mouseX, mouseY)
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)
     }
 
     private fun getSlotClipBounds(slot: Slot): IntRectangle? {
@@ -117,23 +114,37 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         return placement.clipBounds()
     }
 
-    override fun renderSlot(guiGraphics: GuiGraphics, slot: Slot) {
-        // 前のスロットの描画の終了処理なのだ～🌱
-        disableSlotScissor(guiGraphics)
-        val clipBounds = getSlotClipBounds(slot)
-        if (clipBounds != null) {
-            val (x, y, sizeX, sizeY) = clipBounds
-            guiGraphics.enableScissor(x, y, x + sizeX, y + sizeY)
-            slotScissorEnabled = true
+    override fun extractSlot(guiGraphics: GuiGraphicsExtractor, slot: Slot, mouseX: Int, mouseY: Int) {
+        `mirageFairy2024$withSlotScissor`(guiGraphics, slot) slotScissor@{
+            val clipBounds = getSlotClipBounds(slot)
+            if (clipBounds != null && !isQuickCrafting) {
+                // スロットから大きくはみ出すアイテムの描画も許容するため、上下左右にアイテム 1 個分の 16 px を足すのだ～🌱
+                val itemBounds = IntRectangle(leftPos + slot.x, topPos + slot.y, 16, 16)
+                val visibleBounds = itemBounds.grow(16).intersect(clipBounds)
+                if (visibleBounds.sizeX == 0 || visibleBounds.sizeY == 0) return@slotScissor
+            }
+            super.extractSlot(guiGraphics, slot, mouseX, mouseY)
         }
-        // 親クラスが直後に描くハイライトにもこのスロットのクリップを適用するために、クリップの着脱を変なタイミングにしているのだ～🌱
-        super.renderSlot(guiGraphics, slot)
     }
 
-    private fun disableSlotScissor(guiGraphics: GuiGraphics) {
-        if (!slotScissorEnabled) return
-        slotScissorEnabled = false
-        guiGraphics.disableScissor()
+    override fun `mirageFairy2024$getImageWidth`(vanillaWidth: Int) = viewSize.x
+    override fun `mirageFairy2024$getImageHeight`(vanillaHeight: Int) = viewSize.y
+
+    override fun `mirageFairy2024$withSlotScissor`(guiGraphics: GuiGraphicsExtractor, slot: Slot?, draw: Runnable) {
+        val clipBounds = slot?.let { getSlotClipBounds(it) }
+        if (clipBounds == null) {
+            draw.run()
+            return
+        }
+        // 描画原点は画面の左上からメニューの左上に移っているのだ～🌱
+        val x = clipBounds.x - leftPos
+        val y = clipBounds.y - topPos
+        guiGraphics.enableScissor(x, y, x + clipBounds.sizeX, y + clipBounds.sizeY)
+        try {
+            draw.run()
+        } finally {
+            guiGraphics.disableScissor()
+        }
     }
 
     override fun removeWidget(listener: GuiEventListener) {
@@ -141,36 +152,38 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         viewAdapter.removeWidget(listener)
     }
 
-    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        viewAdapter.beforeMouseClicked()
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val clickedChild = getChildAt(mouseX, mouseY).isPresent
         clearInvalidHoveredSlot(mouseX, mouseY)
-        val handled = super.mouseClicked(mouseX, mouseY, button)
-        viewAdapter.mouseClicked(mouseX, mouseY)
+        val handled = super.mouseClicked(event, doubleClick)
+        viewAdapter.mouseClicked(mouseX, mouseY, clickedChild)
         return handled
     }
 
-    override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
-        if (viewAdapter.mouseDragged(mouseX, mouseY, button, dragX, dragY)) return true
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY)
+    override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
+        if (viewAdapter.mouseDragged(event, dragX, dragY)) return true
+        return super.mouseDragged(event, dragX, dragY)
     }
 
-    override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        if (viewAdapter.mouseReleased(mouseX, mouseY, button)) return true
-        return super.mouseReleased(mouseX, mouseY, button)
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        if (viewAdapter.mouseReleased(event)) return true
+        return super.mouseReleased(event)
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
         return viewAdapter.mouseScrolled(mouseX, mouseY, scrollX, scrollY)
     }
 
-    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-        if (viewAdapter.keyPressed(keyCode, scanCode, modifiers)) return true
+    override fun keyPressed(event: KeyEvent): Boolean {
+        if (viewAdapter.keyPressed(event)) return true
         val minecraft: Minecraft = Minecraft.getInstance()
         val window: Window = minecraft.window
         val mouseX = minecraft.mouseHandler.xpos() * window.guiScaledWidth / window.screenWidth
         val mouseY = minecraft.mouseHandler.ypos() * window.guiScaledHeight / window.screenHeight
         clearInvalidHoveredSlot(mouseX, mouseY)
-        return super.keyPressed(keyCode, scanCode, modifiers)
+        return super.keyPressed(event)
     }
 
     private fun clearInvalidHoveredSlot(mouseX: Double, mouseY: Double) {
@@ -187,12 +200,9 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
     }
 
     /** 枠の絵はViewのツリーが描くのだ～🌱 */
-    override fun renderBg(guiGraphics: GuiGraphics, partialTick: Float, mouseX: Int, mouseY: Int) = Unit
+    override fun extractBackground(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
 
     /** 題名とインベントリの名前もViewのツリーが描くのだ～🌱 */
-    override fun renderLabels(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int) {
-        // 最後のスロットのレンダリングの終了処理はここで受けるのだ～🌱
-        disableSlotScissor(guiGraphics)
-    }
+    override fun extractLabels(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) = Unit
 
 }

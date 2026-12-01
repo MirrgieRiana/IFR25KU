@@ -21,21 +21,23 @@ import miragefairy2024.util.getOr
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
+import miragefairy2024.util.plantConfiguration
 import miragefairy2024.util.plus
 import miragefairy2024.util.rangedNether
-import miragefairy2024.util.registerConfiguredFeature
+import miragefairy2024.util.registerFlowerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
+import miragefairy2024.util.scatter
 import miragefairy2024.util.square
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
 import miragefairy2024.util.with
 import net.minecraft.core.BlockPos
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.RandomSource
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.ItemInteractionResult
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
@@ -46,7 +48,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.IntegerProperty
 import net.minecraft.world.level.gameevent.GameEvent
 import net.minecraft.world.level.levelgen.feature.Feature
-import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.phys.BlockHitResult
 
@@ -92,7 +93,7 @@ object ProminariaCard : AbstractProminariaCard<ProminariaBlock>() {
         TraitCard.PAVEMENT_FLOWERS.trait to 0.05, // アスファルトに咲く花
     )
 
-    override fun createAdvancement(identifier: ResourceLocation) = AdvancementCard(
+    override fun createAdvancement(identifier: Identifier) = AdvancementCard(
         identifier = identifier,
         context = AdvancementCard.Sub { DiamondLuminariaCard.advancement!!.await() },
         icon = { iconItem().createItemStack() },
@@ -105,9 +106,9 @@ object ProminariaCard : AbstractProminariaCard<ProminariaBlock>() {
     context(_: ModContext)
     override fun init() {
         super.init()
-        Feature.FLOWER.generator(blockIdentifier) {
-            registerConfiguredFeature("cluster") { RandomPatchConfiguration(6, 6, 2, placer) }.generator {
-                registerPlacedFeature("cluster") { per(4) + flower(square, rangedNether(32, 45)) }.placeWhenVegetalDecoration { (+Biomes.NETHER_WASTES + +Biomes.CRIMSON_FOREST) * defaultTraits }
+        Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
+            registerFlowerConfiguredFeature("cluster") { plantConfiguration(maxAgedBlockState) }.generator {
+                registerPlacedFeature("cluster") { per(4) + flower(square, rangedNether(32, 45)) + scatter(6, 6, 2) }.placeWhenVegetalDecoration { (+Biomes.NETHER_WASTES + +Biomes.CRIMSON_FOREST) * defaultTraits }
             }
         }
     }
@@ -122,11 +123,11 @@ class ProminariaBlock(settings: Properties) : SimpleMagicPlantBlock(ProminariaCa
 
     override fun getAgeProperty(): IntegerProperty = BlockStateProperties.AGE_3
 
-    override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): ItemInteractionResult {
+    override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): InteractionResult {
         val blockEntity = level.getBlockEntity(pos)
         if (blockEntity !is MagicPlantBlockEntity) return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
         if (stack isNotIn tagOf(Shape.INGOT, Material.GOLD)) return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
-        if (level.isClientSide) return ItemInteractionResult.SUCCESS
+        if (level.isClientSide) return InteractionResult.SUCCESS
 
         val age = state.getOr(BlockStateProperties.AGE_3) { 0 }
         val traitStacks = blockEntity.getTraitStacks()
@@ -144,6 +145,6 @@ class ProminariaBlock(settings: Properties) : SimpleMagicPlantBlock(ProminariaCa
 
         level.playSound(null, pos, SoundEvents.PUMPKIN_CARVE, SoundSource.BLOCKS, 1.0F, 1.0F) // TODO 音を変更
 
-        return ItemInteractionResult.CONSUME
+        return InteractionResult.CONSUME
     }
 }

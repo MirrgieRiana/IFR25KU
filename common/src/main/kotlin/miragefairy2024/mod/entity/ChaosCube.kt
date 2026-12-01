@@ -1,5 +1,6 @@
 package miragefairy2024.mod.entity
 
+import miragefairy2024.isModelDataGeneration
 import dev.architectury.registry.level.entity.EntityAttributeRegistry
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -20,9 +21,7 @@ import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemLootPoolEntry
 import miragefairy2024.util.LootPool
 import miragefairy2024.util.LootTable
-import miragefairy2024.util.Model
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.apply2
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
@@ -30,14 +29,16 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isValid
+import miragefairy2024.util.itemProperties
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
-import miragefairy2024.util.registerModelGeneration
+import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerSpawn
 import miragefairy2024.util.sendToAround
 import miragefairy2024.util.times
+import miragefairy2024.util.with
 import miragefairy2024.util.unaryPlus
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
@@ -60,7 +61,6 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal
 import net.minecraft.world.entity.monster.Monster
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.item.Item
 import net.minecraft.world.item.SpawnEggItem
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.biome.Biomes
@@ -85,9 +85,11 @@ object ChaosCubeCard {
     val entityType = Registration(BuiltInRegistries.ENTITY_TYPE, identifier) {
         EntityType.Builder.of({ entityType, level -> createEntity(entityType, level) }, spawnGroup)
             .sized(width, height)
-            .build()
+            .build(Registries.ENTITY_TYPE with identifier)
     }
-    val spawnEggItem = Registration(BuiltInRegistries.ITEM, identifier * "_egg") { SpawnEggItem(entityType.await(), 0xB36235, 0xFFC21D, Item.Properties()) }
+    val spawnEggItem = (identifier * "_egg").let { id ->
+        Registration(BuiltInRegistries.ITEM, id) { SpawnEggItem(id.itemProperties().spawnEgg(entityType.await())) }
+    }
 
     val advancement = AdvancementCard(
         identifier = identifier,
@@ -139,7 +141,7 @@ object ChaosCubeCard {
 
         spawnEggItem.register()
         spawnEggItem.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
-        spawnEggItem.registerModelGeneration(Model(ResourceLocation("minecraft", "item/template_spawn_egg")))
+        if (isModelDataGeneration) spawnEggItem.registerGeneratedModelGeneration()
         spawnEggItem.enJa(EnJa("${name.en} Spawn Egg", "${name.ja}のスポーンエッグ"))
 
         advancement.init()
@@ -366,7 +368,7 @@ class ChaosCubeEntity(entityType: EntityType<out ChaosCubeEntity>, level: Level)
 
                         // 発射体の生成
                         val projectileEntity = EtheroballisticBoltEntity(EtheroballisticBoltCard.entityType(), entity.level())
-                        projectileEntity.owner = entity
+                        projectileEntity.setOwner(entity)
                         projectileEntity.setPos(shootingX, shootingY, shootingZ)
                         projectileEntity.setDeltaMovement(
                             0.8 * entity.getRandom().triangle(diffX / distance, 0.05),

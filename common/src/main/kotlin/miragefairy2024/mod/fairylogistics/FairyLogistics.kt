@@ -39,7 +39,7 @@ abstract class FairyLogisticsCard<B : FairyLogisticsBlock, E : FairyLogisticsBlo
 
     // Block
 
-    override fun createBlockSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().noCollission().strength(1.0F).pushReaction(PushReaction.DESTROY)
+    override fun createBlockSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().noCollision().strength(1.0F).pushReaction(PushReaction.DESTROY)
 
     context(_: ModContext)
     override fun init() {

@@ -9,7 +9,7 @@ import miragefairy2024.mod.recipeviewer.view.sized
 import miragefairy2024.mod.recipeviewer.views.TextView
 import miragefairy2024.util.toEmiBounds
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 
 class EmiTextWidget(private val offset: IntPoint, private val view: TextView) : Widget() {
 
@@ -18,7 +18,7 @@ class EmiTextWidget(private val offset: IntPoint, private val view: TextView) : 
 
     private val startNanoTime by lazy { System.nanoTime() }
 
-    override fun render(draw: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
+    override fun extractRenderState(draw: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
         val font = Minecraft.getInstance().font
         val color = view.color.lightModeArgb
         if (view.scroll && font.width(view.text.value) > view.evaluateActualSizeX()) {
@@ -40,7 +40,7 @@ class EmiTextWidget(private val offset: IntPoint, private val view: TextView) : 
                 Alignment.CENTER -> offset.x + view.evaluateActualSizeX() / 2 - font.width(view.text.value) / 2
                 Alignment.END -> offset.x + view.evaluateActualSizeX() - font.width(view.text.value)
             }
-            draw.drawString(
+            draw.text(
                 font,
                 view.text.value,
                 x,

@@ -14,20 +14,23 @@ import net.minecraft.tags.ItemTags
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.HoeItem
 import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-import net.minecraft.world.item.Tier
+import net.minecraft.world.item.ToolMaterial
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
-import net.minecraft.world.level.block.FarmBlock
+import net.minecraft.world.level.block.FarmlandBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.gameevent.GameEvent
 import java.util.function.Consumer
@@ -41,15 +44,15 @@ open class FairyHoeConfiguration(
     var tillingRecipe: TillingRecipe? = null
 
     init {
-        this.attackDamage = -toolMaterialCard.toolMaterial.attackDamageBonus
-        this.attackSpeed = -4F + (toolMaterialCard.toolMaterial.attackDamageBonus + 1F) atMost 0F
+        this.attackDamage = -toolMaterialCard.toolMaterial.attackDamageBonus()
+        this.attackSpeed = -4F + (toolMaterialCard.toolMaterial.attackDamageBonus() + 1F) atMost 0F
         this.tags += ItemTags.HOES
         this.effectiveBlockTags += BlockTags.MINEABLE_WITH_HOE
     }
 }
 
 class FairyHoeItem(override val configuration: FairyHoeConfiguration, settings: Properties) :
-    AdvancedHoeItem(configuration.toolMaterialCard.toolMaterial, configuration.tillingRecipe ?: VANILLA_RECIPE, settings.attributes(createAttributes(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed))),
+    AdvancedHoeItem(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed, configuration.tillingRecipe ?: VANILLA_RECIPE, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -59,18 +62,17 @@ class FairyHoeItem(override val configuration: FairyHoeConfiguration, settings: 
         return true
     }
 
-    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
+    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         super.hurtEnemy(stack, target, attacker)
         postHitImpl(stack, target, attacker)
-        return true
     }
 
-    override fun inventoryTick(stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) {
-        super.inventoryTick(stack, level, entity, slot, selected)
-        inventoryTickImpl(stack, level, entity, slot, selected)
+    override fun inventoryTick(stack: ItemStack, level: ServerLevel, entity: Entity, slot: EquipmentSlot?) {
+        super.inventoryTick(stack, level, entity, slot)
+        inventoryTickImpl(stack, level, entity)
     }
 
-    override fun modifyItemEnchantments(itemStack: ItemStack, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
+    override fun modifyItemEnchantments(itemStack: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
 
     override fun isFoil(stack: ItemStack) = super.isFoil(stack) || hasGlintImpl(stack)
 
@@ -78,7 +80,7 @@ class FairyHoeItem(override val configuration: FairyHoeConfiguration, settings: 
 
 interface TillingRecipe {
     fun test(context: UseOnContext, blockState: BlockState): Consumer<UseOnContext>?
-    fun useOnEntity(stack: ItemStack, player: Player, interactionTarget: LivingEntity, usedHand: InteractionHand) = InteractionResult.PASS
+    fun useOnEntity(stack: ItemStack, player: Player, interactionTarget: LivingEntity, usedHand: InteractionHand): InteractionResult = InteractionResult.PASS
 }
 
 class MapTillingRecipe(private val map: Map<Block, com.mojang.datafixers.util.Pair<Predicate<UseOnContext>, Consumer<UseOnContext>>>) : TillingRecipe {
@@ -89,7 +91,7 @@ class MapTillingRecipe(private val map: Map<Block, com.mojang.datafixers.util.Pa
     }
 }
 
-open class AdvancedHoeItem(toolMaterial: Tier, private val tillingRecipe: TillingRecipe, settings: Properties) : HoeItem(toolMaterial, settings) {
+open class AdvancedHoeItem(toolMaterial: ToolMaterial, attackDamage: Float, attackSpeed: Float, private val tillingRecipe: TillingRecipe, settings: Properties) : HoeItem(toolMaterial, attackDamage, attackSpeed, settings) {
     companion object {
         val VANILLA_RECIPE = MapTillingRecipe(TILLABLES)
         val ROUGHEN_RECIPE = MapTillingRecipe(
@@ -110,7 +112,7 @@ open class AdvancedHoeItem(toolMaterial: Tier, private val tillingRecipe: Tillin
             )
         )
         val CREATIVE_RECIPE = object : TillingRecipe {
-            private val target = Blocks.FARMLAND.defaultBlockState().with(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE)
+            private val target = Blocks.FARMLAND.defaultBlockState().with(FarmlandBlock.MOISTURE, FarmlandBlock.MAX_MOISTURE)
             override fun test(context: UseOnContext, blockState: BlockState): Consumer<UseOnContext>? {
                 if (blockState == target) return null
                 return changeIntoState(target)
@@ -118,13 +120,13 @@ open class AdvancedHoeItem(toolMaterial: Tier, private val tillingRecipe: Tillin
 
             override fun useOnEntity(stack: ItemStack, player: Player, interactionTarget: LivingEntity, usedHand: InteractionHand): InteractionResult {
                 val level = interactionTarget.level()
-                if (level.isClientSide()) return InteractionResult.sidedSuccess(level.isClientSide)
+                if (level.isClientSide) return InteractionResult.SUCCESS
                 val blockPos = interactionTarget.blockPosition()
                 level.setBlock(blockPos, target, 11)
                 level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, target))
                 interactionTarget.discard()
                 level.playSound(null, blockPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F)
-                return InteractionResult.sidedSuccess(level.isClientSide)
+                return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.CONSUME
             }
         }
     }
@@ -136,10 +138,10 @@ open class AdvancedHoeItem(toolMaterial: Tier, private val tillingRecipe: Tillin
         val blockPos = context.clickedPos
         val result = tillingRecipe.test(context, level.getBlockState(blockPos)) ?: return InteractionResult.PASS
         level.playSound(player, blockPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F)
-        if (level.isClientSide) return InteractionResult.sidedSuccess(level.isClientSide)
+        if (level.isClientSide) return InteractionResult.SUCCESS
         result.accept(context)
-        if (player != null) context.itemInHand.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.hand))
-        return InteractionResult.sidedSuccess(level.isClientSide)
+        if (player != null) context.itemInHand.hurtAndBreak(1, player, context.hand.asEquipmentSlot())
+        return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.CONSUME
     }
 
     override fun interactLivingEntity(stack: ItemStack, player: Player, interactionTarget: LivingEntity, usedHand: InteractionHand): InteractionResult {

@@ -21,15 +21,17 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
-import miragefairy2024.util.registerConfiguredFeature
+import miragefairy2024.util.plantConfiguration
+import miragefairy2024.util.registerFlowerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
+import miragefairy2024.util.scatter
 import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.minecraft.core.BlockPos
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
@@ -40,7 +42,6 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.IntegerProperty
 import net.minecraft.world.level.levelgen.feature.Feature
-import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration
 import net.minecraft.world.level.material.MapColor
 import kotlin.math.pow
 
@@ -100,7 +101,7 @@ object MerrrriaCard : SimpleMagicPlantCard<MerrrriaBlock>() {
         TraitCard.ADVERSITY_FLOWER.trait to 0.05, // 高嶺の花
     )
 
-    override fun createAdvancement(identifier: ResourceLocation) = AdvancementCard(
+    override fun createAdvancement(identifier: Identifier) = AdvancementCard(
         identifier = identifier,
         context = AdvancementCard.Sub { rootAdvancement.await() },
         icon = { iconItem().createItemStack() },
@@ -113,12 +114,12 @@ object MerrrriaCard : SimpleMagicPlantCard<MerrrriaBlock>() {
     context(_: ModContext)
     override fun init() {
         super.init()
-        Feature.FLOWER.generator(blockIdentifier) {
-            registerConfiguredFeature("cluster") { RandomPatchConfiguration(1, 0, 0, placer) }.generator {
-                registerPlacedFeature("cluster") { per(8) + flower(square, surface) }.placeWhenVegetalDecoration { +ConventionalBiomeTags.IS_WINDSWEPT * defaultTraits }
+        Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
+            registerFlowerConfiguredFeature("cluster") { plantConfiguration(maxAgedBlockState) }.generator {
+                registerPlacedFeature("cluster") { per(8) + flower(square, surface) + scatter(1, 0, 0) }.placeWhenVegetalDecoration { +ConventionalBiomeTags.IS_WINDSWEPT * defaultTraits }
             }
-            registerConfiguredFeature("large_cluster") { RandomPatchConfiguration(40, 8, 3, placer) }.generator {
-                registerPlacedFeature("large_cluster") { per(64) + flower(center, surface) }.placeWhenVegetalDecoration { +ConventionalBiomeTags.IS_WINDSWEPT * defaultTraits }
+            registerFlowerConfiguredFeature("large_cluster") { plantConfiguration(maxAgedBlockState) }.generator {
+                registerPlacedFeature("large_cluster") { per(64) + flower(center, surface) + scatter(40, 8, 3) }.placeWhenVegetalDecoration { +ConventionalBiomeTags.IS_WINDSWEPT * defaultTraits }
             }
         }
     }
@@ -145,7 +146,7 @@ class MerrrriaBlock(settings: Properties) : SimpleMagicPlantBlock(MerrrriaCard, 
 
         // 3と4の間は昼と夜で繰り返す
         if (getAge(blockState) >= 3) {
-            val newBlockState = withAge(if (level.isNight) 4 else 3)
+            val newBlockState = withAge(if (!level.dimensionType().hasFixedTime() && level.skyDarken >= 4) 4 else 3)
             if (newBlockState != blockState) {
                 level.setBlock(blockPos, newBlockState, UPDATE_CLIENTS)
             }
@@ -157,7 +158,7 @@ class MerrrriaBlock(settings: Properties) : SimpleMagicPlantBlock(MerrrriaCard, 
         super.animateTick(state, level, pos, random)
         if (getAge(state) == 4) {
             if (random.nextInt(50) == 0) {
-                // クライアント側ではisNightが機能しないので夜だけ演奏はできない
+                // 夜を判定する処理はサーバー側で実行されるのだ～🌱
                 val pitch = PITCHES[random.nextInt(PITCHES.size)]
                 level.playLocalSound(
                     pos.x.toDouble() + 0.5,

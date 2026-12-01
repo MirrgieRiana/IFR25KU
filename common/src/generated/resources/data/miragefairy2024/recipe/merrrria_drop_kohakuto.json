@@ -5,15 +5,11 @@
   "inputs": [
     {
       "Amount": 4,
-      "Ingredient": {
-        "item": "miragefairy2024:merrrria_drop"
-      }
+      "Ingredient": "miragefairy2024:merrrria_drop"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:dried_kelp"
-      }
+      "Ingredient": "minecraft:dried_kelp"
     }
   ],
   "outputs": [

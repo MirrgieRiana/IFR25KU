@@ -17,21 +17,23 @@ import miragefairy2024.util.flower
 import miragefairy2024.util.generator
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
+import miragefairy2024.util.plantConfiguration
 import miragefairy2024.util.plus
-import miragefairy2024.util.registerConfiguredFeature
+import miragefairy2024.util.registerFlowerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
+import miragefairy2024.util.scatter
 import miragefairy2024.util.surface
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.util.RandomSource
 import net.minecraft.world.level.biome.Biomes
+import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.IntegerProperty
 import net.minecraft.world.level.levelgen.feature.Feature
-import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration
 import net.minecraft.world.level.material.MapColor
 
 object SarraceniaCard : AbstractVeropedaCard<SarraceniaBlock>() {
@@ -82,7 +84,7 @@ object SarraceniaCard : AbstractVeropedaCard<SarraceniaBlock>() {
         TraitCard.CARNIVOROUS_PLANT.trait to 0.05, // 食虫植物
     )
 
-    override fun createAdvancement(identifier: ResourceLocation) = AdvancementCard(
+    override fun createAdvancement(identifier: Identifier) = AdvancementCard(
         identifier = identifier,
         context = AdvancementCard.Sub { VeropedaCard.advancement!!.await() },
         icon = { iconItem().createItemStack() },
@@ -96,12 +98,12 @@ object SarraceniaCard : AbstractVeropedaCard<SarraceniaBlock>() {
     override fun init() {
         super.init()
 
-        Feature.FLOWER.generator(blockIdentifier) {
-            registerConfiguredFeature("cluster") { RandomPatchConfiguration(20, 8, 3, placer) }.generator {
-                registerPlacedFeature("cluster") { per(8) + flower(center, surface) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_SWAMP + +ConventionalBiomeTags.IS_JUNGLE + +Biomes.MANGROVE_SWAMP) * defaultTraits }
+        Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
+            registerFlowerConfiguredFeature("cluster") { plantConfiguration(maxAgedBlockState) }.generator {
+                registerPlacedFeature("cluster") { per(8) + flower(center, surface) + scatter(20, 8, 3) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_SWAMP + +ConventionalBiomeTags.IS_JUNGLE + +Biomes.MANGROVE_SWAMP) * defaultTraits }
             }
-            registerConfiguredFeature("cluster_on_grass") { RandomPatchConfiguration(20, 8, 3, placerOnGrass) }.generator {
-                registerPlacedFeature("cluster_on_grass") { per(8) + flower(center, surface) }.placeWhenVegetalDecoration { +OldGrowthAmberForestBiomeCard.key }
+            registerFlowerConfiguredFeature("cluster_on_grass") { plantConfiguration(maxAgedBlockState, Blocks.GRASS_BLOCK) }.generator {
+                registerPlacedFeature("cluster_on_grass") { per(8) + flower(center, surface) + scatter(20, 8, 3) }.placeWhenVegetalDecoration { +OldGrowthAmberForestBiomeCard.key }
             }
         }
     }

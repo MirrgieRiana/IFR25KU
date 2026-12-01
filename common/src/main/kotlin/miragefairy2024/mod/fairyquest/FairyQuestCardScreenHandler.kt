@@ -45,10 +45,10 @@ import miragefairy2024.util.set
 import miragefairy2024.util.size
 import miragefairy2024.util.text
 import miragefairy2024.util.toItemStacks
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.SimpleContainer
@@ -61,9 +61,9 @@ import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
 
 val fairyQuestCardScreenHandlerType = Registration(BuiltInRegistries.MENU, MirageFairy2024.identifier("fairy_quest_card")) {
-    ExtendedScreenHandlerType({ syncId, playerInventory, buf ->
-        FairyQuestCardScreenHandler(syncId, playerInventory, fairyQuestRecipeRegistry.get(buf)!!, ContainerLevelAccess.NULL)
-    }, ResourceLocation.STREAM_CODEC)
+    ExtendedMenuType({ syncId, playerInventory, buf ->
+        FairyQuestCardScreenHandler(syncId, playerInventory, fairyQuestRecipeRegistry.getValue(buf)!!, ContainerLevelAccess.NULL)
+    }, Identifier.STREAM_CODEC)
 }
 
 context(_: ModContext)
@@ -72,7 +72,7 @@ fun initFairyQuestCardScreenHandler() {
     fairyQuestCardScreenHandlerType.registerViewScreen()
 }
 
-class FairyQuestCardScreenHandler(syncId: Int, val playerInventory: Inventory, val recipe: FairyQuestRecipe, val context: ContainerLevelAccess) : AbstractContainerMenu(fairyQuestCardScreenHandlerType(), syncId), ViewProviderMenu {
+class FairyQuestCardScreenHandler(syncId: Int, val playerInventory: Inventory, val recipe: FairyQuestRecipe, val context: ContainerLevelAccess) : AbstractContainerMenu(fairyQuestCardScreenHandlerType(), syncId), ViewProviderMenu<FairyQuestCardScreenContent.State> {
     private val inputInventory = SimpleContainer(4)
     private var processingInventory = SimpleContainer(0)
     private var resultInventory = SimpleContainer(0)
@@ -116,7 +116,9 @@ class FairyQuestCardScreenHandler(syncId: Int, val playerInventory: Inventory, v
         addDataSlots(propertyDelegate)
     }
 
-    override fun createRootView(title: Component, playerInventoryTitle: Component, screenEventSource: ScreenEventSource) = FairyQuestCardScreenContent(this, title, playerInventoryTitle, screenEventSource).view
+    override fun createScreenState() = FairyQuestCardScreenContent.State()
+
+    override fun createRootView(title: Component, playerInventoryTitle: Component, screenEventSource: ScreenEventSource, state: FairyQuestCardScreenContent.State) = FairyQuestCardScreenContent(this, title, playerInventoryTitle, screenEventSource, state).view
 
     override fun stillValid(player: Player) = true
 
@@ -212,7 +214,11 @@ class FairyQuestCardScreenHandler(syncId: Int, val playerInventory: Inventory, v
     }
 }
 
-private class FairyQuestCardScreenContent(menu: FairyQuestCardScreenHandler, title: Component, playerInventoryTitle: Component, screenEventSource: ScreenEventSource) {
+class FairyQuestCardScreenContent(menu: FairyQuestCardScreenHandler, title: Component, playerInventoryTitle: Component, screenEventSource: ScreenEventSource, state: State) {
+
+    class State {
+        var messageScrollOffset = 0.0
+    }
 
     val view = run {
         val playerInventoryWidth = 9
@@ -255,6 +261,10 @@ private class FairyQuestCardScreenContent(menu: FairyQuestCardScreenHandler, tit
                             view.sizingX = Sizing.FILL
                             view.sizingY = Sizing.FILL
                             val scrollView = YScrollContainerView().configure {
+                                view.scrollOffsetY.value = state.messageScrollOffset
+                                view.scrollOffsetY.register { _, offset ->
+                                    state.messageScrollOffset = offset
+                                }
                                 position.weight = 1.0
                                 view += StackView().configure {
                                     view.sizingX = Sizing.FILL
@@ -273,7 +283,7 @@ private class FairyQuestCardScreenContent(menu: FairyQuestCardScreenHandler, tit
                             }
                             view += scrollView
                             val scrollbarView = YFlatScrollbarView().configure {
-                                view.keyboardFocusable = false
+                                view.isAttachment = true
                             }
                             view += scrollbarView
                             connectScrollbar(scrollView.view, scrollbarView.view)

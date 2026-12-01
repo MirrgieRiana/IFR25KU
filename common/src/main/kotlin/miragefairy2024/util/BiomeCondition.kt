@@ -52,7 +52,7 @@ sealed class BiomeCondition {
         }
 
         override fun test(biome: Holder<Biome>) = biome isIn biomeKey
-        override fun getDisplayName() = text { translate(biomeKey.location().toLanguageKey("biome")) }
+        override fun getDisplayName() = text { translate(biomeKey.identifier().toLanguageKey("biome")) }
     }
 
     class BiomeTag(val biomeTag: TagKey<Biome>) : BiomeCondition() {

@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:miragium_nugget",
   "ingredients": [
-    {
-      "tag": "c:ingots/miragium"
-    }
+    "#c:ingots/miragium"
   ],
   "result": {
     "count": 9,

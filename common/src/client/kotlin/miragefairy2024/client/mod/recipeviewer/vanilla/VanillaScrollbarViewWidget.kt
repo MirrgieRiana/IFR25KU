@@ -9,6 +9,7 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.atLeast
 import net.minecraft.client.gui.ComponentPath
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.narration.NarratedElementType
@@ -16,6 +17,8 @@ import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
 import org.lwjgl.glfw.GLFW
 import kotlin.math.roundToInt
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
 
 abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
     protected val view: V,
@@ -69,6 +72,21 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
     }
 
 
+    // 描画なのだ～🌱
+
+    final override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+        renderScrollbar(guiGraphics)
+        if (isActive && isFocused && !view.isAttachment && width > 0 && height > 0) {
+            val range = evaluateScrollRange()
+            if (range.start < range.endInclusive) {
+                guiGraphics.outline(x, y, width, height, 0xFFFFFFFF.toInt())
+            }
+        }
+    }
+
+    protected abstract fun renderScrollbar(guiGraphics: GuiGraphicsExtractor)
+
+
     // スクロール操作なのだ～🌱
 
     private fun updateScroll(offset: Double): Boolean {
@@ -95,7 +113,10 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
 
     override fun hasMouseCapture(button: Int) = !disposed && button == 0 && draggingScrollbar
 
-    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val button = event.button()
         if (button == 0) draggingScrollbar = false
         if (!isActive) return false
 
@@ -120,7 +141,8 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
         }
     }
 
-    override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
+    override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
+        val button = event.button()
         if (button == 0 && draggingScrollbar) {
             val remainingThumbLength = scrollbarLength - evaluateThumbLength()
             if (remainingThumbLength > 0) {
@@ -133,7 +155,8 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
         return false
     }
 
-    override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        val button = event.button()
         if (button == 0 && draggingScrollbar) {
             draggingScrollbar = false
             return true
@@ -163,7 +186,7 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
 
     override fun nextFocusPath(event: FocusNavigationEvent): ComponentPath? {
 
-        if (!isActive || !view.keyboardFocusable) return null
+        if (!isActive || view.isAttachment) return null
 
         val range = evaluateScrollRange()
         if (range.start < range.endInclusive && !isFocused) {
@@ -186,7 +209,8 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
     protected abstract val backwardKey: Int
     protected abstract val forwardKey: Int
 
-    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    override fun keyPressed(event: KeyEvent): Boolean {
+        val keyCode = event.key()
         if (!isActive) return false
         if (!isFocused) return false
         val offset = when (keyCode) {

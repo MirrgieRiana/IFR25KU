@@ -20,7 +20,6 @@ import miragefairy2024.mod.recipeviewer.views.configure
 import miragefairy2024.mod.recipeviewer.views.noBackground
 import miragefairy2024.mod.recipeviewer.views.noMargin
 import miragefairy2024.mod.recipeviewer.views.plusAssign
-import miragefairy2024.util.IngredientStack
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.gold
 import miragefairy2024.util.invoke
@@ -29,6 +28,7 @@ import miragefairy2024.util.plus
 import miragefairy2024.util.plusAssign
 import miragefairy2024.util.text
 import miragefairy2024.util.toIngredientStack
+import miragefairy2024.util.toItemStacks
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.stripTrailingZeros
 import mirrg.kotlin.hydrogen.argbOf
@@ -46,7 +46,7 @@ abstract class SimpleMachineRecipeViewerCategoryCard<R : SimpleMachineRecipe> : 
         val remainingItemStacks = mutableListOf<ItemStack>()
         recipeEntry.recipe.inputs.forEach { input ->
             if (input.consumptionChance > 0.0) { // TODO 半端な確率で生成される容器の表示方法
-                val inputItemStack = input.ingredient.items.firstOrNull() ?: return@forEach // TODO 複数マッチする場合の表示方法
+                val inputItemStack = input.ingredient.toIngredientStack().toItemStacks().firstOrNull() ?: return@forEach // TODO 複数マッチする場合の表示方法
                 val remainingItemStackSample = recipeEntry.recipe.getCustomizedRemainder(inputItemStack)
                 if (remainingItemStackSample.isNotEmpty) {
                     var remainingItemStackCount = remainingItemStackSample.count * input.count
@@ -92,7 +92,7 @@ abstract class SimpleMachineRecipeViewerCategoryCard<R : SimpleMachineRecipe> : 
             }
 
             // アイテム
-            view += InputSlotView(input?.ingredientStack ?: IngredientStack.EMPTY).noBackground().noMargin().configure {
+            view += InputSlotView(input?.ingredientStack).noBackground().noMargin().configure {
                 if (input != null && input.consumptionChance < 1.0) {
                     view.additionalTooltip = listOf(text { (CONSUMPTION_CHANCE_TRANSLATION() + ": ${(input.consumptionChance * 100.0 formatAs "%.8f").stripTrailingZeros()}%"()).gold })
                 }

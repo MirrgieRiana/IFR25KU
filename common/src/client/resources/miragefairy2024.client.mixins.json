@@ -4,9 +4,11 @@
   "compatibilityLevel": "JAVA_17",
   "client": [
     "AbstractContainerScreenMixin",
+    "AbstractRecipeBookScreenAccessor",
     "ClientLevelMixin",
+    "GameRendererAccessor",
+    "GuiGraphicsExtractorAccessor",
     "GuiGraphicsMixin",
-    "ItemRendererMixin",
     "MinecraftClientMixin",
     "MultiPlayerGameModeMixin",
     "SlotMixin"

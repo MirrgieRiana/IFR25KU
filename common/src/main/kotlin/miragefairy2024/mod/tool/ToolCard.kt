@@ -1,5 +1,6 @@
 package miragefairy2024.mod.tool
 
+import miragefairy2024.isModelDataGeneration
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.ItemTagCard
@@ -54,11 +55,14 @@ import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.toBlockTag
+import miragefairy2024.util.with
 import mirrg.kotlin.helium.toUpperCamelCase
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
+import net.minecraft.core.HolderSet
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.ModelTemplates
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.core.registries.Registries
+import net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.resources.Identifier
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.ItemTags
 import net.minecraft.tags.TagKey
@@ -97,7 +101,7 @@ class ToolCard(
     private val name: EnJa,
     private val poemList: PoemList,
     private val configuration: ToolConfiguration,
-    private val advancementCreator: (ToolCard.(ResourceLocation) -> AdvancementCard)? = null,
+    private val advancementCreator: (ToolCard.(Identifier) -> AdvancementCard)? = null,
     private val initializer: context(ModContext) ToolCard.() -> Unit = {},
 ) {
     @Suppress("unused", "MemberVisibilityCanBePrivate")
@@ -555,18 +559,20 @@ class ToolCard(
 
     val item = Registration(BuiltInRegistries.ITEM, identifier) {
         configuration.createItem(run {
-            val miningSpeedMultiplier = configuration.miningSpeedMultiplierOverride ?: configuration.toolMaterialCard.toolMaterial.speed
+            val miningSpeedMultiplier = configuration.miningSpeedMultiplierOverride ?: configuration.toolMaterialCard.toolMaterial.speed()
 
+            val blocks = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK)
             val rules = mutableListOf<Tool.Rule>()
 
-            rules += Tool.Rule.deniesDrops(configuration.toolMaterialCard.toolMaterial.incorrectBlocksForDrops) // ツールレベル不足で掘れない
-            if (configuration.superEffectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(configuration.superEffectiveBlocks, miningSpeedMultiplier * 10F) // 剣の蜘蛛の巣特効とか
-            if (configuration.effectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(configuration.effectiveBlocks, miningSpeedMultiplier) // 特別に対応してるブロック
+            rules += Tool.Rule.deniesDrops(blocks.getOrThrow(configuration.toolMaterialCard.toolMaterial.incorrectBlocksForDrops())) // ツールレベル不足で掘れない
+            if (configuration.superEffectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(HolderSet.direct(configuration.superEffectiveBlocks.map { it.builtInRegistryHolder() }), miningSpeedMultiplier * 10F) // 剣の蜘蛛の巣特効とか
+            if (configuration.effectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(HolderSet.direct(configuration.effectiveBlocks.map { it.builtInRegistryHolder() }), miningSpeedMultiplier) // 特別に対応してるブロック
             configuration.effectiveBlockTags.forEach { // タグによる適正
-                rules += Tool.Rule.minesAndDrops(it, miningSpeedMultiplier)
+                rules += Tool.Rule.minesAndDrops(blocks.getOrThrow(it), miningSpeedMultiplier)
             }
 
-            FairyToolProperties(Tool(rules, 1F, configuration.miningDamage))
+            FairyToolProperties(rules, configuration.miningDamage, configuration.attackDurabilityCost)
+                .setId(Registries.ITEM with identifier)
                 .let { if (configuration.fireResistant) it.fireResistant() else it }
         })
     }
@@ -579,7 +585,7 @@ class ToolCard(
 
         item.registerItemGroup(toolsItemGroupCard.itemGroupKey)
 
-        item.registerModelGeneration(configuration.modelTemplateOverride ?: ModelTemplates.FLAT_HANDHELD_ITEM)
+        if (isModelDataGeneration) item.registerModelGeneration(configuration.modelTemplateOverride ?: ModelTemplates.FLAT_HANDHELD_ITEM)
 
         item.enJa(name)
 
@@ -598,7 +604,7 @@ private fun ToolCard(
     path: String,
     name: EnJa,
     configuration: ToolConfiguration,
-    advancementCreator: (ToolCard.(ResourceLocation) -> AdvancementCard)? = null,
+    advancementCreator: (ToolCard.(Identifier) -> AdvancementCard)? = null,
     initializer: context(ModContext) ToolCard.() -> Unit = {},
 ) = ToolCard(path, name, PoemList(null), configuration, advancementCreator, initializer)
 

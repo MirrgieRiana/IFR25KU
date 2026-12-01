@@ -1,5 +1,7 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
+import net.minecraft.client.input.MouseButtonInfo
+import net.minecraft.client.input.MouseButtonEvent
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.view.PlaceableView
@@ -54,13 +56,13 @@ class VanillaScrollConnectionTest {
                     Assertions.assertTrue(scroll.mouseScrolled(50.0, 50.0, 0.0, 1.0))
                     Assertions.assertEquals(105.5, scrollView.scrollOffsetY.value)
                     Assertions.assertEquals(IntPoint(10, -86), childOffset)
-                    bar.render(environment.graphics, 0, 0, 0.0F)
+                    bar.extractRenderState(environment.graphics, 0, 0, 0.0F)
                     Assertions.assertEquals(IntRectangle(250, 55, 5, 65), environment.fills.last())
 
-                    Assertions.assertTrue(bar.mouseClicked(252.0, 60.0, 0))
+                    Assertions.assertTrue(bar.mouseClicked(MouseButtonEvent(252.0, 60.0, MouseButtonInfo(0, 0)), false))
                     Assertions.assertEquals(105.5, scrollView.scrollOffsetY.value)
-                    Assertions.assertTrue(bar.mouseDragged(252.0, 25.0, 0, 0.0, -35.0))
-                    Assertions.assertTrue(bar.mouseReleased(252.0, 25.0, 0))
+                    Assertions.assertTrue(bar.mouseDragged(MouseButtonEvent(252.0, 25.0, MouseButtonInfo(0, 0)), 0.0, -35.0))
+                    Assertions.assertTrue(bar.mouseReleased(MouseButtonEvent(252.0, 25.0, MouseButtonInfo(0, 0))))
                     Assertions.assertEquals(0.0, scrollView.scrollOffsetY.value)
                     Assertions.assertEquals(IntPoint(10, 20), childOffset)
 
@@ -71,7 +73,7 @@ class VanillaScrollConnectionTest {
                     Assertions.assertTrue(scroll.mouseScrolled(50.0, 50.0, 0.0, -1.0))
                     Assertions.assertTrue(bar.mouseScrolled(252.0, 50.0, 0.0, 1.0))
                     Assertions.assertEquals(IntPoint(10, -50), childOffset)
-                    bar.render(environment.graphics, 0, 0, 0.0F)
+                    bar.extractRenderState(environment.graphics, 0, 0, 0.0F)
                     Assertions.assertEquals(IntRectangle(250, 33, 5, 67), environment.fills.last())
                     Assertions.assertEquals(70.25, scrollView.scrollOffsetY.value)
                     Assertions.assertEquals(40.25, barView.scrollOffset.value)

@@ -1,9 +1,12 @@
 package miragefairy2024.mod.magicplant
 
+import miragefairy2024.bootstrapMinecraftTestRegistries
+import net.minecraft.world.entity.EntityEquipment
 import com.mojang.serialization.Lifecycle
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.mod.recipeviewer.common.ClickableViewRenderer
+import miragefairy2024.mod.common.guiFullScreenTranslation
 import miragefairy2024.mod.magicplant.contents.TraitEffectKeyCard
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.view.IntPoint
@@ -15,13 +18,15 @@ import miragefairy2024.mod.recipeviewer.view.evaluateActualSize
 import miragefairy2024.mod.recipeviewer.view.offset
 import miragefairy2024.mod.recipeviewer.views.ClickableView
 import miragefairy2024.mod.recipeviewer.views.ImageView
+import miragefairy2024.mod.recipeviewer.views.TooltipView
 import miragefairy2024.mod.recipeviewer.views.YFlatScrollbarView
 import miragefairy2024.mod.recipeviewer.views.YScrollContainerView
 import miragefairy2024.util.invoke
+import miragefairy2024.util.register
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.Slot
 import mirrg.kotlin.helium.atLeast
-import net.fabricmc.fabric.mixin.registry.sync.RegistriesAccessor
+import net.fabricmc.fabric.mixin.registry.sync.BuiltInRegistriesAccessor
 import net.minecraft.SharedConstants
 import net.minecraft.client.Minecraft
 import net.minecraft.client.resources.sounds.SoundInstance
@@ -35,7 +40,6 @@ import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 import net.minecraft.resources.ResourceKey
-import net.minecraft.server.Bootstrap
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
@@ -55,11 +59,11 @@ class TraitListViewTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
-        Bootstrap.bootStrap()
+        bootstrapMinecraftTestRegistries()
         val rootRegistry: MappedRegistry<WritableRegistry<*>> = MappedRegistry(ResourceKey.createRegistryKey(Registries.ROOT_REGISTRY_NAME), Lifecycle.stable(), false)
         // テスト JVM では Fabric の Mixin が適用されないので、アクセサーがテスト用のルートレジストリを返すようにするのだ～🌱
-        Mockito.mockStatic(RegistriesAccessor::class.java).use { registries ->
-            registries.`when`<WritableRegistry<WritableRegistry<*>>> { RegistriesAccessor.getROOT() }.thenReturn(rootRegistry)
+        Mockito.mockStatic(BuiltInRegistriesAccessor::class.java).use { registries ->
+            registries.`when`<WritableRegistry<WritableRegistry<*>>> { BuiltInRegistriesAccessor.getWRITABLE_REGISTRY() }.thenReturn(rootRegistry)
             val menuType = runBlocking { traitListScreenHandlerType.creator() }
             traitListScreenHandlerType.complete(menuType, Holder.direct(menuType))
             traitStacks = TraitStacks.of((1..8).map { index ->
@@ -80,8 +84,9 @@ class TraitListViewTest {
         val player: Player = Mockito.mock(Player::class.java)
         val level: Level = Mockito.mock(Level::class.java)
         Mockito.`when`(player.level()).thenReturn(level)
-        val menu = TraitListScreenHandler(0, Inventory(player), ContainerLevelAccess.NULL, traitStacks, BlockPos.ZERO)
-        val rootView = menu.createRootView(text { "Traits"() }, text { "Inventory"() }, ScreenEventSource())
+        val menu = TraitListScreenHandler(0, Inventory(player, EntityEquipment()), ContainerLevelAccess.NULL, traitStacks, BlockPos.ZERO)
+        val state = menu.createScreenState()
+        val rootView = menu.createRootView(text { "Traits"() }, text { "Inventory"() }, ScreenEventSource(), state)
         val proxy: RenderingProxy = object : RenderingProxy {
             override fun calculateTextWidth(text: FormattedText) = text.string.length * 6
             override fun calculateTextWidth(text: FormattedCharSequence) = throw UnsupportedOperationException()
@@ -121,7 +126,7 @@ class TraitListViewTest {
             Assertions.assertEquals(traits[0].texture, placements.keys.filterIsInstance<ImageView>().single().texture.id)
 
             listScrollbarView.scrollOffset.value = 30.0
-            val row = placements.keys.filterIsInstance<ClickableView>()[1]
+            val row = placements.keys.filterIsInstance<ClickableView>().filter { placements.getValue(it).y >= listBounds.y }[1]
             val rowBounds = placements.getValue(row)
             val minecraft: Minecraft = Mockito.mock(Minecraft::class.java)
             val soundManager: SoundManager = Mockito.mock(SoundManager::class.java)
@@ -135,6 +140,27 @@ class TraitListViewTest {
 
                 Assertions.assertTrue(ClickableViewRenderer.mouseClicked(row, Slot(Unit), rowBounds, rowBounds.x, rowBounds.y, 0))
                 Mockito.verify(soundManager).play(Mockito.any(SoundInstance::class.java))
+
+                val selectedBodyScrollView = placements.keys.filterIsInstance<YScrollContainerView>().single { it !== listScrollView }
+                val poemBounds = placements.getValue(selectedBodyScrollView)
+                val poem = placements.keys.filterIsInstance<ClickableView>().single { placements.getValue(it) == poemBounds }
+                val tooltip = placements.keys.filterIsInstance<TooltipView>().single { placements.getValue(it) == poemBounds }
+                Assertions.assertEquals(listOf(text { guiFullScreenTranslation() }), tooltip.tooltipProvider(poemBounds.x, poemBounds.y))
+                val selectedBodyScrollbar = placements.keys.filterIsInstance<YFlatScrollbarView>().single { it !== listScrollbarView }
+                val placedViews = placements.keys.toList()
+                Assertions.assertTrue(placedViews.indexOf(selectedBodyScrollbar) < placedViews.indexOf(poem))
+
+                val openedTraits = mutableListOf<Trait>()
+                val remover = onOpenTraitEncyclopediaPageScreen.register {
+                    openedTraits += it
+                    true
+                }
+                try {
+                    Assertions.assertTrue(ClickableViewRenderer.mouseClicked(poem, Slot(Unit), poemBounds, poemBounds.x, poemBounds.y, 0))
+                    Assertions.assertEquals(listOf(traits[1]), openedTraits)
+                } finally {
+                    remover.remove()
+                }
             }
 
             Assertions.assertEquals(traits[1].texture, placements.keys.filterIsInstance<ImageView>().single().texture.id)
@@ -142,10 +168,28 @@ class TraitListViewTest {
             Assertions.assertSame(listScrollView, placements.keys.filterIsInstance<YScrollContainerView>().first())
             Assertions.assertEquals(30.0, listScrollView.scrollOffsetY.value)
             Assertions.assertEquals(30.0, listScrollbarView.scrollOffset.value)
+            val updatedBodyScrollView = placements.keys.filterIsInstance<YScrollContainerView>().last()
+            updatedBodyScrollView.scrollOffsetY.value = 15.0
             Mockito.verify(level, Mockito.times(3)).getBlockEntity(BlockPos.ZERO)
         } finally {
             controller.dispose()
             controller.detach()
+        }
+
+        val recreatedRootView = menu.createRootView(text { "Traits"() }, text { "Inventory"() }, ScreenEventSource(), state)
+        recreatedRootView.initSizeCalculation(proxy, { 400 }, { 240 })
+        val recreatedController = recreatedRootView.attachTo(IntPoint.ZERO, ::place)
+        try {
+            val (bodyScrollView, listScrollView) = placements.keys.filterIsInstance<YScrollContainerView>()
+            val (bodyScrollbarView, listScrollbarView) = placements.keys.filterIsInstance<YFlatScrollbarView>()
+            Assertions.assertEquals(traitStacks.traitStackList[1].trait.texture, placements.keys.filterIsInstance<ImageView>().single().texture.id)
+            Assertions.assertEquals(15.0, bodyScrollView.scrollOffsetY.value)
+            Assertions.assertEquals(15.0, bodyScrollbarView.scrollOffset.value)
+            Assertions.assertEquals(30.0, listScrollView.scrollOffsetY.value)
+            Assertions.assertEquals(30.0, listScrollbarView.scrollOffset.value)
+        } finally {
+            recreatedController.dispose()
+            recreatedController.detach()
         }
     }
 }

@@ -13,10 +13,14 @@ import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.setValue
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.nbt.CompoundTag
+import net.minecraft.core.registries.Registries
+import net.minecraft.resources.ResourceKey
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.network.syncher.SynchedEntityData
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.sounds.SoundSource
 import net.minecraft.tags.EntityTypeTags
 import net.minecraft.util.Mth
@@ -40,7 +44,7 @@ object EtheroballisticBoltCard {
     val entityType = Registration(BuiltInRegistries.ENTITY_TYPE, identifier) {
         EntityType.Builder.of({ entityType, level -> createEntity(entityType, level) }, spawnGroup)
             .sized(width, height)
-            .build()
+            .build(ResourceKey.create(Registries.ENTITY_TYPE, identifier))
     }
 
     context(_: ModContext)
@@ -65,14 +69,14 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
         builder.define(MAX_DISTANCE, 0F)
     }
 
-    override fun addAdditionalSaveData(nbt: CompoundTag) {
-        nbt.putFloat("Damage", damage)
-        nbt.putFloat("MaxDistance", maxDistance)
+    override fun addAdditionalSaveData(output: ValueOutput) {
+        output.putFloat("Damage", damage)
+        output.putFloat("MaxDistance", maxDistance)
     }
 
-    override fun readAdditionalSaveData(nbt: CompoundTag) {
-        damage = nbt.getFloat("Damage")
-        maxDistance = nbt.getFloat("MaxDistance")
+    override fun readAdditionalSaveData(input: ValueInput) {
+        damage = input.getFloatOr("Damage", 0F)
+        maxDistance = input.getFloatOr("MaxDistance", 0F)
     }
 
 
@@ -91,11 +95,12 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
         maxDistance -= movingDistance
 
         // 衝突判定
-        val hitResult = ProjectileUtil.getHitResultOnMoveVector(this) { (owner == null || it.type != owner!!.type) && it.isPickable }
+        val owner = getOwner()
+        val hitResult = ProjectileUtil.getHitResultOnMoveVector(this) { (owner == null || it.type != owner.type) && it.isPickable }
         if (hitResult.type != HitResult.Type.MISS) onHit(hitResult)
         if (isRemoved) return
 
-        checkInsideBlocks()
+        applyEffectsFromBlocks()
         if (isRemoved) return
 
         val vec3d = deltaMovement
@@ -137,8 +142,9 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
 
     override fun onHitEntity(entityHitResult: EntityHitResult) {
         super.onHitEntity(entityHitResult)
-        entityHitResult.entity.hurt(level().damageSources().source(PhysicalMagicDamageTypeCard.registryKey, this, owner as? LivingEntity), damage)
-        if (level().random.nextInt(5) == 0) spawnAtLocation(MaterialCard.ETHEROBALLISTIC_BOLT_FRAGMENT.item())
+        entityHitResult.entity.hurt(level().damageSources().source(PhysicalMagicDamageTypeCard.registryKey, this, getOwner() as? LivingEntity), damage)
+        val level = level() as? ServerLevel ?: return
+        if (level.random.nextInt(5) == 0) spawnAtLocation(level, MaterialCard.ETHEROBALLISTIC_BOLT_FRAGMENT.item())
     }
 
     override fun handleEntityEvent(status: Byte) {

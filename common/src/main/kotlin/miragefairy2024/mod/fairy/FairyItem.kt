@@ -1,5 +1,8 @@
 package miragefairy2024.mod.fairy
 
+import miragefairy2024.isModelDataGeneration
+import java.util.function.Consumer
+import net.minecraft.world.item.component.TooltipDisplay
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
@@ -39,6 +42,7 @@ import miragefairy2024.mod.recipeviewer.views.configure
 import miragefairy2024.mod.recipeviewer.views.margin
 import miragefairy2024.mod.recipeviewer.views.noBackground
 import miragefairy2024.mod.recipeviewer.views.plusAssign
+import miragefairy2024.util.itemProperties
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.BIG_INTEGER_CODEC
@@ -49,7 +53,7 @@ import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.Translation
 import miragefairy2024.util.aqua
 import miragefairy2024.util.createItemStack
@@ -83,14 +87,16 @@ import mirrg.kotlin.hydrogen.argbOf
 import mirrg.kotlin.hydrogen.formatAs
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
-import net.minecraft.advancements.critereon.InventoryChangeTrigger
-import net.minecraft.advancements.critereon.ItemPredicate
-import net.minecraft.advancements.critereon.ItemSubPredicate
-import net.minecraft.advancements.critereon.MinMaxBounds
-import net.minecraft.advancements.critereon.SingleComponentItemPredicate
+import net.minecraft.advancements.criterion.InventoryChangeTrigger
+import net.minecraft.advancements.criterion.ItemPredicate
+import net.minecraft.advancements.criterion.DataComponentMatchers
+import net.minecraft.advancements.criterion.MinMaxBounds
+import net.minecraft.advancements.criterion.SingleComponentItemPredicate
+import net.minecraft.core.Holder
 import net.minecraft.core.HolderSet
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.component.DataComponentType
+import net.minecraft.core.component.predicates.DataComponentPredicate
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.chat.Component
@@ -98,7 +104,11 @@ import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStackTemplate
+import net.minecraft.world.item.crafting.display.SlotDisplay
+import java.util.stream.Stream
 import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.level.Level
 import java.math.BigInteger
 import kotlin.math.log
 import kotlin.math.roundToInt
@@ -107,7 +117,7 @@ object FairyCard {
     val enName = "Mirage Fairy"
     val jaName = "妖精"
     val identifier = MirageFairy2024.identifier("fairy")
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyItem(Item.Properties().fireResistant()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyItem(identifier.itemProperties().fireResistant()) }
 }
 
 private val identifier = MirageFairy2024.identifier("fairy")
@@ -130,7 +140,7 @@ fun initFairyItem() {
             motifRegistry.sortedEntrySet.map { it.value.createFairyItemStack() }
         }
 
-        card.item.registerModelGeneration(createFairyModel())
+        if (isModelDataGeneration) card.item.registerModelGeneration(createFairyModel())
         card.item.registerColorProvider { itemStack, tintIndex ->
             if (tintIndex == 4) {
                 val condensation = itemStack.getFairyCondensation()
@@ -200,7 +210,7 @@ fun initFairyItem() {
 
 private fun createFairyModel() = Model {
     ModelData(
-        parent = ResourceLocation("item/generated"),
+        parent = Identifier("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/fairy_skin").string,
             "layer1" to MirageFairy2024.identifier("item/fairy_front").string,
@@ -218,8 +228,8 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
         return if (condensation != BigInteger.ONE) text { originalName + " x$condensation"() } else originalName
     }
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
         val player = clientProxy?.getClientPlayer()
         val motif = stack.getFairyMotif() ?: return
 
@@ -255,7 +265,7 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
         val mana = level * (1.0 + manaBoost)
 
         // 魔力・個数
-        tooltipComponents += text {
+        tooltipComponents.accept(text {
             listOf(
                 MANA_TRANSLATION(),
                 ": "(),
@@ -264,10 +274,10 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
                 "  "(),
                 "(x${count formatAs "%.0f"})"(),
             ).join().aqua
-        }
+        })
 
         // レベル・凝縮数
-        tooltipComponents += text {
+        tooltipComponents.accept(text {
             listOf(
                 LEVEL_TRANSLATION(),
                 ": "(),
@@ -281,28 +291,28 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
                     "  (History: ${player?.fairyHistoryContainer?.getOrDefault()?.get(motif) ?: BigInteger.ZERO}, Dream: ${player?.fairyDreamContainer?.getOrDefault()?.entries?.size ?: 0})"(), // TODO もっといい表示に
                 ) else listOf()).toTypedArray()
             ).join().green
-        }
+        })
 
         // レア・ID
-        tooltipComponents += text {
+        tooltipComponents.accept(text {
             listOf(
                 RARE_TRANSLATION(),
                 ": ${motif.rare}"(),
                 "  "(),
                 motif.getIdentifier()!!.path(),
             ).join().green
-        }
+        })
 
         // 機能説明
-        tooltipComponents += text { CONDENSATION_RECIPE_TRANSLATION().yellow }
+        tooltipComponents.accept(text { CONDENSATION_RECIPE_TRANSLATION().yellow })
 
         // パッシブスキル
         if (motif.passiveSkillSpecifications.isNotEmpty()) {
 
-            tooltipComponents += text { empty() }
+            tooltipComponents.accept(text { empty() })
 
             val isEffectiveItemStack = status == PassiveSkillStatus.EFFECTIVE || status == PassiveSkillStatus.SUPPORTING
-            tooltipComponents += text { (PASSIVE_SKILL_TRANSLATION() + ": "() + status.description.let { if (!isEffectiveItemStack) it.red else it }).let { if (isEffectiveItemStack) it.gold else it.gray } }
+            tooltipComponents.accept(text { (PASSIVE_SKILL_TRANSLATION() + ": "() + status.description.let { if (!isEffectiveItemStack) it.red else it }).let { if (isEffectiveItemStack) it.gold else it.gray } })
             val passiveSkillContext = player?.let { PassiveSkillContext(it.level(), it.eyeBlockPos, it) }
             motif.passiveSkillSpecifications.forEach { specification ->
                 fun <T : Any> getSpecificationText(specification: PassiveSkillSpecification<T>): Component {
@@ -324,7 +334,7 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
                         texts.join()
                     }.let { if (isAvailableSpecification) if (isEffectiveItemStack) it.gold else it.gray else it.darkGray }
                 }
-                tooltipComponents += getSpecificationText(specification)
+                tooltipComponents.accept(getSpecificationText(specification))
             }
         }
     }
@@ -378,21 +388,21 @@ fun ItemStack.setFairyCondensation(condensation: BigInteger) = this.set(FAIRY_CO
 class FairyMotifItemSubPredicate(val motif: HolderSet<Motif>) : SingleComponentItemPredicate<Motif> {
     companion object {
         val CODEC: Codec<FairyMotifItemSubPredicate> = motifRegistryKey.toHolderSetCodec().xmap(::FairyMotifItemSubPredicate, FairyMotifItemSubPredicate::motif)
-        val INSTANCE = Registration(BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE, MirageFairy2024.identifier("fairy_motif")) { ItemSubPredicate.Type(CODEC) }
+        val INSTANCE = Registration(BuiltInRegistries.DATA_COMPONENT_PREDICATE_TYPE, MirageFairy2024.identifier("fairy_motif")) { DataComponentPredicate.ConcreteType(CODEC) }
     }
 
     override fun componentType() = FAIRY_MOTIF_DATA_COMPONENT_TYPE
-    override fun matches(stack: ItemStack, value: Motif) = motif.contains(motifRegistry.wrapAsHolder(value))
+    override fun matches(value: Motif) = motif.contains(motifRegistry.wrapAsHolder(value))
 }
 
 class FairyRareItemSubPredicate(val rare: MinMaxBounds.Ints) : SingleComponentItemPredicate<Motif> {
     companion object {
         val CODEC: Codec<FairyRareItemSubPredicate> = MinMaxBounds.Ints.CODEC.xmap(::FairyRareItemSubPredicate, FairyRareItemSubPredicate::rare)
-        val INSTANCE = Registration(BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE, MirageFairy2024.identifier("fairy_rare")) { ItemSubPredicate.Type(CODEC) }
+        val INSTANCE = Registration(BuiltInRegistries.DATA_COMPONENT_PREDICATE_TYPE, MirageFairy2024.identifier("fairy_rare")) { DataComponentPredicate.ConcreteType(CODEC) }
     }
 
     override fun componentType() = FAIRY_MOTIF_DATA_COMPONENT_TYPE
-    override fun matches(stack: ItemStack, value: Motif) = rare.matches(value.rare)
+    override fun matches(value: Motif) = rare.matches(value.rare)
 }
 
 
@@ -401,14 +411,15 @@ class FairyMotifIngredient(val motif: Motif) : CustomIngredient {
         val ID = MirageFairy2024.identifier("fairy_motif")
         val SERIALIZER = object : CustomIngredientSerializer<FairyMotifIngredient> {
             override fun getIdentifier() = ID
-            override fun getCodec(allowEmpty: Boolean): MapCodec<FairyMotifIngredient> = motifRegistry.byNameCodec().fieldOf("motif").xmap(::FairyMotifIngredient, FairyMotifIngredient::motif)
-            override fun getPacketCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyMotifIngredient> = ByteBufCodecs.registry(motifRegistryKey).map(::FairyMotifIngredient, FairyMotifIngredient::motif)
+            override fun getCodec(): MapCodec<FairyMotifIngredient> = motifRegistry.byNameCodec().fieldOf("motif").xmap(::FairyMotifIngredient, FairyMotifIngredient::motif)
+            override fun getStreamCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyMotifIngredient> = ByteBufCodecs.registry(motifRegistryKey).map(::FairyMotifIngredient, FairyMotifIngredient::motif)
         }
     }
 
     override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyCard.item() && stack.getFairyMotif() == motif
-    override fun getMatchingStacks() = listOf(motif.createFairyItemStack())
+    override fun items(): Stream<Holder<Item>> = Stream.of(FairyCard.item().builtInRegistryHolder())
+    override fun display() = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(motif.createFairyItemStack()))
     override fun getSerializer() = SERIALIZER
 }
 
@@ -423,8 +434,12 @@ val rare10Advancement = AdvancementCard(
         Pair(
             "has_rare_10_fairy", InventoryChangeTrigger.TriggerInstance.hasItems(
                 ItemPredicate.Builder.item()
-                    .of(FairyCard.item())
-                    .withSubPredicate(FairyRareItemSubPredicate.INSTANCE(), FairyRareItemSubPredicate(MinMaxBounds.Ints.atLeast(10)))
+                    .of(BuiltInRegistries.ITEM, FairyCard.item())
+                    .withComponents(
+                        DataComponentMatchers.Builder.components()
+                            .partial(FairyRareItemSubPredicate.INSTANCE(), FairyRareItemSubPredicate(MinMaxBounds.Ints.atLeast(10)))
+                            .build(),
+                    )
             )
         )
     },
@@ -440,8 +455,12 @@ val timiaAdvancement = AdvancementCard(
         Pair(
             "has_time_fairy", InventoryChangeTrigger.TriggerInstance.hasItems(
                 ItemPredicate.Builder.item()
-                    .of(FairyCard.item())
-                    .withSubPredicate(FairyMotifItemSubPredicate.INSTANCE(), FairyMotifItemSubPredicate(HolderSet.direct(motifRegistry.wrapAsHolder(MotifCard.TIME))))
+                    .of(BuiltInRegistries.ITEM, FairyCard.item())
+                    .withComponents(
+                        DataComponentMatchers.Builder.components()
+                            .partial(FairyMotifItemSubPredicate.INSTANCE(), FairyMotifItemSubPredicate(HolderSet.direct(motifRegistry.wrapAsHolder(MotifCard.TIME))))
+                            .build(),
+                    )
             )
         )
     },
@@ -482,7 +501,7 @@ object FairyFamilyRecipeViewerCategoryCard : RecipeViewerCategoryCard<FairyFamil
         }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<FairyFamilyNotation>) = View {
+    override fun createView(recipeEntry: RecipeEntry<FairyFamilyNotation>, level: Level) = View {
         view += YListView().configure {
             view.sizingX = Sizing.FILL
             view.sizingY = Sizing.FILL

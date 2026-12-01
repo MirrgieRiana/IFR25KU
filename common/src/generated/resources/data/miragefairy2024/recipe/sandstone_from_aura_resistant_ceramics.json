@@ -5,9 +5,7 @@
   "inputs": [
     {
       "Amount": 4,
-      "Ingredient": {
-        "tag": "miragefairy2024:aura_resistant_ceramics"
-      }
+      "Ingredient": "#miragefairy2024:aura_resistant_ceramics"
     }
   ],
   "outputs": [

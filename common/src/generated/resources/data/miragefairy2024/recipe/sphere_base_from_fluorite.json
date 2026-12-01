@@ -5,15 +5,11 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": {
-        "tag": "c:gems/fluorite"
-      }
+      "Ingredient": "#c:gems/fluorite"
     },
     {
       "Amount": 4,
-      "Ingredient": {
-        "item": "miragefairy2024:fairy_scales"
-      }
+      "Ingredient": "miragefairy2024:fairy_scales"
     }
   ],
   "outputs": [

@@ -19,6 +19,8 @@ import miragefairy2024.util.wrapper
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.util.StringRepresentable
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
@@ -91,16 +93,16 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
     }
 
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        folia = nbt.wrapper["Folia"].int.get() ?: 0
-        foliaCollectionCooldown = nbt.wrapper["FoliaCollectionCooldown"].int.get() ?: 0
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        folia = input.getIntOr("Folia", 0)
+        foliaCollectionCooldown = input.getIntOr("FoliaCollectionCooldown", 0)
     }
 
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        nbt.wrapper["Folia"].int.set(folia)
-        nbt.wrapper["FoliaCollectionCooldown"].int.set(foliaCollectionCooldown)
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        output.putInt("Folia", folia)
+        output.putInt("FoliaCollectionCooldown", foliaCollectionCooldown)
     }
 
 
@@ -152,9 +154,9 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
     override fun renderRotated(renderingProxy: RenderingProxy, tickDelta: Float, light: Int, overlay: Int) {
         super.renderRotated(renderingProxy, tickDelta, light, overlay)
         if (blockState[FairyFactoryBlock.STATUS].isLit) {
-            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN.identifier, null, 1.0F, 1.0F, 1.0F, (light and 0x0000FF) or 0xF00000, overlay)
+            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN.identifier, (light and 0x0000FF) or 0xF00000, overlay)
         } else {
-            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN_OFF.identifier, null, 1.0F, 1.0F, 1.0F, light, overlay)
+            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN_OFF.identifier, light, overlay)
         }
     }
 

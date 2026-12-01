@@ -2,18 +2,18 @@ package miragefairy2024.util
 
 import dev.architectury.networking.NetworkManager
 import dev.architectury.platform.Platform
+import dev.architectury.utils.Env
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-import net.fabricmc.api.EnvType
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.phys.Vec3
 
-abstract class Channel<P>(packetId: ResourceLocation) {
+abstract class Channel<P>(packetId: Identifier) {
     val streamCodec = object : StreamCodec<RegistryFriendlyByteBuf, Payload<P>> {
         override fun encode(`object`: RegistryFriendlyByteBuf, object2: Payload<P>) {
             writeToBuf(`object`, object2.data)
@@ -34,7 +34,7 @@ abstract class Channel<P>(packetId: ResourceLocation) {
 }
 
 fun <P> Channel<P>.registerServerToClientPayloadType() {
-    if (Platform.getEnv() == EnvType.SERVER) NetworkManager.registerS2CPayloadType(this.type, this.streamCodec)
+    if (Platform.getEnvironment() == Env.SERVER) NetworkManager.registerS2CPayloadType(this.type, this.streamCodec)
 }
 
 fun <P> Channel<P>.sendToClient(player: ServerPlayer, packet: P) {

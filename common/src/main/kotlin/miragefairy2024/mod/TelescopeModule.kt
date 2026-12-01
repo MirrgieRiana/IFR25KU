@@ -1,5 +1,7 @@
 package miragefairy2024.mod
 
+import java.util.function.Consumer
+import net.minecraft.world.item.component.TooltipDisplay
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
@@ -14,6 +16,8 @@ import miragefairy2024.mod.materials.Shape
 import miragefairy2024.mod.materials.tag
 import miragefairy2024.mod.materials.tagOf
 import miragefairy2024.mod.particle.ParticleTypeCard
+import miragefairy2024.util.itemProperties
+import miragefairy2024.util.withId
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
@@ -97,8 +101,8 @@ import java.util.Optional
 
 object TelescopeCard {
     val identifier = MirageFairy2024.identifier("telescope")
-    val block = Registration(BuiltInRegistries.BLOCK, identifier) { TelescopeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(0.5F).noOcclusion()) }
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    val block = Registration(BuiltInRegistries.BLOCK, identifier) { TelescopeBlock(BlockBehaviour.Properties.of().withId(identifier).mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(0.5F).noOcclusion()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { TelescopeBlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
     val advancement = AdvancementCard(
         identifier = identifier,
         context = AdvancementCard.Sub { MaterialCard.FAIRY_CRYSTAL.advancement!!.await() },
@@ -167,9 +171,16 @@ fun initTelescopeModule() {
 
     registerServerDebugItem("reset_telescope_mission", Items.STRING.toTextureSource(), 0xFFDDC442.toInt()) { level, player, _, _ ->
         player.telescopeMission.set(null)
-        player.displayClientMessage(text { "The last time the telescope was used has been reset"() }, true)
+        player.sendOverlayMessage(text { "The last time the telescope was used has been reset"() })
     }
 
+}
+
+class TelescopeBlockItem(private val telescope: TelescopeBlock, settings: Properties) : BlockItem(telescope, settings) {
+    override fun appendHoverText(stack: ItemStack, context: Item.TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
+        telescope.appendMissionTooltip(tooltipComponents)
+    }
 }
 
 class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(settings) {
@@ -200,16 +211,15 @@ class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(setting
 
     override fun codec() = CODEC
 
-    override fun appendHoverText(stack: ItemStack, context: Item.TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+    fun appendMissionTooltip(tooltipComponents: Consumer<Component>) {
         val player = clientProxy?.getClientPlayer() ?: return
 
         val now = Instant.now()
         val result = calculateTelescopeActions(now, player)
 
         if (result.texts.isNotEmpty()) {
-            tooltipComponents += text { ""() }
-            tooltipComponents += result.texts
+            tooltipComponents.accept(text { ""() })
+            result.texts.forEach(tooltipComponents)
         }
     }
 
@@ -219,7 +229,7 @@ class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(setting
     override fun isPathfindable(state: BlockState, pathComputationType: PathComputationType) = false
 
     @Suppress("OVERRIDE_DEPRECATION")
-    override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) = FACING_TO_SHAPE[state[FACING]]
+    override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) = FACING_TO_SHAPE.getValue(state[FACING])
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hitResult: BlockHitResult): InteractionResult {

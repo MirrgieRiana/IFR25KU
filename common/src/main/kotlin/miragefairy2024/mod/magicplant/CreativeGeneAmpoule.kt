@@ -1,5 +1,8 @@
 package miragefairy2024.mod.magicplant
 
+import miragefairy2024.isModelDataGeneration
+import java.util.function.Consumer
+import net.minecraft.world.item.component.TooltipDisplay
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.PoemList
@@ -8,13 +11,14 @@ import miragefairy2024.mod.magicplant.contents.TraitCard
 import miragefairy2024.mod.poem
 import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
+import miragefairy2024.util.itemProperties
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemGroupCard
 import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.invoke
@@ -33,7 +37,6 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
-import net.minecraft.world.InteractionResultHolder
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
@@ -47,7 +50,7 @@ val creativeGeneAmpouleItemGroupCard = ItemGroupCard(
 
 object CreativeGeneAmpouleCard {
     val identifier = MirageFairy2024.identifier("creative_gene_ampoule")
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { CreativeGeneAmpouleItem(Item.Properties().stacksTo(1)) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { CreativeGeneAmpouleItem(identifier.itemProperties().stacksTo(1)) }
 }
 
 context(_: ModContext)
@@ -60,7 +63,7 @@ fun initCreativeGeneAmpoule() {
                 card.item().createItemStack().also { it.setTraitStacks(TraitStacks.of(TraitStack(trait, 1))) }
             }
         }
-        card.item.registerModelGeneration(createCreativeGeneAmpouleModel())
+        if (isModelDataGeneration) card.item.registerModelGeneration(createCreativeGeneAmpouleModel())
         card.item.registerColorProvider { itemStack, tintIndex ->
             if (tintIndex == 1) {
                 argbOf(0xFF, itemStack.getTraitStacks().or { return@registerColorProvider 0xFFFFFFFF.toInt() }.traitStackList.firstOrNull().or { return@registerColorProvider 0xFFFFFFFF.toInt() }.trait.primaryEffect.color)
@@ -80,10 +83,10 @@ fun initCreativeGeneAmpoule() {
 }
 
 class CreativeGeneAmpouleItem(settings: Properties) : Item(settings) {
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
         stack.getTraitStacks().or { return }.traitStackList.forEach { traitStack ->
-            tooltipComponents += text { traitStack.trait.getName().style(traitStack.trait.style) + " "() + traitStack.level.toString(2)() }
+            tooltipComponents.accept(text { traitStack.trait.getName().style(traitStack.trait.style) + " "() + traitStack.level.toString(2)() })
         }
     }
 
@@ -106,22 +109,22 @@ class CreativeGeneAmpouleItem(settings: Properties) : Item(settings) {
         return InteractionResult.CONSUME
     }
 
-    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
         val itemStack = user.getItemInHand(hand)
-        if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+        if (level.isClientSide) return InteractionResult.SUCCESS
         val traitStacks = itemStack.getTraitStacks() ?: TraitStacks.EMPTY
         if (!user.isShiftKeyDown) {
             itemStack.setTraitStacks(TraitStacks.of(traitStacks.traitStackMap.mapValues { (it.value shl 1).let { level -> if (level <= 0) 1 else level } }))
         } else {
             itemStack.setTraitStacks(TraitStacks.of(traitStacks.traitStackMap.mapValues { (it.value shr 1).let { level -> if (level <= 0) 1 else level } }))
         }
-        return InteractionResultHolder.consume(itemStack)
+        return InteractionResult.CONSUME
     }
 }
 
 private fun createCreativeGeneAmpouleModel() = Model {
     ModelData(
-        parent = ResourceLocation("item/generated"),
+        parent = Identifier("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/creative_gene_ampoule_casing").string,
             "layer1" to MirageFairy2024.identifier("item/creative_gene_ampoule_liquid").string,

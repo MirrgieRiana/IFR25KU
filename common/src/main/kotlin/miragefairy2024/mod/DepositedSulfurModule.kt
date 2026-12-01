@@ -1,5 +1,6 @@
 package miragefairy2024.mod
 
+import miragefairy2024.isModelDataGeneration
 import com.google.gson.JsonElement
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
@@ -8,9 +9,10 @@ import miragefairy2024.ModContext
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.mod.particle.ParticleTypeCard
+import miragefairy2024.util.itemProperties
+import miragefairy2024.util.withId
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelElementData
 import miragefairy2024.util.ModelElementsData
@@ -37,6 +39,7 @@ import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
+import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerOreLootTableGeneration
 import miragefairy2024.util.registerPlacedFeature
@@ -53,8 +56,8 @@ import mirrg.kotlin.gson.hydrogen.jsonObjectNotNull
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.ModelTemplates
-import net.minecraft.data.models.model.TextureSlot
+import net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.valueproviders.UniformInt
@@ -68,6 +71,7 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.MultifaceBlock
+import net.minecraft.world.level.block.MultifaceSpreadeableBlock
 import net.minecraft.world.level.block.MultifaceSpreader
 import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.SoundType
@@ -88,27 +92,27 @@ object DepositedSulfurCard {
     val identifier = MirageFairy2024.identifier("deposited_sulfur")
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         DepositedSulfurBlock(
-            BlockBehaviour.Properties.of()
+            BlockBehaviour.Properties.of().withId(identifier)
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
-                .noCollission()
+                .noCollision()
                 .requiresCorrectToolForDrops()
                 .strength(0.2F)
                 .sound(SoundType.STONE)
                 .pushReaction(PushReaction.DESTROY),
         )
     }
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
 }
 
 object SolfataraCard {
     val identifier = MirageFairy2024.identifier("solfatara")
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         SolfataraBlock(
-            BlockBehaviour.Properties.of()
+            BlockBehaviour.Properties.of().withId(identifier)
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
-                .noCollission()
+                .noCollision()
                 .noOcclusion()
                 .requiresCorrectToolForDrops()
                 .strength(0.2F)
@@ -116,7 +120,7 @@ object SolfataraCard {
                 .pushReaction(PushReaction.DESTROY),
         )
     }
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType(::SolfataraBlockEntity, setOf(block.await())) }
 }
 
@@ -176,29 +180,27 @@ fun initDepositedSulfurModule() {
                 ).flatten().jsonArray,
             )
         }
-        card.block.registerModelGeneration {
-            Model {
-                val texture = ("block/" * card.identifier).string
-                ModelData(
-                    textures = ModelTexturesData(
-                        TextureSlot.PARTICLE.id to texture,
-                        TextureSlot.TEXTURE.id to texture,
-                    ),
-                    // ヒカリゴケの平面は貼り付け先から0.1だけ浮いているから、隣り合う面同士の継ぎ目に岩肌の角が覗いてしまうのだぁ…🌧️ 平面を上下左右に0.11だけはみ出させて、直交する面の裏に隠すのだぁ✨
-                    elements = ModelElementsData(
-                        ModelElementData(
-                            from = listOf(-0.11, -0.11, 0.1),
-                            to = listOf(16.11, 16.11, 0.1),
-                            faces = ModelFacesData(
-                                north = ModelFaceData(uv = listOf(16, 0, 0, 16), texture = TextureSlot.TEXTURE.string),
-                                south = ModelFaceData(uv = listOf(0, 0, 16, 16), texture = TextureSlot.TEXTURE.string),
-                            ),
+        if (isModelDataGeneration) card.block.registerModelDataModelGeneration {
+            val texture = ("block/" * card.identifier).string
+            ModelData(
+                textures = ModelTexturesData(
+                    TextureSlot.PARTICLE.id to texture,
+                    TextureSlot.TEXTURE.id to texture,
+                ),
+                // ヒカリゴケの平面は貼り付け先から0.1だけ浮いているから、隣り合う面同士の継ぎ目に岩肌の角が覗いてしまうのだぁ…🌧️ 平面を上下左右に0.11だけはみ出させて、直交する面の裏に隠すのだぁ✨
+                elements = ModelElementsData(
+                    ModelElementData(
+                        from = listOf(-0.11, -0.11, 0.1),
+                        to = listOf(16.11, 16.11, 0.1),
+                        faces = ModelFacesData(
+                            north = ModelFaceData(uv = listOf(16, 0, 0, 16), texture = TextureSlot.TEXTURE.string),
+                            south = ModelFaceData(uv = listOf(0, 0, 16, 16), texture = TextureSlot.TEXTURE.string),
                         ),
                     ),
-                )
-            } with TextureMapping()
+                ),
+            )
         }
-        card.item.registerBlockGeneratedModelGeneration(card.block)
+        if (isModelDataGeneration) card.item.registerBlockGeneratedModelGeneration(card.block)
         card.block.registerCutoutRenderLayer()
 
         card.block.enJa(EnJa("Deposited Sulfur", "析出した硫黄"))
@@ -218,8 +220,8 @@ fun initDepositedSulfurModule() {
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
 
         card.block.registerSingletonBlockStateGeneration()
-        card.block.registerModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
-        card.item.registerModelGeneration(ModelTemplates.FLAT_ITEM) { TextureMapping(TextureSlot.LAYER0 to "block/" * DepositedSulfurCard.identifier) }
+        if (isModelDataGeneration) card.block.registerModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
+        if (isModelDataGeneration) card.item.registerModelGeneration(ModelTemplates.FLAT_ITEM) { TextureMapping(TextureSlot.LAYER0 to "block/" * DepositedSulfurCard.identifier) }
         card.item.registerColorProvider { _, _ -> 0xFFFFA500.toInt() }
 
         card.block.enJa(EnJa("Solfatara", "硫気孔"))
@@ -243,7 +245,7 @@ fun initDepositedSulfurModule() {
  *
  * @see net.minecraft.world.level.block.GlowLichenBlock
  */
-class DepositedSulfurBlock(properties: Properties) : MultifaceBlock(properties) {
+class DepositedSulfurBlock(properties: Properties) : MultifaceSpreadeableBlock(properties) {
     companion object {
         val CODEC: MapCodec<DepositedSulfurBlock> = simpleCodec(::DepositedSulfurBlock)
 

@@ -9,26 +9,27 @@ import miragefairy2024.mod.materials.Shape
 import miragefairy2024.mod.materials.tag
 import miragefairy2024.mod.materials.tagOf
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
-import miragefairy2024.util.get
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerClientDebugItem
 import miragefairy2024.util.string
 import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.toItemTag
+import miragefairy2024.util.toTag
 import miragefairy2024.util.toTextureSource
 import miragefairy2024.util.writeAction
 import net.minecraft.core.registries.Registries
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes
 
-enum class ItemTagCard(identifier: ResourceLocation, val title: EnJa) {
-    ECHO_SHARDS(ResourceLocation("c", "echo_shards"), EnJa("Echo Shards", "残響の欠片")),
-    PRISMARINE_SHARDS(ResourceLocation("c", "prismarine_shards"), EnJa("Prismarine Shards", "プリズマリンの欠片")),
+enum class ItemTagCard(identifier: Identifier, val title: EnJa) {
+    ECHO_SHARDS(Identifier("c", "echo_shards"), EnJa("Echo Shards", "残響の欠片")),
+    PRISMARINE_SHARDS(Identifier("c", "prismarine_shards"), EnJa("Prismarine Shards", "プリズマリンの欠片")),
     PLANT_TOOLS(MirageFairy2024.identifier("plant_tools"), EnJa("Plant Tools", "植物ツール")),
     SPIRITS(MirageFairy2024.identifier("spirits"), EnJa("Spirits", "蒸留酒")),
     SAP(MirageFairy2024.identifier("sap"), EnJa("Sap", "樹液")),
@@ -37,12 +38,14 @@ enum class ItemTagCard(identifier: ResourceLocation, val title: EnJa) {
     val tag = identifier.toItemTag()
 }
 
-enum class BlockTagCard(identifier: ResourceLocation, val title: EnJa) {
+enum class BlockTagCard(identifier: Identifier, val title: EnJa) {
     CONCRETE(MirageFairy2024.identifier("concrete"), EnJa("Concrete", "コンクリート")),
     ;
 
     val tag = identifier.toBlockTag()
 }
+
+val NATURAL_DIMENSION_TYPE_TAG = MirageFairy2024.identifier("natural").toTag(Registries.DIMENSION_TYPE)
 
 context(_: ModContext)
 fun initVanillaModule() {
@@ -78,6 +81,9 @@ fun initVanillaModule() {
     BlockTagCard.CONCRETE.tag.generator.registerChild { Blocks.RED_CONCRETE }
     BlockTagCard.CONCRETE.tag.generator.registerChild { Blocks.BLACK_CONCRETE }
 
+    NATURAL_DIMENSION_TYPE_TAG.generator.registerChild(BuiltinDimensionTypes.OVERWORLD)
+    NATURAL_DIMENSION_TYPE_TAG.generator.registerChild(BuiltinDimensionTypes.OVERWORLD_CAVES)
+
 
     ModEvents.onInitialize {
         FoodIngredientsRegistry.registry[Items.GOLDEN_APPLE] = FoodIngredients() + Items.APPLE
@@ -111,13 +117,13 @@ fun initVanillaModule() {
 
 
     registerClientDebugItem("dump_biome_tags", Items.STRING.toTextureSource(), 0xFF00FF00.toInt()) { level, player, _, _ ->
-        val tags = level.registryAccess().registryOrThrow(Registries.BIOME).tagNames.toList()
+        val tags = level.registryAccess().lookupOrThrow(Registries.BIOME).tags.map { it.key() }.toList()
         val sb = StringBuilder()
         tags.sortedBy { it.location() }.forEach { tag ->
             sb.append("${tag.location()}\n")
-            val biomes = level.registryAccess().registryOrThrow(Registries.BIOME)[tag].toList()
-            biomes.sortedBy { it.unwrapKey().get().location() }.forEach { biome ->
-                sb.append("  ${biome.unwrapKey().get().location().string}\n")
+            val biomes = level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(tag).toList()
+            biomes.sortedBy { it.unwrapKey().get().identifier() }.forEach { biome ->
+                sb.append("  ${biome.unwrapKey().get().identifier().string}\n")
             }
         }
         writeAction(player, "dump_biome_tags.txt", sb.toString())

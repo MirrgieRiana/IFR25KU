@@ -16,7 +16,7 @@ import miragefairy2024.util.text
 import miragefairy2024.util.toBlockPos
 import miragefairy2024.util.toBox
 import mirrg.kotlin.helium.or
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
@@ -25,18 +25,20 @@ import net.minecraft.util.RandomSource
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.InsideBlockEffectApplier
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerLevelAccess
+import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.LevelReader
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.BonemealableBlock
-import net.minecraft.world.level.block.BushBlock
+import net.minecraft.world.level.block.VegetationBlock
 import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.LevelEvent
 import net.minecraft.world.level.block.SupportType
@@ -45,7 +47,7 @@ import net.minecraft.world.level.storage.loot.LootParams
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams
 import net.minecraft.world.phys.BlockHitResult
 
-abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, settings: Properties) : BushBlock(settings), EntityBlock, BonemealableBlock {
+abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, settings: Properties) : VegetationBlock(settings), EntityBlock, BonemealableBlock {
 
     // Block Entity
 
@@ -64,7 +66,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
     override fun mayPlaceOn(state: BlockState, level: BlockGetter, pos: BlockPos) = level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP, SupportType.CENTER) || super.mayPlaceOn(state, level, pos)
 
     @Suppress("OVERRIDE_DEPRECATION")
-    override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity) {
+    override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity, effectApplier: InsideBlockEffectApplier, isPrecise: Boolean) {
         if (entity !is LivingEntity) return
         val blockEntity = level.getMagicPlantBlockEntity(pos)
         val traitStacks = blockEntity?.getTraitStacks() ?: return
@@ -184,7 +186,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
     protected abstract fun getBlockStateAfterPicking(blockState: BlockState): BlockState
 
     /** 確定で戻って来る本来の種子以外の追加種子及び生産物を計算する。 */
-    protected abstract fun getAdditionalDrops(level: Level, blockPos: BlockPos, block: Block, blockState: BlockState, traitStacks: TraitStacks, traitEffects: MutableTraitEffects, randomTraitChances: Map<Trait, Double>, player: Player?, tool: ItemStack?): List<ItemStack>
+    protected abstract fun getAdditionalDrops(level: Level, blockPos: BlockPos, block: Block, blockState: BlockState, traitStacks: TraitStacks, traitEffects: MutableTraitEffects, randomTraitChances: Map<Trait, Double>, player: Player?, tool: ItemInstance?): List<ItemStack>
 
     /** この植物本来の種子を返す。 */
     protected fun createSeed(traitStacks: TraitStacks, isRare: Boolean): ItemStack {
@@ -293,7 +295,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
                     val blockEntity = level.getMagicPlantBlockEntity(pos) ?: return@run TraitStacks.EMPTY
                     blockEntity.getTraitStacks() ?: TraitStacks.EMPTY
                 }
-                player.openMenu(object : ExtendedScreenHandlerFactory<Pair<TraitStacks, BlockPos>> {
+                player.openMenu(object : ExtendedMenuProvider<Pair<TraitStacks, BlockPos>> {
                     override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
                         return TraitListScreenHandler(syncId, playerInventory, ContainerLevelAccess.create(level, player.blockPosition()), traitStacks, pos)
                     }
@@ -306,11 +308,11 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
             }
         }
         if (!tryPick(level, pos, player, player.mainHandItem, true, true)) return InteractionResult.PASS
-        return InteractionResult.sidedSuccess(level.isClientSide)
+        return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.CONSUME
     }
 
     /** 中央クリックをした際は、この植物の本来の種子を返す。 */
-    final override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState): ItemStack {
+    final override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState, includeData: Boolean): ItemStack {
         val blockEntity = level.getMagicPlantBlockEntity(pos) ?: return EMPTY_ITEM_STACK
         val traitStacks = blockEntity.getTraitStacks() ?: return EMPTY_ITEM_STACK
         return createSeed(traitStacks, isRare = blockEntity.isRare())
@@ -342,20 +344,12 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
     }
 
     /** 破壊時、経験値をドロップする。 */
-    // 経験値のドロップを onStacksDropped で行うと BlockEntity が得られないためこちらで実装する
-    @Suppress("OVERRIDE_DEPRECATION")
-    final override fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState, moved: Boolean) {
-        if (state isNotIn newState.block) run {
-            if (level !is ServerLevel) return@run
-            if (!canPick(state)) return@run
-            val blockEntity = level.getMagicPlantBlockEntity(pos)
-            val traitStacks = blockEntity?.getTraitStacks() ?: return@run
-            val traitEffects = calculateTraitEffects(level, pos, blockEntity, traitStacks)
-            val experience = level.random.randomInt(traitEffects[TraitEffectKeyCard.EXPERIENCE_PRODUCTION.traitEffectKey])
-            if (experience > 0) popExperience(level, pos, experience)
-        }
-        @Suppress("DEPRECATION")
-        super.onRemove(state, level, pos, newState, moved)
+    internal fun dropExperienceOnRemoval(level: ServerLevel, pos: BlockPos, state: BlockState, blockEntity: MagicPlantBlockEntity) {
+        if (!canPick(state)) return
+        val traitStacks = blockEntity.getTraitStacks() ?: return
+        val traitEffects = calculateTraitEffects(level, pos, blockEntity, traitStacks)
+        val experience = level.random.randomInt(traitEffects[TraitEffectKeyCard.EXPERIENCE_PRODUCTION.traitEffectKey])
+        if (experience > 0) popExperience(level, pos, experience)
     }
 
 

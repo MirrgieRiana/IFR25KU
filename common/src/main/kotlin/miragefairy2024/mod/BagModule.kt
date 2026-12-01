@@ -1,5 +1,8 @@
 package miragefairy2024.mod
 
+import miragefairy2024.isModelDataGeneration
+import java.util.function.Consumer
+import net.minecraft.world.item.component.TooltipDisplay
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.common.SlotType
@@ -24,6 +27,7 @@ import miragefairy2024.mod.recipeviewer.views.createView
 import miragefairy2024.mod.recipeviewer.views.margin
 import miragefairy2024.mod.recipeviewer.views.menuSlotView
 import miragefairy2024.mod.recipeviewer.views.plusAssign
+import miragefairy2024.util.itemProperties
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EMPTY_ITEM_STACK
@@ -54,8 +58,8 @@ import miragefairy2024.util.set
 import miragefairy2024.util.text
 import miragefairy2024.util.toItemTag
 import mirrg.kotlin.helium.castOrNull
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
@@ -65,10 +69,11 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.Container
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.InteractionResultHolder
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.SlotAccess
 import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.entity.ContainerUser
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -107,7 +112,7 @@ enum class BagCard(
 
     companion object {
         val screenHandlerType = Registration(BuiltInRegistries.MENU, MirageFairy2024.identifier("bag")) {
-            ExtendedScreenHandlerType({ syncId, playerInventory, buf ->
+            ExtendedMenuType({ syncId, playerInventory, buf ->
                 createBagScreenHandler(syncId, playerInventory, buf)
             }, ByteBufCodecs.INT)
         }
@@ -134,7 +139,7 @@ enum class BagCard(
     }
 
     val identifier = MirageFairy2024.identifier(path)
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BagItem(this, Item.Properties().stacksTo(1)) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BagItem(this, identifier.itemProperties().stacksTo(1)) }
     val inventorySize = inventoryWidth * inventoryHeight
     fun isValid(itemStack: ItemStack) = filter(itemStack)
 }
@@ -147,7 +152,7 @@ fun initBagModule() {
     BagCard.entries.forEach { card ->
         card.item.register()
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
-        card.item.registerGeneratedModelGeneration()
+        if (isModelDataGeneration) card.item.registerGeneratedModelGeneration()
         card.item.enJa(card.itemName)
         val poemList = PoemList(card.tier)
             .poem(card.poem)
@@ -194,8 +199,8 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
         return text { super.getName(stack) + (if (count > 0) " ($count / ${card.inventorySize})"() else ""()) }
     }
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
 
         val inventory = stack.getBagInventory() ?: return
         var first = true
@@ -209,12 +214,12 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
                 if (itemCount <= 10) {
                     if (first) {
                         first = false
-                        tooltipComponents += text { ""() }
+                        tooltipComponents.accept(text { ""() })
                     }
-                    tooltipComponents += text { name + (if (count > 1) " x ${count}"() else ""()) }
+                    tooltipComponents.accept(text { name + (if (count > 1) " x ${count}"() else ""()) })
                 }
             }
-        if (itemCount > 10) tooltipComponents += text { "... ${itemCount - 10}"() }
+        if (itemCount > 10) tooltipComponents.accept(text { "... ${itemCount - 10}"() })
     }
 
     override fun isBarVisible(stack: ItemStack): Boolean {
@@ -235,17 +240,17 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
         return if (count >= card.inventorySize) 0xFF0000 else 0x00FF00
     }
 
-    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
         val itemStack = user.getItemInHand(hand)
-        if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+        if (level.isClientSide) return InteractionResult.SUCCESS
         val slotIndex = if (hand == InteractionHand.MAIN_HAND) {
-            val selectedSlot = user.inventory.selected
-            if (!Inventory.isHotbarSlot(selectedSlot)) return InteractionResultHolder.fail(itemStack)
+            val selectedSlot = user.inventory.selectedSlot
+            if (!Inventory.isHotbarSlot(selectedSlot)) return InteractionResult.FAIL
             selectedSlot
         } else {
             -1
         }
-        user.openMenu(object : ExtendedScreenHandlerFactory<Int> {
+        user.openMenu(object : ExtendedMenuProvider<Int> {
             override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
                 return createBagScreenHandler(syncId, playerInventory, slotIndex)
             }
@@ -254,7 +259,7 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
 
             override fun getScreenOpeningData(player: ServerPlayer) = slotIndex
         })
-        return InteractionResultHolder.consume(itemStack)
+        return InteractionResult.CONSUME
     }
 
     // カバンを持って種子のスロットを右クリックした場合の処理
@@ -353,7 +358,7 @@ fun ItemStack.setBagInventory(inventory: BagInventory) {
 
 
 fun createBagScreenHandler(syncId: Int, playerInventory: Inventory, slotIndex: Int): BagScreenHandler {
-    val itemStackInstance = if (slotIndex == -1) playerInventory.offhand[0] else playerInventory.items[slotIndex]
+    val itemStackInstance = playerInventory.getItem(if (slotIndex == -1) Inventory.SLOT_OFFHAND else slotIndex)
     var expectedItemStack = itemStackInstance.copy()
     val item = itemStackInstance.item as? BagItem ?: return BagScreenHandler(syncId)
     val bagInventory = itemStackInstance.getBagInventory() ?: return BagScreenHandler(syncId)
@@ -373,8 +378,8 @@ fun createBagScreenHandler(syncId: Int, playerInventory: Inventory, slotIndex: I
         }
 
         override fun stillValid(player: Player) = bagInventory.stillValid(player)
-        override fun startOpen(player: Player) = bagInventory.startOpen(player)
-        override fun stopOpen(player: Player) = bagInventory.stopOpen(player)
+        override fun startOpen(player: ContainerUser) = bagInventory.startOpen(player)
+        override fun stopOpen(player: ContainerUser) = bagInventory.stopOpen(player)
         override fun canPlaceItem(slot: Int, stack: ItemStack) = bagInventory.canPlaceItem(slot, stack)
         override fun canTakeItem(hopperInventory: Container, slot: Int, stack: ItemStack) = bagInventory.canTakeItem(hopperInventory, slot, stack)
     }
@@ -395,7 +400,7 @@ fun createBagScreenHandler(syncId: Int, playerInventory: Inventory, slotIndex: I
         }
 
         override fun stillValid(player: Player): Boolean {
-            val itemStack = if (slotIndex >= 0) playerInventory.items[slotIndex] else playerInventory.offhand[0]
+            val itemStack = playerInventory.getItem(if (slotIndex >= 0) slotIndex else Inventory.SLOT_OFFHAND)
             return itemStack === itemStackInstance && itemStack hasSameItemAndComponentsAndCount expectedItemStack
         }
 
@@ -425,12 +430,14 @@ private const val HOTBAR_SPACE = 4
 
 private const val INVENTORY_NAME_MARGIN_X = 1
 
-open class BagScreenHandler(syncId: Int) : AbstractContainerMenu(BagCard.screenHandlerType(), syncId), ViewProviderMenu {
+open class BagScreenHandler(syncId: Int) : AbstractContainerMenu(BagCard.screenHandlerType(), syncId), ViewProviderMenu<Unit> {
     override fun stillValid(player: Player) = false
     override fun quickMoveStack(player: Player, slot: Int) = EMPTY_ITEM_STACK
     open val card: BagCard? = null
 
-    override fun createRootView(title: Component, playerInventoryTitle: Component, screenEventSource: ScreenEventSource) = BagScreenContent(this, title, playerInventoryTitle).view
+    override fun createScreenState() = Unit
+
+    override fun createRootView(title: Component, playerInventoryTitle: Component, screenEventSource: ScreenEventSource, state: Unit) = BagScreenContent(this, title, playerInventoryTitle).view
 
 }
 

@@ -1,29 +1,25 @@
 package miragefairy2024.mod.placeditem
 
+import miragefairy2024.isModelDataGeneration
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
+import miragefairy2024.util.withId
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
-import miragefairy2024.util.compound
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.createEmptyModel
 import miragefairy2024.util.createItemStack
-import miragefairy2024.util.double
 import miragefairy2024.util.generator
 import miragefairy2024.util.get
-import miragefairy2024.util.isNotIn
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerRenderingProxyBlockEntityRendererFactory
 import miragefairy2024.util.registerSingletonBlockStateGeneration
-import miragefairy2024.util.toItemStack
-import miragefairy2024.util.toNbt
-import miragefairy2024.util.wrapper
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.castOrNull
@@ -33,11 +29,14 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.Mth
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -55,7 +54,7 @@ import net.minecraft.world.phys.shapes.VoxelShape
 
 object PlacedItemCard {
     val identifier = MirageFairy2024.identifier("placed_item")
-    val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(BlockBehaviour.Properties.of().noCollission().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
+    val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(BlockBehaviour.Properties.of().withId(identifier).noCollision().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType(::PlacedItemBlockEntity, setOf(block.await())) }
 }
 
@@ -68,7 +67,7 @@ fun initPlacedItemBlock() {
         card.blockEntityType.register()
 
         card.block.registerSingletonBlockStateGeneration()
-        card.block.registerModelGeneration { createEmptyModel(ResourceLocation("block/glass")) }
+        if (isModelDataGeneration) card.block.registerModelGeneration { createEmptyModel(Identifier("block/glass")) }
         card.blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
 
         BlockTags.MINEABLE_WITH_HOE.generator.registerChild(card.block)
@@ -93,23 +92,14 @@ class PlacedItemBlock(settings: Properties) : Block(settings), EntityBlock {
     }
 
     // レンダリング
-    override fun getRenderShape(state: BlockState) = RenderShape.ENTITYBLOCK_ANIMATED
+    override fun getRenderShape(state: BlockState) = RenderShape.INVISIBLE
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
         val blockEntity = level.getBlockEntity(pos) as? PlacedItemBlockEntity ?: return Shapes.block()
         return blockEntity.shapeCache ?: Shapes.block()
     }
 
     // 格納されているアイテムをドロップする
-    override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack ?: EMPTY_ITEM_STACK
-    override fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState, moved: Boolean) {
-        if (state isNotIn newState.block) run {
-            val blockEntity = level.getBlockEntity(pos) as? PlacedItemBlockEntity ?: return@run
-            popResource(level, pos, blockEntity.itemStack)
-        }
-        @Suppress("DEPRECATION")
-        super.onRemove(state, level, pos, newState, moved)
-    }
-
+    override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState, includeData: Boolean) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack ?: EMPTY_ITEM_STACK
 }
 
 // TODO 右クリックで立てたりする
@@ -128,24 +118,30 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
     var shapeCache: VoxelShape? = null
 
 
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        nbt.wrapper["ItemStack"].set(itemStack.toNbt(registries))
-        nbt.wrapper["ItemX"].double.set(itemX)
-        nbt.wrapper["ItemY"].double.set(itemY)
-        nbt.wrapper["ItemZ"].double.set(itemZ)
-        nbt.wrapper["ItemRotateX"].double.set(itemRotateX)
-        nbt.wrapper["ItemRotateY"].double.set(itemRotateY)
+    override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
+        super.preRemoveSideEffects(pos, state)
+        val level = level ?: return
+        Block.popResource(level, pos, itemStack)
     }
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        itemStack = nbt.wrapper["ItemStack"].compound.get()?.toItemStack(registries) ?: EMPTY_ITEM_STACK
-        itemX = nbt.wrapper["ItemX"].double.get() ?: 0.0
-        itemY = nbt.wrapper["ItemY"].double.get() ?: 0.0
-        itemZ = nbt.wrapper["ItemZ"].double.get() ?: 0.0
-        itemRotateX = nbt.wrapper["ItemRotateX"].double.get() ?: 0.0
-        itemRotateY = nbt.wrapper["ItemRotateY"].double.get() ?: 0.0
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        output.store("ItemStack", ItemStack.OPTIONAL_CODEC, itemStack)
+        output.putDouble("ItemX", itemX)
+        output.putDouble("ItemY", itemY)
+        output.putDouble("ItemZ", itemZ)
+        output.putDouble("ItemRotateX", itemRotateX)
+        output.putDouble("ItemRotateY", itemRotateY)
+    }
+
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        itemStack = input.read("ItemStack", ItemStack.OPTIONAL_CODEC).orElse(EMPTY_ITEM_STACK)
+        itemX = input.getDoubleOr("ItemX", 0.0)
+        itemY = input.getDoubleOr("ItemY", 0.0)
+        itemZ = input.getDoubleOr("ItemZ", 0.0)
+        itemRotateX = input.getDoubleOr("ItemRotateX", 0.0)
+        itemRotateY = input.getDoubleOr("ItemRotateY", 0.0)
         updateShapeCache()
     }
 
@@ -165,15 +161,15 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
                 var z2 = z
 
                 run {
-                    val y3 = Mth.sin(-itemRotateX.toFloat()).toDouble() * z2 + Mth.cos(-itemRotateX.toFloat()).toDouble() * y2
-                    val z3 = Mth.cos(-itemRotateX.toFloat()).toDouble() * z2 - Mth.sin(-itemRotateX.toFloat()).toDouble() * y2
+                    val y3 = Mth.sin(-itemRotateX).toDouble() * z2 + Mth.cos(-itemRotateX).toDouble() * y2
+                    val z3 = Mth.cos(-itemRotateX).toDouble() * z2 - Mth.sin(-itemRotateX).toDouble() * y2
                     y2 = y3
                     z2 = z3
                 }
 
                 run {
-                    val x3 = Mth.sin(itemRotateY.toFloat()).toDouble() * z2 + Mth.cos(itemRotateY.toFloat()).toDouble() * x2
-                    val z3 = Mth.cos(itemRotateY.toFloat()).toDouble() * z2 - Mth.sin(itemRotateY.toFloat()).toDouble() * x2
+                    val x3 = Mth.sin(itemRotateY).toDouble() * z2 + Mth.cos(itemRotateY).toDouble() * x2
+                    val z3 = Mth.cos(itemRotateY).toDouble() * z2 - Mth.sin(itemRotateY).toDouble() * x2
                     x2 = x3
                     z2 = z3
                 }

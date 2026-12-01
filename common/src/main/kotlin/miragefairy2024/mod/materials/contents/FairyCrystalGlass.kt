@@ -8,15 +8,17 @@ import miragefairy2024.util.ModelElementsData
 import miragefairy2024.util.ModelFaceData
 import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.isIn
 import miragefairy2024.util.string
 import miragefairy2024.util.with
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
-import net.minecraft.data.models.model.TextureSlot
+import net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.util.RandomSource
 import net.minecraft.world.item.context.BlockPlaceContext
-import net.minecraft.world.level.LevelAccessor
+import net.minecraft.world.level.LevelReader
+import net.minecraft.world.level.ScheduledTickAccess
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.PipeBlock
 import net.minecraft.world.level.block.TransparentBlock
@@ -64,17 +66,17 @@ class FairyCrystalGlassBlock(properties: Properties) : TransparentBlock(properti
             .with(BlockStateProperties.DOWN, context.level.getBlockState(context.clickedPos.below()) isIn this)
     }
 
-    override fun updateShape(state: BlockState, direction: Direction, neighborState: BlockState, level: LevelAccessor, pos: BlockPos, neighborPos: BlockPos): BlockState {
+    override fun updateShape(state: BlockState, level: LevelReader, scheduledTickAccess: ScheduledTickAccess, pos: BlockPos, direction: Direction, neighborPos: BlockPos, neighborState: BlockState, random: RandomSource): BlockState {
         return state.with(PipeBlock.PROPERTY_BY_DIRECTION[direction]!!, neighborState isIn this)
     }
 }
 
-val fairyCrystalGlassFrameBlockModel = Model { textureMapping ->
+val fairyCrystalGlassFrameBlockModel: net.minecraft.client.data.models.model.ModelTemplate get() = Model { textureMapping ->
     ModelData(
-        parent = ResourceLocation("block/block"),
+        parent = Identifier("block/block"),
         textures = ModelTexturesData(
-            TextureSlot.PARTICLE.id to textureMapping.get(TextureSlot.TEXTURE).string,
-            TextureSlot.TEXTURE.id to textureMapping.get(TextureSlot.TEXTURE).string,
+            TextureSlot.PARTICLE.id to textureMapping.get(TextureSlot.TEXTURE).sprite().string,
+            TextureSlot.TEXTURE.id to textureMapping.get(TextureSlot.TEXTURE).sprite().string,
         ),
         elements = ModelElementsData(
             ModelElementData(
@@ -91,7 +93,7 @@ val fairyCrystalGlassFrameBlockModel = Model { textureMapping ->
     )
 }
 
-val fairyCrystalGlassBlockModel = Model { textureMapping ->
+val fairyCrystalGlassBlockModel: net.minecraft.client.data.models.model.ModelTemplate get() = Model { textureMapping ->
     fun createPart(rotation: Int) = ModelElementData(
         from = listOf(0, 0, 0),
         to = listOf(16, 16, 16),
@@ -105,10 +107,10 @@ val fairyCrystalGlassBlockModel = Model { textureMapping ->
         ),
     )
     ModelData(
-        parent = ResourceLocation("block/block"),
+        parent = Identifier("block/block"),
         textures = ModelTexturesData(
-            TextureSlot.PARTICLE.id to textureMapping.get(TextureSlot.TEXTURE).string,
-            TextureSlot.TEXTURE.id to textureMapping.get(TextureSlot.TEXTURE).string,
+            TextureSlot.PARTICLE.id to textureMapping.get(TextureSlot.TEXTURE).sprite().string,
+            TextureSlot.TEXTURE.id to textureMapping.get(TextureSlot.TEXTURE).sprite().string,
         ),
         elements = ModelElementsData(
             createPart(0),

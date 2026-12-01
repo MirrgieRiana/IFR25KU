@@ -18,21 +18,22 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.nether
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
+import miragefairy2024.util.plantConfiguration
 import miragefairy2024.util.plus
-import miragefairy2024.util.registerConfiguredFeature
+import miragefairy2024.util.registerFlowerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
+import miragefairy2024.util.scatter
 import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.util.RandomSource
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.IntegerProperty
 import net.minecraft.world.level.levelgen.feature.Feature
-import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration
 import net.minecraft.world.level.material.MapColor
 
 object VeropedaCard : AbstractVeropedaCard<VeropedaBlock>() {
@@ -84,7 +85,7 @@ object VeropedaCard : AbstractVeropedaCard<VeropedaBlock>() {
         TraitCard.PAVEMENT_FLOWERS.trait to 0.05, // アスファルトに咲く花
     )
 
-    override fun createAdvancement(identifier: ResourceLocation) = AdvancementCard(
+    override fun createAdvancement(identifier: Identifier) = AdvancementCard(
         identifier = identifier,
         context = AdvancementCard.Sub { rootAdvancement.await() },
         icon = { iconItem().createItemStack() },
@@ -97,12 +98,12 @@ object VeropedaCard : AbstractVeropedaCard<VeropedaBlock>() {
     context(_: ModContext)
     override fun init() {
         super.init()
-        Feature.FLOWER.generator(blockIdentifier) {
-            registerConfiguredFeature("cluster") { RandomPatchConfiguration(6, 6, 2, placer) }.generator { // 小さな塊
-                registerPlacedFeature("cluster") { per(16) + flower(square, surface) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_DESERT + +ConventionalBiomeTags.IS_SAVANNA + +ConventionalBiomeTags.IS_BADLANDS) * defaultTraits } // 地上用クラスタ
+        Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
+            registerFlowerConfiguredFeature("cluster") { plantConfiguration(maxAgedBlockState) }.generator { // 小さな塊
+                registerPlacedFeature("cluster") { per(16) + flower(square, surface) + scatter(6, 6, 2) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_DESERT + +ConventionalBiomeTags.IS_SAVANNA + +ConventionalBiomeTags.IS_BADLANDS) * defaultTraits } // 地上用クラスタ
             }
-            registerConfiguredFeature("large_cluster") { RandomPatchConfiguration(40, 8, 3, placer) }.generator { // 大きな塊
-                registerPlacedFeature("nether_cluster") { per(8) + flower(center, nether) }.placeWhenVegetalDecoration { nether * defaultTraits } // ネザー用クラスタ
+            registerFlowerConfiguredFeature("large_cluster") { plantConfiguration(maxAgedBlockState) }.generator { // 大きな塊
+                registerPlacedFeature("nether_cluster") { per(8) + flower(center, nether) + scatter(40, 8, 3) }.placeWhenVegetalDecoration { nether * defaultTraits } // ネザー用クラスタ
             }
         }
     }

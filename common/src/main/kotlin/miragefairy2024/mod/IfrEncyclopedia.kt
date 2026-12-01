@@ -52,8 +52,9 @@ import miragefairy2024.util.toIngredientStack
 import mirrg.kotlin.helium.join
 import net.minecraft.core.RegistryAccess
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.Level
 
 class IfrEncyclopediaEntryCard(
     path: String,
@@ -198,10 +199,7 @@ class IfrEncyclopediaEntryCard(
     }
 }
 
-/**
- * 図鑑の文字色なのだ～🌱
- * 背景のテクスチャはダークモードでも替わらないから、暗い側も同じ色にするのだ～🌱
- */
+/** 背景のテクスチャはダークモードでも替わらないから、暗い側も同じ色にするのだ～🌱 */
 val IFR_ENCYCLOPEDIA_TEXT_COLOR = ColorPair(0xFF493208.toInt(), 0xFF493208.toInt())
 
 /** 段落の間に挟む縦の隙間なのだ～🌱 */
@@ -227,7 +225,7 @@ object IfrEncyclopediaRecipeViewerCategoryCard : RecipeViewerCategoryCard<IfrEnc
     override fun getName() = EnJa("IFR Encyclopedia", "IFR図鑑")
     override fun getIcon() = MaterialCard.FAIRY_PLASTIC.item().createItemStack()
 
-    override fun getRecipeCodec(registryAccess: RegistryAccess): Codec<IfrEncyclopediaEntryCard> = ResourceLocation.CODEC.xmap(
+    override fun getRecipeCodec(registryAccess: RegistryAccess): Codec<IfrEncyclopediaEntryCard> = Identifier.CODEC.xmap(
         { identifier -> IfrEncyclopediaEntryCard.entries.first { it.identifier == identifier } },
         { it.identifier },
     )
@@ -240,7 +238,7 @@ object IfrEncyclopediaRecipeViewerCategoryCard : RecipeViewerCategoryCard<IfrEnc
         }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<IfrEncyclopediaEntryCard>) = View {
+    override fun createView(recipeEntry: RecipeEntry<IfrEncyclopediaEntryCard>, level: Level) = View {
         val pageIndex = ObservableValue(0)
         val pageCount = ObservableValue(0)
 

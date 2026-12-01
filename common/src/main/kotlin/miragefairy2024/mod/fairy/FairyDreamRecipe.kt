@@ -27,6 +27,7 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.pairCodecOf
 import miragefairy2024.util.plus
 import miragefairy2024.util.text
+import miragefairy2024.util.createItemStack
 import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toIngredientStack
 import mirrg.kotlin.helium.or
@@ -65,7 +66,7 @@ fun initFairyDreamRecipe() {
     EntityTypeFairyDreamRecipeRecipeViewerCategoryCard.init()
 }
 
-class FairyDreamTable<T>(val registry: Registry<T>) {
+class FairyDreamTable<T : Any>(val registry: Registry<T>) {
     private val entries = mutableListOf<Pair<T, Motif>>()
     private val tagEntries = mutableListOf<Pair<TagKey<T>, Motif>>()
 
@@ -77,7 +78,7 @@ class FairyDreamTable<T>(val registry: Registry<T>) {
             reverseMap.getOrPut(motif) { mutableSetOf() } += key
         }
         tagEntries.forEach { (tag, motif) ->
-            registry.getTag(tag).getOrElse { return@forEach }.map { it.value() }.forEach { key ->
+            registry.get(tag).getOrElse { return@forEach }.map { it.value() }.forEach { key ->
                 map.getOrPut(key) { mutableSetOf() } += motif
                 reverseMap.getOrPut(motif) { mutableSetOf() } += key
             }
@@ -92,14 +93,14 @@ class FairyDreamTable<T>(val registry: Registry<T>) {
     fun getDisplayMap() = mapPair.second
 }
 
-abstract class FairyDreamRecipeRecipeViewerCategoryCard<T> : RecipeViewerCategoryCard<Pair<Motif, List<T>>>() {
+abstract class FairyDreamRecipeRecipeViewerCategoryCard<T : Any> : RecipeViewerCategoryCard<Pair<Motif, List<T>>>() {
     abstract fun getTypePath(): String
     override fun getId() = MirageFairy2024.identifier("${getTypePath()}_fairy_dream_recipe")
     abstract fun getTypeName(): EnJa
     override fun getName() = EnJa("Fairy Dream: ${getTypeName().en}", "妖精の夢：${getTypeName().ja}")
     abstract fun getIconMotif(): Motif
     override fun getIcon() = getIconMotif().createFairyItemStack()
-    override fun getWorkstations() = MIRAGE_FLOUR_TAG.toIngredient().items.toList()
+    override fun getWorkstations() = BuiltInRegistries.ITEM.get(MIRAGE_FLOUR_TAG).orElse(null)?.map { it.value().createItemStack() }.orEmpty()
     abstract fun getTypeCodec(): Codec<T>
     override fun getRecipeCodec(registryAccess: RegistryAccess) = pairCodecOf(motifRegistry.byNameCodec(), getTypeCodec().listOf())
     abstract fun getIngredientStack(keys: List<T>): IngredientStack?
@@ -116,7 +117,7 @@ abstract class FairyDreamRecipeRecipeViewerCategoryCard<T> : RecipeViewerCategor
 
     abstract fun getName(key: T): Component
 
-    override fun createView(recipeEntry: RecipeEntry<Pair<Motif, List<T>>>) = View {
+    override fun createView(recipeEntry: RecipeEntry<Pair<Motif, List<T>>>, level: Level) = View {
         view += XListView().configure {
             view.sizingX = Sizing.FILL
             val gained = clientProxy.or { return@configure }.getClientPlayer().or { return@configure }.fairyDreamContainer.getOrDefault()[recipeEntry.recipe.first]
@@ -150,7 +151,7 @@ object ItemFairyDreamRecipeRecipeViewerCategoryCard : FairyDreamRecipeRecipeView
     override fun getTypeCodec(): Codec<Item> = BuiltInRegistries.ITEM.byNameCodec()
     override fun getIngredientStack(keys: List<Item>) = keys.toIngredientStack()
     override fun getFairyDreamTable() = FairyDreamRecipes.ITEM
-    override fun getName(key: Item): Component = key.description
+    override fun getName(key: Item): Component = Component.translatable(key.descriptionId)
 }
 
 object BlockFairyDreamRecipeRecipeViewerCategoryCard : FairyDreamRecipeRecipeViewerCategoryCard<Block>() {

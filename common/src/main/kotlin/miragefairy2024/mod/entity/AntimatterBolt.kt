@@ -13,7 +13,10 @@ import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.setValue
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.nbt.CompoundTag
+import net.minecraft.core.registries.Registries
+import net.minecraft.resources.ResourceKey
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.network.syncher.SynchedEntityData
@@ -26,6 +29,7 @@ import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.entity.projectile.Projectile
 import net.minecraft.world.entity.projectile.ProjectileUtil
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.EntityHitResult
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
@@ -39,7 +43,7 @@ object AntimatterBoltCard {
     val entityType = Registration(BuiltInRegistries.ENTITY_TYPE, identifier) {
         EntityType.Builder.of({ entityType, level -> createEntity(entityType, level) }, spawnGroup)
             .sized(width, height)
-            .build()
+            .build(ResourceKey.create(Registries.ENTITY_TYPE, identifier))
     }
 
     context(_: ModContext)
@@ -64,14 +68,14 @@ class AntimatterBoltEntity(entityType: EntityType<out AntimatterBoltEntity>, lev
         builder.define(MAX_DISTANCE, 0F)
     }
 
-    override fun addAdditionalSaveData(nbt: CompoundTag) {
-        nbt.putFloat("Damage", damage)
-        nbt.putFloat("MaxDistance", maxDistance)
+    override fun addAdditionalSaveData(output: ValueOutput) {
+        output.putFloat("Damage", damage)
+        output.putFloat("MaxDistance", maxDistance)
     }
 
-    override fun readAdditionalSaveData(nbt: CompoundTag) {
-        damage = nbt.getFloat("Damage")
-        maxDistance = nbt.getFloat("MaxDistance")
+    override fun readAdditionalSaveData(input: ValueInput) {
+        damage = input.getFloatOr("Damage", 0F)
+        maxDistance = input.getFloatOr("MaxDistance", 0F)
     }
 
 
@@ -94,7 +98,7 @@ class AntimatterBoltEntity(entityType: EntityType<out AntimatterBoltEntity>, lev
         if (hitResult.type != HitResult.Type.MISS) onHit(hitResult)
         if (isRemoved) return
 
-        checkInsideBlocks()
+        applyEffectsFromBlocks()
         if (isRemoved) return
 
         val vec3d = deltaMovement
@@ -105,7 +109,7 @@ class AntimatterBoltEntity(entityType: EntityType<out AntimatterBoltEntity>, lev
         updateRotation()
 
         // 水に触れると消滅
-        if (isInWaterOrBubble) {
+        if (isInWater || inBlockState.`is`(Blocks.BUBBLE_COLUMN)) {
             discard()
             return
         }
@@ -147,7 +151,7 @@ class AntimatterBoltEntity(entityType: EntityType<out AntimatterBoltEntity>, lev
 
     override fun onHitEntity(entityHitResult: EntityHitResult) {
         super.onHitEntity(entityHitResult)
-        entityHitResult.entity.hurt(level().damageSources().source(MagicDamageTypeCard.registryKey, this, owner as? LivingEntity), damage)
+        entityHitResult.entity.hurt(level().damageSources().source(MagicDamageTypeCard.registryKey, this, getOwner() as? LivingEntity), damage)
     }
 
     override fun handleEntityEvent(status: Byte) {

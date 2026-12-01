@@ -2,22 +2,22 @@ package miragefairy2024.client.mod.particle
 
 import miragefairy2024.client.util.setRgb
 import net.minecraft.client.multiplayer.ClientLevel
-import net.minecraft.client.particle.ParticleRenderType
 import net.minecraft.client.particle.SpriteSet
-import net.minecraft.client.particle.TextureSheetParticle
+import net.minecraft.client.particle.SingleQuadParticle
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 
 @Suppress("LeakingThis")
-open class SapParticle(level: ClientLevel, x: Double, y: Double, z: Double, rgb: Int) : TextureSheetParticle(level, x, y, z) {
+open class SapParticle(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int) : SingleQuadParticle(level, x, y, z, spriteProvider.first()) {
     init {
         setSize(0.01F, 0.01F)
         gravity = 0.06F
         setRgb(rgb)
+        setSprite(spriteProvider.get(random))
     }
 
-    override fun getRenderType(): ParticleRenderType = ParticleRenderType.PARTICLE_SHEET_OPAQUE
+    override fun getLayer() = Layer.OPAQUE
 
     override fun tick() {
         xo = x
@@ -49,9 +49,8 @@ open class SapParticle(level: ClientLevel, x: Double, y: Double, z: Double, rgb:
 
     }
 
-    class Dripping(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int, private val particleEffect: ParticleOptions) : SapParticle(level, x, y, z, rgb) {
+    class Dripping(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int, private val particleEffect: ParticleOptions) : SapParticle(level, x, y, z, spriteProvider, rgb) {
         init {
-            pickSprite(spriteProvider)
             gravity *= 0.01F
             lifetime = 100
         }
@@ -67,9 +66,8 @@ open class SapParticle(level: ClientLevel, x: Double, y: Double, z: Double, rgb:
         }
     }
 
-    class Falling(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int, private val particleEffect: ParticleOptions) : SapParticle(level, x, y, z, rgb) {
+    class Falling(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int, private val particleEffect: ParticleOptions) : SapParticle(level, x, y, z, spriteProvider, rgb) {
         init {
-            pickSprite(spriteProvider)
             gravity = 0.01F
             lifetime = (64.0 / (level.random.nextDouble() * 0.8 + 0.2)).toInt()
         }
@@ -83,9 +81,8 @@ open class SapParticle(level: ClientLevel, x: Double, y: Double, z: Double, rgb:
         }
     }
 
-    class Landing(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int) : SapParticle(level, x, y, z, rgb) {
+    class Landing(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int) : SapParticle(level, x, y, z, spriteProvider, rgb) {
         init {
-            pickSprite(spriteProvider)
             lifetime = (128.0 / (level.random.nextDouble() * 0.8 + 0.2)).toInt()
         }
     }

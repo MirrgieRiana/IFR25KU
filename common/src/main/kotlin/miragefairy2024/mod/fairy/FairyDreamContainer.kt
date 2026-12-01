@@ -28,11 +28,11 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.minecraft.commands.Commands
-import net.minecraft.commands.arguments.ResourceLocationArgument
+import net.minecraft.commands.arguments.IdentifierArgument
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.Items
@@ -53,7 +53,7 @@ fun initFairyDreamContainer() {
 
     registerServerDebugItem("debug_clear_fairy_dream", Items.STRING.toTextureSource(), 0xFF0000DD.toInt()) { level, player, _, _ ->
         player.fairyDreamContainer.mutate { it.clear() }
-        player.displayClientMessage(text { "Cleared fairy dream"() }, true)
+        player.sendOverlayMessage(text { "Cleared fairy dream"() })
     }
     registerServerDebugItem("debug_gain_fairy_dream", Items.STRING.toTextureSource(), 0xFF0000BB.toInt()) { level, player, hand, _ ->
         val fairyItemStack = player.getItemInHand(hand.opposite)
@@ -72,7 +72,7 @@ fun initFairyDreamContainer() {
         builder
             .then(
                 Commands.literal("dream")
-                    .requires { it.hasPermission(2) }
+                    .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                     .then(
                         Commands.literal("give")
                             .then(
@@ -86,7 +86,7 @@ fun initFairyDreamContainer() {
                                     }
                             )
                             .then(
-                                Commands.argument("motif", ResourceLocationArgument.id())
+                                Commands.argument("motif", IdentifierArgument.id())
                                     .suggests { _, builder ->
                                         motifRegistry.keySet().forEach {
                                             builder.suggest(it.string)
@@ -96,8 +96,8 @@ fun initFairyDreamContainer() {
                                     .executesThrowable { context ->
                                         val player = context.source.playerOrException
                                         if (!player.isAlive) throw deadPlayerCommandExceptionType.create(player.displayName)
-                                        val id = context.getArgument("motif", ResourceLocation::class.java)
-                                        val motif = motifRegistry.get(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
+                                        val id = context.getArgument("motif", Identifier::class.java)
+                                        val motif = motifRegistry.getValue(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
                                         val count = player.fairyDreamContainer.getOrCreate().gain(player, setOf(motif))
                                         if (count == 1) {
                                             context.source.sendSuccess({ text { GIVE_ONE_SUCCESS_TRANSLATION(motif.displayName) } }, true)
@@ -122,7 +122,7 @@ fun initFairyDreamContainer() {
                                     }
                             )
                             .then(
-                                Commands.argument("motif", ResourceLocationArgument.id())
+                                Commands.argument("motif", IdentifierArgument.id())
                                     .suggests { _, builder ->
                                         motifRegistry.keySet().forEach {
                                             builder.suggest(it.string)
@@ -132,8 +132,8 @@ fun initFairyDreamContainer() {
                                     .executesThrowable { context ->
                                         val player = context.source.playerOrException
                                         if (!player.isAlive) throw deadPlayerCommandExceptionType.create(player.displayName)
-                                        val id = context.getArgument("motif", ResourceLocation::class.java)
-                                        val motif = motifRegistry.get(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
+                                        val id = context.getArgument("motif", Identifier::class.java)
+                                        val motif = motifRegistry.getValue(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
                                         val have = player.fairyDreamContainer.getOrCreate()[motif]
                                         if (have) {
                                             player.fairyDreamContainer.mutate { it[motif] = false }
@@ -152,31 +152,31 @@ fun initFairyDreamContainer() {
 
 class FairyDreamContainer {
     companion object {
-        val ENTRY_CODEC: Codec<Pair<ResourceLocation, Boolean>> = RecordCodecBuilder.create { instance ->
+        val ENTRY_CODEC: Codec<Pair<Identifier, Boolean>> = RecordCodecBuilder.create { instance ->
             instance.group(
-                ResourceLocation.CODEC.fieldOf("motif").forGetter { it.first },
+                Identifier.CODEC.fieldOf("motif").forGetter { it.first },
                 Codec.LONG.xmap({ it > 0 }, { if (it) 1 else 0 }).fieldOf("gained").forGetter { it.second },
             ).apply(instance, ::Pair)
         }
-        val ENTRY_STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Pair<ResourceLocation, Boolean>> = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC,
+        val ENTRY_STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Pair<Identifier, Boolean>> = StreamCodec.composite(
+            Identifier.STREAM_CODEC,
             { it.first },
             ByteBufCodecs.VAR_LONG.map({ it > 0 }, { if (it) 1 else 0 }),
             { it.second },
             ::Pair,
         )
 
-        fun fromEntries(entries: List<Pair<ResourceLocation, Boolean>>): FairyDreamContainer {
+        fun fromEntries(entries: List<Pair<Identifier, Boolean>>): FairyDreamContainer {
             val fairyDreamContainer = FairyDreamContainer()
             entries.forEach { (key, value) ->
-                val motif = motifRegistry[key] ?: return@forEach
+                val motif = motifRegistry.getValue(key) ?: return@forEach
                 fairyDreamContainer[motif] = value
             }
             return fairyDreamContainer
         }
 
-        fun toEntries(fairyDreamContainer: FairyDreamContainer): List<Pair<ResourceLocation, Boolean>> {
-            val entries = mutableListOf<Pair<ResourceLocation, Boolean>>()
+        fun toEntries(fairyDreamContainer: FairyDreamContainer): List<Pair<Identifier, Boolean>> {
+            val entries = mutableListOf<Pair<Identifier, Boolean>>()
             fairyDreamContainer.entries.forEach { motif ->
                 entries += Pair(motif.getIdentifier()!!, true)
             }
@@ -207,7 +207,7 @@ class FairyDreamContainer {
             set(motif, true)
             if (motif.rare <= 9) {
                 player.obtain(motif.createFairyItemStack())
-                player.displayClientMessage(text { GAIN_FAIRY_TRANSLATION(motif.displayName) }, true)
+                player.sendOverlayMessage(text { GAIN_FAIRY_TRANSLATION(motif.displayName) })
             }
             GainFairyDreamChannel.sendToClient(player, motif)
         }

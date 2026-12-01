@@ -24,9 +24,10 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.Slot
 import mirrg.kotlin.java.hydrogen.floorMod
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.renderer.Rect2i
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import java.util.Optional
 import kotlin.math.roundToInt
 
@@ -49,12 +50,13 @@ object FuelViewRenderer : ViewRenderer<FuelView, Unit> {
     val TEXTURE = MirageFairy2024.identifier("textures/gui/sprites/fuel.png")
     override fun createState(view: FuelView) = Unit
     override fun getRenderOverflow(view: FuelView, bounds: IntRectangle) = RenderOverflow(1, 0, 1, 0)
-    override fun render(view: FuelView, state: Slot<Unit>, bounds: IntRectangle, graphics: GuiGraphics, mouseX: Int, mouseY: Int, isHovered: Boolean, delta: Float) {
+    override fun render(view: FuelView, state: Slot<Unit>, bounds: IntRectangle, graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, isHovered: Boolean, delta: Float, isFocused: Boolean) {
         val fuelMax = 20 * 10
         val fuel = fuelMax - (System.currentTimeMillis() / 50) % fuelMax - 1
         val fuelRate = fuel.toDouble() / fuelMax.toDouble()
         val h = (bounds.sizeY.toDouble() * fuelRate).roundToInt()
         graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
             TEXTURE,
             bounds.x,
             bounds.y,
@@ -66,6 +68,7 @@ object FuelViewRenderer : ViewRenderer<FuelView, Unit> {
             32,
         )
         graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
             TEXTURE,
             bounds.x - 1,
             bounds.y - 1 + (bounds.sizeY - h),
@@ -83,12 +86,13 @@ object BlueFuelViewRenderer : ViewRenderer<BlueFuelView, Unit> {
     val TEXTURE = MirageFairy2024.identifier("textures/gui/sprites/blue_fuel.png")
     override fun createState(view: BlueFuelView) = Unit
     override fun getRenderOverflow(view: BlueFuelView, bounds: IntRectangle) = RenderOverflow(1, 0, 1, 0)
-    override fun render(view: BlueFuelView, state: Slot<Unit>, bounds: IntRectangle, graphics: GuiGraphics, mouseX: Int, mouseY: Int, isHovered: Boolean, delta: Float) {
+    override fun render(view: BlueFuelView, state: Slot<Unit>, bounds: IntRectangle, graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, isHovered: Boolean, delta: Float, isFocused: Boolean) {
         val fuelMax = 20 * 10
         val fuel = fuelMax - (System.currentTimeMillis() / 50) % fuelMax - 1
         val fuelRate = fuel.toDouble() / fuelMax.toDouble()
         val h = (bounds.sizeY.toDouble() * fuelRate).roundToInt()
         graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
             TEXTURE,
             bounds.x,
             bounds.y,
@@ -100,6 +104,7 @@ object BlueFuelViewRenderer : ViewRenderer<BlueFuelView, Unit> {
             32,
         )
         graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
             TEXTURE,
             bounds.x - 1,
             bounds.y - 1 + (bounds.sizeY - h),
@@ -116,19 +121,20 @@ object BlueFuelViewRenderer : ViewRenderer<BlueFuelView, Unit> {
 object TexturedArrowViewRenderer : ViewRenderer<TexturedArrowView, Unit> {
     override fun createState(view: TexturedArrowView) = Unit
 
-    override fun render(view: TexturedArrowView, state: Slot<Unit>, bounds: IntRectangle, graphics: GuiGraphics, mouseX: Int, mouseY: Int, isHovered: Boolean, delta: Float) {
+    override fun render(view: TexturedArrowView, state: Slot<Unit>, bounds: IntRectangle, graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, isHovered: Boolean, delta: Float, isFocused: Boolean) {
         val rate = view.durationMilliSeconds?.let {
             (System.nanoTime() / 1_000_000 floorMod it).toDouble() / it.toDouble()
         } ?: 1.0
         view.backgroundTexture?.let {
             graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
                 it.id,
                 bounds.x,
                 bounds.y,
-                bounds.sizeX,
-                bounds.sizeY,
                 it.bounds.x.toFloat(),
                 it.bounds.y.toFloat(),
+                bounds.sizeX,
+                bounds.sizeY,
                 it.bounds.sizeX,
                 it.bounds.sizeY,
                 it.size.x,
@@ -137,13 +143,14 @@ object TexturedArrowViewRenderer : ViewRenderer<TexturedArrowView, Unit> {
         }
         view.foregroundTexture?.let {
             graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
                 it.id,
                 bounds.x,
                 bounds.y,
-                (bounds.sizeX.toDouble() * rate).roundToInt(),
-                bounds.sizeY,
                 it.bounds.x.toFloat(),
                 it.bounds.y.toFloat(),
+                (bounds.sizeX.toDouble() * rate).roundToInt(),
+                bounds.sizeY,
                 (it.bounds.sizeX.toDouble() * rate).roundToInt(),
                 it.bounds.sizeY,
                 it.size.x,
@@ -158,15 +165,16 @@ abstract class SimpleMachineScreen<H : SimpleMachineScreenHandler>(card: SimpleM
         val PROGRESS_ARROW_TEXTURE = MirageFairy2024.identifier("textures/gui/sprites/progress.png")
     }
 
-    abstract val arrowTexture: ResourceLocation
+    abstract val arrowTexture: Identifier
     abstract val arrowBound: Rect2i
 
-    override fun renderBg(context: GuiGraphics, delta: Float, mouseX: Int, mouseY: Int) {
-        super.renderBg(context, delta, mouseX, mouseY)
+    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(context, mouseX, mouseY, delta)
 
         if (menu.progressMax > 0) {
             val w = (arrowBound.width.toDouble() * (menu.progress.toDouble() / menu.progressMax.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
             context.blit(
+                RenderPipelines.GUI_TEXTURED,
                 arrowTexture,
                 leftPos + arrowBound.x,
                 topPos + arrowBound.y,
@@ -180,8 +188,8 @@ abstract class SimpleMachineScreen<H : SimpleMachineScreenHandler>(card: SimpleM
         }
     }
 
-    override fun renderTooltip(context: GuiGraphics, x: Int, y: Int) {
-        super.renderTooltip(context, x, y)
+    override fun extractTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
+        super.extractTooltip(context, x, y)
         run {
             val bound = Rect2i(
                 this.leftPos + arrowBound.x,
@@ -190,7 +198,7 @@ abstract class SimpleMachineScreen<H : SimpleMachineScreenHandler>(card: SimpleM
                 arrowBound.height - 1,
             )
             if (bound.contains(x, y)) {
-                context.renderTooltip(font, listOf(text { "${menu.progress} / ${menu.progressMax}"() }), Optional.empty(), x, y + 17)
+                context.setTooltipForNextFrame(font, listOf(text { "${menu.progress} / ${menu.progressMax}"() }), Optional.empty(), x, y + 17)
             }
         }
     }
@@ -206,12 +214,13 @@ class AuraReflectorFurnaceScreen(card: AuraReflectorFurnaceCard, arguments: Argu
     override val arrowBound = Rect2i(88, 34, 24, 17)
     val fuelBound = Rect2i(48, 37, 13, 13)
 
-    override fun renderBg(context: GuiGraphics, delta: Float, mouseX: Int, mouseY: Int) {
-        super.renderBg(context, delta, mouseX, mouseY)
+    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(context, mouseX, mouseY, delta)
 
         if (menu.fuelMax > 0) {
             val h = (fuelBound.height.toDouble() * (menu.fuel.toDouble() / menu.fuelMax.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
             context.blit(
+                RenderPipelines.GUI_TEXTURED,
                 BlueFuelViewRenderer.TEXTURE,
                 leftPos + fuelBound.x - 1,
                 topPos + fuelBound.y - 1 + (fuelBound.height - h),
@@ -231,12 +240,13 @@ class AthanorScreen(card: AthanorCard, arguments: Arguments<AthanorScreenHandler
     override val arrowBound = Rect2i(84, 39, 24, 16)
     val fuelBound = Rect2i(90, 64, 13, 13)
 
-    override fun renderBg(context: GuiGraphics, delta: Float, mouseX: Int, mouseY: Int) {
-        super.renderBg(context, delta, mouseX, mouseY)
+    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(context, mouseX, mouseY, delta)
 
         if (menu.fuelMax > 0) {
             val h = (fuelBound.height.toDouble() * (menu.fuel.toDouble() / menu.fuelMax.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
             context.blit(
+                RenderPipelines.GUI_TEXTURED,
                 FuelViewRenderer.TEXTURE,
                 leftPos + fuelBound.x - 1,
                 topPos + fuelBound.y - 1 + (fuelBound.height - h),

@@ -5,21 +5,15 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "miragefairy2024:fairy_crystal"
-      }
+      "Ingredient": "miragefairy2024:fairy_crystal"
     },
     {
       "Amount": 4,
-      "Ingredient": {
-        "item": "miragefairy2024:xarpite"
-      }
+      "Ingredient": "miragefairy2024:xarpite"
     },
     {
       "Amount": 4,
-      "Ingredient": {
-        "item": "miragefairy2024:miranagite"
-      }
+      "Ingredient": "miragefairy2024:miranagite"
     }
   ],
   "outputs": [

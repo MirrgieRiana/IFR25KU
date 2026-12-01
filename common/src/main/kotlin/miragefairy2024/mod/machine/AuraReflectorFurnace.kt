@@ -1,5 +1,6 @@
 package miragefairy2024.mod.machine
 
+import miragefairy2024.isModelDataGeneration
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -37,8 +38,10 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.TextureSlot
+import net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -70,7 +73,7 @@ object AuraReflectorFurnaceCard : SimpleMachineCard<AuraReflectorFurnaceBlock, A
         SlotConfiguration(65, 17, setOf(Direction.EAST), setOf()),
     )
     val fuelSlot = object : SlotConfiguration(47, 53, setOf(Direction.NORTH, Direction.SOUTH), setOf()) {
-        override fun isValid(itemStack: ItemStack) = AuraReflectorFurnaceRecipe.getFuelValue(itemStack) != null
+        override fun isValid(itemStack: ItemStack, level: Level) = AuraReflectorFurnaceRecipe.getFuelValue(itemStack) != null
     }
     override val outputSlots = listOf(
         SlotConfiguration(123, 35, setOf(), setOf(Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.DOWN)),
@@ -99,7 +102,7 @@ object AuraReflectorFurnaceCard : SimpleMachineCard<AuraReflectorFurnaceBlock, A
 
         Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("aura_reflector_furnace")) { AuraReflectorFurnaceBlock.CODEC }.register()
 
-        registerModelGeneration({ "block/" * identifier * "_lit" }) { Model("block/" * identifier, TextureSlot.FRONT) with TextureMapping(TextureSlot.FRONT to "block/" * identifier * "_front_lit") }
+        if (isModelDataGeneration) registerModelGeneration({ "block/" * identifier * "_lit" }) { Model("block/" * identifier, TextureSlot.FRONT) with TextureMapping(TextureSlot.FRONT to "block/" * identifier * "_front_lit") }
 
         BlockTags.MINEABLE_WITH_PICKAXE.generator.registerChild(block)
         BlockTags.NEEDS_STONE_TOOL.generator.registerChild(block)
@@ -144,16 +147,16 @@ class AuraReflectorFurnaceBlock(card: AuraReflectorFurnaceCard) : SimpleMachineB
 class AuraReflectorFurnaceBlockEntity(private val card: AuraReflectorFurnaceCard, pos: BlockPos, state: BlockState) : SimpleMachineBlockEntity<AuraReflectorFurnaceBlockEntity>(card, pos, state) {
     override fun getThis() = this
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        fuelMax = nbt.wrapper["FuelMax"].int.get() ?: 0
-        fuel = nbt.wrapper["Fuel"].int.get() ?: 0
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        fuelMax = input.getIntOr("FuelMax", 0)
+        fuel = input.getIntOr("Fuel", 0)
     }
 
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        nbt.wrapper["FuelMax"].int.set(fuelMax)
-        nbt.wrapper["Fuel"].int.set(fuel)
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        output.putInt("FuelMax", fuelMax)
+        output.putInt("Fuel", fuel)
     }
 
     override fun setChanged() {

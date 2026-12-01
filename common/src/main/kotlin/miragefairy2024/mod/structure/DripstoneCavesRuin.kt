@@ -28,7 +28,7 @@ import miragefairy2024.util.with
 import net.minecraft.core.HolderSet
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.worldgen.Pools
-import net.minecraft.util.random.WeightedRandomList
+import net.minecraft.util.random.WeightedList
 import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.biome.Biomes
@@ -202,9 +202,9 @@ object DripstoneCavesRuinCard {
                     mapOf(
                         MobCategory.MONSTER to StructureSpawnOverride(
                             StructureSpawnOverride.BoundingBoxType.PIECE,
-                            WeightedRandomList.create(
-                                MobSpawnSettings.SpawnerData(ChaosCubeCard.entityType(), 10, 1, 4),
-                            )
+                            WeightedList.builder<MobSpawnSettings.SpawnerData>()
+                                .add(MobSpawnSettings.SpawnerData(ChaosCubeCard.entityType(), 1, 4), 10)
+                                .build()
                         ),
                     ),
                     GenerationStep.Decoration.UNDERGROUND_STRUCTURES,

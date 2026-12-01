@@ -89,12 +89,12 @@ class RetrospectiveCityGazingWallFeature(codec: Codec<NoneFeatureConfiguration>)
         schedules += schedule(originBlockPos, (height.toFloat() * nextHeightFactor()).roundToInt(), false) ?: return false
         (1..lengthPositive).forEach { distance ->
             val blockPos = if (isXAxis) originBlockPos.offset(distance, 0, 0) else originBlockPos.offset(0, 0, distance)
-            val maxHeight = (height.toFloat() * Mth.cos(Mth.HALF_PI * (distance.toFloat() / (lengthPositive + 1).toFloat())) * nextHeightFactor()).roundToInt()
+            val maxHeight = (height.toFloat() * Mth.cos((Mth.HALF_PI * (distance.toFloat() / (lengthPositive + 1).toFloat())).toDouble()) * nextHeightFactor()).roundToInt()
             schedules += schedule(blockPos, maxHeight, distance == 1) ?: return false
         }
         (1..lengthNegative).forEach { distance ->
             val blockPos = if (isXAxis) originBlockPos.offset(-distance, 0, 0) else originBlockPos.offset(0, 0, -distance)
-            val maxHeight = (height.toFloat() * Mth.cos(Mth.HALF_PI * (distance.toFloat() / (lengthNegative + 1).toFloat())) * nextHeightFactor()).roundToInt()
+            val maxHeight = (height.toFloat() * Mth.cos((Mth.HALF_PI * (distance.toFloat() / (lengthNegative + 1).toFloat())).toDouble()) * nextHeightFactor()).roundToInt()
             schedules += schedule(blockPos, maxHeight, distance == 1) ?: return false
         }
 

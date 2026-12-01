@@ -1,5 +1,8 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
+import net.minecraft.client.input.MouseButtonInfo
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.KeyEvent
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.view.x2
@@ -7,9 +10,8 @@ import miragefairy2024.mod.recipeviewer.view.y2
 import miragefairy2024.mod.recipeviewer.views.InventoryScrollbarView
 import miragefairy2024.mod.recipeviewer.views.XInventoryScrollbarView
 import miragefairy2024.mod.recipeviewer.views.YInventoryScrollbarView
-import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.resources.Identifier
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.lwjgl.glfw.GLFW
@@ -19,19 +21,18 @@ private val BACKGROUND_TEXTURE = MirageFairy2024.identifier("textures/gui/invent
 private val THUMB_TEXTURE = MirageFairy2024.identifier("textures/gui/inventory_scrollbar_scroller.png")
 private val DISABLED_THUMB_TEXTURE = MirageFairy2024.identifier("textures/gui/inventory_scrollbar_scroller_disabled.png")
 
-private class ScrollbarGraphics(val draws: MutableList<GuiTestEnvironment.TexturedDraw>) : GuiGraphics(Minecraft.getInstance(), null) {
-
+private class ScrollbarGraphics(val graphics: GuiGraphicsExtractor, val outlines: MutableList<GuiTestEnvironment.Outline>, val draws: MutableList<GuiTestEnvironment.TexturedDraw>) {
     fun assertBackgroundOnly(background: IntRectangle) {
         Assertions.assertEquals(listOf(BACKGROUND_TEXTURE), draws.map { it.texture })
         assertPaintedBounds(background, draws[0])
-        Assertions.assertTrue(pose().clear())
+        Assertions.assertTrue(graphics.pose().equals(org.joml.Matrix3x2f()))
     }
 
-    fun assertBackgroundAndThumb(background: IntRectangle, thumb: IntRectangle, thumbTexture: ResourceLocation) {
+    fun assertBackgroundAndThumb(background: IntRectangle, thumb: IntRectangle, thumbTexture: Identifier) {
         Assertions.assertEquals(listOf(BACKGROUND_TEXTURE, thumbTexture), draws.map { it.texture })
         assertPaintedBounds(background, draws[0])
         assertPaintedBounds(thumb, draws[1])
-        Assertions.assertTrue(pose().clear())
+        Assertions.assertTrue(graphics.pose().equals(org.joml.Matrix3x2f()))
     }
 
     private fun assertPaintedBounds(bounds: IntRectangle, draw: GuiTestEnvironment.TexturedDraw) {
@@ -57,7 +58,7 @@ private class ScrollbarGraphics(val draws: MutableList<GuiTestEnvironment.Textur
 private fun withScrollbarGraphics(block: (ScrollbarGraphics) -> Unit) {
     GuiTestEnvironment().use { environment ->
         environment.withTexturedDraws { draws ->
-            block(ScrollbarGraphics(draws))
+            block(ScrollbarGraphics(environment.graphics, environment.outlines, draws))
         }
     }
 }
@@ -85,33 +86,36 @@ class VanillaInventoryScrollbarViewWidgetTest {
                 view.viewportLength = 100
                 val mouseX = if (horizontal) 23.0 else 12.0
                 val mouseY = if (horizontal) 22.0 else 33.0
-                fun assertScrollbar(position: Int) {
+                fun assertScrollbar(position: Int, focused: Boolean) {
                     graphics.draws.clear()
-                    widget.render(graphics, mouseX.toInt(), mouseY.toInt(), 0F)
+                    graphics.outlines.clear()
+                    widget.extractRenderState(graphics.graphics, mouseX.toInt(), mouseY.toInt(), 0F)
                     val thumb = if (horizontal) IntRectangle(11 + position, 21, 31, 16) else IntRectangle(11, 21 + position, 16, 31)
                     graphics.assertBackgroundAndThumb(bounds, thumb, THUMB_TEXTURE)
+                    val expectedOutlines = if (focused) listOf(GuiTestEnvironment.Outline(bounds, 0xFFFFFFFF.toInt())) else emptyList()
+                    Assertions.assertEquals(expectedOutlines, graphics.outlines)
                 }
 
-                assertScrollbar(0)
+                assertScrollbar(0, false)
                 Assertions.assertTrue(widget.mouseScrolled(mouseX, mouseY, 0.0, -1.0))
                 Assertions.assertEquals(15.0, scrollOffset.value)
-                assertScrollbar(5)
+                assertScrollbar(5, false)
 
                 widget.isFocused = true
-                Assertions.assertTrue(widget.keyPressed(if (horizontal) GLFW.GLFW_KEY_RIGHT else GLFW.GLFW_KEY_DOWN, 0, 0))
+                Assertions.assertTrue(widget.keyPressed(KeyEvent(if (horizontal) GLFW.GLFW_KEY_RIGHT else GLFW.GLFW_KEY_DOWN, 0, 0)))
                 Assertions.assertEquals(30.0, scrollOffset.value)
-                assertScrollbar(10)
+                assertScrollbar(10, true)
 
-                Assertions.assertTrue(widget.mouseClicked(mouseX, mouseY, 0))
+                Assertions.assertTrue(widget.mouseClicked(MouseButtonEvent(mouseX, mouseY, MouseButtonInfo(0, 0)), false))
                 val dragX = if (horizontal) 67.0 else 0.0
                 val dragY = if (horizontal) 0.0 else 67.0
-                Assertions.assertTrue(widget.mouseDragged(mouseX + dragX, mouseY + dragY, 0, dragX, dragY))
+                Assertions.assertTrue(widget.mouseDragged(MouseButtonEvent(mouseX + dragX, mouseY + dragY, MouseButtonInfo(0, 0)), dragX, dragY))
                 Assertions.assertEquals(200.0, scrollOffset.value)
-                assertScrollbar(67)
-                Assertions.assertTrue(widget.mouseReleased(mouseX + dragX, mouseY + dragY, 0))
+                assertScrollbar(67, true)
+                Assertions.assertTrue(widget.mouseReleased(MouseButtonEvent(mouseX + dragX, mouseY + dragY, MouseButtonInfo(0, 0))))
 
                 scrollOffset.value = 100.0
-                assertScrollbar(34)
+                assertScrollbar(34, true)
                 widget.dispose()
             }
         }
@@ -124,29 +128,29 @@ class VanillaInventoryScrollbarViewWidgetTest {
                 val bounds = if (horizontal) IntRectangle(10, 20, 100, 18) else IntRectangle(10, 20, 18, 100)
                 val (view, widget) = createScrollbar(horizontal, bounds)
                 view.viewportLength = 100
-                widget.render(graphics, 12, 22, 0F)
+                widget.extractRenderState(graphics.graphics, 12, 22, 0F)
                 val disabledThumb = if (horizontal) IntRectangle(11, 21, 98, 16) else IntRectangle(11, 21, 16, 98)
                 graphics.assertBackgroundAndThumb(bounds, disabledThumb, DISABLED_THUMB_TEXTURE)
-                Assertions.assertFalse(widget.mouseClicked(12.0, 22.0, 0))
+                Assertions.assertFalse(widget.mouseClicked(MouseButtonEvent(12.0, 22.0, MouseButtonInfo(0, 0)), false))
 
                 (2..5).forEach { width ->
                     graphics.draws.clear()
                     widget.setSize(width, 6)
-                    widget.render(graphics, 12, 22, 0F)
+                    widget.extractRenderState(graphics.graphics, 12, 22, 0F)
                     graphics.assertBackgroundOnly(IntRectangle(10, 20, width, 6))
                 }
 
                 graphics.draws.clear()
                 view.contentLength = 300
                 widget.setSize(if (horizontal) 0 else 18, if (horizontal) 18 else 0)
-                widget.render(graphics, 12, 22, 0F)
+                widget.extractRenderState(graphics.graphics, 12, 22, 0F)
                 Assertions.assertTrue(graphics.draws.isEmpty())
-                Assertions.assertFalse(widget.mouseClicked(12.0, 22.0, 0))
+                Assertions.assertFalse(widget.mouseClicked(MouseButtonEvent(12.0, 22.0, MouseButtonInfo(0, 0)), false))
 
                 widget.setSize(6, 6)
-                widget.render(graphics, 12, 22, 0F)
+                widget.extractRenderState(graphics.graphics, 12, 22, 0F)
                 graphics.assertBackgroundAndThumb(IntRectangle(10, 20, 6, 6), IntRectangle(11, 21, 4, 4), THUMB_TEXTURE)
-                Assertions.assertFalse(widget.mouseClicked(12.0, 22.0, 0))
+                Assertions.assertFalse(widget.mouseClicked(MouseButtonEvent(12.0, 22.0, MouseButtonInfo(0, 0)), false))
                 Assertions.assertFalse(widget.hasMouseCapture(0))
                 widget.dispose()
             }

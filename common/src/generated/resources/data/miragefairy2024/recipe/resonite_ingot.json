@@ -5,21 +5,15 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "miragefairy2024:fairy_crystal"
-      }
+      "Ingredient": "miragefairy2024:fairy_crystal"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "miragefairy2024:luminite"
-      }
+      "Ingredient": "miragefairy2024:luminite"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:echo_shard"
-      }
+      "Ingredient": "minecraft:echo_shard"
     }
   ],
   "outputs": [

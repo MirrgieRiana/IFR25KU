@@ -1,5 +1,8 @@
 package miragefairy2024.mod.tool.items
 
+import miragefairy2024.isModelDataGeneration
+import java.util.function.Consumer
+import net.minecraft.world.item.component.TooltipDisplay
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModifyItemEnchantmentsHandler
 import miragefairy2024.mod.SoundEventCard
@@ -14,7 +17,7 @@ import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelDisplayData
 import miragefairy2024.util.ModelDisplayEntryData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.Translation
 import miragefairy2024.util.get
 import miragefairy2024.util.getLevel
@@ -27,24 +30,26 @@ import miragefairy2024.util.yellow
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.Registries
-import net.minecraft.data.models.model.TextureSlot
+import net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.network.chat.Component
 import net.minecraft.sounds.SoundSource
 import net.minecraft.stats.Stats
 import net.minecraft.tags.ItemTags
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.InteractionResultHolder
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Tier
-import net.minecraft.world.item.TieredItem
+import net.minecraft.world.item.ToolMaterial
+import miragefairy2024.mod.tool.applyToolMaterialProperties
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 
@@ -59,7 +64,7 @@ open class FairyShootingStaffConfiguration(
         this.tags += MAGIC_WEAPON_ITEM_TAG
         this.tags += ItemTags.DURABILITY_ENCHANTABLE
         this.miningDamage = 2
-        this.modelTemplateOverride = SHOOTING_STAFF_MODEL_TEMPLATE
+        if (isModelDataGeneration) this.modelTemplateOverride = SHOOTING_STAFF_MODEL_TEMPLATE
     }
 }
 
@@ -74,38 +79,37 @@ class FairyShootingStaffItem(override val configuration: FairyShootingStaffConfi
         return true
     }
 
-    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
+    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         super.hurtEnemy(stack, target, attacker)
         postHitImpl(stack, target, attacker)
-        return true
     }
 
-    override fun inventoryTick(stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) {
-        super.inventoryTick(stack, level, entity, slot, selected)
-        inventoryTickImpl(stack, level, entity, slot, selected)
+    override fun inventoryTick(stack: ItemStack, level: ServerLevel, entity: Entity, slot: EquipmentSlot?) {
+        super.inventoryTick(stack, level, entity, slot)
+        inventoryTickImpl(stack, level, entity)
     }
 
-    override fun modifyItemEnchantments(itemStack: ItemStack, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
+    override fun modifyItemEnchantments(itemStack: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
 
     override fun isFoil(stack: ItemStack) = super.isFoil(stack) || hasGlintImpl(stack)
 
 }
 
-open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, private val baseMaxDistance: Float, settings: Properties) : TieredItem(toolMaterial, settings) {
+open class ShootingStaffItem(toolMaterial: ToolMaterial, private val basePower: Float, private val baseMaxDistance: Float, settings: Properties) : Item(settings.applyToolMaterialProperties(toolMaterial)) {
     companion object {
         val NOT_ENOUGH_EXPERIENCE_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("fairy_tool_item").toLanguageKey()}.not_enough_experience" }, "Not enough experience", "経験値が足りません")
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("shooting_staff").toLanguageKey()}.description" }, "Perform a ranged attack when used", "使用時、射撃攻撃")
         const val BASE_EXPERIENCE_COST = 2
     }
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
-        tooltipComponents += text { DESCRIPTION_TRANSLATION().yellow }
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
+        tooltipComponents.accept(text { DESCRIPTION_TRANSLATION().yellow })
     }
 
-    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
         val itemStack = user.getItemInHand(hand)
-        if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+        if (level.isClientSide) return InteractionResult.SUCCESS
 
         val damage = basePower + 0.5F * level.registryAccess()[Registries.ENCHANTMENT, EnchantmentCard.MAGIC_POWER.key].getLevel(itemStack).toFloat()
         val maxDistance = baseMaxDistance + 3F * level.registryAccess()[Registries.ENCHANTMENT, EnchantmentCard.MAGIC_REACH.key].getLevel(itemStack)
@@ -115,8 +119,8 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
 
         if (!user.isCreative) {
             if (user.totalExperience < experienceCost) {
-                user.displayClientMessage(text { NOT_ENOUGH_EXPERIENCE_TRANSLATION() }, true)
-                return InteractionResultHolder.consume(itemStack)
+                user.sendOverlayMessage(text { NOT_ENOUGH_EXPERIENCE_TRANSLATION() })
+                return InteractionResult.CONSUME
             }
         }
 
@@ -124,16 +128,16 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
         val entity = AntimatterBoltEntity(AntimatterBoltCard.entityType(), level)
         entity.setPos(user.x, user.eyeY - 0.3, user.z)
         entity.shootFromRotation(user, user.xRot, user.yRot, 0.0F, speed, 1.0F)
-        entity.owner = user
+        entity.setOwner(user)
         entity.damage = damage
         entity.maxDistance = maxDistance
         level.addFreshEntity(entity)
 
         // 消費
-        itemStack.hurtAndBreak(1, user, LivingEntity.getSlotForHand(hand))
+        itemStack.hurtAndBreak(1, user, hand.asEquipmentSlot())
         if (!user.isCreative) user.giveExperiencePoints(-experienceCost)
 
-        user.cooldowns.addCooldown(this, level.random.randomInt(10.0 / frequency))
+        user.cooldowns.addCooldown(itemStack, level.random.randomInt(10.0 / frequency))
 
         // 統計
         user.awardStat(Stats.ITEM_USED.get(this))
@@ -141,11 +145,7 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
         // エフェクト
         level.playSound(null, user.x, user.y, user.z, SoundEventCard.MAGIC2.soundEvent, SoundSource.PLAYERS, 0.6F, 0.90F + (level.random.nextFloat() - 0.5F) * 0.3F)
 
-        return InteractionResultHolder.consume(itemStack)
-    }
-
-    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
-        return true
+        return InteractionResult.CONSUME
     }
 
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
@@ -159,11 +159,11 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
  * 柄が鉛直から 17.2 度だけ前に倒れて、全長が 1.5 ブロックになり、柄の下端から 3 分の 1 の点が手に来る値なのだ～🌱
  * 左手用の値は、[net.minecraft.client.renderer.block.model.ItemTransform] が左手のときだけ [net.minecraft.client.renderer.block.model.ItemTransform.rotation] の Y と Z を反転するから、それを打ち消してあるのだ～🌱
  */
-private val SHOOTING_STAFF_MODEL_TEMPLATE = Model { textureMapping ->
+private val SHOOTING_STAFF_MODEL_TEMPLATE: net.minecraft.client.data.models.model.ModelTemplate get() = Model { textureMapping ->
     ModelData(
-        parent = ResourceLocation("item/handheld"),
+        parent = Identifier("item/handheld"),
         textures = ModelTexturesData(
-            TextureSlot.LAYER0.id to textureMapping.get(TextureSlot.LAYER0).string,
+            TextureSlot.LAYER0.id to textureMapping.get(TextureSlot.LAYER0).sprite().string,
         ),
         display = ModelDisplayData(
             thirdPersonRightHand = ModelDisplayEntryData(rotation = listOf(0, -90, -30), translation = listOf(0, 1, 4), scale = listOf(1.2F, 1.2F, 1.2F)),

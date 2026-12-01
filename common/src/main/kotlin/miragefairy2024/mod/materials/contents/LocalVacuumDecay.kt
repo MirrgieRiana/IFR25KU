@@ -9,7 +9,7 @@ import miragefairy2024.util.ModelElementsData
 import miragefairy2024.util.ModelFaceData
 import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.isIn
 import miragefairy2024.util.string
@@ -18,8 +18,8 @@ import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.with
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
-import net.minecraft.data.models.model.TextureSlot
-import net.minecraft.data.models.model.TexturedModel
+import net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.client.data.models.model.TexturedModel
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.RandomSource
 import net.minecraft.world.entity.Entity
@@ -61,14 +61,14 @@ class LocalVacuumDecayBlock(settings: Properties) : Block(settings) {
     }
 }
 
-val localVacuumDecayTexturedModelFactory = TexturedModel.Provider { block ->
+val localVacuumDecayTexturedModelFactory: TexturedModel.Provider get() = TexturedModel.Provider { block ->
     Model { textureMapping ->
         ModelData(
-            parent = ResourceLocation("minecraft", "block/block"),
+            parent = Identifier("minecraft", "block/block"),
             textures = ModelTexturesData(
-                TextureSlot.PARTICLE.id to textureMapping.get(TextureSlot.BACK).string,
-                TextureSlot.BACK.id to textureMapping.get(TextureSlot.BACK).string,
-                TextureSlot.FRONT.id to textureMapping.get(TextureSlot.FRONT).string,
+                TextureSlot.PARTICLE.id to textureMapping.get(TextureSlot.BACK).sprite().string,
+                TextureSlot.BACK.id to textureMapping.get(TextureSlot.BACK).sprite().string,
+                TextureSlot.FRONT.id to textureMapping.get(TextureSlot.FRONT).sprite().string,
             ),
             elements = ModelElementsData(
                 ModelElementData(

@@ -5,15 +5,11 @@
   "inputs": [
     {
       "Amount": 4,
-      "Ingredient": {
-        "item": "miragefairy2024:ash"
-      }
+      "Ingredient": "miragefairy2024:ash"
     },
     {
       "Amount": 4,
-      "Ingredient": {
-        "item": "minecraft:rotten_flesh"
-      }
+      "Ingredient": "minecraft:rotten_flesh"
     }
   ],
   "outputs": [

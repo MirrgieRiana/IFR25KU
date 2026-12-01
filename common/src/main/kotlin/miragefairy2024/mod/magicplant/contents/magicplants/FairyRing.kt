@@ -3,9 +3,9 @@ package miragefairy2024.mod.magicplant.contents.magicplants
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.lib.placePlacedItem
-import miragefairy2024.mod.OreCard
 import miragefairy2024.mod.materials.BlockMaterialCard
 import miragefairy2024.mod.materials.MaterialCard
+import miragefairy2024.mod.materials.OreCard
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.isIn
 import net.minecraft.core.BlockPos
@@ -61,9 +61,9 @@ class FairyRingFeature(codec: Codec<FairyRingFeatureConfig>) : Feature<FairyRing
         repeat(config.tries) {
             val r = random.nextFloat() * radiusRange + minRadius
             val theta = random.nextFloat() * Mth.TWO_PI
-            val x = Mth.floor(Mth.cos(theta) * r)
+            val x = Mth.floor(Mth.cos(theta.toDouble()) * r)
             val y = random.nextInt(y1) - random.nextInt(y1)
-            val z = Mth.floor(Mth.sin(theta) * r)
+            val z = Mth.floor(Mth.sin(theta.toDouble()) * r)
 
             mutableBlockPos.setWithOffset(originBlockPos, x, y, z)
             if (config.feature.value().place(level, context.chunkGenerator(), random, mutableBlockPos)) {
@@ -75,9 +75,9 @@ class FairyRingFeature(codec: Codec<FairyRingFeatureConfig>) : Feature<FairyRing
         repeat((16.0 * count / config.tries).roundToInt()) {
             val r = random.nextFloat() * config.maxRadius
             val theta = random.nextFloat() * Mth.TWO_PI
-            val x = Mth.floor(Mth.cos(theta) * r)
+            val x = Mth.floor(Mth.cos(theta.toDouble()) * r)
             val y = random.nextInt(y1) - random.nextInt(y1)
-            val z = Mth.floor(Mth.sin(theta) * r)
+            val z = Mth.floor(Mth.sin(theta.toDouble()) * r)
 
             mutableBlockPos.setWithOffset(originBlockPos, x, y, z)
             if (placePlacedItem(level, mutableBlockPos, MaterialCard.FAIRY_SCALES.item().createItemStack(), random)) {

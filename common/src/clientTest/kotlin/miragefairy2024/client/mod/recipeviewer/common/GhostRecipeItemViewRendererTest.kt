@@ -1,5 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.common
 
+import miragefairy2024.bootstrapMinecraftTestRegistries
 import miragefairy2024.client.mod.recipeviewer.vanilla.GuiTestEnvironment
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.GhostRecipeItemView
@@ -8,11 +9,11 @@ import miragefairy2024.util.text
 import mirrg.kotlin.helium.Slot
 import net.minecraft.SharedConstants
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.Font
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
-import net.minecraft.client.renderer.RenderType
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.network.chat.Component
-import net.minecraft.server.Bootstrap
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import org.junit.jupiter.api.Assertions
@@ -28,16 +29,16 @@ class GhostRecipeItemViewRendererTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
-        Bootstrap.bootStrap()
+        bootstrapMinecraftTestRegistries()
     }
 
     private fun checkItemStack(view: GhostRecipeItemView, time: Double, expected: ItemStack) {
         GuiTestEnvironment().use {
-            Mockito.mockStatic(Screen::class.java).use { screen ->
-                screen.`when`<Boolean> { Screen.hasControlDown() }.thenReturn(true)
-                val graphics: GuiGraphics = Mockito.mock(GuiGraphics::class.java)
-                GhostRecipeItemViewRenderer.render(view, Slot(time), IntRectangle(10, 20, 16, 16), graphics, 0, 0, false, 0.0F)
-                Mockito.verify(graphics).renderFakeItem(Mockito.same(expected), Mockito.eq(10), Mockito.eq(20))
+            Mockito.mockStatic(InputConstants::class.java).use { screen ->
+                screen.`when`<Boolean> { InputConstants.isKeyDown(Mockito.any(), Mockito.anyInt()) }.thenReturn(true)
+                val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
+                GhostRecipeItemViewRenderer.render(view, Slot(time), IntRectangle(10, 20, 16, 16), graphics, 0, 0, false, 0.0F, false)
+                Mockito.verify(graphics).fakeItem(Mockito.same(expected), Mockito.eq(10), Mockito.eq(20))
             }
         }
     }
@@ -45,9 +46,9 @@ class GhostRecipeItemViewRendererTest {
     @Test
     fun `背景とゴースト本体と白い重ね描きと個数を順に描画するのだ`() {
         GuiTestEnvironment().use {
-            Mockito.mockStatic(Screen::class.java).use { screen ->
-                screen.`when`<Boolean> { Screen.hasControlDown() }.thenReturn(true)
-                val graphics: GuiGraphics = Mockito.mock(GuiGraphics::class.java)
+            Mockito.mockStatic(InputConstants::class.java).use { screen ->
+                screen.`when`<Boolean> { InputConstants.isKeyDown(Mockito.any(), Mockito.anyInt()) }.thenReturn(true)
+                val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
                 val itemStack: ItemStack = ItemStack(Items.STONE, 64)
                 val view = GhostRecipeItemView(listOf(itemStack)).also {
                     it.showOverlay = true
@@ -56,21 +57,21 @@ class GhostRecipeItemViewRendererTest {
                 val bounds = IntRectangle(10, 20, 16, 16)
                 val state = Slot(GhostRecipeItemViewRenderer.createState(view))
 
-                GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F)
+                GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F, false)
 
                 val inOrder: InOrder = Mockito.inOrder(graphics)
                 inOrder.verify(graphics).fill(10, 20, 26, 36, 0x20FF0000)
-                inOrder.verify(graphics).renderFakeItem(itemStack, 10, 20)
-                inOrder.verify(graphics).fill(RenderType.guiGhostRecipeOverlay(), 10, 20, 26, 36, 0x60FFFFFF)
-                inOrder.verify(graphics).renderItemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
+                inOrder.verify(graphics).fakeItem(itemStack, 10, 20)
+                inOrder.verify(graphics).fill(10, 20, 26, 36, 0x60FFFFFF)
+                inOrder.verify(graphics).itemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
                 Mockito.verifyNoMoreInteractions(graphics)
 
                 Mockito.clearInvocations(graphics)
                 view.showOverlay = false
-                GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F)
-                inOrder.verify(graphics).renderFakeItem(itemStack, 10, 20)
-                inOrder.verify(graphics).fill(RenderType.guiGhostRecipeOverlay(), 10, 20, 26, 36, 0x60FFFFFF)
-                inOrder.verify(graphics).renderItemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
+                GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F, false)
+                inOrder.verify(graphics).fakeItem(itemStack, 10, 20)
+                inOrder.verify(graphics).fill(10, 20, 26, 36, 0x60FFFFFF)
+                inOrder.verify(graphics).itemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
                 Mockito.verifyNoMoreInteractions(graphics)
             }
         }
@@ -79,9 +80,9 @@ class GhostRecipeItemViewRendererTest {
     @Test
     fun `本体を隠したときも背景を表示でき両方を隠すと描画しないのだ`() {
         GuiTestEnvironment().use {
-            Mockito.mockStatic(Screen::class.java).use { screen ->
-                screen.`when`<Boolean> { Screen.hasControlDown() }.thenReturn(true)
-                val graphics: GuiGraphics = Mockito.mock(GuiGraphics::class.java)
+            Mockito.mockStatic(InputConstants::class.java).use { screen ->
+                screen.`when`<Boolean> { InputConstants.isKeyDown(Mockito.any(), Mockito.anyInt()) }.thenReturn(true)
+                val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
                 val view = GhostRecipeItemView(listOf()).also {
                     it.showItemStack = false
                     it.showOverlay = true
@@ -90,13 +91,13 @@ class GhostRecipeItemViewRendererTest {
                 val bounds = IntRectangle(10, 20, 16, 16)
                 val state = Slot(GhostRecipeItemViewRenderer.createState(view))
 
-                GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F)
+                GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F, false)
                 Mockito.verify(graphics).fill(10, 20, 26, 36, 0x2000FF00)
                 Mockito.verifyNoMoreInteractions(graphics)
 
                 Mockito.clearInvocations(graphics)
                 view.showOverlay = false
-                GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F)
+                GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F, false)
                 Mockito.verifyNoInteractions(graphics)
             }
         }
@@ -132,9 +133,9 @@ class GhostRecipeItemViewRendererTest {
     @Test
     fun `同じViewでも配置ごとの候補を描画しCtrl中は時間を進めないのだ`() {
         GuiTestEnvironment().use {
-            Mockito.mockStatic(Screen::class.java).use { screen ->
-                screen.`when`<Boolean> { Screen.hasControlDown() }.thenReturn(true)
-                val graphics: GuiGraphics = Mockito.mock(GuiGraphics::class.java)
+            Mockito.mockStatic(InputConstants::class.java).use { screen ->
+                screen.`when`<Boolean> { InputConstants.isKeyDown(Mockito.any(), Mockito.anyInt()) }.thenReturn(true)
+                val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
                 val first: ItemStack = ItemStack(Items.STONE)
                 val second: ItemStack = ItemStack(Items.DIRT)
                 val view = GhostRecipeItemView(listOf(first, second))
@@ -145,14 +146,14 @@ class GhostRecipeItemViewRendererTest {
                 Assertions.assertEquals(0.0, secondState.value)
                 secondState.value = 30.0
 
-                GhostRecipeItemViewRenderer.render(view, firstState, bounds, graphics, 0, 0, false, 0.0F)
-                GhostRecipeItemViewRenderer.render(view, secondState, bounds, graphics, 0, 0, false, 0.0F)
-                GhostRecipeItemViewRenderer.render(view, firstState, bounds, graphics, 0, 0, false, 0.0F)
+                GhostRecipeItemViewRenderer.render(view, firstState, bounds, graphics, 0, 0, false, 0.0F, false)
+                GhostRecipeItemViewRenderer.render(view, secondState, bounds, graphics, 0, 0, false, 0.0F, false)
+                GhostRecipeItemViewRenderer.render(view, firstState, bounds, graphics, 0, 0, false, 0.0F, false)
 
                 val inOrder: InOrder = Mockito.inOrder(graphics)
-                inOrder.verify(graphics).renderFakeItem(first, 10, 20)
-                inOrder.verify(graphics).renderFakeItem(second, 10, 20)
-                inOrder.verify(graphics).renderFakeItem(first, 10, 20)
+                inOrder.verify(graphics).fakeItem(first, 10, 20)
+                inOrder.verify(graphics).fakeItem(second, 10, 20)
+                inOrder.verify(graphics).fakeItem(first, 10, 20)
                 Assertions.assertEquals(0.0, firstState.value)
                 Assertions.assertEquals(30.0, secondState.value)
             }
@@ -161,44 +162,48 @@ class GhostRecipeItemViewRendererTest {
 
     @Test
     fun `描画と同じ候補のツールチップをクリップ解除と画面描画の後に表示するのだ`() {
-        GuiTestEnvironment().use { environment ->
-            Mockito.mockStatic(Screen::class.java).use { screen ->
-                screen.`when`<Boolean> { Screen.hasControlDown() }.thenReturn(true)
-                val first: ItemStack = ItemStack(Items.STONE)
-                val second: ItemStack = ItemStack(Items.DIRT)
-                val tooltip = text { "tooltip"() }
-                screen.`when`<List<Component>> { Screen.getTooltipFromItem(Mockito.any(Minecraft::class.java), Mockito.same(second)) }.thenReturn(listOf(tooltip))
-                val graphics: GuiGraphics = Mockito.mock(GuiGraphics::class.java)
-                val view = GhostRecipeItemView(listOf(first, second))
-                val state = Slot(30.0)
-                val bounds = IntRectangle(10, 20, 16, 16)
-                environment.render = { outerGraphics, mouseX, mouseY, partialTick ->
-                    outerGraphics.enableScissor(10, 20, 50, 60)
-                    try {
-                        GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, mouseX, mouseY, true, partialTick)
-                        Assertions.assertTrue(environment.tooltips.isEmpty())
-                    } finally {
-                        outerGraphics.disableScissor()
+        GuiTestEnvironment(Mockito.mock(Font::class.java)).use { environment ->
+            Mockito.mockStatic(InputConstants::class.java).use { input ->
+                Mockito.mockStatic(Screen::class.java).use { screen ->
+                    input.`when`<Boolean> { InputConstants.isKeyDown(Mockito.any(), Mockito.anyInt()) }.thenReturn(true)
+                    val first: ItemStack = ItemStack(Items.STONE)
+                    val second: ItemStack = ItemStack(Items.DIRT)
+                    val tooltip = text { "tooltip"() }
+                    screen.`when`<List<Component>> { Screen.getTooltipFromItem(Mockito.any(Minecraft::class.java), Mockito.same(second)) }.thenReturn(listOf(tooltip))
+                    val graphics = Mockito.spy(environment.graphics)
+                    Mockito.doNothing().`when`(graphics).fakeItem(Mockito.any(ItemStack::class.java), Mockito.anyInt(), Mockito.anyInt())
+                    Mockito.doNothing().`when`(graphics).itemDecorations(Mockito.any(), Mockito.any(ItemStack::class.java), Mockito.anyInt(), Mockito.anyInt())
+                    val view = GhostRecipeItemView(listOf(first, second))
+                    val state = Slot(30.0)
+                    val bounds = IntRectangle(10, 20, 16, 16)
+                    environment.render = { outerGraphics, mouseX, mouseY, partialTick ->
+                        outerGraphics.enableScissor(10, 20, 50, 60)
+                        try {
+                            GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, mouseX, mouseY, true, partialTick, false)
+                            Assertions.assertTrue(environment.tooltips.isEmpty())
+                        } finally {
+                            outerGraphics.disableScissor()
+                        }
+                        environment.events += "scissor-end"
                     }
-                    environment.events += "scissor-end"
+
+                    environment.screen.extractRenderStateWithTooltipAndSubtitles(graphics, 15, 25, 0.0F)
+                    Mockito.verify(graphics).fakeItem(second, 10, 20)
+                    Assertions.assertEquals(listOf(listOf(tooltip.visualOrderText)), environment.tooltips)
+                    Assertions.assertEquals(listOf("scissor-end", "screen-end", "tooltip"), environment.events.takeLast(3))
+                    Assertions.assertEquals(30.0, state.value)
+
+                    environment.events.clear()
+                    environment.tooltips.clear()
+                    Mockito.clearInvocations(graphics)
+                    view.showItemStack = false
+                    environment.screen.extractRenderStateWithTooltipAndSubtitles(graphics, 15, 25, 0.0F)
+                    Mockito.verify(graphics, Mockito.never()).fakeItem(Mockito.any(ItemStack::class.java), Mockito.anyInt(), Mockito.anyInt())
+                    Assertions.assertTrue(environment.tooltips.isEmpty())
+                    Assertions.assertEquals(listOf("scissor-end", "screen-end"), environment.events)
+                    screen.verify({ Screen.getTooltipFromItem(Mockito.any(Minecraft::class.java), Mockito.same(second)) }, Mockito.times(1))
+                    Assertions.assertEquals(30.0, state.value)
                 }
-
-                environment.screen.renderWithTooltip(environment.graphics, 15, 25, 0.0F)
-                Mockito.verify(graphics).renderFakeItem(second, 10, 20)
-                Assertions.assertEquals(listOf(listOf(tooltip.visualOrderText)), environment.tooltips)
-                Assertions.assertEquals(listOf("scissor-end", "screen-end", "tooltip"), environment.events.takeLast(3))
-                Assertions.assertEquals(30.0, state.value)
-
-                environment.events.clear()
-                environment.tooltips.clear()
-                Mockito.clearInvocations(graphics)
-                view.showItemStack = false
-                environment.screen.renderWithTooltip(environment.graphics, 15, 25, 0.0F)
-                Mockito.verifyNoInteractions(graphics)
-                Assertions.assertTrue(environment.tooltips.isEmpty())
-                Assertions.assertEquals(listOf("scissor-end", "screen-end"), environment.events)
-                screen.verify({ Screen.getTooltipFromItem(Mockito.any(Minecraft::class.java), Mockito.same(second)) }, Mockito.times(1))
-                Assertions.assertEquals(30.0, state.value)
             }
         }
     }
@@ -207,18 +212,20 @@ class GhostRecipeItemViewRendererTest {
     fun `非ホバーと空候補ではツールチップを予約しないのだ`() {
         fun check(view: GhostRecipeItemView, isHovered: Boolean) {
             GuiTestEnvironment().use { environment ->
-                Mockito.mockStatic(Screen::class.java).use { screen ->
-                    screen.`when`<Boolean> { Screen.hasControlDown() }.thenReturn(true)
-                    val graphics: GuiGraphics = Mockito.mock(GuiGraphics::class.java)
-                    val state = Slot(GhostRecipeItemViewRenderer.createState(view))
-                    environment.render = { _, mouseX, mouseY, partialTick ->
-                        GhostRecipeItemViewRenderer.render(view, state, IntRectangle(10, 20, 16, 16), graphics, mouseX, mouseY, isHovered, partialTick)
+                Mockito.mockStatic(InputConstants::class.java).use { input ->
+                    Mockito.mockStatic(Screen::class.java).use { screen ->
+                        input.`when`<Boolean> { InputConstants.isKeyDown(Mockito.any(), Mockito.anyInt()) }.thenReturn(true)
+                        val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
+                        val state = Slot(GhostRecipeItemViewRenderer.createState(view))
+                        environment.render = { _, mouseX, mouseY, partialTick ->
+                            GhostRecipeItemViewRenderer.render(view, state, IntRectangle(10, 20, 16, 16), graphics, mouseX, mouseY, isHovered, partialTick, false)
+                        }
+
+                        environment.screen.extractRenderStateWithTooltipAndSubtitles(environment.graphics, 15, 25, 0.0F)
+
+                        Assertions.assertTrue(environment.tooltips.isEmpty())
+                        screen.verify({ Screen.getTooltipFromItem(Mockito.any(Minecraft::class.java), Mockito.any(ItemStack::class.java)) }, Mockito.never())
                     }
-
-                    environment.screen.renderWithTooltip(environment.graphics, 15, 25, 0.0F)
-
-                    Assertions.assertTrue(environment.tooltips.isEmpty())
-                    screen.verify({ Screen.getTooltipFromItem(Mockito.any(Minecraft::class.java), Mockito.any(ItemStack::class.java)) }, Mockito.never())
                 }
             }
         }

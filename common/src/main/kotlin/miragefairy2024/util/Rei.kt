@@ -23,12 +23,12 @@ fun Iterable<EntryStack<*>>.toEntryIngredient(): EntryIngredient = EntryIngredie
 
 fun IngredientStack.toEntryIngredient(): EntryIngredient {
     if (ingredient.isEmpty) return EntryIngredient.empty()
-    val itemStacks = ingredient.items
+    val itemStacks = toItemStacks()
     if (itemStacks.size == 0) return EntryIngredient.empty()
-    if (itemStacks.size == 1) return itemStacks.single().copyWithCount(count).toEntryIngredient()
+    if (itemStacks.size == 1) return itemStacks.single().toEntryIngredient()
     return itemStacks
         .filter { it.isNotEmpty }
-        .mapNotNull { it.copyWithCount(count).toEntryStack() }
+        .mapNotNull { it.toEntryStack() }
         .toEntryIngredient()
 }
 

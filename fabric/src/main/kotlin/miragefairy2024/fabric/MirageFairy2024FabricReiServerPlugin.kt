@@ -2,11 +2,16 @@ package miragefairy2024.fabric
 
 import me.shedaniel.rei.api.common.display.DisplaySerializerRegistry
 import me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry
-import me.shedaniel.rei.api.common.plugins.REIServerPlugin
+import me.shedaniel.rei.api.common.plugins.REICommonPlugin
+import me.shedaniel.rei.api.common.registry.display.ServerDisplayRegistry
 import miragefairy2024.mod.recipeviewer.rei.ReiEvents
 
 @Suppress("unused")
-class MirageFairy2024FabricReiServerPlugin : REIServerPlugin {
+class MirageFairy2024FabricReiServerPlugin : REICommonPlugin {
+    override fun registerDisplays(registry: ServerDisplayRegistry) {
+        ReiEvents.onRegisterDisplays.fire { it(registry) }
+    }
+
     override fun registerDisplaySerializer(registry: DisplaySerializerRegistry) {
         ReiEvents.onRegisterDisplaySerializer.fire { it(registry) }
     }

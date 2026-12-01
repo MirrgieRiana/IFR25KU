@@ -1,5 +1,7 @@
 package miragefairy2024.mod.fairy
 
+import java.util.function.Consumer
+import net.minecraft.world.item.component.TooltipDisplay
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.materials.APPEARANCE_RATE_BONUS_TRANSLATION
@@ -24,21 +26,21 @@ import miragefairy2024.util.yellow
 import mirrg.kotlin.helium.Single
 import mirrg.kotlin.helium.cmp
 import mirrg.kotlin.hydrogen.formatAs
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.RandomSource
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.InteractionResultHolder
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
-import net.minecraft.world.item.UseAnim
+import net.minecraft.world.item.ItemUseAnimation
 import net.minecraft.world.level.Level
 import java.math.BigInteger
 import java.math.RoundingMode
@@ -56,26 +58,26 @@ fun initRandomFairySummoning() {
 }
 
 class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Properties) : Item(settings) {
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
-        tooltipComponents += text { (APPEARANCE_RATE_BONUS_TRANSLATION() + ": x"() + (appearanceRateBonus formatAs "%.3f").replace("""\.?0+$""".toRegex(), "")()).blue }
-        tooltipComponents += text { MIRAGE_FLOUR_DESCRIPTION_USE_TRANSLATION().yellow }
-        tooltipComponents += text { MIRAGE_FLOUR_DESCRIPTION_SNEAKING_USE_TRANSLATION().yellow }
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
+        tooltipComponents.accept(text { (APPEARANCE_RATE_BONUS_TRANSLATION() + ": x"() + (appearanceRateBonus formatAs "%.3f").replace("""\.?0+$""".toRegex(), "")()).blue })
+        tooltipComponents.accept(text { MIRAGE_FLOUR_DESCRIPTION_USE_TRANSLATION().yellow })
+        tooltipComponents.accept(text { MIRAGE_FLOUR_DESCRIPTION_SNEAKING_USE_TRANSLATION().yellow })
     }
 
-    override fun getUseAnimation(stack: ItemStack) = UseAnim.BOW
+    override fun getUseAnimation(stack: ItemStack) = ItemUseAnimation.BOW
     override fun getUseDuration(stack: ItemStack, entity: LivingEntity) = 72000 // 1時間
 
-    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
         val itemStack = user.getItemInHand(hand)
         if (!user.isShiftKeyDown) {
 
             // 使用開始
             user.startUsingItem(hand)
 
-            return InteractionResultHolder.consume(itemStack)
+            return InteractionResult.CONSUME
         } else {
-            if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+            if (level.isClientSide) return InteractionResult.SUCCESS
 
             val motifSet: Set<Motif> = getCommonMotifSet(user) + user.fairyDreamContainer.getOrCreate().entries
             val chanceTable = motifSet.toChanceTable(appearanceRateBonus)
@@ -83,12 +85,12 @@ class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Proper
                 .map { CondensedMotifChance(it.item.item.createFairyItemStack(), it) }
                 .sortedWith(CondensedMotifChanceComparator.reversed())
 
-            user.openMenu(object : ExtendedScreenHandlerFactory<List<CondensedMotifChance>> {
+            user.openMenu(object : ExtendedMenuProvider<List<CondensedMotifChance>> {
                 override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player) = MotifTableScreenHandler(syncId, chanceTable)
                 override fun getDisplayName() = itemStack.hoverName
                 override fun getScreenOpeningData(player: ServerPlayer) = chanceTable
             })
-            return InteractionResultHolder.consume(itemStack)
+            return InteractionResult.CONSUME
         }
     }
 

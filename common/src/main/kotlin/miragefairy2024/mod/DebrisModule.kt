@@ -31,7 +31,6 @@ import miragefairy2024.util.Registration
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.flower
 import miragefairy2024.util.generator
-import miragefairy2024.util.get
 import miragefairy2024.util.invoke
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
@@ -47,12 +46,15 @@ import net.minecraft.core.RegistryAccess
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.tags.BiomeTags
 import net.minecraft.util.valueproviders.IntProvider
+import net.minecraft.util.valueproviders.IntProviders
 import net.minecraft.util.valueproviders.UniformInt
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.Items
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration
 import net.minecraft.world.level.levelgen.placement.PlacementModifier
@@ -95,7 +97,7 @@ enum class DebrisCard(
     val identifier = MirageFairy2024.identifier("${path}_debris")
 
     companion object {
-        val CODEC: Codec<DebrisCard> = ResourceLocation.CODEC.xmap(
+        val CODEC: Codec<DebrisCard> = Identifier.CODEC.xmap(
             { identifier -> DebrisCard.entries.first { it.identifier == identifier } },
             { card -> card.identifier },
         )
@@ -110,7 +112,9 @@ fun initDebrisModule() {
 
     DebrisCard.entries.forEach { card ->
         DEBRIS_FEATURE.generator(card.identifier) {
-            registerConfiguredFeature { DebrisFeature.Config(UniformInt.of(card.count.first, card.count.last), card.itemStackGetter()) }.generator {
+            registerConfiguredFeature {
+                DebrisFeature.Config(UniformInt.of(card.count.first, card.count.last), ItemStackTemplate.fromNonEmptyStack(card.itemStackGetter()))
+            }.generator {
                 registerPlacedFeature {
                     per(card.perChunks) + flower(square, surface) + card.extraPlacementModifier(this)
                 }.placeWhenVegetalDecoration { +card.biomeCondition }
@@ -120,19 +124,19 @@ fun initDebrisModule() {
 }
 
 class DebrisFeature(codec: Codec<Config>) : PlacedItemFeature<DebrisFeature.Config>(codec) {
-    class Config(val count: IntProvider, val itemStack: ItemStack) : FeatureConfiguration {
+    class Config(val count: IntProvider, val itemStack: ItemStackTemplate) : FeatureConfiguration {
         companion object {
             val CODEC: Codec<Config> = RecordCodecBuilder.create { instance ->
                 instance.group(
-                    IntProvider.codec(1, 256).fieldOf("count").forGetter { it.count },
-                    ItemStack.CODEC.fieldOf("item").forGetter { it.itemStack },
+                    IntProviders.codec(1, 256).fieldOf("count").forGetter { it.count },
+                    ItemStackTemplate.CODEC.fieldOf("item").forGetter { it.itemStack },
                 ).apply(instance, ::Config)
             }
         }
     }
 
     override fun getCount(context: FeaturePlaceContext<Config>) = context.config().count.sample(context.random())
-    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStack.copy()
+    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStack.create()
 }
 
 object DebrisRecipeViewerCategoryCard : RecipeViewerCategoryCard<DebrisCard>() {
@@ -146,7 +150,7 @@ object DebrisRecipeViewerCategoryCard : RecipeViewerCategoryCard<DebrisCard>() {
         return DebrisCard.entries.map { RecipeEntry(registryAccess, it.identifier, it, true) }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<DebrisCard>) = View {
+    override fun createView(recipeEntry: RecipeEntry<DebrisCard>, level: Level) = View {
         view += XListView().configure {
             view.sizingX = Sizing.FILL
             val condition = recipeEntry.recipe.biomeCondition
@@ -161,12 +165,12 @@ object DebrisRecipeViewerCategoryCard : RecipeViewerCategoryCard<DebrisCard>() {
             }
             view += when (condition) {
                 is BiomeCondition.Always -> label
-                is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.location().toLanguageKey("biome")) })
+                is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.identifier().toLanguageKey("biome")) })
                 is BiomeCondition.BiomeTag -> {
-                    val biomes = recipeEntry.registryAccess.registryOrThrow(Registries.BIOME)[condition.biomeTag].toList()
+                    val biomes = level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
                     val lines = mutableListOf<Component>()
-                    lines += biomes.sortedBy { it.unwrapKey().get().location() }.take(10).map {
-                        text { translate(it.unwrapKey().get().location().toLanguageKey("biome")) }
+                    lines += biomes.sortedBy { it.unwrapKey().get().identifier() }.take(10).map {
+                        text { translate(it.unwrapKey().get().identifier().toLanguageKey("biome")) }
                     }
                     if (biomes.size > 10) lines += text { "..."() } // TODO 完全なリストGUI
                     label.tooltip(lines)

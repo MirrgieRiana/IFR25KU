@@ -3,15 +3,17 @@ package miragefairy2024.lib
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.EMPTY_ITEM_STACK
-import miragefairy2024.util.readFromNbt
+import miragefairy2024.util.readInventory
 import miragefairy2024.util.reset
 import miragefairy2024.util.toNonNullList
-import miragefairy2024.util.writeToNbt
+import miragefairy2024.util.writeInventory
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.NonNullList
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
@@ -33,7 +35,7 @@ import net.minecraft.world.level.block.state.BlockState
 abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: MachineCard<*, E, *>, pos: BlockPos, state: BlockState) : BaseContainerBlockEntity(card.blockEntityType(), pos, state), WorldlyContainer, RenderingProxyBlockEntity {
 
     interface InventorySlotConfiguration {
-        fun isValid(itemStack: ItemStack): Boolean
+        fun isValid(itemStack: ItemStack, level: Level): Boolean
         fun canInsert(direction: Direction): Boolean
         fun canExtract(direction: Direction): Boolean
         val isObservable: Boolean
@@ -45,14 +47,14 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
 
     // Data
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        inventory.load(nbt, registries)
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        inventory.load(input)
     }
 
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        inventory.save(nbt, registries)
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        inventory.save(output)
     }
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag = saveWithoutMetadata(registries) // TODO スロットの更新はカスタムパケットに分けるのでこちらはオーバーライドしない
@@ -63,7 +65,7 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
     // Container
 
     protected open fun createInventory(): BlockEntityStorage {
-        return InventoryBlockEntityStorage(card.inventorySlotConfigurations.size, object : BlockEntityStorage.Callback {
+        return InventoryBlockEntityStorage(card.inventorySlotConfigurations.size, { level }, object : BlockEntityStorage.Callback {
             override fun onDataChanged() {
                 // TODO スロットアップデートのための軽量カスタムパケット
                 level?.sendBlockUpdated(worldPosition, blockState, blockState, Block.UPDATE_ALL)
@@ -122,7 +124,10 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
         return itemStack
     }
 
-    override fun canPlaceItem(slot: Int, stack: ItemStack) = inventorySlotAccessors.getOrNull(slot)?.isValid(stack) ?: false
+    override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean {
+        val level = level ?: return false
+        return inventorySlotAccessors.getOrNull(slot)?.isValid(stack, level) ?: false
+    }
 
     abstract fun getActualSide(side: Direction): Direction
 
@@ -155,6 +160,11 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
         inventorySlotAccessors.forEach {
             it.onChanged()
         }
+    }
+
+    override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
+        super.preRemoveSideEffects(pos, state)
+        dropItems()
     }
 
     open fun dropItems() {
@@ -240,24 +250,24 @@ interface BlockEntityStorage {
         fun onViewChanged()
     }
 
-    fun save(nbt: CompoundTag, registries: HolderLookup.Provider)
-    fun load(nbt: CompoundTag, registries: HolderLookup.Provider)
+    fun save(output: ValueOutput)
+    fun load(input: ValueInput)
     fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor
 }
 
-class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntityStorage.Callback) : BlockEntityStorage {
+class InventoryBlockEntityStorage(size: Int, private val getLevel: () -> Level?, private val callback: BlockEntityStorage.Callback) : BlockEntityStorage {
 
     private val inventory = MutableList(size) { EMPTY_ITEM_STACK }
     private var isDataChanged = false
     private var isViewChanged = false
 
-    override fun save(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        inventory.writeToNbt(nbt, registries)
+    override fun save(output: ValueOutput) {
+        inventory.writeInventory(output)
     }
 
-    override fun load(nbt: CompoundTag, registries: HolderLookup.Provider) {
+    override fun load(input: ValueInput) {
         inventory.reset()
-        inventory.readFromNbt(nbt, registries)
+        inventory.readInventory(input)
     }
 
     override fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor {
@@ -281,7 +291,7 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
                 }
             }
 
-            override fun isValid(itemStack: ItemStack) = configuration.isValid(itemStack)
+            override fun isValid(itemStack: ItemStack, level: Level) = configuration.isValid(itemStack, level)
 
             override fun canInsert(actualSide: Direction) = configuration.canInsert(actualSide)
 
@@ -293,8 +303,8 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
 }
 
 class ProxyBlockEntityStorage(private val inventorySlotAccessorGetter: (Int) -> InventorySlotAccessor?) : BlockEntityStorage {
-    override fun save(nbt: CompoundTag, registries: HolderLookup.Provider) = Unit
-    override fun load(nbt: CompoundTag, registries: HolderLookup.Provider) = Unit
+    override fun save(output: ValueOutput) = Unit
+    override fun load(input: ValueInput) = Unit
     override fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor {
         return ProxyInventorySlotAccessor { inventorySlotAccessorGetter(index) }
     }
@@ -304,7 +314,7 @@ interface InventorySlotAccessor {
     fun get(): ItemStack
     fun set(itemStack: ItemStack)
     fun onChanged()
-    fun isValid(itemStack: ItemStack): Boolean
+    fun isValid(itemStack: ItemStack, level: Level): Boolean
     fun canInsert(actualSide: Direction): Boolean
     fun canExtract(actualSide: Direction): Boolean
     val dropItem: Boolean
@@ -314,7 +324,7 @@ class ProxyInventorySlotAccessor(private val inventorySlotAccessorGetter: () -> 
     override fun get() = inventorySlotAccessorGetter()?.get() ?: EMPTY_ITEM_STACK
     override fun set(itemStack: ItemStack) = inventorySlotAccessorGetter()?.set(itemStack) ?: Unit
     override fun onChanged() = inventorySlotAccessorGetter()?.onChanged() ?: Unit
-    override fun isValid(itemStack: ItemStack) = inventorySlotAccessorGetter()?.isValid(itemStack) ?: false
+    override fun isValid(itemStack: ItemStack, level: Level) = inventorySlotAccessorGetter()?.isValid(itemStack, level) ?: false
     override fun canInsert(actualSide: Direction) = inventorySlotAccessorGetter()?.canInsert(actualSide) ?: false
     override fun canExtract(actualSide: Direction) = inventorySlotAccessorGetter()?.canExtract(actualSide) ?: false
     override val dropItem = false

@@ -14,6 +14,8 @@ import miragefairy2024.mod.fairy.setFairyMotif
 import miragefairy2024.mod.fairyquest.FairyQuestCardCard
 import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.mod.particle.ParticleTypeCard
+import miragefairy2024.util.itemProperties
+import miragefairy2024.util.withId
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.Chance
@@ -40,11 +42,12 @@ import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.text
+import miragefairy2024.util.translate
 import miragefairy2024.util.times
 import miragefairy2024.util.weightedRandom
 import miragefairy2024.util.withHorizontalRotation
 import mirrg.kotlin.helium.Single
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.server.level.ServerPlayer
@@ -53,7 +56,6 @@ import net.minecraft.sounds.SoundSource
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
-import net.minecraft.world.ItemInteractionResult
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.BlockItem
@@ -73,8 +75,8 @@ import net.minecraft.world.phys.shapes.VoxelShape
 
 object FairyStatueFountainCard {
     val identifier = MirageFairy2024.identifier("fairy_statue_fountain")
-    val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueFountainBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.0F).noOcclusion()) }
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueFountainBlock(BlockBehaviour.Properties.of().withId(identifier).mapColor(MapColor.STONE).strength(1.0F).noOcclusion()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
     val advancement = AdvancementCard(
         identifier = identifier,
         context = AdvancementCard.Sub { FairyQuestCardCard.advancement.await() },
@@ -155,16 +157,16 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
     @Suppress("OVERRIDE_DEPRECATION")
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) = SHAPE
 
-    override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): ItemInteractionResult {
+    override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): InteractionResult {
 
         // 入力判定
         if (stack isNotIn MaterialCard.JEWEL_100.item()) { // 持っているアイテムが違う
-            if (level.isServer) player.displayClientMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION // なぜかFAILにすると後続のイベントがキャンセルされない
+            if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(translate(MaterialCard.JEWEL_100.item().descriptionId)) })
+            return InteractionResult.TRY_WITH_EMPTY_HAND // なぜかFAILにすると後続のイベントがキャンセルされない
         }
         if (stack.count < 1) { // 個数が足りない
-            if (level.isServer) player.displayClientMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
-            return ItemInteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
+            if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(translate(MaterialCard.JEWEL_100.item().descriptionId)) })
+            return InteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
         }
 
         // 成立
@@ -201,7 +203,7 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
             }
         }
 
-        return ItemInteractionResult.SUCCESS
+        return InteractionResult.SUCCESS
     }
 
     @Suppress("OVERRIDE_DEPRECATION")
@@ -223,7 +225,7 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
                 )
             }
 
-            player.openMenu(object : ExtendedScreenHandlerFactory<List<CondensedMotifChance>> {
+            player.openMenu(object : ExtendedMenuProvider<List<CondensedMotifChance>> {
                 override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player) = MotifTableScreenHandler(syncId, chanceTable)
                 override fun getDisplayName() = name
                 override fun getScreenOpeningData(player: ServerPlayer) = chanceTable
@@ -231,7 +233,7 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
 
             return InteractionResult.CONSUME
         } else {
-            if (level.isServer) player.displayClientMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
+            if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(translate(MaterialCard.JEWEL_100.item().descriptionId)) })
             return InteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
         }
     }

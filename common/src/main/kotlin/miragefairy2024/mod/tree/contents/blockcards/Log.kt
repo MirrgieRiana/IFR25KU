@@ -1,5 +1,6 @@
 package miragefairy2024.mod.tree.contents.blockcards
 
+import miragefairy2024.isModelDataGeneration
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
@@ -11,7 +12,7 @@ import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerFlammable
 import miragefairy2024.util.registerShapedRecipeGeneration
 import net.fabricmc.fabric.api.registry.StrippableBlockRegistry
-import net.minecraft.data.models.BlockModelGenerators.WoodProvider
+import net.minecraft.client.data.models.BlockModelGenerators.WoodProvider
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockBehaviour
@@ -59,7 +60,7 @@ class TreeStrippedLogBlockCard(configuration: TreeBlockConfiguration, private va
     context(_: ModContext)
     override fun init() {
         super.init()
-        registerModelGeneration(block) { it.logWithHorizontal(block()) }
+        if (isModelDataGeneration) registerModelGeneration(block) { it.logWithHorizontal(block()) }
         initStripped { log().block() }
     }
 }
@@ -70,7 +71,7 @@ class TreeWoodBlockCard(configuration: TreeBlockConfiguration, private val log: 
     context(_: ModContext)
     override fun init() {
         super.init()
-        registerModelGeneration({ log().block() }) { it.wood(block()) }
+        if (isModelDataGeneration) registerModelGeneration({ log().block() }) { it.wood(block()) }
         initWood { log().item() }
     }
 }
@@ -81,7 +82,7 @@ class TreeStrippedWoodBlockCard(configuration: TreeBlockConfiguration, private v
     context(_: ModContext)
     override fun init() {
         super.init()
-        registerModelGeneration({ strippedLog().block() }) { it.wood(block()) }
+        if (isModelDataGeneration) registerModelGeneration({ strippedLog().block() }) { it.wood(block()) }
         initStripped { wood().block() }
         initWood { strippedLog().item() }
     }

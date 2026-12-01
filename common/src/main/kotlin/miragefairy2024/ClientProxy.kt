@@ -7,7 +7,7 @@ import miragefairy2024.mod.recipeviewer.view.View
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -35,14 +35,14 @@ interface ClientProxy<S : Any> {
     fun getFoliageBlockColorProvider(): BlockColorProvider
     fun getItemColorProvider(item: Item): ItemColorProvider?
     fun registerItemColorProvider(item: Item, provider: ItemColorProvider)
+    fun registerCutoutModel(identifier: Identifier)
     fun <T> registerRenderingProxyBlockEntityRendererFactory(blockEntityType: BlockEntityType<T>) where T : BlockEntity, T : RenderingProxyBlockEntity
-    fun <T> registerViewScreen(menuType: MenuType<T>) where T : AbstractContainerMenu, T : ViewProviderMenu
+    fun <M, T> registerViewScreen(menuType: MenuType<M>) where M : AbstractContainerMenu, M : ViewProviderMenu<T>
     fun getCurrentScreen(): S?
     fun setCurrentScreen(screen: S?)
-    fun createMessageViewScreen(parent: S?, definition: MessageViewScreenDefinition): S
+    fun <T> createMessageViewScreen(parent: S?, definition: MessageViewScreenDefinition<T>): S
 
     /**
-     * [rootView] をトーストに表示するのだ～🌱
      * 表示終了時に [miragefairy2024.mod.recipeviewer.view.ViewController.dispose] が呼ばれる保証はないのだ～🌱
      * トーストの寿命を超えて残る購読がある場合は、終了通知に依存せず購読を解除できる View を渡すのだ～🌱
      */
@@ -70,14 +70,14 @@ interface RenderingProxy {
 
     fun renderItemStack(itemStack: ItemStack)
     fun renderFixedItemStack(itemStack: ItemStack)
-    fun renderCutoutBlock(identifier: ResourceLocation, variant: String?, red: Float, green: Float, blue: Float, light: Int, overlay: Int)
+    fun renderCutoutBlock(identifier: Identifier, light: Int, overlay: Int)
 }
 
 interface RenderingProxyBlockEntity {
     fun render(renderingProxy: RenderingProxy, tickDelta: Float, light: Int, overlay: Int) = Unit
 }
 
-class MessageViewScreenDefinition(val title: Component, val rootViewFactory: (ScreenEventSource) -> View) {
+class MessageViewScreenDefinition<T>(val title: Component, val createScreenState: () -> T, val rootViewFactory: (ScreenEventSource, T) -> View) {
 
     /** false にすると、設定画面の背景になるのだ～🌱 */
     var transparentBackground = true

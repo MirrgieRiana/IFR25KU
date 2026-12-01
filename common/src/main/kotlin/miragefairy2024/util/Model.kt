@@ -1,5 +1,6 @@
 package miragefairy2024.util
 
+import miragefairy2024.isModelDataGeneration
 import com.google.gson.JsonElement
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
@@ -7,36 +8,37 @@ import mirrg.kotlin.gson.hydrogen.jsonArray
 import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
 import mirrg.kotlin.gson.hydrogen.jsonObjectNotNull
-import net.minecraft.data.models.model.ModelTemplate
-import net.minecraft.data.models.model.ModelTemplates
-import net.minecraft.data.models.model.TextureMapping
-import net.minecraft.data.models.model.TextureSlot
-import net.minecraft.data.models.model.TexturedModel
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.client.data.models.model.ModelInstance
+import net.minecraft.client.data.models.model.ModelTemplate
+import net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.client.data.models.model.TextureMapping
+import net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.client.data.models.model.TexturedModel
+import net.minecraft.client.resources.model.sprite.Material
+import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import java.util.Optional
 import java.util.function.BiConsumer
-import java.util.function.Supplier
 
 
 // Model Builder
 
 fun Model(creator: (TextureMapping) -> ModelData): ModelTemplate = object : ModelTemplate(Optional.empty(), Optional.empty()) {
-    override fun create(id: ResourceLocation, textures: TextureMapping, modelCollector: BiConsumer<ResourceLocation, Supplier<JsonElement>>): ResourceLocation {
+    override fun create(id: Identifier, textures: TextureMapping, modelCollector: BiConsumer<Identifier, ModelInstance>): Identifier {
         modelCollector.accept(id) { creator(textures).toJsonElement() }
         return id
     }
 }
 
-fun Model(parent: ResourceLocation, vararg textureKeys: TextureSlot) = ModelTemplate(Optional.of(parent), Optional.empty(), *textureKeys)
+fun Model(parent: Identifier, vararg textureKeys: TextureSlot) = ModelTemplate(Optional.of(parent), Optional.empty(), *textureKeys)
 
-fun Model(parent: ResourceLocation, variant: String, vararg textureKeys: TextureSlot) = ModelTemplate(Optional.of(parent), Optional.of(variant), *textureKeys)
+fun Model(parent: Identifier, variant: String, vararg textureKeys: TextureSlot) = ModelTemplate(Optional.of(parent), Optional.of(variant), *textureKeys)
 
 class ModelData(
-    val parent: ResourceLocation? = null,
+    val parent: Identifier? = null,
     val ambientOcclusion: Boolean? = null,
     val textures: ModelTexturesData? = null,
     val elements: ModelElementsData? = null,
@@ -146,10 +148,10 @@ class ModelFaceData(
 
 // Util
 
-fun TextureMapping(vararg entries: Pair<TextureSlot, ResourceLocation>, initializer: TextureMapping.() -> Unit = {}): TextureMapping {
+fun TextureMapping(vararg entries: Pair<TextureSlot, Identifier>, initializer: TextureMapping.() -> Unit = {}): TextureMapping {
     val textureMapping = TextureMapping()
     entries.forEach {
-        textureMapping.put(it.first, it.second)
+        textureMapping.put(it.first, Material(it.second))
     }
     initializer(textureMapping)
     return textureMapping
@@ -158,14 +160,14 @@ fun TextureMapping(vararg entries: Pair<TextureSlot, ResourceLocation>, initiali
 val TextureSlot.string get() = this.toString()
 
 infix fun ModelTemplate.with(textureMapping: TextureMapping): TexturedModel = TexturedModel.createDefault({ textureMapping }, this).get(Blocks.AIR)
-fun ModelTemplate.with(vararg textureEntries: Pair<TextureSlot, ResourceLocation>) = this with TextureMapping(*textureEntries)
+fun ModelTemplate.with(vararg textureEntries: Pair<TextureSlot, Identifier>) = this with TextureMapping(*textureEntries)
 
-fun createEmptyModel(particleTexture: ResourceLocation): TexturedModel {
+fun createEmptyModel(particleTexture: Identifier): TexturedModel {
     return Model { textureMapping ->
         ModelData(
-            parent = ResourceLocation("block/block"),
+            parent = Identifier("block/block"),
             textures = ModelTexturesData(
-                TextureSlot.PARTICLE.id to textureMapping.get(TextureSlot.PARTICLE).string,
+                TextureSlot.PARTICLE.id to textureMapping.get(TextureSlot.PARTICLE).sprite().string,
             ),
             elements = ModelElementsData(),
         )
@@ -176,14 +178,17 @@ fun createEmptyModel(particleTexture: ResourceLocation): TexturedModel {
 // registerModelGeneration
 
 context(_: ModContext)
-fun registerModelGeneration(identifierGetter: () -> ResourceLocation, texturedModelCreator: () -> TexturedModel) = DataGenerationEvents.onGenerateBlockModel {
+fun registerModelGeneration(identifierGetter: () -> Identifier, texturedModelCreator: () -> TexturedModel) = DataGenerationEvents.onGenerateBlockModel {
     val texturedModel = texturedModelCreator()
     texturedModel.template.create(identifierGetter(), texturedModel.mapping, it.modelOutput)
 }
 
 context(_: ModContext)
 @JvmName("registerItemModelGeneration")
-fun (() -> Item).registerModelGeneration(texturedModelCreator: () -> TexturedModel) = registerModelGeneration({ "item/" * this().getIdentifier() }) { texturedModelCreator() }
+fun (() -> Item).registerModelGeneration(texturedModelCreator: () -> TexturedModel) {
+    if (isModelDataGeneration) registerModelGeneration({ "item/" * this().getIdentifier() }, texturedModelCreator)
+    DataGenerationEvents.onGenerateItemModel { it.declareCustomModelItem(this()) }
+}
 
 context(_: ModContext)
 @JvmName("registerItemModelGeneration")
@@ -200,3 +205,7 @@ fun (() -> Item).registerBlockGeneratedModelGeneration(block: () -> Block) = thi
 context(_: ModContext)
 @JvmName("registerBlockModelGeneration")
 fun (() -> Block).registerModelGeneration(texturedModelFactory: TexturedModel.Provider) = registerModelGeneration({ "block/" * this().getIdentifier() }) { texturedModelFactory.get(this()) }
+
+context(_: ModContext)
+@JvmName("registerBlockModelDataModelGeneration")
+fun (() -> Block).registerModelDataModelGeneration(modelDataCreator: () -> ModelData) = this.registerModelGeneration { Model { modelDataCreator() }.with() }

@@ -21,6 +21,7 @@ import miragefairy2024.util.get
 import miragefairy2024.util.toIngredientStack
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.registries.Registries
+import net.minecraft.world.level.Level
 
 object AuraReflectorFurnaceFuelRecipeViewerCategoryCard : RecipeViewerCategoryCard<AuraReflectorFurnaceFuel>() {
     override fun getId() = MirageFairy2024.identifier("aura_reflector_furnace_fuel")
@@ -32,13 +33,13 @@ object AuraReflectorFurnaceFuelRecipeViewerCategoryCard : RecipeViewerCategoryCa
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<AuraReflectorFurnaceFuel>> {
         return AuraReflectorFurnaceRecipe.FUELS.map { (_, recipe) ->
-            RecipeEntry(registryAccess, recipe.fuel.location(), recipe, true)
+            RecipeEntry(registryAccess, recipe.fuel.identifier(), recipe, true)
         }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<AuraReflectorFurnaceFuel>) = View {
+    override fun createView(recipeEntry: RecipeEntry<AuraReflectorFurnaceFuel>, level: Level) = View {
         view += XListView().configure {
-            view += InputSlotView(recipeEntry.registryAccess[Registries.ITEM, recipeEntry.recipe.fuel].value().toIngredientStack())
+            view += InputSlotView(level.registryAccess()[Registries.ITEM, recipeEntry.recipe.fuel].value().toIngredientStack())
             view += XSpaceView(4)
             view += BlueFuelView().configure {
                 position.alignmentY = Alignment.CENTER

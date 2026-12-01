@@ -8,6 +8,10 @@ import mirrg.kotlin.helium.Single
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.ListTag
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
@@ -70,23 +74,38 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
         }
     }
 
-    public override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
-        if (isRare) nbt.putBoolean("Rare", true)
-        if (isNatural) nbt.putBoolean("Natural", true)
+    override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
+        super.preRemoveSideEffects(pos, state)
+        val level = level as? ServerLevel ?: return
+        (state.block as? MagicPlantBlock)?.dropExperienceOnRemoval(level, pos, state, this)
     }
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        traitStacks = TraitStacks.readFromNbt(nbt)
-        isRare = nbt.getBoolean("Rare")
-        isNatural = nbt.getBoolean("Natural")
+    public override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        traitStacks?.let { traits ->
+            val list = output.list("TraitStacks", CompoundTag.CODEC)
+            traits.traitStackList.forEach { list.add(it.toNbt()) }
+        }
+        if (isRare) output.putBoolean("Rare", true)
+        if (isNatural) output.putBoolean("Natural", true)
+    }
+
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        traitStacks = input.list("TraitStacks", CompoundTag.CODEC).orElse(null)?.let { traits ->
+            TraitStacks.of(traits.mapNotNull { it.toTraitStack() })
+        }
+        isRare = input.getBooleanOr("Rare", false)
+        isNatural = input.getBooleanOr("Natural", false)
     }
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
         val nbt = super.getUpdateTag(registries)
-        traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
+        traitStacks?.let { traits ->
+            val list = ListTag()
+            traits.traitStackList.forEach { list.add(it.toNbt()) }
+            nbt.put("TraitStacks", list)
+        }
         if (isRare) nbt.putBoolean("Rare", true)
         if (isNatural) nbt.putBoolean("Natural", true)
         return nbt

@@ -6,7 +6,6 @@ import miragefairy2024.util.list
 import miragefairy2024.util.toNbtList
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.ListTag
-import net.minecraft.nbt.Tag
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import java.util.SortedMap
@@ -38,8 +37,7 @@ class TraitStacks private constructor(val traitStackMap: SortedMap<Trait, Int>) 
         val EMPTY = of()
 
         fun readFromNbt(parent: CompoundTag, key: String = "TraitStacks"): TraitStacks? {
-            if (!parent.contains(key, Tag.TAG_LIST.toInt())) return null
-            return parent.getList(key, Tag.TAG_COMPOUND.toInt()).toTraitStacks()
+            return parent.getList(key).orElse(null)?.toTraitStacks()
         }
     }
 
@@ -64,7 +62,7 @@ class TraitStacks private constructor(val traitStackMap: SortedMap<Trait, Int>) 
 
 fun ListTag.toTraitStacks(): TraitStacks {
     val traitStackList = (0..<this.size).mapNotNull {
-        this.getCompound(it).toTraitStack()
+        this.getCompound(it).orElse(null)?.toTraitStack()
     }
     return TraitStacks.of(traitStackList)
 }

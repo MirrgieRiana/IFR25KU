@@ -1,5 +1,7 @@
 package miragefairy2024.mod.fairyquest
 
+import miragefairy2024.bootstrapMinecraftTestRegistries
+import net.minecraft.world.entity.EntityEquipment
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.view.IntPoint
@@ -24,7 +26,6 @@ import net.minecraft.SharedConstants
 import net.minecraft.core.Holder
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
-import net.minecraft.server.Bootstrap
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
@@ -43,7 +44,7 @@ class FairyQuestCardViewTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
-        Bootstrap.bootStrap()
+        bootstrapMinecraftTestRegistries()
         val menuType = runBlocking { fairyQuestCardScreenHandlerType.creator() }
         fairyQuestCardScreenHandlerType.complete(menuType, Holder.direct(menuType))
     }
@@ -61,11 +62,11 @@ class FairyQuestCardViewTest {
             override val inputs = listOf({ Items.DIRT.toIngredientStack(8) })
             override val outputs = listOf(icon)
         }
-        val inventory = Inventory(Mockito.mock(Player::class.java))
+        val inventory = Inventory(Mockito.mock(Player::class.java), EntityEquipment())
         val menu = FairyQuestCardScreenHandler(0, inventory, recipe, ContainerLevelAccess.NULL)
         val slots = menu.slots
         val screenEventSource = ScreenEventSource()
-        val rootView = menu.createRootView(cardTitle, text { "inventory"() }, screenEventSource)
+        val rootView = menu.createRootView(cardTitle, text { "inventory"() }, screenEventSource, menu.createScreenState())
         val proxy: RenderingProxy = object : RenderingProxy {
             override fun calculateTextWidth(text: FormattedText) = text.string.length * 6
             override fun calculateTextWidth(text: FormattedCharSequence) = throw UnsupportedOperationException()

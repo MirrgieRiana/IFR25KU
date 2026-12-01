@@ -1,5 +1,6 @@
 package miragefairy2024.mod.machine
 
+import miragefairy2024.isModelDataGeneration
 import com.mojang.serialization.MapCodec
 import dev.architectury.registry.fuel.FuelRegistry
 import miragefairy2024.MirageFairy2024
@@ -44,9 +45,12 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.TextureSlot
+import net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.tags.BlockTags
+import net.minecraft.util.RandomSource
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
@@ -55,7 +59,8 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.LevelAccessor
+import net.minecraft.world.level.LevelReader
+import net.minecraft.world.level.ScheduledTickAccess
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
@@ -95,7 +100,7 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
         SlotConfiguration(40, 61, setOf(Direction.SOUTH), setOf()),
     )
     val fuelSlot = object : SlotConfiguration(40, 39, setOf(Direction.UP), setOf()) {
-        override fun isValid(itemStack: ItemStack) = FuelRegistry.get(itemStack) != 0
+        override fun isValid(itemStack: ItemStack, level: Level) = getFuelValue(itemStack, level) != 0
     }
     override val outputSlots = listOf(
         SlotConfiguration(120, 30, setOf(), setOf(Direction.DOWN)),
@@ -110,6 +115,9 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
     override val properties = super.properties + FUEL_PROPERTY + FUEL_MAX_PROPERTY
 
     override val recipeType = AthanorRecipeCard.type
+
+    @Suppress("UNUSED_PARAMETER")
+    fun getFuelValue(itemStack: ItemStack, level: Level) = level.fuelValues().burnDuration(itemStack)
 
     override fun createAdvancement() = AdvancementCard(
         identifier = identifier,
@@ -127,10 +135,14 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
 
         Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("athanor")) { AthanorBlock.CODEC }.register()
 
-        val main = TextureSlot.create("main")
-        registerModelGeneration({ "block/" * identifier * "_lit" }) { Model("block/" * identifier, main) with TextureMapping(main to "block/" * identifier * "_lit") }
-        registerModelGeneration({ "block/" * identifier * "_top" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
-        registerModelGeneration({ "block/" * identifier * "_top_lit" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
+        if (isModelDataGeneration) {
+            registerModelGeneration({ "block/" * identifier * "_lit" }) {
+                val main = TextureSlot.create("main")
+                Model("block/" * identifier, main) with TextureMapping(main to "block/" * identifier * "_lit")
+            }
+        }
+        if (isModelDataGeneration) registerModelGeneration({ "block/" * identifier * "_top" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
+        if (isModelDataGeneration) registerModelGeneration({ "block/" * identifier * "_top_lit" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
 
         block.registerCutoutRenderLayer()
 
@@ -226,7 +238,7 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
     override fun getStateForPlacement(context: BlockPlaceContext): BlockState? {
         val pos = context.clickedPos
         val level = context.level
-        if (pos.y + 1 >= level.maxBuildHeight) return null
+        if (pos.y + 1 > level.maxY) return null
         if (!level.getBlockState(pos.above()).canBeReplaced(context)) return null
         return super.getStateForPlacement(context)
     }
@@ -239,7 +251,7 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
     // Remove
 
     @Suppress("OVERRIDE_DEPRECATION")
-    override fun updateShape(state: BlockState, direction: Direction, neighborState: BlockState, level: LevelAccessor, pos: BlockPos, neighborPos: BlockPos): BlockState {
+    override fun updateShape(state: BlockState, level: LevelReader, scheduledTickAccess: ScheduledTickAccess, pos: BlockPos, direction: Direction, neighborPos: BlockPos, neighborState: BlockState, random: RandomSource): BlockState {
         val connectingDirection = when (state[HALF]) {
             DoubleBlockHalf.UPPER -> Direction.DOWN
             DoubleBlockHalf.LOWER -> Direction.UP
@@ -251,7 +263,7 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
                 Blocks.AIR.defaultBlockState()
             }
         }
-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos)
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random)
     }
 
     override fun playerWillDestroy(level: Level, pos: BlockPos, state: BlockState, player: Player): BlockState {
@@ -278,7 +290,7 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
             DoubleBlockHalf.LOWER -> pos
         }
         openMenu(level, actualPos, player)
-        return InteractionResult.sidedSuccess(level.isClientSide)
+        return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.CONSUME
     }
 
 
@@ -325,16 +337,16 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
         }
     }
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        fuelMax = nbt.wrapper["FuelMax"].int.get() ?: 0
-        fuel = nbt.wrapper["Fuel"].int.get() ?: 0
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        fuelMax = input.getIntOr("FuelMax", 0)
+        fuel = input.getIntOr("Fuel", 0)
     }
 
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        nbt.wrapper["FuelMax"].int.set(fuelMax)
-        nbt.wrapper["Fuel"].int.set(fuel)
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        output.putInt("FuelMax", fuelMax)
+        output.putInt("Fuel", fuel)
     }
 
     override fun setChanged() {
@@ -346,12 +358,12 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
     var fuelMax = 0
     var fuel = 0
 
-    fun checkFuelInsert(): (() -> Unit)? {
+    fun checkFuelInsert(level: Level): (() -> Unit)? {
         if (!shouldUpdateFuel) return null
         shouldUpdateFuel = false
 
         val fuelItemStack = this[card.inventorySlotIndexTable[card.fuelSlot]!!]
-        val fuelValue = FuelRegistry.get(fuelItemStack).takeIf { it != 0 }
+        val fuelValue = card.getFuelValue(fuelItemStack, level).takeIf { it != 0 }
         if (!(fuelValue != null && fuelItemStack.count >= 1)) return null
 
         return {
@@ -372,13 +384,13 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
 
     override fun onRecipeCheck(level: Level, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
         if (!super.onRecipeCheck(level, pos, state, listeners)) return false
-        if (fuel == 0) listeners += checkFuelInsert() ?: return false
+        if (fuel == 0) listeners += checkFuelInsert(level) ?: return false
         return true
     }
 
     override fun onCraftingTick(level: Level, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
         if (!super.onCraftingTick(level, pos, state, listeners)) return false
-        if (fuel == 0) listeners += checkFuelInsert() ?: return false
+        if (fuel == 0) listeners += checkFuelInsert(level) ?: return false
         return true
     }
 

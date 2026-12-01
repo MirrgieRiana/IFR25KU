@@ -1,10 +1,11 @@
 package miragefairy2024.client.mod.fairy
 
 import com.mojang.blaze3d.platform.InputConstants
-import com.mojang.blaze3d.systems.RenderSystem
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import net.fabricmc.fabric.api.client.screen.v1.Screens
 import miragefairy2024.client.mixins.api.RenderingEvent
+import miragefairy2024.client.mixins.mixin.AbstractRecipeBookScreenAccessor
 import miragefairy2024.client.mod.recipeviewer.vanilla.ViewContainerScreen
 import miragefairy2024.client.util.KeyMappingCard
 import miragefairy2024.client.util.invoke
@@ -27,16 +28,18 @@ import miragefairy2024.util.plus
 import miragefairy2024.util.text
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
-import net.fabricmc.fabric.api.client.screen.v1.Screens
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.ImageButton
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
+import net.minecraft.util.ARGB
 import net.minecraft.world.entity.player.Inventory
 import org.lwjgl.glfw.GLFW
 import kotlin.math.sin
@@ -44,7 +47,7 @@ import kotlin.math.sin
 val soulStreamKeyMappingCard = KeyMappingCard(
     OPEN_SOUL_STREAM_KEY_TRANSLATION.keyGetter(),
     GLFW.GLFW_KEY_K,
-    KeyMapping.CATEGORY_INVENTORY,
+    KeyMapping.Category.INVENTORY,
 ) {
     lastMousePositionInInventory = null
     OpenSoulStreamChannel.sendToServer(Unit)
@@ -52,7 +55,7 @@ val soulStreamKeyMappingCard = KeyMappingCard(
 
 var lastMousePositionInInventory: Pair<Double, Double>? = null
 
-var enabledPassiveSkillEffectFilters = ObservableValue<Map<ResourceLocation, PassiveSkillEffectFilter<*>>>(mapOf())
+var enabledPassiveSkillEffectFilters = ObservableValue<Map<Identifier, PassiveSkillEffectFilter<*>>>(mapOf())
 var enableGlobalFairyHighlight = ObservableValue(false)
 
 private val FILTER_OVERLAY_TEXTURE = MirageFairy2024.identifier("textures/gui/sprites/filter_overlay.png")
@@ -77,18 +80,19 @@ fun initSoulStreamClientModule() {
                 screen.onClose()
                 OpenSoulStreamChannel.sendToServer(Unit)
             }.also {
-                it.tooltip = Tooltip.create(text { OPEN_SOUL_STREAM_KEY_TRANSLATION() + "("() + soulStreamKeyMappingCard() + ")"() })
+                it.setTooltip(Tooltip.create(text { OPEN_SOUL_STREAM_KEY_TRANSLATION() + "("() + soulStreamKeyMappingCard() + ")"() }))
             }
-            Screens.getButtons(screen).add(button)
+            Screens.getWidgets(screen).add(button)
 
             fun updatePosition() {
-                val offsetX = if (screen.recipeBookComponent.isVisible) 130 else 53
+                val offsetX = if ((screen as AbstractRecipeBookScreenAccessor).`mirageFairy2024$getRecipeBookComponent`().isVisible) 130 else 53
                 button.setPosition(screen.width / 2 + offsetX, screen.height / 2 - 23)
             }
             updatePosition()
 
-            ScreenMouseEvents.afterMouseClick(screen).register { _, _, _, _ ->
+            ScreenMouseEvents.afterMouseClick(screen).register { _, _, consumed ->
                 updatePosition()
+                consumed
             }
 
         }
@@ -119,22 +123,17 @@ fun initSoulStreamClientModule() {
 
         graphics.fill(x, y, x + 16, y + 16, 0x88FFFF00.toInt())
 
-        graphics.pose().pushPose()
-        graphics.pose().translate(0.0, 0.0, 200.0)
-        RenderSystem.enableBlend()
-        graphics.setColor(1f, 1f, 1f, alpha)
-        graphics.blit(FILTER_OVERLAY_TEXTURE, x, y, 0F, 0F, 16, 16, 16, 16)
-        graphics.setColor(1f, 1f, 1f, 1f)
-        RenderSystem.disableBlend()
-        graphics.pose().popPose()
+        graphics.blit(RenderPipelines.GUI_TEXTURED, FILTER_OVERLAY_TEXTURE, x, y, 0F, 0F, 16, 16, 16, 16, ARGB.white(alpha))
     }
 
 }
 
 class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Inventory, title: Component) : ViewContainerScreen<SoulStreamScreenHandler>(handler, playerInventory, title) {
 
+    private val state = SoulStreamScreenContent.State()
+
     override fun createRootView(screenEventSource: ScreenEventSource): View {
-        return object : SoulStreamScreenContent(menu, title, screenEventSource) {
+        return object : SoulStreamScreenContent(menu, title, screenEventSource, state) {
 
             override val enabledPassiveSkillEffectFilters = miragefairy2024.client.mod.fairy.enabledPassiveSkillEffectFilters
             override val enableGlobalFairyHighlight = miragefairy2024.client.mod.fairy.enableGlobalFairyHighlight
@@ -150,24 +149,24 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
 
     // カーソルをインベントリ画面での位置に戻す
     private var isFirst = true
-    override fun render(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         if (isFirst) {
             isFirst = false
             val mousePosition = lastMousePositionInInventory
             if (mousePosition != null) {
-                InputConstants.grabOrReleaseMouse(minecraft!!.window.window, InputConstants.CURSOR_NORMAL, mousePosition.first, mousePosition.second)
+                InputConstants.grabOrReleaseMouse(minecraft!!.window, InputConstants.CURSOR_NORMAL, mousePosition.first, mousePosition.second)
             }
         }
-        super.render(guiGraphics, mouseX, mouseY, partialTick)
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)
     }
 
     // キー入力で閉じる
-    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-        if (soulStreamKeyMappingCard.keyMapping.matches(keyCode, scanCode)) {
+    override fun keyPressed(event: KeyEvent): Boolean {
+        if (soulStreamKeyMappingCard.keyMapping.matches(event)) {
             onClose()
             return true
         }
-        return super.keyPressed(keyCode, scanCode, modifiers)
+        return super.keyPressed(event)
     }
 
 }

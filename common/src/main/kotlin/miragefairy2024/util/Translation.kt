@@ -42,7 +42,7 @@ fun (() -> EntityType<*>).enJa(name: EnJa) {
 
 context(_: ModContext)
 @JvmName("enJaTagKey")
-fun <T> TagKey<T>.enJa(name: EnJa) {
+fun <T : Any> TagKey<T>.enJa(name: EnJa) {
     en { this.translationKey to name.en }
     ja { this.translationKey to name.ja }
 }
@@ -59,7 +59,7 @@ context(_: TextScope)
 operator fun Translation.invoke() = text { translate(this@invoke.keyGetter()) }
 
 context(_: TextScope)
-operator fun Translation.invoke(vararg args: Any?) = text { translate(this@invoke.keyGetter(), *args) }
+operator fun Translation.invoke(vararg args: Any) = text { translate(this@invoke.keyGetter(), *args) }
 
 context(_: ModContext)
 fun Translation.enJa() {

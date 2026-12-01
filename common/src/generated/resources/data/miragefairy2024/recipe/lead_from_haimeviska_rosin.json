@@ -3,12 +3,8 @@
   "category": "misc",
   "group": "minecraft:lead",
   "key": {
-    "#": {
-      "tag": "c:gems/haimeviska_rosin"
-    },
-    "s": {
-      "item": "minecraft:string"
-    }
+    "#": "#c:gems/haimeviska_rosin",
+    "s": "minecraft:string"
   },
   "pattern": [
     "ss ",
@@ -16,7 +12,6 @@
     "  s"
   ],
   "result": {
-    "count": 1,
     "id": "minecraft:lead"
   }
 }

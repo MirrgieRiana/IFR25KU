@@ -10,21 +10,22 @@ import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.advancements.AdvancementRewards
 import net.minecraft.advancements.AdvancementType
 import net.minecraft.advancements.Criterion
-import net.minecraft.advancements.critereon.EntityPredicate
-import net.minecraft.advancements.critereon.InventoryChangeTrigger
-import net.minecraft.advancements.critereon.ItemPredicate
-import net.minecraft.advancements.critereon.KilledTrigger
-import net.minecraft.advancements.critereon.LocationPredicate
-import net.minecraft.advancements.critereon.PlayerTrigger
+import net.minecraft.advancements.criterion.EntityPredicate
+import net.minecraft.advancements.criterion.InventoryChangeTrigger
+import net.minecraft.advancements.criterion.ItemPredicate
+import net.minecraft.advancements.criterion.KilledTrigger
+import net.minecraft.advancements.criterion.LocationPredicate
+import net.minecraft.advancements.criterion.PlayerTrigger
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.levelgen.structure.Structure
 import net.minecraft.world.level.storage.loot.LootTable
@@ -82,7 +83,7 @@ enum class AdvancementCardType(
 }
 
 class AdvancementCard(
-    private val identifier: ResourceLocation,
+    private val identifier: Identifier,
     private val context: Context,
     private val icon: () -> ItemStack,
     name: EnJa,
@@ -107,9 +108,9 @@ class AdvancementCard(
 
         @JvmName("hasItemTag")
         fun hasItemTag(itemTagGetter: () -> TagKey<Item>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
-            return { _ ->
+            return { registries ->
                 val itemTag = itemTagGetter()
-                Pair("has_${itemTag.location.path}", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(itemTag)))
+                Pair("has_${itemTag.location.path}", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(registries.lookupOrThrow(Registries.ITEM), itemTag)))
             }
         }
 
@@ -117,7 +118,7 @@ class AdvancementCard(
         fun visit(structure: ResourceKey<Structure>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
             return { registries ->
                 Pair(
-                    "visit_${structure.location().path}",
+                    "visit_${structure.identifier().path}",
                     PlayerTrigger.TriggerInstance.located(
                         LocationPredicate.Builder.inStructure(
                             registries.lookupOrThrow(Registries.STRUCTURE).getOrThrow(structure)
@@ -131,7 +132,7 @@ class AdvancementCard(
         fun visit(biome: ResourceKey<Biome>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
             return { registries ->
                 Pair(
-                    biome.location().path,
+                    biome.identifier().path,
                     PlayerTrigger.TriggerInstance.located(
                         LocationPredicate.Builder.inBiome(
                             registries.lookupOrThrow(Registries.BIOME).getOrThrow(biome)
@@ -142,17 +143,17 @@ class AdvancementCard(
         }
 
         fun kill(entityType: () -> EntityType<*>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
-            return { _ ->
+            return { registries ->
                 Pair(
                     "kill_${BuiltInRegistries.ENTITY_TYPE.getKey(entityType()).path}",
-                    KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(entityType())),
+                    KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(registries.lookupOrThrow(Registries.ENTITY_TYPE), entityType())),
                 )
             }
         }
     }
 
     sealed class Context
-    class Root(val texture: ResourceLocation) : Context()
+    class Root(val texture: Identifier) : Context()
     class Sub(val parent: suspend () -> AdvancementHolder) : Context()
 
     private val nameTranslation = Translation({ identifier.toLanguageKey("advancements", "title").replace('/', '.') }, name)
@@ -173,7 +174,7 @@ class AdvancementCard(
             val advancement = Advancement.Builder.advancement()
                 .let { if (context is Sub) it.parent(context.parent()) else it }
                 .display(
-                    icon(),
+                    ItemStackTemplate.fromNonEmptyStack(icon()),
                     text { nameTranslation() },
                     text { descriptionTranslation() },
                     if (context is Root) context.texture else null,

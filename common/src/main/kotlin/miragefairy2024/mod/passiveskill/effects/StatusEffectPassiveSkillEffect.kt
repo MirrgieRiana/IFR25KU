@@ -23,7 +23,7 @@ object StatusEffectPassiveSkillEffect : AbstractPassiveSkillEffect<StatusEffectP
 
     override fun getText(value: Value) = getTexts(value).join(text { ","() })
     override fun getTexts(value: Value): List<Component> {
-        return value.map.entries.sortedBy { (it.key as? Holder.Reference<*>)?.key()?.location() }.map { (statusEffect, entry) ->
+        return value.map.entries.sortedBy { (it.key as? Holder.Reference<*>)?.key()?.identifier() }.map { (statusEffect, entry) ->
             text { Emoji.POTION() + " "() + statusEffect.value().displayName + if (entry.level >= 2) " "() + entry.level.toRomanText() else empty() }
         }
     }
@@ -56,7 +56,7 @@ object StatusEffectPassiveSkillEffect : AbstractPassiveSkillEffect<StatusEffectP
             .map { statusEffect ->
                 PassiveSkillEffectFilter(
                     this,
-                    identifier * "/" * statusEffect.key().location().pathString,
+                    identifier * "/" * statusEffect.key().identifier().pathString,
                     text { Emoji.POTION() + " "() + statusEffect.value().displayName }
                 ) { statusEffect in it.map.keys }
             }

@@ -1,5 +1,6 @@
 package miragefairy2024.mod.tree.contents.blockcards
 
+import miragefairy2024.isModelDataGeneration
 import miragefairy2024.ModContext
 import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.util.get
@@ -13,6 +14,6 @@ class TreeIncisableLogBlockCard(configuration: TreeBlockConfiguration) : Abstrac
     context(_: ModContext)
     override fun init() {
         super.init()
-        registerModelGeneration(block) { it.logWithHorizontal(block()) }
+        if (isModelDataGeneration) registerModelGeneration(block) { it.logWithHorizontal(block()) }
     }
 }

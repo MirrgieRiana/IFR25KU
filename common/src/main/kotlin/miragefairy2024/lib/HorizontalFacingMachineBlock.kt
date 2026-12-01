@@ -1,9 +1,10 @@
 package miragefairy2024.lib
 
+import miragefairy2024.util.withId
 import miragefairy2024.util.checkType
 import miragefairy2024.util.getOrNull
 import miragefairy2024.util.isNotIn
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerPlayer
@@ -20,7 +21,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
 
-abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, *>) : SimpleHorizontalFacingBlock(card.createBlockSettings()), EntityBlock {
+abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, *>) : SimpleHorizontalFacingBlock(card.createBlockSettings().withId(card.identifier)), EntityBlock {
     companion object {
         fun getActualSide(blockState: BlockState, side: Direction): Direction {
             return when (side) {
@@ -43,14 +44,6 @@ abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, 
         super.triggerEvent(state, level, pos, type, data)
         val blockEntity = level.getBlockEntity(pos) ?: return false
         return blockEntity.triggerEvent(type, data)
-    }
-
-    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
-    override fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState, moved: Boolean) {
-        if (state isNotIn newState.block) {
-            card.blockEntityAccessor.castOrNull(level.getBlockEntity(pos))?.dropItems()
-            super.onRemove(state, level, pos, newState, moved)
-        }
     }
 
 
@@ -77,13 +70,13 @@ abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hitResult: BlockHitResult): InteractionResult {
         openMenu(level, pos, player)
-        return InteractionResult.sidedSuccess(level.isClientSide)
+        return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.CONSUME
     }
 
     protected fun openMenu(level: Level, pos: BlockPos, player: Player) {
         if (level.isClientSide) return
         val blockEntity = card.blockEntityAccessor.castOrNull(level.getBlockEntity(pos)) ?: return
-        player.openMenu(object : ExtendedScreenHandlerFactory<Unit> {
+        player.openMenu(object : ExtendedMenuProvider<Unit> {
             override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player) = blockEntity.createMenu(syncId, playerInventory, player)
             override fun getDisplayName() = blockEntity.displayName
             override fun getScreenOpeningData(player: ServerPlayer) = Unit

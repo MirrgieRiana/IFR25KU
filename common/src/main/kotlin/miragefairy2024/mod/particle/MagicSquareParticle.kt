@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.util.Channel
-import mirrg.kotlin.helium.unit
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.core.particles.ParticleType
 import net.minecraft.network.RegistryFriendlyByteBuf
@@ -13,18 +12,13 @@ import net.minecraft.world.phys.Vec3
 
 class MagicSquareParticleType(alwaysSpawn: Boolean) : ParticleType<MagicSquareParticleEffect>(alwaysSpawn) {
     companion object {
-        private val VEC3_STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Vec3> = object : StreamCodec<RegistryFriendlyByteBuf, Vec3> {
-            override fun decode(byteBuf: RegistryFriendlyByteBuf) = byteBuf.readVec3()
-            override fun encode(byteBuf: RegistryFriendlyByteBuf, vec3: Vec3) = unit { byteBuf.writeVec3(vec3) }
-        }
-
         val CODEC: MapCodec<MagicSquareParticleEffect> = RecordCodecBuilder.mapCodec { instance ->
             instance.group(
                 Vec3.CODEC.fieldOf("targetPosition").forGetter(MagicSquareParticleEffect::targetPosition),
             ).apply(instance, ::MagicSquareParticleEffect)
         }
         val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, MagicSquareParticleEffect> = StreamCodec.composite(
-            VEC3_STREAM_CODEC,
+            Vec3.STREAM_CODEC,
             { it.targetPosition },
             ::MagicSquareParticleEffect,
         )

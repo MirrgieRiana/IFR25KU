@@ -1,5 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.rei
 
+import me.shedaniel.math.Point
 import me.shedaniel.rei.api.client.gui.widgets.Widget
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.ViewController
@@ -7,7 +8,10 @@ import miragefairy2024.util.EventRegistry
 import miragefairy2024.util.Remover
 import miragefairy2024.util.fire
 import miragefairy2024.util.removeOn
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.input.CharacterEvent
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
 
 // me.shedaniel.rei.impl.client.gui.widget.MergedWidget
 class ReiContainerWidget : Widget() {
@@ -37,30 +41,30 @@ class ReiContainerWidget : Widget() {
         }
     }
 
-    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         return widgets.toList().any {
-            if (it.containsMouse(mouseX, mouseY)) {
-                it.mouseClicked(mouseX, mouseY, button)
+            if (it.containsMouse(event.x(), event.y())) {
+                it.mouseClicked(event, doubleClick)
             } else {
                 false
             }
         }
     }
 
-    override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
+    override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
         return widgets.toList().any {
-            if (it.isDragging || it.containsMouse(mouseX, mouseY)) {
-                it.mouseDragged(mouseX, mouseY, button, dragX, dragY)
+            if (it.isDragging || it.containsMouse(event.x(), event.y())) {
+                it.mouseDragged(event, dragX, dragY)
             } else {
                 false
             }
         }
     }
 
-    override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
         return widgets.toList().any {
-            if (it.isDragging || it.containsMouse(mouseX, mouseY)) {
-                it.mouseReleased(mouseX, mouseY, button)
+            if (it.isDragging || it.containsMouse(event.x(), event.y())) {
+                it.mouseReleased(event)
             } else {
                 false
             }
@@ -78,28 +82,33 @@ class ReiContainerWidget : Widget() {
     }
 
 
-    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    override fun keyPressed(event: KeyEvent): Boolean {
+        val mouse: Point = Widget.mouse()
         return widgets.toList().any {
-            it.keyPressed(keyCode, scanCode, modifiers)
+            if (it.containsMouse(mouse)) {
+                it.keyPressed(event)
+            } else {
+                false
+            }
         }
     }
 
-    override fun keyReleased(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    override fun keyReleased(event: KeyEvent): Boolean {
         return widgets.toList().any {
-            it.keyReleased(keyCode, scanCode, modifiers)
+            it.keyReleased(event)
         }
     }
 
-    override fun charTyped(codePoint: Char, modifiers: Int): Boolean {
+    override fun charTyped(event: CharacterEvent): Boolean {
         return widgets.toList().any {
-            it.charTyped(codePoint, modifiers)
+            it.charTyped(event)
         }
     }
 
 
-    override fun render(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         widgets.forEach {
-            it.render(guiGraphics, mouseX, mouseY, partialTick)
+            it.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)
         }
     }
 

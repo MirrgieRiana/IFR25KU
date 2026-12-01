@@ -1,5 +1,7 @@
 package miragefairy2024.mod.magicplant
 
+import java.util.function.Consumer
+import net.minecraft.world.item.component.TooltipDisplay
 import miragefairy2024.clientProxy
 import miragefairy2024.mod.Emoji
 import miragefairy2024.mod.invoke
@@ -15,18 +17,17 @@ import miragefairy2024.util.toBlockPos
 import miragefairy2024.util.yellow
 import mirrg.kotlin.helium.max
 import mirrg.kotlin.helium.unit
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
-import net.minecraft.world.InteractionResultHolder
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerLevelAccess
-import net.minecraft.world.item.ItemNameBlockItem
+import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.context.BlockPlaceContext
@@ -34,22 +35,22 @@ import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 
-class MagicPlantSeedItem(block: Block, settings: Properties) : ItemNameBlockItem(block, settings) {
+class MagicPlantSeedItem(block: Block, settings: Properties) : BlockItem(block, settings) {
     override fun getName(stack: ItemStack): Component = if (stack.isRare()) text { super.getName(stack) + " "() + Emoji.MUTATION() } else super.getName(stack)
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
         val player = clientProxy?.getClientPlayer() ?: return
         val level = player.level() ?: return
 
         // 特性を得る、無い場合はクリエイティブ専用
         val traitStacks = stack.getTraitStacks() ?: run {
-            tooltipComponents += text { CREATIVE_ONLY_TRANSLATION().yellow }
+            tooltipComponents.accept(text { CREATIVE_ONLY_TRANSLATION().yellow })
             return
         }
 
         // 機能説明
-        tooltipComponents += text { GUI_TRANSLATION().yellow }
+        tooltipComponents.accept(text { GUI_TRANSLATION().yellow })
 
         // プレイヤーのメインハンドの種子の特性を得る
         val otherTraitStacks = if (player.mainHandItem.item is MagicPlantSeedItem) player.mainHandItem.getTraitStacks() else null
@@ -89,7 +90,7 @@ class MagicPlantSeedItem(block: Block, settings: Properties) : ItemNameBlockItem
                 if (minusBitCount != null && minusBitCount > 0) text { "-${minusBitCount}b"().signColor(-1) } else null, // -9b
             ).let { if (it.isNotEmpty()) listOf(text { "("() + it.join(" "()) + ")"() }) else listOf() } // (+9b -9b)  (+9b)  null
 
-            tooltipComponents += sections.join(text { " "() }) // Trait: x99 (+9 -9) / 99b (+9 -9)
+            tooltipComponents.accept(sections.join(text { " "() })) // Trait: x99 (+9 -9) / 99b (+9 -9)
         }
 
         // 特性行
@@ -118,7 +119,7 @@ class MagicPlantSeedItem(block: Block, settings: Properties) : ItemNameBlockItem
                 }
 
                 val traitEffects = trait.getTraitEffects(level, player.blockPosition(), level.getMagicPlantBlockEntity(player.blockPosition()), traitLevel)
-                tooltipComponents += if (traitEffects != null) {
+                tooltipComponents.accept(if (traitEffects != null) {
                     val description = text {
                         traitEffects.effects
                             .map {
@@ -130,7 +131,7 @@ class MagicPlantSeedItem(block: Block, settings: Properties) : ItemNameBlockItem
                     text { ("  "() + trait.getName() + " "() + levelText + " ("() + description + ")"()).style(trait.style) }
                 } else {
                     text { ("  "() + trait.getName() + " "() + levelText + " ("() + INVALID_TRANSLATION() + ")"()).darkGray }
-                }
+                })
             }
 
     }
@@ -152,12 +153,12 @@ class MagicPlantSeedItem(block: Block, settings: Properties) : ItemNameBlockItem
 
     override fun isFoil(stack: ItemStack) = stack.isRare() || super.isFoil(stack)
 
-    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
         if (user.isShiftKeyDown) {
             val itemStack = user.getItemInHand(hand)
-            if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+            if (level.isClientSide) return InteractionResult.SUCCESS
             val traitStacks = itemStack.getTraitStacks() ?: TraitStacks.EMPTY
-            user.openMenu(object : ExtendedScreenHandlerFactory<Pair<TraitStacks, BlockPos>> {
+            user.openMenu(object : ExtendedMenuProvider<Pair<TraitStacks, BlockPos>> {
                 override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
                     return TraitListScreenHandler(syncId, playerInventory, ContainerLevelAccess.create(level, player.blockPosition()), traitStacks, player.position().add(0.0, 0.5, 0.0).toBlockPos())
                 }
@@ -166,7 +167,7 @@ class MagicPlantSeedItem(block: Block, settings: Properties) : ItemNameBlockItem
 
                 override fun getScreenOpeningData(player: ServerPlayer) = Pair(traitStacks, player.position().add(0.0, 0.5, 0.0).toBlockPos())
             })
-            return InteractionResultHolder.consume(itemStack)
+            return InteractionResult.CONSUME
         }
         return super.use(level, user, hand)
     }

@@ -22,7 +22,7 @@ import org.lwjgl.glfw.GLFW
 val placeItemKeyMappingCard = KeyMappingCard(
     PLACE_ITEM_KEY_TRANSLATION.keyGetter(),
     GLFW.GLFW_KEY_Z,
-    KeyMapping.CATEGORY_GAMEPLAY,
+    KeyMapping.Category.GAMEPLAY,
 ) run@{
 
     val player = Minecraft.getInstance().player ?: return@run // プレイヤーの取得に失敗した

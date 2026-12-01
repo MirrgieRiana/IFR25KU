@@ -19,16 +19,17 @@ import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.mod.recipeviewer.views.tooltip
 import miragefairy2024.util.BiomeCondition
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.get
 import miragefairy2024.util.invoke
 import miragefairy2024.util.pathString
 import miragefairy2024.util.text
 import miragefairy2024.util.times
-import miragefairy2024.util.toIngredient
+import miragefairy2024.util.createItemStack
+import net.minecraft.core.registries.BuiltInRegistries
 import miragefairy2024.util.translate
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
+import net.minecraft.world.level.Level
 
 val COMMON_MOTIF_RECIPES = mutableListOf<CommonMotifRecipe>()
 
@@ -52,7 +53,7 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
     override fun getId() = MirageFairy2024.identifier("common_motif_recipe")
     override fun getName() = EnJa("Common Fairy", "コモン妖精")
     override fun getIcon() = MotifCard.WATER.createFairyItemStack()
-    override fun getWorkstations() = MIRAGE_FLOUR_TAG.toIngredient().items.toList()
+    override fun getWorkstations() = BuiltInRegistries.ITEM.get(MIRAGE_FLOUR_TAG).orElse(null)?.map { it.value().createItemStack() }.orEmpty()
     override fun getRecipeCodec(registryAccess: RegistryAccess) = CommonMotifRecipe.CODEC
     override fun getOutputs(recipeEntry: RecipeEntry<CommonMotifRecipe>) = listOf(recipeEntry.recipe.motif.createFairyItemStack())
 
@@ -61,7 +62,7 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
             .map {
                 val prefix = when (val condition = it.biomeCondition) {
                     is BiomeCondition.Always -> "1_always"
-                    is BiomeCondition.BiomeKey -> "2_biome/" + condition.biomeKey.location().pathString
+                    is BiomeCondition.BiomeKey -> "2_biome/" + condition.biomeKey.identifier().pathString
                     is BiomeCondition.BiomeTag -> "3_biome_tag/" + condition.biomeTag.location().pathString
                 }
                 val syntheticIdentifier = "$prefix/" * it.motif.getIdentifier()!!
@@ -71,7 +72,7 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
             .map { (recipe, id) -> RecipeEntry(registryAccess, id, recipe, true) }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<CommonMotifRecipe>) = View {
+    override fun createView(recipeEntry: RecipeEntry<CommonMotifRecipe>, level: Level) = View {
         view += XListView().configure {
             view.sizingX = Sizing.FILL
             val condition = recipeEntry.recipe.biomeCondition
@@ -86,12 +87,12 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
             }
             view += when (condition) {
                 is BiomeCondition.Always -> label
-                is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.location().toLanguageKey("biome")) })
+                is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.identifier().toLanguageKey("biome")) })
                 is BiomeCondition.BiomeTag -> {
-                    val biomes = recipeEntry.registryAccess.registryOrThrow(Registries.BIOME)[condition.biomeTag].toList()
+                    val biomes = level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
                     val lines = mutableListOf<Component>()
-                    lines += biomes.sortedBy { it.unwrapKey().get().location() }.take(10).map {
-                        text { translate(it.unwrapKey().get().location().toLanguageKey("biome")) }
+                    lines += biomes.sortedBy { it.unwrapKey().get().identifier() }.take(10).map {
+                        text { translate(it.unwrapKey().get().identifier().toLanguageKey("biome")) }
                     }
                     if (biomes.size > 10) lines += text { "..."() } // TODO 完全なリストGUI
                     label.tooltip(lines)

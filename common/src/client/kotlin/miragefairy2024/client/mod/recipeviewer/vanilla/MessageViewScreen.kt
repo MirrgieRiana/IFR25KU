@@ -3,26 +3,30 @@ package miragefairy2024.client.mod.recipeviewer.vanilla
 import miragefairy2024.MessageViewScreenDefinition
 import miragefairy2024.client.mod.getKeyMapping
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
 
-class MessageViewScreen(private val parent: Screen?, private val definition: MessageViewScreenDefinition) : ViewScreen(definition.title) {
+class MessageViewScreen<T>(private val parent: Screen?, private val definition: MessageViewScreenDefinition<T>) : ViewScreen(definition.title) {
 
-    override fun createRootView(screenEventSource: ScreenEventSource) = definition.rootViewFactory(screenEventSource)
+    private val state = definition.createScreenState()
 
-    override fun renderBackground(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun createRootView(screenEventSource: ScreenEventSource) = definition.rootViewFactory(screenEventSource, state)
+
+    override fun extractBackground(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         if (definition.transparentBackground) {
-            renderTransparentBackground(guiGraphics)
+            extractTransparentBackground(guiGraphics)
         } else {
-            super.renderBackground(guiGraphics, mouseX, mouseY, partialTick)
+            super.extractBackground(guiGraphics, mouseX, mouseY, partialTick)
         }
     }
 
-    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-        if (super.keyPressed(keyCode, scanCode, modifiers)) return true
+    override fun keyPressed(event: KeyEvent): Boolean {
+        if (super.keyPressed(event)) return true
 
         // インベントリキーで閉じるのだ～🌱
-        if (definition.closeOnInventoryKey && minecraft!!.options.keyInventory.matches(keyCode, scanCode)) {
+        if (definition.closeOnInventoryKey && minecraft!!.options.keyInventory.matches(event)) {
             onClose()
             return true
         }
@@ -30,7 +34,7 @@ class MessageViewScreen(private val parent: Screen?, private val definition: Mes
         // 追加の閉じるキーで閉じるのだ～🌱
         val additionalCloseKey = definition.additionalCloseKey
         if (additionalCloseKey != null) {
-            if (getKeyMapping(additionalCloseKey).matches(keyCode, scanCode)) {
+            if (getKeyMapping(additionalCloseKey).matches(event)) {
                 onClose()
                 return true
             }
@@ -39,8 +43,8 @@ class MessageViewScreen(private val parent: Screen?, private val definition: Mes
         return false
     }
 
-    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        if (super.mouseClicked(mouseX, mouseY, button)) return true
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        if (super.mouseClicked(event, doubleClick)) return true
 
         // GUI 外部をクリックで閉じるのだ～🌱
         if (definition.closeOnOutsideClick) {

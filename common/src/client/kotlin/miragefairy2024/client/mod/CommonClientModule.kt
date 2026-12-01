@@ -1,8 +1,11 @@
 package miragefairy2024.client.mod
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.blaze3d.vertex.VertexFormat
+import com.mojang.blaze3d.pipeline.BlendFunction
+import com.mojang.blaze3d.pipeline.ColorTargetState
+import com.mojang.blaze3d.pipeline.RenderPipeline
+import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.client.mixins.mixin.GameRendererAccessor
 import miragefairy2024.client.mod.fairy.soulStreamKeyMappingCard
 import miragefairy2024.client.mod.fairy.toggleCollectionEnabledKeyMappingCard
 import miragefairy2024.mod.common.CommonRenderingEvents
@@ -10,71 +13,89 @@ import miragefairy2024.mod.common.KeyMappingType
 import miragefairy2024.mod.common.RenderBlockPosesOutlineContext
 import miragefairy2024.util.isValid
 import mirrg.kotlin.helium.max
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents
+import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.LevelRenderer
-import net.minecraft.client.renderer.LightTexture
-import net.minecraft.client.renderer.RenderStateShard
-import net.minecraft.client.renderer.RenderType
+import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.renderer.rendertype.LayeringTransform
+import net.minecraft.client.renderer.rendertype.RenderSetup
+import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.core.BlockPos
-import java.util.OptionalDouble
+import net.minecraft.util.ARGB
+import net.minecraft.util.LightCoordsUtil
+import java.util.Optional
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private val LINES_NO_DEPTH by lazy {
+    val pipeline = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
+        .withLocation(MirageFairy2024.identifier("pipeline/lines_no_depth"))
+        .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
+        .withDepthStencilState(Optional.empty())
+        .withCull(false)
+        .build()
     RenderType.create(
         "miragefairy2024:lines_no_depth",
-        DefaultVertexFormat.POSITION_COLOR_NORMAL,
-        VertexFormat.Mode.LINES,
-        1536,
-        RenderType.CompositeState.builder()
-            .setShaderState(RenderType.RENDERTYPE_LINES_SHADER)
-            .setLineState(RenderStateShard.LineStateShard(OptionalDouble.empty()))
-            .setLayeringState(RenderType.VIEW_OFFSET_Z_LAYERING)
-            .setTransparencyState(RenderType.TRANSLUCENT_TRANSPARENCY)
-            .setOutputState(RenderType.MAIN_TARGET)
-            .setDepthTestState(RenderType.NO_DEPTH_TEST)
-            .setWriteMaskState(RenderType.COLOR_WRITE)
-            .setCullState(RenderType.NO_CULL)
-            .createCompositeState(false)
+        RenderSetup.builder(pipeline)
+            .bufferSize(1536)
+            .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+            .createRenderSetup(),
     )
 }
 
+private class OutlineDrawState(val outlines: List<Outline>, val lineWidth: Float) {
+    class Outline(val blockPoses: Set<BlockPos>, val color: Int)
+}
+
+private val OUTLINE_DRAW_STATE = RenderStateDataKey.create<OutlineDrawState>()
+
 context(_: ModContext)
 fun initCommonClientModule() {
-    CommonRenderingEvents.onRenderBlockPosesOutline.subscribe { listener ->
-        WorldRenderEvents.LAST.register { context ->
-            val minecraft = Minecraft.getInstance() ?: return@register
-            val level = minecraft.level ?: return@register
-            val player = minecraft.player ?: return@register
-            if (!player.isValid) return@register
-            if (!context.blockOutlines()) return@register
+    LevelRenderEvents.END_EXTRACTION.register { context ->
+        val minecraft = Minecraft.getInstance()
+        val level = context.level()
+        val player = minecraft.player ?: return@register
+        if (!player.isValid) return@register
+        if (!(context.gameRenderer() as GameRendererAccessor).`mirageFairy2024$shouldRenderBlockOutline`()) return@register
 
-            val blockPosesOutline = listener.getBlockPoses(object : RenderBlockPosesOutlineContext {
-                override val level get() = level
-                override val player get() = player
-                override val hitResult get() = minecraft.hitResult
-            }) ?: return@register
-            if (blockPosesOutline.blockPoses.isEmpty()) return@register
+        val outlineContext = object : RenderBlockPosesOutlineContext {
+            override val level get() = level
+            override val player get() = player
+            override val hitResult get() = minecraft.hitResult
+        }
+        val outlines = CommonRenderingEvents.onRenderBlockPosesOutline.getAllImmediately().mapNotNull { listener ->
+            val outline = listener.getBlockPoses(outlineContext) ?: return@mapNotNull null
+            if (outline.blockPoses.isEmpty()) return@mapNotNull null
 
-            val poseStack = context.matrixStack()!!
-            val cameraPosition = context.camera().position
-
-            val vertexConsumer = context.consumers()!!.getBuffer(LINES_NO_DEPTH)
-            val pose = poseStack.last().pose()
-            val packedLight = LevelRenderer.getLightColor(level, blockPosesOutline.baseBlockPos)
-            val skyLightLevel = LightTexture.sky(packedLight)
-            val blockLightLevel = LightTexture.block(packedLight)
+            val packedLight = LevelRenderer.getLightCoords(level, outline.baseBlockPos)
+            val skyLightLevel = LightCoordsUtil.sky(packedLight)
+            val blockLightLevel = LightCoordsUtil.block(packedLight)
             val skyFactor = 0.15 + 0.85 * (skyLightLevel.toDouble() / 15.0)
             val blockFactor = 0.15 + 0.85 * (blockLightLevel.toDouble() / 15.0)
             val lightFactor = skyFactor max blockFactor
-            val red = (((blockPosesOutline.rgb shr 16) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
-            val green = (((blockPosesOutline.rgb shr 8) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
-            val blue = ((blockPosesOutline.rgb and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
+            val red = (((outline.rgb shr 16) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
+            val green = (((outline.rgb shr 8) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
+            val blue = ((outline.rgb and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
             val theta = (System.nanoTime() % 2_000_000_000L).toDouble() / 1_000_000_000.0 * 2.0 * Math.PI
             val alpha = (255.0 * (0.5 + 0.25 * sin(theta))).roundToInt()
-            collectEdges(blockPosesOutline.blockPoses) { x0, y0, z0, x1, y1, z1 ->
+            OutlineDrawState.Outline(outline.blockPoses.toSet(), ARGB.color(alpha, red, green, blue))
+        }
+        (context.levelState() as FabricRenderState).setData(OUTLINE_DRAW_STATE, OutlineDrawState(outlines, minecraft.window.appropriateLineWidth))
+    }
+
+    LevelRenderEvents.END_MAIN.register { context ->
+        val drawState = (context.levelState() as FabricRenderState).getData(OUTLINE_DRAW_STATE) ?: return@register
+        if (drawState.outlines.isEmpty()) return@register
+
+        val cameraPosition = context.levelState().cameraRenderState.pos
+        val bufferSource = context.bufferSource()
+        val vertexConsumer = bufferSource.getBuffer(LINES_NO_DEPTH)
+        val pose = context.poseStack().last().pose()
+        drawState.outlines.forEach { outline ->
+            collectEdges(outline.blockPoses) { x0, y0, z0, x1, y1, z1 ->
                 // ワールド座標のままFloatにすると、原点から遠い場所では刻みが粗くなって線が震えてしまうから、Doubleでカメラからの相対位置にしてからFloatにするのだ～🌱
                 val relativeX0 = (x0 - cameraPosition.x).toFloat()
                 val relativeY0 = (y0 - cameraPosition.y).toFloat()
@@ -84,14 +105,17 @@ fun initCommonClientModule() {
                 val relativeZ1 = (z1 - cameraPosition.z).toFloat()
                 vertexConsumer
                     .addVertex(pose, relativeX0, relativeY0, relativeZ0)
-                    .setColor(red, green, blue, alpha)
+                    .setColor(outline.color)
                     .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                    .setLineWidth(drawState.lineWidth)
                 vertexConsumer
                     .addVertex(pose, relativeX1, relativeY1, relativeZ1)
-                    .setColor(red, green, blue, alpha)
+                    .setColor(outline.color)
                     .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                    .setLineWidth(drawState.lineWidth)
             }
         }
+        bufferSource.endBatch(LINES_NO_DEPTH)
     }
 }
 

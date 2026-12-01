@@ -1,17 +1,19 @@
 package miragefairy2024.util
 
+import miragefairy2024.isModelDataGeneration
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import mirrg.kotlin.helium.toUpperCamelCase
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.ModelTemplates
-import net.minecraft.data.models.model.TextureMapping
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.client.data.models.model.TextureMapping
+import net.minecraft.client.resources.model.sprite.Material
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.InteractionResultHolder
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
@@ -22,27 +24,28 @@ import java.io.File
 import java.io.IOException
 
 fun interface TextureSource {
-    fun getTextureMapping(): TextureMapping
+    fun getTexture(): Identifier
 }
 
-fun Item.toTextureSource() = TextureSource { TextureMapping.layer0(this) }
-fun Block.toTextureSource() = TextureSource { TextureMapping.layer0(this) }
-fun ResourceLocation.toTextureSource() = TextureSource { TextureMapping.layer0(this) }
+fun Item.toTextureSource() = TextureSource { "item/" * this.getIdentifier() }
+fun Block.toTextureSource() = TextureSource { "block/" * this.getIdentifier() }
+fun Identifier.toTextureSource() = TextureSource { this }
 
 context(_: ModContext)
 fun registerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTextureSource(), color: Int = 0xFF888888.toInt(), action: (Level, Player, InteractionHand, ItemStack) -> Unit) {
-    val item = Registration(BuiltInRegistries.ITEM, MirageFairy2024.identifier(path)) {
-        object : Item(Properties()) {
+    val identifier = MirageFairy2024.identifier(path)
+    val item = Registration(BuiltInRegistries.ITEM, identifier) {
+        object : Item(identifier.itemProperties()) {
             override fun getName(stack: ItemStack) = text { path.toUpperCamelCase(afterDelimiter = " ")() }
-            override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+            override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
                 action(level, user, hand, user.getItemInHand(hand))
-                return InteractionResultHolder.sidedSuccess(user.getItemInHand(hand), level.isClientSide)
+                return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.CONSUME
             }
         }
     }
     item.register()
     item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
-    item.registerModelGeneration(ModelTemplates.FLAT_ITEM) { icon.getTextureMapping() }
+    if (isModelDataGeneration) item.registerModelGeneration(ModelTemplates.FLAT_ITEM) { TextureMapping.layer0(Material(icon.getTexture())) }
     item.registerColorProvider { _, _ -> color }
 }
 
@@ -64,7 +67,7 @@ fun registerServerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTex
 
 fun writeAction(player: Player, fileName: String, text: String) {
     val file = File("debug").resolve(fileName)
-    player.displayClientMessage(text { "Saved to "() + file() }, false)
+    player.sendSystemMessage(text { "Saved to "() + file() })
     when {
         file.parentFile.isDirectory -> Unit
         file.parentFile.exists() -> throw IOException("Failed to create directory: $file")

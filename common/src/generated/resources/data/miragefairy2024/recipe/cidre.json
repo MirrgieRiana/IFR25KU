@@ -5,15 +5,11 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:glass_bottle"
-      }
+      "Ingredient": "minecraft:glass_bottle"
     },
     {
       "Amount": 4,
-      "Ingredient": {
-        "item": "minecraft:apple"
-      }
+      "Ingredient": "minecraft:apple"
     },
     {
       "Amount": 1,

@@ -1,7 +1,5 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
-import com.mojang.blaze3d.vertex.PoseStack
-import com.mojang.math.Axis
 import miragefairy2024.client.util.drawNinePatchImage
 import miragefairy2024.client.util.stack
 import miragefairy2024.mod.NinePatchTextureCard
@@ -9,13 +7,13 @@ import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.InventoryScrollbarView
 import miragefairy2024.mod.recipeviewer.views.XInventoryScrollbarView
 import miragefairy2024.mod.recipeviewer.views.YInventoryScrollbarView
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import org.lwjgl.glfw.GLFW
 import kotlin.math.roundToInt
 
 abstract class VanillaInventoryScrollbarViewWidget(view: InventoryScrollbarView, bounds: IntRectangle) : VanillaScrollbarViewWidget<InventoryScrollbarView>(view, bounds) {
 
-    protected fun renderVerticalScrollbar(guiGraphics: GuiGraphics, x: Int, y: Int) {
+    protected fun renderVerticalScrollbar(guiGraphics: GuiGraphicsExtractor, x: Int, y: Int) {
         val range = evaluateScrollRange()
         val scrollable = range.start < range.endInclusive
         val start = evaluateThumbPosition().roundToInt()
@@ -58,12 +56,12 @@ class VanillaXInventoryScrollbarViewWidget(view: XInventoryScrollbarView, bounds
     // 横方向の入力がない場合は、縦方向のホイール入力で横スクロールするのだ～🌱
     override fun getScrollAmount(scrollX: Double, scrollY: Double) = if (scrollX != 0.0) scrollX else scrollY
 
-    override fun renderWidget(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun renderScrollbar(guiGraphics: GuiGraphicsExtractor) {
         if (scrollbarThickness < 2 || scrollbarLength < 2) return
-        val pose: PoseStack = guiGraphics.pose()
+        val pose = guiGraphics.pose()
         pose.stack {
-            pose.translate(x.toFloat(), (y + height).toFloat(), 0F)
-            pose.mulPose(Axis.ZN.rotationDegrees(90F))
+            pose.translate(x.toFloat(), (y + height).toFloat())
+            pose.rotate(-Math.PI.toFloat() / 2F)
             renderVerticalScrollbar(guiGraphics, 0, 0)
         }
     }
@@ -87,7 +85,7 @@ class VanillaYInventoryScrollbarViewWidget(view: YInventoryScrollbarView, bounds
     override fun getDragAmount(dragX: Double, dragY: Double) = dragY
     override fun getScrollAmount(scrollX: Double, scrollY: Double) = scrollY
 
-    override fun renderWidget(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun renderScrollbar(guiGraphics: GuiGraphicsExtractor) {
         if (scrollbarThickness < 2 || scrollbarLength < 2) return
         renderVerticalScrollbar(guiGraphics, x, y)
     }

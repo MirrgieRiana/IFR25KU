@@ -12,8 +12,10 @@ import miragefairy2024.util.createItemStack
 import miragefairy2024.util.flower
 import miragefairy2024.util.generator
 import miragefairy2024.util.getSurfaceNoiseThreshold
-import miragefairy2024.util.registerConfiguredFeature
+import miragefairy2024.util.plantConfiguration
+import miragefairy2024.util.registerFlowerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
+import miragefairy2024.util.scatter
 import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.with
@@ -21,11 +23,11 @@ import net.minecraft.core.HolderGetter
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.worldgen.BiomeDefaultFeatures
 import net.minecraft.data.worldgen.placement.AquaticPlacements
-import net.minecraft.data.worldgen.placement.PlacementUtils
 import net.minecraft.data.worldgen.placement.VegetationPlacements
 import net.minecraft.tags.BiomeTags
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.MobCategory
+import net.minecraft.world.attribute.EnvironmentAttributes
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.biome.BiomeGenerationSettings
 import net.minecraft.world.level.biome.BiomeSpecialEffects
@@ -37,9 +39,6 @@ import net.minecraft.world.level.levelgen.Noises
 import net.minecraft.world.level.levelgen.SurfaceRules
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver
 import net.minecraft.world.level.levelgen.feature.Feature
-import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration
-import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration
-import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
 import net.minecraft.world.level.levelgen.placement.PlacedFeature
 
 object DeepFairyForestBiomeCard : BiomeCard(
@@ -64,12 +63,12 @@ object DeepFairyForestBiomeCard : BiomeCard(
             .hasPrecipitation(true)
             .temperature(0.4F)
             .downfall(0.6F)
+            .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, 0xD1FCFF)
+            .setAttribute(EnvironmentAttributes.FOG_COLOR, 0xB7C9FF)
+            .setAttribute(EnvironmentAttributes.SKY_COLOR, 0x87A9FF)
             .specialEffects(
                 BiomeSpecialEffects.Builder()
                     .waterColor(0xD1FCFF)
-                    .waterFogColor(0xD1FCFF)
-                    .fogColor(0xB7C9FF)
-                    .skyColor(0x87A9FF)
                     .grassColorOverride(0x31EDCD)
                     .foliageColorOverride(0xB2A8FF)
                     .build()
@@ -77,14 +76,14 @@ object DeepFairyForestBiomeCard : BiomeCard(
             .mobSpawnSettings(MobSpawnSettings.Builder().also { spawnSettings ->
 
                 BiomeDefaultFeatures.commonSpawns(spawnSettings)
-                spawnSettings.addSpawn(MobCategory.MONSTER, MobSpawnSettings.SpawnerData(EntityType.WITCH, 100, 1, 4))
+                spawnSettings.addSpawn(MobCategory.MONSTER, 100, MobSpawnSettings.SpawnerData(EntityType.WITCH, 1, 4))
 
-                spawnSettings.addSpawn(MobCategory.CREATURE, MobSpawnSettings.SpawnerData(EntityType.WOLF, 8, 4, 4))
+                spawnSettings.addSpawn(MobCategory.CREATURE, 8, MobSpawnSettings.SpawnerData(EntityType.WOLF, 4, 4))
 
                 // TODO 地形生成バグが消えたのでこれも削除を検討
                 // River Mobs
-                spawnSettings.addSpawn(MobCategory.WATER_CREATURE, MobSpawnSettings.SpawnerData(EntityType.SQUID, 2, 1, 4))
-                spawnSettings.addSpawn(MobCategory.WATER_AMBIENT, MobSpawnSettings.SpawnerData(EntityType.SALMON, 5, 1, 5))
+                spawnSettings.addSpawn(MobCategory.WATER_CREATURE, 2, MobSpawnSettings.SpawnerData(EntityType.SQUID, 1, 4))
+                spawnSettings.addSpawn(MobCategory.WATER_AMBIENT, 5, MobSpawnSettings.SpawnerData(EntityType.SALMON, 1, 5))
 
             }.build())
             .generationSettings(BiomeGenerationSettings.Builder(placedFeatureLookup, configuredCarverLookup).also { lookupBackedBuilder ->
@@ -125,9 +124,9 @@ object DeepFairyForestBiomeCard : BiomeCard(
         super.init()
 
         // ミラメラ
-        Feature.FLOWER.generator(MirageFairy2024.identifier("miramera_deep_fairy_forest")) {
-            registerConfiguredFeature { RandomPatchConfiguration(1, 0, 0, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK, SimpleBlockConfiguration(BlockStateProvider.simple(BlockMaterialCard.MIRAMERA.block())))) }.generator {
-                registerPlacedFeature(mirameraPlacedFeatureKey) { flower(square, surface) }
+        Feature.SIMPLE_BLOCK.generator(MirageFairy2024.identifier("miramera_deep_fairy_forest")) {
+            registerFlowerConfiguredFeature { plantConfiguration(BlockMaterialCard.MIRAMERA.block().defaultBlockState()) }.generator {
+                registerPlacedFeature(mirameraPlacedFeatureKey) { flower(square, surface) + scatter(1, 0, 0) }
             }
         }
 

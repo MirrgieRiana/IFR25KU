@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "#": {
-      "item": "miragefairy2024:haimeviska_planks"
-    }
+    "#": "miragefairy2024:haimeviska_planks"
   },
   "pattern": [
     "##",

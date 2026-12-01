@@ -5,15 +5,11 @@
   "inputs": [
     {
       "Amount": 9,
-      "Ingredient": {
-        "tag": "c:gems/xarpite"
-      }
+      "Ingredient": "#c:gems/xarpite"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "miragefairy2024:phantom_drop"
-      }
+      "Ingredient": "miragefairy2024:phantom_drop"
     }
   ],
   "outputs": [

@@ -11,6 +11,7 @@ import miragefairy2024.util.getOrDefault
 import miragefairy2024.util.invoke
 import miragefairy2024.util.orEmpty
 import miragefairy2024.util.text
+import miragefairy2024.util.translate
 import net.minecraft.world.item.Item
 import java.time.Instant
 
@@ -20,7 +21,7 @@ class ItemFoodIngredientPassiveSkillCondition(private val item: () -> Item) : Pa
         val translation = Translation({ "${MirageFairy2024.MOD_ID}.passive_skill_condition.${identifier.toLanguageKey()}" }, "%s Dishes", "%s料理")
     }
 
-    override val text get() = text { translation(item().description) }
+    override val text get() = text { translation(translate(item().descriptionId)) }
     override fun test(context: PassiveSkillContext, level: Double, mana: Double): Boolean {
         if (!(context.player.lastFood.getOrDefault().itemStack.orEmpty.item containsAsFoodIngredient item())) return false
         val time = context.player.lastFood.getOrDefault().time ?: return false

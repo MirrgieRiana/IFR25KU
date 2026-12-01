@@ -3,15 +3,14 @@ package miragefairy2024.client.mod.particle
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import net.minecraft.client.particle.ParticleProvider
-import net.minecraft.client.particle.ParticleRenderType
 import net.minecraft.client.particle.SpriteSet
-import net.minecraft.client.particle.TextureSheetParticle
+import net.minecraft.client.particle.SingleQuadParticle
 import net.minecraft.core.particles.SimpleParticleType
 import net.minecraft.util.Mth
 
 fun createRollingFallingParticleFactory(velocityAngleFactor: Float) = { spriteProvider: SpriteSet ->
-    ParticleProvider<SimpleParticleType> { _, level, x, y, z, _, _, _ ->
-        object : TextureSheetParticle(level, x, y, z) {
+    ParticleProvider<SimpleParticleType> { _, level, x, y, z, _, _, _, _ ->
+        object : SingleQuadParticle(level, x, y, z, spriteProvider.first()) {
 
             private var velocityAngle = 0F
 
@@ -23,7 +22,7 @@ fun createRollingFallingParticleFactory(velocityAngleFactor: Float) = { spritePr
                 setSpriteFromAge(spriteProvider)
             }
 
-            override fun getRenderType(): ParticleRenderType = ParticleRenderType.PARTICLE_SHEET_OPAQUE
+            override fun getLayer() = Layer.OPAQUE
             override fun getQuadSize(tickDelta: Float): Float {
                 val actualAge = age.toFloat() + tickDelta
                 val lifeRate = actualAge / lifetime.toFloat()

@@ -31,7 +31,7 @@ val Level.isDaytime get() = this.lightProxy.getSkyDarken() < 4
 fun Level.getEnvironmentalWeatherAt(blockPos: BlockPos): Biome.Precipitation {
     if (!this.isRaining) return Biome.Precipitation.NONE
     val biome = this.getBiome(blockPos).value()
-    return biome.getPrecipitationAt(blockPos)
+    return biome.getPrecipitationAt(blockPos, this.seaLevel)
 }
 
 fun Level.getWeatherAt(blockPos: BlockPos): Biome.Precipitation {
@@ -39,7 +39,7 @@ fun Level.getWeatherAt(blockPos: BlockPos): Biome.Precipitation {
     if (!this.canSeeSky(blockPos)) return Biome.Precipitation.NONE
     if (this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos).y > blockPos.y) return Biome.Precipitation.NONE
     val biome = this.getBiome(blockPos).value()
-    return biome.getPrecipitationAt(blockPos)
+    return biome.getPrecipitationAt(blockPos, this.seaLevel)
 }
 
 fun BlockHitResult.withBlockPosAndLocation(blockPos: BlockPos): BlockHitResult {
@@ -177,7 +177,7 @@ fun spaceVisitor(
  */
 fun breakBlock(itemStack: ItemStack, level: Level, blockPos: BlockPos, player: ServerPlayer): Boolean {
     val blockState = level.getBlockState(blockPos)
-    if (!itemStack.item.canAttackBlock(blockState, level, blockPos, player)) return false // このツールは採掘そのものができない
+    if (!itemStack.canDestroyBlock(blockState, level, blockPos, player)) return false // このツールは採掘そのものができない
     val blockEntity = level.getBlockEntity(blockPos)
     val block = blockState.block
 
@@ -203,8 +203,6 @@ fun breakBlock(itemStack: ItemStack, level: Level, blockPos: BlockPos, player: S
 val isInMagicMining: ThreadLocal<Boolean> = ThreadLocal.withInitial { false }
 
 /**
- * 魔法効果としてブロックを壊します。
- *
  * [breakBlock]とは以下の点で異なります。
  * - 近接武器の採掘不能特性を無視します。
  * - 専用のツールが必要なブロックを、ツールの種類にかかわらず回収可能です。

@@ -26,7 +26,7 @@ import miragefairy2024.util.times
 import miragefairy2024.util.toDamageTypeTag
 import mirrg.kotlin.hydrogen.formatAs
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.tags.DamageTypeTags
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.damagesource.DamageTypes
@@ -36,7 +36,7 @@ object ElementPassiveSkillEffect : AbstractPassiveSkillEffect<ElementPassiveSkil
     class Value(val attackMap: Map<Element, Double>, val defenceMap: Map<Element, Double>)
 
     interface Element {
-        val identifier: ResourceLocation
+        val identifier: Identifier
         val text: Component
         fun test(damageSource: DamageSource): Boolean
     }
@@ -155,9 +155,9 @@ object ElementPassiveSkillEffect : AbstractPassiveSkillEffect<ElementPassiveSkil
             damage
         }
 
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.CACTUS.location())
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.SWEET_BERRY_BUSH.location())
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.STING.location())
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.THORNS.location())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.CACTUS.identifier())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.SWEET_BERRY_BUSH.identifier())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.STING.identifier())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.THORNS.identifier())
     }
 }

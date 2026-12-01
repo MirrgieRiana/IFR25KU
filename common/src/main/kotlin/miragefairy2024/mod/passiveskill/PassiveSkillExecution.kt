@@ -7,6 +7,7 @@ import miragefairy2024.mod.fairy.SoulStream
 import miragefairy2024.mod.fairy.contains
 import miragefairy2024.mod.fairy.soulStream
 import miragefairy2024.mod.passiveskill.effects.ManaBoostPassiveSkillEffect
+import miragefairy2024.util.PLAYER_ARMOR_SLOTS
 import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
 import miragefairy2024.util.eyeBlockPos
@@ -16,6 +17,7 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.isValid
 import miragefairy2024.util.register
 import miragefairy2024.util.set
+import miragefairy2024.util.armorStacks
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.Slot
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
@@ -24,7 +26,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
@@ -105,7 +107,7 @@ fun Player.findPassiveSkillProviders(): PassiveSkillProviders {
     val passiveSkillCount = this.getPassiveSkillCount()
 
     val providers = mutableListOf<Triple<ItemStack, PassiveSkillStatus, Slot<PassiveSkill>>>()
-    val passiveSkillSlotListTable = mutableMapOf<ResourceLocation, MutableList<Slot<PassiveSkill>>>()
+    val passiveSkillSlotListTable = mutableMapOf<Identifier, MutableList<Slot<PassiveSkill>>>()
 
     fun addItemStack(itemStack: ItemStack, enabled: Boolean) {
         val item = itemStack.item
@@ -138,8 +140,8 @@ fun Player.findPassiveSkillProviders(): PassiveSkillProviders {
 
     // アイテムを検出
     addItemStack(this.offhandItem, true)
-    this.armorSlots.forEach {
-        addItemStack(it, true)
+    PLAYER_ARMOR_SLOTS.forEach { slot ->
+        addItemStack(this.getItemBySlot(slot), true)
     }
     repeat(SoulStream.SLOT_COUNT) { index ->
         addItemStack(this.soulStream.getOrCreate()[index], index < SoulStream.PASSIVE_SKILL_SLOT_COUNT)
@@ -221,7 +223,7 @@ class PassiveSkillResult() {
                 val value = PassiveSkillResult()
                 val size = buffer.readVarInt()
                 repeat(size) { _ ->
-                    val passiveSkillEffect = passiveSkillEffectRegistry.get(ResourceLocation.STREAM_CODEC.decode(buffer))!!
+                    val passiveSkillEffect = passiveSkillEffectRegistry.getValue(Identifier.STREAM_CODEC.decode(buffer))!!
                     fun <T : Any> f(passiveSkillEffect: PassiveSkillEffect<T>) {
                         val it = passiveSkillEffect.streamCodec().decode(buffer)
                         value.map[passiveSkillEffect] = it
@@ -235,7 +237,7 @@ class PassiveSkillResult() {
                 buffer.writeVarInt(value.map.size)
                 value.map.forEach { (passiveSkillEffect, it) ->
                     fun <T : Any> f(passiveSkillEffect: PassiveSkillEffect<T>) {
-                        ResourceLocation.STREAM_CODEC.encode(buffer, passiveSkillEffectRegistry.getKey(passiveSkillEffect)!!)
+                        Identifier.STREAM_CODEC.encode(buffer, passiveSkillEffectRegistry.getKey(passiveSkillEffect)!!)
                         passiveSkillEffect.streamCodec().encode(buffer, passiveSkillEffect.castOrThrow(it))
                     }
                     f(passiveSkillEffect)

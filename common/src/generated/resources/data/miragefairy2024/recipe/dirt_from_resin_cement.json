@@ -5,9 +5,7 @@
   "inputs": [
     {
       "Amount": 16,
-      "Ingredient": {
-        "item": "miragefairy2024:resin_cement"
-      }
+      "Ingredient": "miragefairy2024:resin_cement"
     }
   ],
   "outputs": [

@@ -6,14 +6,14 @@ import net.minecraft.core.BlockPos
 import net.minecraft.util.RandomSource
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.block.BushBlock
+import net.minecraft.world.level.block.VegetationBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
 
 // シダの TallGrassBlock は、シダ以外だと骨粉で背の高い草に化けてしまううえ、codec の型が固定されていて継承できないのだ～🌱
 // だから、シダと同じ姿かたちを持つ草を、親クラスの BushBlock から組み立てるのだ～🌱
-class MirameraBlock(settings: Properties) : BushBlock(settings) {
+class MirameraBlock(settings: Properties) : VegetationBlock(settings) {
     companion object {
         val CODEC: MapCodec<MirameraBlock> = simpleCodec(::MirameraBlock)
 

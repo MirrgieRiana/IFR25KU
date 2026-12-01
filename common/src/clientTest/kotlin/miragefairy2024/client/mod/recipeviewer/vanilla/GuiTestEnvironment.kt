@@ -1,124 +1,129 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
+import net.minecraft.client.DeltaTracker
 import com.mojang.blaze3d.platform.Window
-import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.blaze3d.vertex.BufferBuilder
-import com.mojang.blaze3d.vertex.BufferUploader
-import com.mojang.blaze3d.vertex.ByteBufferBuilder
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.blaze3d.vertex.MeshData
-import com.mojang.blaze3d.vertex.Tesselator
-import com.mojang.blaze3d.vertex.VertexFormat
-import com.mojang.blaze3d.vertex.VertexFormatElement
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.util.empty
 import miragefairy2024.util.text
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.client.renderer.state.gui.GuiRenderState
+import net.minecraft.client.resources.model.sprite.AtlasManager
+import net.minecraft.resources.Identifier
+import net.minecraft.world.item.ItemStack
 import net.minecraft.util.FormattedCharSequence
-import org.junit.jupiter.api.Assertions
 import org.mockito.MockedStatic
 import org.mockito.Mockito
-import java.nio.ByteOrder
 
 /** GPU 呼び出しをモックに置き換え、バニラのクリッピングとツールチップ予約を実行するのだ～🌱 */
-internal class GuiTestEnvironment : AutoCloseable {
+internal class GuiTestEnvironment(font: Font? = null) : AutoCloseable {
     private val minecraft: Minecraft = Mockito.mock(Minecraft::class.java)
     private val minecraftMock: MockedStatic<Minecraft> = Mockito.mockStatic(Minecraft::class.java)
-    val renderSystem: MockedStatic<RenderSystem> = Mockito.mockStatic(RenderSystem::class.java)
+    val scissors = mutableListOf<IntRectangle>()
+    private var pendingTooltip: List<FormattedCharSequence>? = null
+    private var texturedDraws: MutableList<TexturedDraw>? = null
     val events = mutableListOf<String>()
     val fills = mutableListOf<IntRectangle>()
+    val outlines = mutableListOf<Outline>()
     val tooltips = mutableListOf<List<FormattedCharSequence>>()
-    var render: (GuiGraphics, Int, Int, Float) -> Unit = { _, _, _, _ -> }
+    var render: (GuiGraphicsExtractor, Int, Int, Float) -> Unit = { _, _, _, _ -> }
 
-    val screen: Screen = object : Screen(text { empty() }) {
-        override fun render(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+    init {
+        Mockito.`when`(minecraft.atlasManager).thenReturn(Mockito.mock(AtlasManager::class.java))
+        val window: Window = Mockito.mock(Window::class.java)
+        Mockito.`when`(window.height).thenReturn(300)
+        Mockito.`when`(window.guiScaledWidth).thenReturn(400)
+        Mockito.`when`(window.guiScaledHeight).thenReturn(300)
+        Mockito.`when`(minecraft.deltaTracker).thenReturn(DeltaTracker.ZERO)
+        Mockito.`when`(window.guiScale).thenReturn(1)
+        Mockito.`when`(minecraft.window).thenReturn(window)
+        if (font != null) Minecraft::class.java.getField("font").apply { isAccessible = true }.set(minecraft, font)
+        minecraftMock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
+    }
+
+
+    val screen: Screen = object : Screen(minecraft, Mockito.mock(Font::class.java), text { empty() }) {
+        override fun extractBackground(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+
+        override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
             this@GuiTestEnvironment.render(guiGraphics, mouseX, mouseY, partialTick)
             events += "screen-end"
         }
     }
 
-    val graphics: GuiGraphics = object : GuiGraphics(minecraft, null) {
+    init {
+        minecraft.screen = screen
+    }
+
+    val graphics: GuiGraphicsExtractor = object : GuiGraphicsExtractor(minecraft, GuiRenderState(), 0, 0) {
         override fun fill(minX: Int, minY: Int, maxX: Int, maxY: Int, color: Int) {
             fills += IntRectangle(minX, minY, maxX - minX, maxY - minY)
             events += "fill"
         }
 
-        override fun drawString(font: Font?, text: FormattedCharSequence, x: Int, y: Int, color: Int, dropShadow: Boolean): Int {
+        override fun outline(x: Int, y: Int, width: Int, height: Int, color: Int) {
+            outlines += Outline(IntRectangle(x, y, width, height), color)
+        }
+
+        override fun text(font: Font, text: FormattedCharSequence, x: Int, y: Int, color: Int, dropShadow: Boolean) {
             events += "text"
-            return 0
         }
 
-        override fun renderTooltip(font: Font?, tooltipLines: List<FormattedCharSequence>, tooltipPositioner: ClientTooltipPositioner, mouseX: Int, mouseY: Int) {
-            tooltips += tooltipLines.toList()
-            events += "tooltip"
+        override fun enableScissor(minX: Int, minY: Int, maxX: Int, maxY: Int) {
+            super.enableScissor(minX, minY, maxX, maxY)
+            scissors += IntRectangle(minX, minY, maxX - minX, maxY - minY)
         }
-    }
 
-    init {
-        val window: Window = Mockito.mock(Window::class.java)
-        Mockito.`when`(window.height).thenReturn(300)
-        Mockito.`when`(window.guiScale).thenReturn(1.0)
-        Mockito.`when`(minecraft.window).thenReturn(window)
-        minecraft.screen = screen
-        minecraftMock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
-    }
+        override fun setTooltipForNextFrame(lines: List<FormattedCharSequence>, mouseX: Int, mouseY: Int) {
+            pendingTooltip = lines.toList()
+        }
 
-    data class TexturedVertex(val x: Float, val y: Float, val u: Float, val v: Float)
+        override fun setTooltipForNextFrame(font: Font, stack: ItemStack, mouseX: Int, mouseY: Int) {
+            pendingTooltip = Screen.getTooltipFromItem(minecraft, stack).map { it.visualOrderText }
+        }
 
-    data class TexturedDraw(val texture: ResourceLocation, val quads: List<List<TexturedVertex>>)
+        override fun extractDeferredElements(mouseX: Int, mouseY: Int, partialTick: Float) {
+            pendingTooltip?.let {
+                tooltips += it
+                events += "tooltip"
+            }
+            pendingTooltip = null
+        }
 
-    fun <T> withTexturedDraws(block: (MutableList<TexturedDraw>) -> T): T {
-        return ByteBufferBuilder(1024).use { buffer ->
-            val tesselator: Tesselator = Mockito.mock(Tesselator::class.java)
-            val mode = VertexFormat.Mode.QUADS
-            val format = DefaultVertexFormat.POSITION_TEX
-            Mockito.`when`(tesselator.begin(mode, format)).thenAnswer { BufferBuilder(buffer, mode, format) }
-            Mockito.mockStatic(Tesselator::class.java).use { tesselators ->
-                tesselators.`when`<Tesselator> { Tesselator.getInstance() }.thenReturn(tesselator)
-                Mockito.mockStatic(BufferUploader::class.java).use { uploader ->
-                    val draws = mutableListOf<TexturedDraw>()
-                    var texture: ResourceLocation? = null
-                    renderSystem.`when`<Unit> { RenderSystem.setShaderTexture(Mockito.eq(0), Mockito.any(ResourceLocation::class.java)) }.thenAnswer {
-                        texture = it.getArgument(1)
-                        null
-                    }
-                    uploader.`when`<Unit> { BufferUploader.drawWithShader(Mockito.any(MeshData::class.java)) }.thenAnswer {
-                        it.getArgument<MeshData>(0).use { mesh ->
-                            val state = mesh.drawState()
-                            Assertions.assertEquals(mode, state.mode())
-                            Assertions.assertEquals(format, state.format())
-                            val data = mesh.vertexBuffer().order(ByteOrder.nativeOrder())
-                            val vertices = (0 until state.vertexCount()).map { index ->
-                                val offset = index * format.vertexSize
-                                val position = offset + format.getOffset(VertexFormatElement.POSITION)
-                                val uv = offset + format.getOffset(VertexFormatElement.UV0)
-                                TexturedVertex(
-                                    data.getFloat(position), data.getFloat(position + Float.SIZE_BYTES),
-                                    data.getFloat(uv), data.getFloat(uv + Float.SIZE_BYTES),
-                                )
-                            }
-                            val quads = vertices.chunked(4)
-                            Assertions.assertTrue(quads.all { quad -> quad.size == 4 })
-                            draws += TexturedDraw(checkNotNull(texture), quads)
-                        }
-                        null
-                    }
-                    block(draws)
-                }
+        override fun blit(texture: Identifier, x1: Int, y1: Int, x2: Int, y2: Int, u1: Float, u2: Float, v1: Float, v2: Float) {
+            val draws = texturedDraws ?: return
+            val pose = pose()
+            fun vertex(x: Int, y: Int, u: Float, v: Float) = TexturedVertex(pose.m00 * x + pose.m10 * y + pose.m20, pose.m01 * x + pose.m11 * y + pose.m21, u, v)
+            val quad = listOf(vertex(x1, y1, u1, v1), vertex(x1, y2, u1, v2), vertex(x2, y2, u2, v2), vertex(x2, y1, u2, v1))
+            val draw = draws.lastOrNull()
+            if (draw?.texture == texture) {
+                draws[draws.lastIndex] = TexturedDraw(texture, draw.quads + listOf(quad))
+            } else {
+                draws += TexturedDraw(texture, listOf(quad))
             }
         }
     }
 
-    override fun close() {
+
+    data class Outline(val bounds: IntRectangle, val color: Int)
+
+    data class TexturedVertex(val x: Float, val y: Float, val u: Float, val v: Float)
+
+    data class TexturedDraw(val texture: Identifier, val quads: List<List<TexturedVertex>>)
+
+    fun <T> withTexturedDraws(block: (MutableList<TexturedDraw>) -> T): T {
+        val draws = mutableListOf<TexturedDraw>()
+        texturedDraws = draws
         try {
-            renderSystem.close()
+            return block(draws)
         } finally {
-            minecraftMock.close()
+            texturedDraws = null
         }
+    }
+
+    override fun close() {
+        minecraftMock.close()
     }
 }

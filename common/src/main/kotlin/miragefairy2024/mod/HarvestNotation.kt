@@ -25,9 +25,10 @@ import mirrg.kotlin.java.hydrogen.toOptional
 import net.minecraft.core.RegistryAccess
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.ComponentSerialization
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.Level
 import java.util.Optional
 
 class HarvestNotation(val seed: ItemStack, val crops: List<Crop>) {
@@ -56,14 +57,14 @@ class HarvestNotation(val seed: ItemStack, val crops: List<Crop>) {
             ).apply(instance, ::HarvestNotation)
         }
 
-        private val map = mutableMapOf<ResourceLocation, HarvestNotation>()
+        private val map = mutableMapOf<Identifier, Lazy<HarvestNotation>>()
 
-        fun register(id: ResourceLocation, harvestNotation: HarvestNotation) {
+        fun register(id: Identifier, create: () -> HarvestNotation) {
             check(id !in map) { "Duplicate registration: $id" }
-            map[id] = harvestNotation
+            map[id] = lazy(create)
         }
 
-        fun getAll(): Map<ResourceLocation, HarvestNotation> = map
+        fun getAll(): Map<Identifier, HarvestNotation> = map.mapValues { it.value.value }
     }
 }
 
@@ -72,7 +73,7 @@ fun (() -> Item).registerHarvestNotation(vararg crops: () -> HarvestNotation.Cro
 
 context(_: ModContext)
 fun (() -> Item).registerHarvestNotation(crops: Iterable<() -> HarvestNotation.Crop>) = ModEvents.onInitialize {
-    HarvestNotation.register(this().getIdentifier(), HarvestNotation(this().createItemStack(), crops.map { it() }))
+    HarvestNotation.register(this().getIdentifier()) { HarvestNotation(this().createItemStack(), crops.map { it() }) }
 }
 
 context(_: ModContext)
@@ -94,7 +95,7 @@ object HarvestNotationRecipeViewerCategoryCard : RecipeViewerCategoryCard<Harves
         }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<HarvestNotation>) = View {
+    override fun createView(recipeEntry: RecipeEntry<HarvestNotation>, level: Level) = View {
         view += XListView().configure {
             view += CatalystSlotView(recipeEntry.recipe.seed.toIngredientStack())
             view += XSpaceView(2)

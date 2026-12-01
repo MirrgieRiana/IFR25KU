@@ -22,6 +22,8 @@ import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
 import org.lwjgl.glfw.GLFW
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
 
 /** [miragefairy2024.client.mod.recipeviewer.vanilla.ViewAdapter] から画面の機能を呼び出すためのインターフェースなのだ～🌱 */
 interface ViewAdapterHost {
@@ -61,27 +63,6 @@ class ViewAdapter(val host: ViewAdapterHost) {
     private var isInitialized = false
     private var isOpened = false
     private var viewController: ViewController? = null
-
-    private class MouseClickSentinel : GuiEventListener, NarratableEntry {
-
-        var clicked = false
-
-        override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-            clicked = true
-            // true にすると、番兵がフォーカスを受け取っちゃう上に、スロット処理も飛ばされちゃうのだ～🌱
-            return false
-        }
-
-        override fun isFocused() = false
-        override fun setFocused(focused: Boolean) = Unit
-        override fun isActive() = false
-        override fun narrationPriority(): NarratableEntry.NarrationPriority = NarratableEntry.NarrationPriority.NONE
-        override fun updateNarration(narrationElementOutput: NarrationElementOutput) = Unit
-
-    }
-
-    private val mouseClickSentinel = MouseClickSentinel()
-    private var mouseClickSentinelRemover: Remover? = null
 
     /**
      * 表示中は同じルート View を使い、現在の寸法で各ウィジェットを配置してホストへ登録するのだ～🌱
@@ -143,7 +124,6 @@ class ViewAdapter(val host: ViewAdapterHost) {
 
     private fun disposePlacement() {
         isInitialized = false
-        removeMouseClickSentinel()
         val controller = viewController
         viewController = null
         if (controller != null) controller.dispose()
@@ -157,26 +137,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
         }
     }
 
-    private fun removeMouseClickSentinel() {
-        val remover = mouseClickSentinelRemover ?: return
-        mouseClickSentinelRemover = null
-        remover.remove()
-    }
-
-    fun beforeMouseClicked() {
-        val screen = host.getScreen() ?: return
-        mouseClickSentinel.clicked = false
-        if (mouseClickSentinelRemover == null) {
-            mouseClickSentinelRemover = host.addWidget(mouseClickSentinel)
-        } else {
-            if (screen.children().lastOrNull() !== mouseClickSentinel) {
-                removeMouseClickSentinel()
-                mouseClickSentinelRemover = host.addWidget(mouseClickSentinel)
-            }
-        }
-    }
-
-    fun mouseClicked(mouseX: Double, mouseY: Double) {
+    fun mouseClicked(mouseX: Double, mouseY: Double, clickedChild: Boolean) {
         val screen = host.getScreen() ?: return
         val focused = screen.focused ?: return
 
@@ -187,8 +148,8 @@ class ViewAdapter(val host: ViewAdapterHost) {
             return
         }
 
-        // 何かがフォーカスされていて、かつ番兵がクリックを受けた場合は、フォーカスを解除するのだ～🌱
-        if (mouseClickSentinel.clicked) {
+        // クリック対象の子がなければ、フォーカスの解除を検討するのだ～🌱
+        if (!clickedChild) {
 
             // クリックが発生した位置が実際にフォーカスされている要素の領域内だった場合はフォーカス解除を免除するのだ～🌱
             val hoveredActualFocused = focused.getActualFocused { container ->
@@ -228,47 +189,52 @@ class ViewAdapter(val host: ViewAdapterHost) {
      * [miragefairy2024.client.mod.recipeviewer.vanilla.MouseCaptureContainer] が保持する押下先へは、プラットフォームによらず中継するのだ～🌱
      * それ以外の Fabric のドラッグ中継は、ホスト側の既存の入力経路に任せるのだ～🌱
      */
-    fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
+    fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
+        val button = event.button()
         if (!isInitialized) return false
         val screen = host.getScreen() ?: return false
         val capture = getMouseCapture(screen, button)
-        if (capture != null) return capture.mouseDragged(mouseX, mouseY, button, dragX, dragY)
+        if (capture != null) return capture.mouseDragged(event, dragX, dragY)
         if (Platform.isFabric()) return false
         val focused = screen.focused
         if (focused == null) return false
         if (button == 0 && screen.isDragging) {
-            return focused.mouseDragged(mouseX, mouseY, button, dragX, dragY)
+            return focused.mouseDragged(event, dragX, dragY)
         }
         return false
     }
 
     // 押下先を保持する子を優先し、それ以外の解放は Fabric API または画面の既存経路へ渡すのだ～🌱
-    fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    fun mouseReleased(event: MouseButtonEvent): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val button = event.button()
         if (!isInitialized) return false
         val screen = host.getScreen() ?: return false
         val capture = getMouseCapture(screen, button)
         if (capture != null) {
             if (button == 0) screen.isDragging = false
-            return capture.mouseReleased(mouseX, mouseY, button)
+            return capture.mouseReleased(event)
         }
         if (Platform.isFabric()) return false
         // isDragging は左クリックでのみオンになるのだ～🌱
         if (button == 0 && screen.isDragging) {
             screen.isDragging = false
             val focused = screen.focused
-            if (focused != null) return focused.mouseReleased(mouseX, mouseY, button)
+            if (focused != null) return focused.mouseReleased(event)
         }
         val listener = screen.getChildAt(mouseX, mouseY).orNull ?: return false
-        return listener.mouseReleased(mouseX, mouseY, button)
+        return listener.mouseReleased(event)
     }
 
-    fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    fun keyPressed(event: KeyEvent): Boolean {
+        val keyCode = event.key()
         if (!isInitialized) return false
         val screen = host.getScreen() ?: return false
         val focused = screen.focused ?: return false
         val actualFocused = focused.getActualFocused { it !is AbstractWidget || it.isActive } ?: return false
         if (actualFocused is EditBox || actualFocused is MultiLineEditBox) {
-            if (focused.keyPressed(keyCode, scanCode, modifiers)) return true
+            if (focused.keyPressed(event)) return true
             // 通常の文字入力は charTyped で処理されるため、keyPressed で未処理でもコンテナーのショートカットへ渡さないのだ～🌱
             if (keyCode != GLFW.GLFW_KEY_ESCAPE && keyCode != GLFW.GLFW_KEY_TAB) {
                 if (actualFocused is EditBox && actualFocused.canConsumeInput()) return true

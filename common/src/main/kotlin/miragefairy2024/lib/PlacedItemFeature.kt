@@ -50,7 +50,7 @@ fun placePlacedItem(level: WorldGenLevel, blockPos: BlockPos, itemStack: ItemSta
 
     // 生成環境判定
     if (!level.getBlockState(actualBlockPos).canBeReplaced()) return false // 配置先が埋まっている
-    if (!level.getBlockState(actualBlockPos.below()).isSolidRender(level, actualBlockPos.below())) return false // 配置先が地面でない
+    if (!level.getBlockState(actualBlockPos.below()).isSolidRender()) return false // 配置先が地面でない
 
     // 成功
 

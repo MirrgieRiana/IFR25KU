@@ -2,7 +2,7 @@ package miragefairy2024.util
 
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
@@ -69,8 +69,10 @@ fun SequenceLootPoolEntry(vararg children: LootPoolEntryContainer.Builder<*>, in
 
 
 context(_: ModContext)
-fun (() -> Block).registerLootTableGeneration(initializer: (FabricBlockLootTableProvider, HolderLookup.Provider) -> LootTable.Builder) = DataGenerationEvents.onGenerateBlockLootTable { it, registries ->
-    it.add(this(), initializer(it, registries).setRandomSequence(this().lootTable.location()))
+fun (() -> Block).registerLootTableGeneration(initializer: (FabricBlockLootSubProvider, HolderLookup.Provider) -> LootTable.Builder) = DataGenerationEvents.onGenerateBlockLootTable { it, registries ->
+    val block = this()
+    val lootTable = block.lootTable.orElse(null) ?: return@onGenerateBlockLootTable
+    it.add(block, initializer(it, registries).setRandomSequence(lootTable.identifier()))
 }
 
 context(_: ModContext)
@@ -80,22 +82,22 @@ fun (() -> Block).registerDefaultLootTableGeneration() = this.registerLootTableG
 
 context(_: ModContext)
 fun registerChestLootTableGeneration(lootTableId: ResourceKey<LootTable>, initializer: (HolderLookup.Provider) -> LootTable.Builder) = DataGenerationEvents.onGenerateChestLootTable { it, registries ->
-    it(lootTableId, initializer(registries).setRandomSequence(lootTableId.location()))
+    it(lootTableId, initializer(registries).setRandomSequence(lootTableId.identifier()))
 }
 
 context(_: ModContext)
 fun registerArchaeologyLootTableGeneration(lootTableId: ResourceKey<LootTable>, initializer: (HolderLookup.Provider) -> LootTable.Builder) = DataGenerationEvents.onGenerateArchaeologyLootTable { it, registries ->
-    it(lootTableId, initializer(registries).setRandomSequence(lootTableId.location()))
+    it(lootTableId, initializer(registries).setRandomSequence(lootTableId.identifier()))
 }
 
 context(_: ModContext)
 fun (() -> EntityType<*>).registerLootTableGeneration(initializer: (HolderLookup.Provider) -> LootTable.Builder) = DataGenerationEvents.onGenerateEntityLootTable { it, registries ->
-    it(this(), initializer(registries).setRandomSequence(this().defaultLootTable.location()))
+    it(this(), initializer(registries).setRandomSequence(this().defaultLootTable.orElseThrow().identifier()))
 }
 
 context(_: ModContext)
 fun registerAdvancementRewardLootTableGeneration(lootTableId: ResourceKey<LootTable>, initializer: (HolderLookup.Provider) -> LootTable.Builder) = DataGenerationEvents.onGenerateAdvancementRewardLootTable { it, registries ->
-    it(lootTableId, initializer(registries).setRandomSequence(lootTableId.location()))
+    it(lootTableId, initializer(registries).setRandomSequence(lootTableId.identifier()))
 }
 
 enum class FortuneEffect {

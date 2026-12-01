@@ -5,9 +5,7 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "miragefairy2024:mirage_flour"
-      }
+      "Ingredient": "miragefairy2024:mirage_flour"
     }
   ],
   "outputs": [

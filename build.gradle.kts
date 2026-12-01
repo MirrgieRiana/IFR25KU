@@ -5,25 +5,20 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import publishing.CurseforgeClient
 import publishing.MarkdownType
 import publishing.getModBody
-import tools.MirrorMavenTask
 import tools.UnpackSourcesTask
 import tools.generateResizedImagesOfAllProjects
 import tools.getAllPngFilesInAllProjects
 
 plugins {
-    id("dev.architectury.loom") version "1.9.436" apply false
+    id("net.fabricmc.fabric-loom") version "1.18.4" apply false
+    id("net.neoforged.moddev") version "2.0.148" apply false
     //id("maven-publish")
-    kotlin("jvm") version "2.2.21" apply false
-    id("architectury-plugin") version "3.4-SNAPSHOT"
+    kotlin("jvm") version "2.4.21" apply false
     id("com.gradleup.shadow") version "9.2.2" apply false
     id("com.modrinth.minotaur") version "2.+"
     id("io.github.themrmilchmann.curseforge-publish") version "0.8.0"
     application
     id("ifr25ku.buildlogic")
-}
-
-architectury {
-    minecraft = libs.versions.minecraft.get()
 }
 
 allprojects {
@@ -34,13 +29,12 @@ allprojects {
 fun Iterable<Project>.f(block: Project.() -> Unit) = forEach { it.block() }
 subprojects.filter { it.name in listOf("common", "fabric", "neoforge") }.f {
     apply(plugin = "kotlin")
-    apply(plugin = "dev.architectury.loom")
-    apply(plugin = "architectury-plugin")
+    apply(plugin = "java-library")
+    if (name != "neoforge") apply(plugin = "net.fabricmc.fabric-loom")
     //apply(plugin = "maven-publish")
 
-    pluginManager.withPlugin("dev.architectury.loom") {
+    run {
         val libs = rootProject.extensions.getByType<VersionCatalogsExtension>().named("libs")
-        val loom = extensions.getByType<LoomGradleExtensionAPI>()
 
         base {
             // Set up a suffixed format for the mod jar names, e.g. `example-fabric`.
@@ -54,11 +48,10 @@ subprojects.filter { it.name in listOf("common", "fabric", "neoforge") }.f {
             // See https://docs.gradle.org/current/userguide/declaring_repositories.html
             // for more information about repositories.
 
-            maven("https://maven.parchmentmc.org") // mapping
             maven(uri(rootProject.file("maven")))
         }
 
-        // runServer runDatagenでArchitectury Transformerがクライアント用のクラスを変換しようとして落ちる対策のためにclassの出力先を分ける
+        // Java と Kotlin のコンパイルタスクごとに出力先を分けるのだ～🌱
         sourceSets.all {
             java.destinationDirectory.set(layout.buildDirectory.dir("classes/${this.name}/java"))
         }
@@ -68,47 +61,36 @@ subprojects.filter { it.name in listOf("common", "fabric", "neoforge") }.f {
             }
         }
 
-        // configurationの追加のためにdependenciesより上にある必要がある
-        extensions.configure<LoomGradleExtensionAPI> {
-            silentMojangMappingsLicense()
-
-            runs {
-                named("client") {
-                    vmArgs += listOf("-Xmx4G", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
-                    programArgs += listOf("--username", "Player1")
+        pluginManager.withPlugin("net.fabricmc.fabric-loom") {
+            extensions.configure<LoomGradleExtensionAPI> {
+                runs {
+                    named("client") {
+                        vmArgs("-Xmx4G", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
+                        programArgs("--username", "Player1")
+                    }
+                    named("server") {
+                        runDir("run_server") // ファイルロックを回避しクライアントと同時に起動可能にする
+                        vmArgs("-Xmx4G", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
+                    }
                 }
-                named("server") {
-                    runDir = "run_server" // ファイルロックを回避しクライアントと同時に起動可能にする
-                    vmArgs += listOf("-Xmx4G", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
-                }
+            }
+            dependencies {
+                "minecraft"("com.mojang:minecraft:${libs.findVersion("minecraft").get().requiredVersion}")
             }
         }
 
-        dependencies {
-            // バージョンを変更するには、gradle.properties ファイルを参照してください。
-            "minecraft"("net.minecraft:minecraft:${libs.findVersion("minecraft").get().requiredVersion}")
-            "mappings"(loom.layered {
-                officialMojangMappings()
-                parchment("org.parchmentmc.data:parchment-${libs.findVersion("minecraft").get().requiredVersion}:${libs.findVersion("parchmentMappings").get().requiredVersion}@zip")
-            })
-        }
-
         java {
-            // Loomは自動的にsourcesJarをRemapSourcesJarタスクおよび "build" タスク(存在する場合)に添付します。
-            // この行を削除すると、ソースが生成されません。
             withSourcesJar()
-
-            sourceCompatibility = JavaVersion.VERSION_21
-            targetCompatibility = JavaVersion.VERSION_21
+            toolchain.languageVersion.set(JavaLanguageVersion.of(25))
         }
 
         tasks.withType<JavaCompile>().configureEach {
-            options.release.set(21)
+            options.release.set(25)
         }
 
         tasks.withType<KotlinJvmCompile>().configureEach {
             compilerOptions {
-                jvmTarget.set(JvmTarget.JVM_21)
+                jvmTarget.set(JvmTarget.JVM_25)
                 freeCompilerArgs.add("-Xcontext-parameters")
             }
         }
@@ -314,22 +296,6 @@ run {
         }
     }
     tasks.named("generateCurseforgeTable").configure { dependsOn(tasks.named("generateCurseforgeVersionTable")) }
-}
-
-tasks.register<MirrorMavenTask>("mirrorMaven") {
-    repositoryUrl = "https://maven.terraformersmc.com/releases"
-    licenseUrl = "https://raw.githubusercontent.com/emilyploszaj/emi/refs/heads/1.21/LICENSE"
-    outputDirectory = rootProject.layout.projectDirectory.dir("maven")
-    coordinates = listOf(
-        "dev.emi:emi-fabric:${libs.versions.emi.get()}",
-        "dev.emi:emi-fabric:${libs.versions.emi.get()}@pom",
-        "dev.emi:emi-fabric:${libs.versions.emi.get()}:api",
-        "dev.emi:emi-fabric:${libs.versions.emi.get()}:sources",
-        "dev.emi:emi-neoforge:${libs.versions.emi.get()}",
-        "dev.emi:emi-neoforge:${libs.versions.emi.get()}@pom",
-        "dev.emi:emi-neoforge:${libs.versions.emi.get()}:api",
-        "dev.emi:emi-neoforge:${libs.versions.emi.get()}:sources",
-    )
 }
 
 tasks.register("generateResizedImages") {

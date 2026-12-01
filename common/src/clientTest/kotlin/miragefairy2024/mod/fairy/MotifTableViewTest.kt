@@ -1,5 +1,6 @@
 package miragefairy2024.mod.fairy
 
+import miragefairy2024.bootstrapMinecraftTestRegistries
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.ClientProxy
 import miragefairy2024.clientProxy
@@ -29,7 +30,6 @@ import net.minecraft.core.Holder
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
-import net.minecraft.server.Bootstrap
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -55,7 +55,7 @@ class MotifTableViewTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
-        Bootstrap.bootStrap()
+        bootstrapMinecraftTestRegistries()
         val menuType = runBlocking { motifTableScreenHandlerType.creator() }
         motifTableScreenHandlerType.complete(menuType, Holder.direct(menuType))
     }
@@ -70,7 +70,7 @@ class MotifTableViewTest {
             CondensedMotifChance(second, Chance(0.875, CondensedItem(1.0, motif))),
         ))
         val size = IntPoint(400, 240)
-        val view = menu.createRootView(text { "title"() }, text { "inventory"() }, ScreenEventSource())
+        val view = menu.createRootView(text { "title"() }, text { "inventory"() }, ScreenEventSource(), menu.createScreenState())
         view.initSizeCalculation(MOTIF_TABLE_RENDERING_PROXY, { size.x }, { size.y })
         val uiSize = view.evaluateActualSize()
         Assertions.assertEquals(IntPoint(334, size.y), uiSize)
@@ -123,7 +123,7 @@ class MotifTableViewTest {
         val motif: Motif = Mockito.mock(Motif::class.java)
         val menu = MotifTableScreenHandler(0, List(20) { CondensedMotifChance(itemStack, Chance(0.05, CondensedItem(1.0, motif))) })
         listOf(IntPoint(400, 240), IntPoint(640, 360)).forEach { size ->
-            val view = menu.createRootView(text { "title"() }, text { "inventory"() }, ScreenEventSource())
+            val view = menu.createRootView(text { "title"() }, text { "inventory"() }, ScreenEventSource(), menu.createScreenState())
             view.initSizeCalculation(MOTIF_TABLE_RENDERING_PROXY, { size.x }, { size.y })
             val uiSize = view.evaluateActualSize()
             Assertions.assertEquals(IntPoint(334, size.y), uiSize)
@@ -137,7 +137,7 @@ class MotifTableViewTest {
             try {
                 val scroll = placements.single { it.first is YScrollContainerView }.first as YScrollContainerView
                 val scrollbar = placements.single { it.first is YInventoryScrollbarView }.first as YInventoryScrollbarView
-                Assertions.assertFalse(scrollbar.keyboardFocusable)
+                Assertions.assertTrue(scrollbar.isAttachment)
                 Assertions.assertEquals(840, scroll.childView.evaluateActualSizeY())
                 Assertions.assertEquals(840, scrollbar.contentLength)
                 Assertions.assertEquals(size.y - 22, scrollbar.viewportLength)

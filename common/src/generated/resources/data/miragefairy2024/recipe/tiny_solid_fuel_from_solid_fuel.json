@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:tiny_solid_fuel",
   "ingredients": [
-    {
-      "item": "miragefairy2024:solid_fuel"
-    }
+    "miragefairy2024:solid_fuel"
   ],
   "result": {
     "count": 8,

@@ -1,5 +1,6 @@
 package miragefairy2024.mod.recipeviewer.rei
 
+import com.mojang.serialization.MapCodec
 import me.shedaniel.rei.api.common.category.CategoryIdentifier
 import me.shedaniel.rei.api.common.display.Display
 import me.shedaniel.rei.api.common.display.DisplaySerializer
@@ -8,22 +9,29 @@ import me.shedaniel.rei.api.common.display.basic.BasicDisplay
 import me.shedaniel.rei.api.common.entry.comparison.EntryComparator
 import me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry
 import me.shedaniel.rei.api.common.plugins.REIPlugin
+import me.shedaniel.rei.api.common.registry.display.ServerDisplayRegistry
 import miragefairy2024.ModContext
 import miragefairy2024.ReusableInitializationEventRegistry
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
+import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCardRecipeManagerBridge
 import miragefairy2024.mod.recipeviewer.RecipeViewerEvents
-import miragefairy2024.util.CompoundTag
-import miragefairy2024.util.get
 import miragefairy2024.util.toEntryIngredient
-import miragefairy2024.util.wrapper
 import mirrg.kotlin.helium.Single
 import mirrg.kotlin.java.hydrogen.toOptional
+import net.minecraft.core.RegistryAccess
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
+import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.network.codec.ByteBufCodecs
+import net.minecraft.network.codec.StreamCodec
 import net.minecraft.resources.RegistryOps
+import net.minecraft.world.item.crafting.Recipe
+import net.minecraft.world.item.crafting.RecipeHolder
+import net.minecraft.world.item.crafting.RecipeInput
 import java.util.Objects
 
 object ReiEvents {
+    val onRegisterDisplays = ReusableInitializationEventRegistry<(ServerDisplayRegistry) -> Unit>()
     val onRegisterDisplaySerializer = ReusableInitializationEventRegistry<(DisplaySerializerRegistry) -> Unit>()
     val onRegisterItemComparators = ReusableInitializationEventRegistry<(ItemComparatorRegistry) -> Unit>()
 }
@@ -39,6 +47,10 @@ fun hasRei(): Boolean {
 
 context(_: ModContext)
 fun initReiSupport() {
+    RecipeViewerEvents.recipeViewerCategoryCardRecipeManagerBridges.subscribe { bridge ->
+        ReiEvents.onRegisterDisplays { registry -> registry.registerRecipeDisplays(bridge) }
+    }
+
     RecipeViewerEvents.recipeViewerCategoryCards.subscribe { card ->
         ReiEvents.onRegisterDisplaySerializer { registry ->
             ReiSupport.get(card).registerDisplaySerializer(registry)
@@ -58,6 +70,11 @@ fun initReiSupport() {
     }
 }
 
+private fun <I : RecipeInput, R : Recipe<I>> ServerDisplayRegistry.registerRecipeDisplays(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
+    val support = ReiSupport.get(bridge.card)
+    beginRecipeFiller<R, SupportedDisplay<R>>(bridge.recipeClass).filterType(bridge.recipeType).fill { support.createDisplay(it) }
+}
+
 class ReiSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {
     companion object {
         private val table = mutableMapOf<RecipeViewerCategoryCard<*>, ReiSupport<*>>()
@@ -71,25 +88,37 @@ class ReiSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {
         Single(CategoryIdentifier.of(card.getId()))
     }
 
-    val displaySerializer: Single<DisplaySerializer<SupportedDisplay<R>>> by lazy { // 非ロード環境用のSingle
-        Single(object : DisplaySerializer<SupportedDisplay<R>> {
-            override fun save(tag: CompoundTag, display: SupportedDisplay<R>): CompoundTag {
-                val ops = RegistryOps.create(NbtOps.INSTANCE, BasicDisplay.registryAccess())
-                val recipeEntryTag = card.getRecipeEntryCodec(BasicDisplay.registryAccess()).encodeStart(ops, display.recipeEntry).orThrow
-                return CompoundTag("RecipeEntry" to recipeEntryTag)
-            }
+    private fun getDisplayCodec(registryAccess: RegistryAccess): MapCodec<SupportedDisplay<R>> = card.getRecipeEntryCodec(registryAccess)
+        .fieldOf("RecipeEntry")
+        .xmap({ SupportedDisplay(this, it) }, { it.recipeEntry })
 
-            override fun read(tag: CompoundTag): SupportedDisplay<R> {
-                val ops = RegistryOps.create(NbtOps.INSTANCE, BasicDisplay.registryAccess())
-                val recipeEntryTag = tag.wrapper["RecipeEntry"].get()
-                val recipeEntry = card.getRecipeEntryCodec(BasicDisplay.registryAccess()).decode(ops, recipeEntryTag).orThrow.first
-                return SupportedDisplay(this@ReiSupport, recipeEntry)
-            }
-        })
+    val displaySerializer: Single<DisplaySerializer<SupportedDisplay<R>>> by lazy { // 非ロード環境用のSingle
+        val codec = CompoundTag.CODEC.fieldOf("RecipeEntry").flatXmap(
+            { tag ->
+                val registries = BasicDisplay.registryAccess()
+                card.getRecipeEntryCodec(registries).parse(RegistryOps.create(NbtOps.INSTANCE, registries), tag)
+                    .map { SupportedDisplay(this, it) }
+            },
+            { display ->
+                val registries = display.recipeEntry.registryAccess
+                card.getRecipeEntryCodec(registries).encodeStart(RegistryOps.create(NbtOps.INSTANCE, registries), display.recipeEntry)
+                    .map { it.asCompound().orElseThrow() }
+            },
+        )
+        val streamCodec = StreamCodec.of<RegistryFriendlyByteBuf, SupportedDisplay<R>>(
+            { buffer, display ->
+                ByteBufCodecs.fromCodecWithRegistries(card.getRecipeEntryCodec(buffer.registryAccess())).encode(buffer, display.recipeEntry)
+            },
+            { buffer ->
+                val recipeEntry = ByteBufCodecs.fromCodecWithRegistries(card.getRecipeEntryCodec(buffer.registryAccess())).decode(buffer)
+                SupportedDisplay(this, recipeEntry)
+            },
+        )
+        Single(DisplaySerializer.of(codec, streamCodec))
     }
 
     fun registerDisplaySerializer(registry: DisplaySerializerRegistry) {
-        registry.register(categoryIdentifier.first, displaySerializer.first)
+        registry.register(card.getId(), displaySerializer.first)
     }
 
 }
@@ -98,5 +127,11 @@ class SupportedDisplay<R>(val support: ReiSupport<R>, val recipeEntry: RecipeVie
     override fun getInputEntries() = support.card.getInputs(recipeEntry).map { it.ingredientStack.toEntryIngredient() }
     override fun getOutputEntries() = support.card.getOutputs(recipeEntry).map { it.toEntryIngredient() }
     override fun getCategoryIdentifier() = support.categoryIdentifier.first
+    override fun getSerializer() = support.displaySerializer.first
     override fun getDisplayLocation() = recipeEntry.takeIf { !it.isSynthetic }?.id.toOptional()
+}
+
+fun <R : Recipe<*>> ReiSupport<R>.createDisplay(recipeHolder: RecipeHolder<R>): SupportedDisplay<R> {
+    val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), recipeHolder.id().identifier(), recipeHolder.value(), false)
+    return SupportedDisplay(this, recipeEntry)
 }

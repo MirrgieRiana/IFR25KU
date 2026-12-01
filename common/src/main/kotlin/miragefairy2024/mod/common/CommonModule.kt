@@ -20,7 +20,6 @@ import miragefairy2024.util.ItemGroupCard
 import miragefairy2024.util.Translation
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
-import miragefairy2024.util.get
 import miragefairy2024.util.humidityCategory
 import miragefairy2024.util.invoke
 import miragefairy2024.util.register
@@ -41,7 +40,7 @@ import mirrg.kotlin.helium.join
 import net.minecraft.commands.Commands
 import net.minecraft.core.Holder
 import net.minecraft.core.registries.Registries
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.biome.Biome
@@ -63,19 +62,12 @@ val rootAdvancement = AdvancementCard(
     type = AdvancementCardType.SILENT,
 )
 
-enum class SlotType(texture: ResourceLocation, size: IntPoint, val margin: IntPoint) {
+enum class SlotType(texture: Identifier, size: IntPoint, val margin: IntPoint) {
     NORMAL(MirageFairy2024.identifier("textures/gui/slot.png"), IntPoint(18, 18), IntPoint(1, 1)),
     FAIRY(MirageFairy2024.identifier("textures/gui/fairy_slot.png"), IntPoint(18, 18), IntPoint(1, 1)),
     ;
 
     val viewTexture = ViewTexture(texture, size)
-}
-
-enum class KeyMappingType {
-    PLACE_ITEM,
-    OPEN_TOOLTIP_VIEWER,
-    OPEN_SOUL_STREAM,
-    TOGGLE_COLLECTION_ENABLED,
 }
 
 val guiAlwaysTranslation = Translation({ "gui.${MirageFairy2024.identifier("common").toLanguageKey()}.always" }, "Always", "常時")
@@ -95,15 +87,15 @@ fun initCommonModule() {
     rootAdvancement.init()
 
     platformProxy!!.registerModifyItemEnchantmentsHandler { itemStack, mutableItemEnchantments, enchantmentLookup ->
-        val item = itemStack.item as? ModifyItemEnchantmentsHandler ?: return@registerModifyItemEnchantmentsHandler
+        val item = itemStack.typeHolder().value() as? ModifyItemEnchantmentsHandler ?: return@registerModifyItemEnchantmentsHandler
         item.modifyItemEnchantments(itemStack, mutableItemEnchantments, enchantmentLookup)
     }
 
     registerClientDebugItem("dump_biome_attributes", Blocks.OAK_SAPLING.toTextureSource(), 0xFFFF00FF.toInt()) { level, player, _, _ ->
         val lines = mutableListOf<List<String>>()
-        level.registryAccess()[Registries.BIOME].listElements().forEach { biome ->
+        level.registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach { biome ->
             lines += listOf(
-                text { translate(biome.key().location().toLanguageKey("biome")) }.string,
+                text { translate(biome.key().identifier().toLanguageKey("biome")) }.string,
                 "${biome.humidityCategory}",
                 "${biome.temperatureCategory}",
             )
@@ -115,8 +107,8 @@ fun initCommonModule() {
         writeAction(player, "dump_biome_attributes.csv", table.map { line -> line.join(",") + "\n" }.join(""))
     }
     registerServerDebugItem("dump_biome_features", Blocks.SPRUCE_SAPLING.toTextureSource(), 0xFFFF00FF.toInt()) { level, player, _, _ ->
-        fun Level.getBiomes() = this.registryAccess()[Registries.BIOME].listElements().toList()
-        fun Holder<*>.getId() = this.unwrapKey().getOrNull()?.location()?.string
+        fun Level.getBiomes() = this.registryAccess().lookupOrThrow(Registries.BIOME).listElements().toList()
+        fun Holder<*>.getId() = this.unwrapKey().getOrNull()?.identifier()?.string
         fun Holder<Biome>.getPlacedFeatureSets() = this.value().generationSettings.features()
 
         // PlacedFeatureの単純リスト

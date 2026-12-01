@@ -1,5 +1,6 @@
 package miragefairy2024.mod.tree.contents.blockcards
 
+import miragefairy2024.isModelDataGeneration
 import miragefairy2024.ModContext
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
@@ -31,8 +32,8 @@ class TreeChargeableLeavesBlockCard(configuration: TreeBlockConfiguration, sapli
                 propertiesOf(ChargeableLeavesBlock.CHARGED with false) with normal.with(model = "block/uncharged_" * block().getIdentifier()),
             )
         }
-        registerModelGeneration({ "block/charged_" * block().getIdentifier() }, { chargedChargeableLeavesTexturedModelFactory.get(block()) })
-        registerModelGeneration({ "block/uncharged_" * block().getIdentifier() }, { unchargedChargeableLeavesTexturedModelFactory.get(block()) })
-        item.registerModelGeneration(Model("block/charged_" * identifier))
+        if (isModelDataGeneration) registerModelGeneration({ "block/charged_" * block().getIdentifier() }, { chargedChargeableLeavesTexturedModelFactory.get(block()) })
+        if (isModelDataGeneration) registerModelGeneration({ "block/uncharged_" * block().getIdentifier() }, { unchargedChargeableLeavesTexturedModelFactory.get(block()) })
+        if (isModelDataGeneration) item.registerModelGeneration(Model("block/charged_" * identifier))
     }
 }

@@ -5,15 +5,11 @@
   "inputs": [
     {
       "Amount": 36,
-      "Ingredient": {
-        "item": "miragefairy2024:haimeviska_sap"
-      }
+      "Ingredient": "miragefairy2024:haimeviska_sap"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:dried_kelp_block"
-      }
+      "Ingredient": "minecraft:dried_kelp_block"
     }
   ],
   "outputs": [

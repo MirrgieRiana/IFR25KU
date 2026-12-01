@@ -1,23 +1,16 @@
-import net.fabricmc.loom.api.LoomGradleExtensionAPI
-
 plugins {
-    kotlin("jvm") version "2.2.21"
-    id("dev.architectury.loom") version "1.9.436"
-}
-
-extensions.configure<LoomGradleExtensionAPI> {
-    silentMojangMappingsLicense()
+    kotlin("jvm")
 }
 
 repositories {
     mavenCentral()
-    maven("https://maven.parchmentmc.org") // mapping
+}
+
+kotlin {
+    jvmToolchain(25)
 }
 
 dependencies {
-    "minecraft"("net.minecraft:minecraft:${libs.versions.minecraft.get()}")
-    "mappings"(loom.layered {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-${libs.versions.minecraft.get()}:${libs.versions.parchmentMappings.get()}@zip")
-    })
+    compileOnly("com.google.code.gson:gson:${libs.versions.gson.get()}")
+    compileOnly("org.slf4j:slf4j-api:${libs.versions.slf4j.get()}")
 }

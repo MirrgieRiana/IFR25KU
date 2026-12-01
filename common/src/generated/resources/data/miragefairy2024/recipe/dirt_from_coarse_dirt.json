@@ -5,9 +5,7 @@
   "inputs": [
     {
       "Amount": 8,
-      "Ingredient": {
-        "item": "minecraft:coarse_dirt"
-      }
+      "Ingredient": "minecraft:coarse_dirt"
     }
   ],
   "outputs": [

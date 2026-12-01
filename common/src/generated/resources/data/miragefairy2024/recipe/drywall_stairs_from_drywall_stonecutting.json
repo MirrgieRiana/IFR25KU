@@ -1,10 +1,7 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "miragefairy2024:drywall"
-  },
+  "ingredient": "miragefairy2024:drywall",
   "result": {
-    "count": 1,
     "id": "miragefairy2024:drywall_stairs"
   }
 }

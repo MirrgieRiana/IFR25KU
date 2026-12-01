@@ -6,21 +6,24 @@ import miragefairy2024.ModEvents
 import miragefairy2024.platformProxy
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.registries.Registries
 import net.minecraft.data.BlockFamily
-import net.minecraft.data.models.model.TexturedModel
-import net.minecraft.data.recipes.RecipeProvider
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.client.data.models.model.TexturedModel
+import net.minecraft.resources.Identifier
 import net.minecraft.tags.TagKey
 import net.minecraft.world.flag.FeatureFlagSet
 import net.minecraft.world.flag.FeatureFlags
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.Property
 
 /** レジストリに登録する前に呼び出すことはできません。 */
 fun Block.getIdentifier() = BuiltInRegistries.BLOCK.getKey(this)
 
-fun ResourceLocation.toBlock() = BuiltInRegistries.BLOCK.get(this)
+fun Identifier.toBlock() = BuiltInRegistries.BLOCK.getValue(this)
+
+fun BlockBehaviour.Properties.withId(identifier: Identifier) = this.setId(Registries.BLOCK with identifier)
 
 context(_: ModContext)
 fun (() -> Block).registerFlammable(burn: Int, spread: Int) = ModEvents.onInitialize {
@@ -29,10 +32,7 @@ fun (() -> Block).registerFlammable(burn: Int, spread: Int) = ModEvents.onInitia
 
 operator fun <T : Comparable<T>> BlockState.get(property: Property<T>): T = this.getValue(property)
 
-fun <T : Comparable<T>> BlockState.getOrNull(property: Property<T>): T? {
-    val value = this.values[property] ?: return null
-    return property.valueClass.cast(value)
-}
+fun <T : Comparable<T>> BlockState.getOrNull(property: Property<T>): T? = this.getOptionalValue(property).orElse(null)
 
 fun <T : Comparable<T>> BlockState.getOr(property: Property<T>, default: () -> T) = this.getOrNull(property) ?: default()
 
@@ -53,6 +53,6 @@ fun registerBlockFamily(texturedModelProvider: TexturedModel.Provider, baseBlock
         blockFamilyProvider.generateFor(family)
     }
     DataGenerationEvents.onGenerateRecipe {
-        RecipeProvider.generateRecipes(it, family, FeatureFlagSet.of(FeatureFlags.VANILLA))
+        it.generateBlockFamily(family, FeatureFlagSet.of(FeatureFlags.VANILLA))
     }
 }

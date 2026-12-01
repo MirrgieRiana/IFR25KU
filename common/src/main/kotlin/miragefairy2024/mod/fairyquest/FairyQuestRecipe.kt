@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.PlacedItemFeature
+import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder
 import miragefairy2024.mod.common.guiFullScreenTranslation
 import miragefairy2024.mod.materials.BlockMaterialCard
 import miragefairy2024.mod.materials.MaterialCard
@@ -56,7 +57,6 @@ import miragefairy2024.util.text
 import miragefairy2024.util.toIngredientStack
 import miragefairy2024.util.weightedRandom
 import mirrg.kotlin.helium.join
-import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder
 import net.fabricmc.fabric.api.event.registry.RegistryAttribute
 import net.minecraft.core.Registry
 import net.minecraft.core.RegistryAccess
@@ -64,21 +64,21 @@ import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.ItemLore
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration
 import net.minecraft.world.level.storage.loot.BuiltInLootTables
 import net.minecraft.world.level.storage.loot.LootContext
 import net.minecraft.world.level.storage.loot.LootTable
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction
-import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition
 
 val fairyQuestRecipeRegistryKey: ResourceKey<Registry<FairyQuestRecipe>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("fairy_quest_recipe"))
-val fairyQuestRecipeRegistry: Registry<FairyQuestRecipe> = FabricRegistryBuilder.createSimple(fairyQuestRecipeRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+val fairyQuestRecipeRegistry: Registry<FairyQuestRecipe> = FabricRegistryBuilder.create(fairyQuestRecipeRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
 
 interface FairyQuestRecipe {
     val color: Int
@@ -405,7 +405,6 @@ private fun String.formatFairyQuest(): String {
     return lines.joinToString("\n") { it.trim() }
 }
 
-val SET_FAIRY_QUEST_RECIPE_LOOT_FUNCTION_TYPE = LootItemFunctionType(SetFairyQuestRecipeLootFunction.SERIALIZER)
 
 val FAIRY_QUEST_CARD_FEATURE = FairyQuestCardFeature(NoneFeatureConfiguration.CODEC)
 
@@ -474,7 +473,7 @@ fun initFairyQuestRecipe() {
         }
     }
 
-    Registration(BuiltInRegistries.LOOT_FUNCTION_TYPE, MirageFairy2024.identifier("set_fairy_quest_recipe")) { SET_FAIRY_QUEST_RECIPE_LOOT_FUNCTION_TYPE }.register()
+    Registration(BuiltInRegistries.LOOT_FUNCTION_TYPE, MirageFairy2024.identifier("set_fairy_quest_recipe")) { SetFairyQuestRecipeLootFunction.SERIALIZER }.register()
 
     Registration(BuiltInRegistries.FEATURE, MirageFairy2024.identifier("fairy_quest_card")) { FAIRY_QUEST_CARD_FEATURE }.register()
 
@@ -485,7 +484,7 @@ class FairyQuestCardFeature(codec: Codec<NoneFeatureConfiguration>) : PlacedItem
     override fun createItemStack(context: FeaturePlaceContext<NoneFeatureConfiguration>): ItemStack? {
 
         // レシピ抽選
-        val table = mutableListOf<Chance<ResourceLocation>>()
+        val table = mutableListOf<Chance<Identifier>>()
         FairyQuestRecipeCard.entries.forEach { recipe ->
             when (recipe.lootCategory) {
                 FairyQuestRecipeCard.LootCategory.NONE -> Unit
@@ -495,23 +494,23 @@ class FairyQuestCardFeature(codec: Codec<NoneFeatureConfiguration>) : PlacedItem
         }
         val recipeId = table.weightedRandom(context.random()) ?: return null // 有効なレシピが一つもない
 
-        return FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(fairyQuestRecipeRegistry.get(recipeId)!!) }
+        return FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(fairyQuestRecipeRegistry.getValue(recipeId)!!) }
     }
 }
 
-class SetFairyQuestRecipeLootFunction(conditions: List<LootItemCondition>, private val recipeId: ResourceLocation) : LootItemConditionalFunction(conditions) {
+class SetFairyQuestRecipeLootFunction(conditions: List<LootItemCondition>, private val recipeId: Identifier) : LootItemConditionalFunction(conditions) {
     companion object {
         val SERIALIZER: MapCodec<SetFairyQuestRecipeLootFunction> = RecordCodecBuilder.mapCodec { instance ->
             commonFields(instance)
-                .and(ResourceLocation.CODEC.fieldOf("id").forGetter { it.recipeId })
+                .and(Identifier.CODEC.fieldOf("id").forGetter { it.recipeId })
                 .apply(instance, ::SetFairyQuestRecipeLootFunction)
         }
     }
 
-    override fun getType() = SET_FAIRY_QUEST_RECIPE_LOOT_FUNCTION_TYPE
+    override fun codec() = SERIALIZER
 
     override fun run(stack: ItemStack, context: LootContext): ItemStack {
-        stack.setFairyQuestRecipe(fairyQuestRecipeRegistry.get(recipeId)!!)
+        stack.setFairyQuestRecipe(fairyQuestRecipeRegistry.getValue(recipeId)!!)
         return stack
     }
 }
@@ -535,11 +534,11 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<FairyQuestRecipe>> {
         return fairyQuestRecipeRegistry.entrySet().map { (id, recipe) ->
-            RecipeEntry(registryAccess, id.location(), recipe, true)
+            RecipeEntry(registryAccess, id.identifier(), recipe, true)
         }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<FairyQuestRecipe>) = View {
+    override fun createView(recipeEntry: RecipeEntry<FairyQuestRecipe>, level: Level) = View {
         view += YListView().configure {
             view.sizingX = Sizing.FILL
 

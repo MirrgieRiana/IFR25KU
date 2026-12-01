@@ -6,6 +6,7 @@ import miragefairy2024.clientProxy
 import miragefairy2024.mod.passiveskill.PER_SECOND_TRANSLATION
 import miragefairy2024.mod.passiveskill.PassiveSkillContext
 import miragefairy2024.mod.passiveskill.PassiveSkillEffectFilter
+import miragefairy2024.util.PLAYER_ARMOR_SLOTS
 import miragefairy2024.util.Translation
 import miragefairy2024.util.darkGray
 import miragefairy2024.util.enJa
@@ -15,6 +16,7 @@ import miragefairy2024.util.join
 import miragefairy2024.util.plus
 import miragefairy2024.util.randomInt
 import miragefairy2024.util.repair
+import miragefairy2024.util.armorStacks
 import miragefairy2024.util.text
 import mirrg.kotlin.hydrogen.formatAs
 import net.minecraft.network.chat.Component
@@ -39,8 +41,8 @@ object MendingPassiveSkillEffect : AbstractPassiveSkillEffect<MendingPassiveSkil
                 }
                 f(player.mainHandItem)
                 f(player.offhandItem)
-                player.armorSlots.forEach {
-                    f(it)
+                PLAYER_ARMOR_SLOTS.forEach { slot ->
+                    f(player.getItemBySlot(slot))
                 }
                 ok
             } else {
@@ -71,8 +73,8 @@ object MendingPassiveSkillEffect : AbstractPassiveSkillEffect<MendingPassiveSkil
             }
             f(context.player.mainHandItem)
             f(context.player.offhandItem)
-            context.player.armorSlots.forEach {
-                f(it)
+            PLAYER_ARMOR_SLOTS.forEach { slot ->
+                f(context.player.getItemBySlot(slot))
             }
         }
     }

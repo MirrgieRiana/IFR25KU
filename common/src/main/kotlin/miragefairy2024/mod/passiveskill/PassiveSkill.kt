@@ -1,12 +1,13 @@
 package miragefairy2024.mod.passiveskill
 
 import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
 import miragefairy2024.mod.fairy.Motif
 import net.minecraft.core.BlockPos
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.chat.Component
 import net.minecraft.network.codec.StreamCodec
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
@@ -15,7 +16,7 @@ interface PassiveSkillProvider {
     fun getPassiveSkill(itemStack: ItemStack): PassiveSkill?
 }
 
-class PassiveSkill(val providerId: ResourceLocation, val motif: Motif?, val rare: Double, val count: Double, val specifications: List<PassiveSkillSpecification<*>>)
+class PassiveSkill(val providerId: Identifier, val motif: Motif?, val rare: Double, val count: Double, val specifications: List<PassiveSkillSpecification<*>>)
 
 class PassiveSkillSpecification<T : Any>(val conditions: List<PassiveSkillCondition>, val effect: PassiveSkillEffect<T>, val valueProvider: (mana: Double) -> T)
 
@@ -32,7 +33,7 @@ interface PassiveSkillEffect<T : Any> {
     fun castOrNull(value: Any?): T?
     fun castOrThrow(value: Any?): T
     fun combine(a: T, b: T): T
-    fun codec(): Codec<T> = Codec.unit(Unit).xmap({ unit }, {})
+    fun codec(): Codec<T> = MapCodec.unit { unit }.codec()
     fun streamCodec(): StreamCodec<in RegistryFriendlyByteBuf, T> = StreamCodec.unit<RegistryFriendlyByteBuf, _>(Unit).map({ unit }, {})
     fun update(context: PassiveSkillContext, oldValue: T, newValue: T)
     fun getFilters(samples: List<T>): List<PassiveSkillEffectFilter<T>>
@@ -40,4 +41,4 @@ interface PassiveSkillEffect<T : Any> {
 
 class PassiveSkillContext(val level: Level, val blockPos: BlockPos, val player: Player)
 
-class PassiveSkillEffectFilter<T : Any>(val effect: PassiveSkillEffect<T>, val identifier: ResourceLocation, val text: Component, val predicate: (T) -> Boolean)
+class PassiveSkillEffectFilter<T : Any>(val effect: PassiveSkillEffect<T>, val identifier: Identifier, val text: Component, val predicate: (T) -> Boolean)

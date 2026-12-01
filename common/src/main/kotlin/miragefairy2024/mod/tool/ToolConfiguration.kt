@@ -13,7 +13,7 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.registerChild
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents
 import net.minecraft.core.BlockPos
-import net.minecraft.data.models.model.ModelTemplate
+import net.minecraft.client.data.models.model.ModelTemplate
 import net.minecraft.tags.TagKey
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.Entity
@@ -84,6 +84,7 @@ abstract class ToolConfiguration {
     val effectiveBlocks = mutableListOf<Block>()
     val effectiveBlockTags = mutableListOf<TagKey<Block>>()
     var miningDamage = 1
+    var attackDurabilityCost: Int? = null
     var magicMiningDamage = 1.0
     val descriptions = mutableListOf<Poem>()
     var hasGlint = false
@@ -93,7 +94,7 @@ abstract class ToolConfiguration {
     val onPostMineListeners = mutableListOf<(item: Item, stack: ItemStack, level: Level, state: BlockState, pos: BlockPos, miner: LivingEntity) -> Unit>()
     val onAfterBreakBlockListeners = mutableListOf<(item: Item, level: Level, player: Player, pos: BlockPos, state: BlockState, blockEntity: BlockEntity?, tool: ItemStack) -> Unit>()
     val onKilledListeners = mutableListOf<(item: Item, entity: LivingEntity, attacker: LivingEntity, damageSource: DamageSource) -> Unit>()
-    val onInventoryTickListeners = mutableListOf<(item: Item, stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) -> Unit>()
+    val onInventoryTickListeners = mutableListOf<(item: Item, stack: ItemStack, level: Level, entity: Entity) -> Unit>()
 
     abstract fun createItem(properties: Item.Properties): Item
 

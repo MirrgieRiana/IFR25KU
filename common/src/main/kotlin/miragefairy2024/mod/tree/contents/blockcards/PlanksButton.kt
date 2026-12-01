@@ -1,18 +1,19 @@
 package miragefairy2024.mod.tree.contents.blockcards
 
+import miragefairy2024.isModelDataGeneration
 import miragefairy2024.ModContext
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.util.registerBlockFamily
 import miragefairy2024.util.registerDefaultLootTableGeneration
-import net.minecraft.data.models.model.TexturedModel
+import net.minecraft.client.data.models.model.TexturedModel
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.material.PushReaction
 
 class TreePlanksButtonBlockCard(configuration: TreeBlockConfiguration, private val parent: () -> Block) : TreeBlockCard(configuration) {
     override fun createSettings(): BlockBehaviour.Properties = super.createSettings()
-        .noCollission()
+        .noCollision()
         .strength(0.5F)
         .pushReaction(PushReaction.DESTROY)
 
@@ -20,7 +21,7 @@ class TreePlanksButtonBlockCard(configuration: TreeBlockConfiguration, private v
     override fun init() {
         super.init()
 
-        registerBlockFamily(TexturedModel.CUBE, parent) { it.button(block()) }
+        if (isModelDataGeneration) registerBlockFamily(TexturedModel.CUBE, parent) { it.button(block()) }
         block.registerDefaultLootTableGeneration()
 
     }

@@ -1,5 +1,6 @@
 package miragefairy2024.mod.tree.contents.blockcards
 
+import miragefairy2024.isModelDataGeneration
 import miragefairy2024.ModContext
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
@@ -12,8 +13,8 @@ import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
 import miragefairy2024.util.times
 import miragefairy2024.util.with
-import net.minecraft.data.models.model.ModelTemplates
-import net.minecraft.data.models.model.TextureSlot
+import net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.material.MapColor
@@ -22,7 +23,7 @@ import net.minecraft.world.level.material.PushReaction
 class TreeSaplingBlockCard(configuration: TreeBlockConfiguration) : TreeBlockCard(configuration) {
     override fun createSettings(): BlockBehaviour.Properties = super.createSettings()
         .mapColor(MapColor.PLANT)
-        .noCollission()
+        .noCollision()
         .randomTicks()
         .instabreak()
         .sound(SoundType.GRASS)
@@ -34,12 +35,12 @@ class TreeSaplingBlockCard(configuration: TreeBlockConfiguration) : TreeBlockCar
 
         // レンダリング
         block.registerSingletonBlockStateGeneration()
-        block.registerModelGeneration {
+        if (isModelDataGeneration) block.registerModelGeneration {
             ModelTemplates.CROSS.with(
                 TextureSlot.CROSS to "block/" * it.getIdentifier(),
             )
         }
-        item.registerBlockGeneratedModelGeneration(block)
+        if (isModelDataGeneration) item.registerBlockGeneratedModelGeneration(block)
         block.registerCutoutRenderLayer()
 
         // レシピ
