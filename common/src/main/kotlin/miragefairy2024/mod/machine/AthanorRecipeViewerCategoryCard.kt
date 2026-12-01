@@ -28,6 +28,7 @@ import miragefairy2024.util.EnJa
 import miragefairy2024.util.IngredientStack
 import miragefairy2024.util.toIngredientStack
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.world.level.Level
 
 object AthanorRecipeViewerCategoryCard : SimpleMachineRecipeViewerCategoryCard<AthanorRecipe>() {
     override fun getId() = MirageFairy2024.identifier("athanor")
@@ -37,7 +38,7 @@ object AthanorRecipeViewerCategoryCard : SimpleMachineRecipeViewerCategoryCard<A
     override fun getMachineCard() = AthanorCard
     override fun getScreenClickAreas() = listOf(Pair(getMachineCard().screenHandlerType.key, IntRectangle(85, 40, 24, 17)))
 
-    override fun createView(recipeEntry: RecipeEntry<AthanorRecipe>) = View {
+    override fun createView(recipeEntry: RecipeEntry<AthanorRecipe>, level: Level) = View {
         val imageBound = IntRectangle(17, 16, 142, 62)
         val bounds = imageBound.grow(6, 2)
         val p = bounds.offset

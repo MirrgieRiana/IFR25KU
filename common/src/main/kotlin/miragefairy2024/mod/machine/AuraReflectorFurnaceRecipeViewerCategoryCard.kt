@@ -27,6 +27,7 @@ import miragefairy2024.util.EnJa
 import miragefairy2024.util.get
 import miragefairy2024.util.toIngredientStack
 import net.minecraft.core.registries.Registries
+import net.minecraft.world.level.Level
 
 object AuraReflectorFurnaceRecipeViewerCategoryCard : SimpleMachineRecipeViewerCategoryCard<AuraReflectorFurnaceRecipe>() {
     override fun getId() = MirageFairy2024.identifier("aura_reflector_furnace")
@@ -36,7 +37,7 @@ object AuraReflectorFurnaceRecipeViewerCategoryCard : SimpleMachineRecipeViewerC
     override fun getMachineCard() = AuraReflectorFurnaceCard
     override fun getScreenClickAreas() = listOf(Pair(getMachineCard().screenHandlerType.key, IntRectangle(88, 34, 24, 17)))
 
-    override fun createView(recipeEntry: RecipeEntry<AuraReflectorFurnaceRecipe>) = View {
+    override fun createView(recipeEntry: RecipeEntry<AuraReflectorFurnaceRecipe>, level: Level) = View {
         val imageBound = IntRectangle(28, 16, 116, 54)
         val bounds = imageBound.grow(6, 2)
         val p = bounds.offset

@@ -117,7 +117,7 @@ abstract class FairyDreamRecipeRecipeViewerCategoryCard<T : Any> : RecipeViewerC
 
     abstract fun getName(key: T): Component
 
-    override fun createView(recipeEntry: RecipeEntry<Pair<Motif, List<T>>>) = View {
+    override fun createView(recipeEntry: RecipeEntry<Pair<Motif, List<T>>>, level: Level) = View {
         view += XListView().configure {
             view.sizingX = Sizing.FILL
             val gained = clientProxy.or { return@configure }.getClientPlayer().or { return@configure }.fairyDreamContainer.getOrDefault()[recipeEntry.recipe.first]
