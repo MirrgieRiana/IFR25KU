@@ -38,6 +38,7 @@ import net.minecraft.util.RandomSource
 import net.minecraft.core.HolderGetter
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.item.crafting.PlacementInfo
 import net.minecraft.world.item.crafting.Recipe
@@ -62,7 +63,7 @@ abstract class SimpleMachineRecipeCard<R : SimpleMachineRecipe> {
 
     abstract val recipeClass: Class<R>
 
-    abstract fun createRecipe(group: String, inputs: List<SimpleMachineRecipe.Input>, outputs: List<ItemStack>, duration: Int): R
+    abstract fun createRecipe(group: String, inputs: List<SimpleMachineRecipe.Input>, outputs: List<ItemStackTemplate>, duration: Int): R
 
     context(_: ModContext)
     fun init() {
@@ -81,12 +82,14 @@ open class SimpleMachineRecipe(
     private val card: SimpleMachineRecipeCard<*>,
     private val group: String,
     val inputs: List<Input>,
-    val outputs: List<ItemStack>,
+    private val outputTemplates: List<ItemStackTemplate>,
     val duration: Int,
 ) : Recipe<SimpleMachineRecipeInput> {
     init {
-        require(outputs.isNotEmpty())
+        require(outputTemplates.isNotEmpty())
     }
+
+    val outputs: List<ItemStack> by lazy { outputTemplates.map { it.create() } }
 
     data class Input(val ingredient: Ingredient, val count: Int, val consumptionChance: Double = 1.0) {
         init {
@@ -211,7 +214,7 @@ open class SimpleMachineRecipe(
                 instance.group(
                     Codec.STRING.fieldOf("group").forGetter { it.group },
                     Input.CODEC.listOf().fieldOf("inputs").forGetter { it.inputs },
-                    ItemStack.CODEC.listOf().fieldOf("outputs").forGetter { it.outputs },
+                    ItemStackTemplate.CODEC.listOf(1, Int.MAX_VALUE).fieldOf("outputs").forGetter { it.outputTemplates },
                     Codec.INT.fieldOf("duration").forGetter { it.duration },
                 ).apply(instance, card::createRecipe)
             },
@@ -220,8 +223,8 @@ open class SimpleMachineRecipe(
                 { it.group },
                 Input.STREAM_CODEC.list(),
                 { it.inputs },
-                ItemStack.STREAM_CODEC.list(),
-                { it.outputs },
+                ItemStackTemplate.STREAM_CODEC.list(),
+                { it.outputTemplates },
                 ByteBufCodecs.VAR_INT,
                 { it.duration },
                 card::createRecipe,
@@ -281,6 +284,7 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
         criteria.forEach {
             advancementBuilder.addCriterion(it.key, it.value)
         }
-        recipeOutput.accept(recipeId, card.createRecipe(group, inputs, outputs, duration), advancementBuilder.build("recipes/${category.folderName}/" * recipeId.identifier()))
+        val outputTemplates = outputs.map { ItemStackTemplate.fromNonEmptyStack(it) }
+        recipeOutput.accept(recipeId, card.createRecipe(group, inputs, outputTemplates, duration), advancementBuilder.build("recipes/${category.folderName}/" * recipeId.identifier()))
     }
 }
