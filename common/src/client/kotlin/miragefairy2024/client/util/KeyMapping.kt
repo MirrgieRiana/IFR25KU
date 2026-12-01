@@ -7,23 +7,18 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper as KeyMappi
 import net.minecraft.client.KeyMapping
 import net.minecraft.network.chat.Component
 
+/** @param category この文字列は識別と翻訳キーの両方に使われます。 */
 class KeyMappingCard(
     val nameTranslationKey: String,
     private val defaultKeyCode: Int,
-    private val category: Category,
+    private val category: String,
     private val listener: () -> Unit,
 ) {
-    /** @param translationKey この文字列は識別と翻訳キーの両方に使われます。 */
-    enum class Category(val translationKey: String) {
-        GAMEPLAY(KeyMapping.CATEGORY_GAMEPLAY),
-        INVENTORY(KeyMapping.CATEGORY_INVENTORY),
-    }
-
     lateinit var keyMapping: KeyMapping
 
     context(_: ModContext)
     fun init() {
-        keyMapping = KeyMapping(nameTranslationKey, defaultKeyCode, category.translationKey)
+        keyMapping = KeyMapping__MIGRATION2612_ReplaceConstructor(nameTranslationKey, defaultKeyCode, category)
         inputEventsHandlers += {
             while (keyMapping.consumeClick()) {
                 listener()
@@ -31,6 +26,22 @@ class KeyMappingCard(
         }
         KeyMappingHelper.registerKeyBinding(keyMapping)
     }
+}
+
+private fun KeyMapping__MIGRATION2612_ReplaceConstructor(
+    nameTranslationKey: String,
+    defaultKeyCode: Int,
+    category: String,
+): KeyMapping {
+    /* MIGRATION2612 ReplaceConstructor
+    val mappedCategory = when (category) {
+        "key.categories.gameplay" -> KeyMapping.Category.GAMEPLAY
+        "key.categories.inventory" -> KeyMapping.Category.INVENTORY
+        else -> error("Unknown key mapping category: $category")
+    }
+    return KeyMapping(nameTranslationKey, defaultKeyCode, mappedCategory)
+    */
+    return KeyMapping(nameTranslationKey, defaultKeyCode, category)
 }
 
 context(_: TextScope)
