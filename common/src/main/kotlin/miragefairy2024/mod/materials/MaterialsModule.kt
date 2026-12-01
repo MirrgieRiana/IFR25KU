@@ -87,6 +87,7 @@ import miragefairy2024.util.registerSpecialRecipe
 import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toItemTag
 import miragefairy2024.util.using
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.tags.ItemTags
 import net.minecraft.tags.TagKey
@@ -1598,6 +1599,7 @@ fun initMaterialsModule() {
                 tag.generator.registerChild(card.item)
             }
         }
+        if (card.foodComponentCreator != null) ConventionalItemTags.FOODS.generator.registerChild(card.item)
         if (card.ore != null) {
             card.ore.tag.generator.registerChild(card.item)
             card.ore.shape.tag.generator.registerChild(card.ore.tag)
