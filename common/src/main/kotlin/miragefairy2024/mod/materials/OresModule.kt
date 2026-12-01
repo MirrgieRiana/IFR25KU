@@ -294,13 +294,14 @@ fun initOresModule() {
         card.baseStoneType.mineableTag.generator.registerChild(card.block)
         card.baseStoneType.needsToolTag?.generator?.registerChild(card.block)
 
-        card.tags.forEach {
-            it.generator.registerChild(card.block)
-        }
         card.ore.tag.generator.registerChild(card.item)
         card.ore.shape.tag.generator.registerChild(card.ore.tag)
         card.ore.blockTag.generator.registerChild(card.block)
         card.ore.shape.blockTag.generator.registerChild(card.ore.blockTag)
+
+        card.tags.forEach {
+            it.generator.registerChild(card.block)
+        }
 
     }
 
