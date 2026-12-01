@@ -9,8 +9,7 @@
     "LivingEntityMixin",
     "PlayerEntityMixin",
     "ServerGamePacketListenerImplMixin",
-    "ServerLevelMixin",
-    "TagBuilderMixin"
+    "ServerLevelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

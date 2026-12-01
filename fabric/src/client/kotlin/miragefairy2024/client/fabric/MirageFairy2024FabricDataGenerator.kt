@@ -6,8 +6,8 @@ import kotlinx.coroutines.runBlocking
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
+import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
 import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
-import miragefairy2024.mixins.api.TagBuilderApi
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.get
 import miragefairy2024.util.string
@@ -64,7 +64,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
             else -> throw IllegalArgumentException("Unknown platform: $platform")
         }
 
-        TagBuilderApi.sorting = true
+        TagsProviderApi.sorting = true
     }
 
     private fun common(pack: FabricDataGenerator.Pack) {
