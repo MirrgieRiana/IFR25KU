@@ -1,5 +1,6 @@
 package miragefairy2024.util
 
+import com.mojang.serialization.MapCodec
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -28,6 +29,8 @@ import net.minecraft.data.recipes.ShapedRecipeBuilder
 import net.minecraft.data.recipes.ShapelessRecipeBuilder
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder
 import net.minecraft.data.recipes.SpecialRecipeBuilder
+import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.network.codec.StreamCodec
 import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.TagKey
@@ -43,7 +46,6 @@ import net.minecraft.world.item.crafting.Recipe
 import net.minecraft.world.item.crafting.RecipeInput
 import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.item.crafting.RecipeType
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer
 import net.minecraft.world.item.enchantment.Enchantments
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.biome.Biome
@@ -204,7 +206,7 @@ fun registerSpecialRecipe(
     matcher: (CraftingInput) -> SpecialRecipeResult?,
 ) {
     val identifier = MirageFairy2024.identifier(path)
-    lateinit var serializer: SimpleCraftingRecipeSerializer<*>
+    lateinit var serializer: RecipeSerializer<*>
 
     class SpecialCraftingRecipeImpl(category: CraftingBookCategory) : CustomRecipe(category) {
         override fun matches(input: CraftingInput, level: Level) = matcher(input) != null
@@ -221,7 +223,17 @@ fun registerSpecialRecipe(
         override fun getSerializer() = serializer
     }
 
-    serializer = SimpleCraftingRecipeSerializer(::SpecialCraftingRecipeImpl)
+    serializer = object : RecipeSerializer<SpecialCraftingRecipeImpl> {
+        private val codec: MapCodec<SpecialCraftingRecipeImpl> = CraftingBookCategory.CODEC.fieldOf("category")
+            .orElse(CraftingBookCategory.MISC)
+            .xmap(::SpecialCraftingRecipeImpl) { it.category() }
+        private val streamCodec: StreamCodec<RegistryFriendlyByteBuf, SpecialCraftingRecipeImpl> = CraftingBookCategory.STREAM_CODEC
+            .map(::SpecialCraftingRecipeImpl) { it.category() }
+            .cast()
+
+        override fun codec() = codec
+        override fun streamCodec() = streamCodec
+    }
     Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
     DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
         SpecialRecipeBuilder.special(::SpecialCraftingRecipeImpl).save(recipeOutput, identifier.string)
