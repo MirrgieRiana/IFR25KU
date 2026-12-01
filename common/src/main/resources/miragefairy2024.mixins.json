@@ -6,12 +6,10 @@
     "AbstractBlockMixin",
     "BlockBehaviourMixin",
     "BlockMixin",
-    "DataGeneratorMixin",
     "LivingEntityMixin",
     "PlayerEntityMixin",
     "ServerGamePacketListenerImplMixin",
-    "ServerLevelMixin",
-    "TagBuilderMixin"
+    "ServerLevelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

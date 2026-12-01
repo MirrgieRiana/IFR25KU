@@ -71,6 +71,7 @@ import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 R
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.ItemLore
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration
 import net.minecraft.world.level.storage.loot.BuiltInLootTables
@@ -542,7 +543,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
         }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<FairyQuestRecipe>) = View {
+    override fun createView(recipeEntry: RecipeEntry<FairyQuestRecipe>, level: Level) = View {
         view += YListView().configure {
             view.sizingX = Sizing.FILL
 

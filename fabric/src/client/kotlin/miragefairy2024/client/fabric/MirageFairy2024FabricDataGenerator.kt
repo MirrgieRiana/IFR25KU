@@ -1,4 +1,4 @@
-package miragefairy2024.fabric
+package miragefairy2024.client.fabric
 
 import com.google.gson.JsonElement
 import kotlinx.coroutines.launch
@@ -6,11 +6,8 @@ import kotlinx.coroutines.runBlocking
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
-import miragefairy2024.ModContext
-import miragefairy2024.Modules
+import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
 import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
-import miragefairy2024.mixins.api.TagBuilderApi
-import miragefairy2024.platformProxy
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.get
 import miragefairy2024.util.string
@@ -29,7 +26,7 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput as FabricPackOutput /
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider as FabricBlockLootSubProvider // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricDynamicRegistryProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider // MIGRATION2612 ReplaceImport7 net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider as SimpleFabricLootTableSubProvider // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider
 import net.minecraft.advancements.AdvancementHolder
@@ -44,8 +41,9 @@ import net.minecraft.data.advancements.AdvancementProvider
 import net.minecraft.data.advancements.AdvancementSubProvider
 import net.minecraft.data.info.BlockListReport
 import net.minecraft.data.info.ItemListReport
-import net.minecraft.data.models.BlockModelGenerators
-import net.minecraft.data.models.ItemModelGenerators
+import net.minecraft.data.models.BlockModelGenerators // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.BlockModelGenerators
+import net.minecraft.data.models.ItemModelGenerators // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.ItemModelGenerators
+import net.minecraft.data.models.blockstates.BlockStateGenerator as BlockModelDefinitionGenerator // MIGRATION2612 ReplaceImport net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
@@ -58,11 +56,6 @@ import java.util.function.Consumer
 
 object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
     override fun onInitializeDataGenerator(fabricDataGenerator: FabricDataGenerator) {
-        with(ModContext()) {
-            platformProxy = FabricPlatformProxy()
-            Modules.init()
-            initFabricModule()
-        }
         DataGenerationEvents.onInitializeDataGenerator.fire { it() }
 
         val pack = fabricDataGenerator.createPack()
@@ -72,7 +65,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
             else -> throw IllegalArgumentException("Unknown platform: $platform")
         }
 
-        TagBuilderApi.sorting = true
+        TagsProviderApi.sorting = true
     }
 
     private fun common(pack: FabricDataGenerator.Pack) {
@@ -80,8 +73,21 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
         // モデル
         pack.addProvider { output: FabricPackOutput ->
             object : FabricModelProvider(output) {
-                override fun generateBlockStateModels(blockStateModelGenerator: BlockModelGenerators) = DataGenerationEvents.onGenerateBlockModel.fire { it(blockStateModelGenerator) }
-                override fun generateItemModels(itemModelGenerator: ItemModelGenerators) = DataGenerationEvents.onGenerateItemModel.fire { it(itemModelGenerator) }
+                override fun generateBlockStateModels(blockStateModelGenerator: BlockModelGenerators) {
+                    DataGenerationEvents.onGenerateBlockModel.fire {
+                        it(blockStateModelGenerator)
+                    }
+                    DataGenerationEvents.onGenerateBlockState.fire {
+                        it { block, creator ->
+                            blockStateModelGenerator.blockStateOutput.accept(object : BlockModelDefinitionGenerator {
+                                override fun get() = creator()
+                                override fun getBlock() = block
+                            })
+                        }
+                    }
+                }
+
+                override fun generateItemModels(itemModelGenerator: ItemModelGenerators) = Unit
             }
         }
 

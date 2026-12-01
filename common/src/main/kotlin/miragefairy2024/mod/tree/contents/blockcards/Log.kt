@@ -11,7 +11,7 @@ import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerFlammable
 import miragefairy2024.util.registerShapedRecipeGeneration
 import net.fabricmc.fabric.api.registry.StrippableBlockRegistry
-import net.minecraft.data.models.BlockModelGenerators.WoodProvider
+import net.minecraft.data.models.BlockModelGenerators.WoodProvider // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.BlockModelGenerators.WoodProvider
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockBehaviour

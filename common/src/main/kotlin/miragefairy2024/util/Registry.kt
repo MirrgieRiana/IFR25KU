@@ -59,7 +59,7 @@ fun <T : Any> Registry<T>.getHolderOfOrNull(value: T) = this.getResourceKeyOrNul
 
 fun <T : Any> Registry<T>.isIn(value: T, tag: TagKey<T>) = this.getHolderOfOrNull(value).or { return false } isIn tag
 
-operator fun <T> Registry<T>.get(tag: TagKey<T>): Iterable<Holder<T>> = this.getTag(tag).getOrElse { emptyList() }
+fun <T> Registry<T>.get__MIGRATION2612_ReplaceMethod4(tag: TagKey<T>): Iterable<Holder<T>> = /* MIGRATION2612 ReplaceMethod4 this.getTagOrEmpty(tag) */ this.getTag(tag).getOrElse { emptyList() }
 
 
 operator fun <T> HolderLookup.Provider.get(registry: ResourceKey<Registry<T>>): HolderLookup.RegistryLookup<T> = this.lookupOrThrow(registry)

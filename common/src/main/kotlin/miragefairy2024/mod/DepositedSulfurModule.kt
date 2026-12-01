@@ -11,7 +11,6 @@ import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.mod.particle.ParticleTypeCard
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelElementData
 import miragefairy2024.util.ModelElementsData
@@ -38,6 +37,7 @@ import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
+import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerOreLootTableGeneration
 import miragefairy2024.util.registerPlacedFeature
@@ -54,8 +54,8 @@ import mirrg.kotlin.gson.hydrogen.jsonObjectNotNull
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.ModelTemplates
-import net.minecraft.data.models.model.TextureSlot
+import net.minecraft.data.models.model.ModelTemplates // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.data.models.model.TextureSlot // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.valueproviders.UniformInt
@@ -177,27 +177,25 @@ fun initDepositedSulfurModule() {
                 ).flatten().jsonArray,
             )
         }
-        card.block.registerModelGeneration {
-            Model {
-                val texture = ("block/" * card.identifier).string
-                ModelData(
-                    textures = ModelTexturesData(
-                        TextureSlot.PARTICLE.id to texture,
-                        TextureSlot.TEXTURE.id to texture,
-                    ),
-                    // ヒカリゴケの平面は貼り付け先から0.1だけ浮いているから、隣り合う面同士の継ぎ目に岩肌の角が覗いてしまうのだぁ…🌧️ 平面を上下左右に0.11だけはみ出させて、直交する面の裏に隠すのだぁ✨
-                    elements = ModelElementsData(
-                        ModelElementData(
-                            from = listOf(-0.11, -0.11, 0.1),
-                            to = listOf(16.11, 16.11, 0.1),
-                            faces = ModelFacesData(
-                                north = ModelFaceData(uv = listOf(16, 0, 0, 16), texture = TextureSlot.TEXTURE.string),
-                                south = ModelFaceData(uv = listOf(0, 0, 16, 16), texture = TextureSlot.TEXTURE.string),
-                            ),
+        card.block.registerModelDataModelGeneration {
+            val texture = ("block/" * card.identifier).string
+            ModelData(
+                textures = ModelTexturesData(
+                    TextureSlot.PARTICLE.id to texture,
+                    TextureSlot.TEXTURE.id to texture,
+                ),
+                // ヒカリゴケの平面は貼り付け先から0.1だけ浮いているから、隣り合う面同士の継ぎ目に岩肌の角が覗いてしまうのだぁ…🌧️ 平面を上下左右に0.11だけはみ出させて、直交する面の裏に隠すのだぁ✨
+                elements = ModelElementsData(
+                    ModelElementData(
+                        from = listOf(-0.11, -0.11, 0.1),
+                        to = listOf(16.11, 16.11, 0.1),
+                        faces = ModelFacesData(
+                            north = ModelFaceData(uv = listOf(16, 0, 0, 16), texture = TextureSlot.TEXTURE.string),
+                            south = ModelFaceData(uv = listOf(0, 0, 16, 16), texture = TextureSlot.TEXTURE.string),
                         ),
                     ),
-                )
-            } with TextureMapping()
+                ),
+            )
         }
         card.item.registerBlockGeneratedModelGeneration(card.block)
         card.block.registerCutoutRenderLayer()

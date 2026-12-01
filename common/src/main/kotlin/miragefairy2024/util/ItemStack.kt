@@ -1,15 +1,19 @@
 package miragefairy2024.util
 
 import mirrg.kotlin.helium.atMost
+import mirrg.kotlin.slf4j.hydrogen.getLogger
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.component.DataComponents
+import net.minecraft.nbt.NbtOps
 import net.minecraft.nbt.Tag
 import net.minecraft.network.chat.Component
 import net.minecraft.tags.TagKey
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import kotlin.jvm.optionals.getOrNull
+
+private val itemStackLogger = getLogger(ItemStack::class.java)
 
 fun Item.createItemStack(count: Int = 1) = ItemStack(this, count atMost this.defaultMaxStackSize)
 
@@ -18,8 +22,15 @@ val ItemStack?.orEmpty get() = this ?: EMPTY_ITEM_STACK
 val ItemStack.isNotEmpty get() = !this.isEmpty
 val ItemStack.notEmptyOrNull get() = if (this.isNotEmpty) this else null
 
-fun ItemStack.toNbt(registries: HolderLookup.Provider): Tag = this.save(registries)
-fun Tag.toItemStack(registries: HolderLookup.Provider) = ItemStack.parse(registries, this).getOrNull()
+fun ItemStack.toNbt(registries: HolderLookup.Provider): Tag {
+    return ItemStack.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), this).getOrThrow()
+}
+
+fun Tag.toItemStack(registries: HolderLookup.Provider): ItemStack? {
+    return ItemStack.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), this).resultOrPartial { message ->
+        itemStackLogger.error("Tried to load invalid item: '{}'", message)
+    }.getOrNull()
+}
 
 infix fun ItemStack.hasSameItem(other: ItemStack) = this.item == other.item
 infix fun ItemStack.hasSameItemAndComponents(other: ItemStack) = this hasSameItem other && this.components == other.components

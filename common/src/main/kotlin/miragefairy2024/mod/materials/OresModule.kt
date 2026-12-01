@@ -1,14 +1,16 @@
-package miragefairy2024.mod
+package miragefairy2024.mod.materials
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.OreBlock
+import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.biome.DeepFairyForestBiomeCard
 import miragefairy2024.mod.biome.OldGrowthAmberForestBiomeCard
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.enchantment.contents.STICKY_MINING_BLOCK_TAG
-import miragefairy2024.mod.materials.BlockMaterialCard
-import miragefairy2024.mod.materials.MaterialCard
+import miragefairy2024.mod.poem
+import miragefairy2024.mod.registerPoem
+import miragefairy2024.mod.registerPoemGeneration
 import miragefairy2024.util.BiomeSelectorScope
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.Model
@@ -38,18 +40,15 @@ import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.registerSingletonBlockStateGeneration
 import miragefairy2024.util.string
 import miragefairy2024.util.times
-import miragefairy2024.util.toBlockTag
-import miragefairy2024.util.toItemTag
 import miragefairy2024.util.unaryPlus
 import miragefairy2024.util.uniformOre
 import miragefairy2024.util.with
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.TextureSlot
-import net.minecraft.data.models.model.TexturedModel
+import net.minecraft.data.models.model.TextureSlot // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.data.models.model.TexturedModel // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TexturedModel
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.TagKey
@@ -81,9 +80,6 @@ enum class BaseStoneType(val target: () -> RuleTest, val baseStoneTexture: Ident
     BLACKSTONE({ BlockMatchTest(Blocks.BLACKSTONE) }, ResourceLocation("minecraft", "block/blackstone"), BlockTags.MINEABLE_WITH_PICKAXE, null, null),
 }
 
-val FLUORITE_ORES_BLOCK_TAG = ResourceLocation("c", "ores/fluorite").toBlockTag()
-val FLUORITE_ORES_ITEM_TAG = ResourceLocation("c", "ores/fluorite").toItemTag()
-
 enum class OreCard(
     path: String,
     val enName: String,
@@ -92,116 +88,117 @@ enum class OreCard(
     val baseStoneType: BaseStoneType,
     texturePath: String,
     val dropItem: () -> Item,
+    material: Material,
     experience: Pair<Int, Int>,
     val tags: List<TagKey<Block>> = emptyList(),
 ) {
     MAGNETITE_ORE(
         "magnetite_ore", "Magnetite Ore", "磁鉄鉱鉱石",
         null,
-        BaseStoneType.STONE, "magnetite_ore", MaterialCard.MAGNETITE.item, 2 to 5,
+        BaseStoneType.STONE, "magnetite_ore", MaterialCard.MAGNETITE.item, Material.MAGNETITE, 2 to 5,
         tags = listOf(STICKY_MINING_BLOCK_TAG),
     ),
     DEEPSLATE_MAGNETITE_ORE(
         "deepslate_magnetite_ore", "Deepslate Magnetite Ore", "深層磁鉄鉱鉱石",
         null,
-        BaseStoneType.DEEPSLATE, "magnetite_ore", MaterialCard.MAGNETITE.item, 2 to 5,
+        BaseStoneType.DEEPSLATE, "magnetite_ore", MaterialCard.MAGNETITE.item, Material.MAGNETITE, 2 to 5,
         tags = listOf(STICKY_MINING_BLOCK_TAG),
     ),
     NETHER_MAGNETITE_ORE(
         "nether_magnetite_ore", "Nether Magnetite Ore", "ネザー磁鉄鉱鉱石",
         null,
-        BaseStoneType.NETHERRACK, "magnetite_ore", MaterialCard.MAGNETITE.item, 2 to 5,
+        BaseStoneType.NETHERRACK, "magnetite_ore", MaterialCard.MAGNETITE.item, Material.MAGNETITE, 2 to 5,
         tags = listOf(STICKY_MINING_BLOCK_TAG),
     ),
     FLUORITE_ORE(
         "fluorite_ore", "Fluorite Ore", "蛍石鉱石",
         null,
-        BaseStoneType.STONE, "fluorite_ore", MaterialCard.FLUORITE.item, 2 to 5,
+        BaseStoneType.STONE, "fluorite_ore", MaterialCard.FLUORITE.item, Material.FLUORITE, 2 to 5,
     ),
     DEEPSLATE_FLUORITE_ORE(
         "deepslate_fluorite_ore", "Deepslate Fluorite Ore", "深層蛍石鉱石",
         null,
-        BaseStoneType.DEEPSLATE, "fluorite_ore", MaterialCard.FLUORITE.item, 2 to 5,
+        BaseStoneType.DEEPSLATE, "fluorite_ore", MaterialCard.FLUORITE.item, Material.FLUORITE, 2 to 5,
     ),
     SALTPETER_ORE(
         "saltpeter_ore", "Saltpeter Ore", "硝石鉱石",
         null,
-        BaseStoneType.STONE, "saltpeter_ore", MaterialCard.SALTPETER.item, 2 to 5,
+        BaseStoneType.STONE, "saltpeter_ore", MaterialCard.SALTPETER.item, Material.SALTPETER, 2 to 5,
     ),
     DEEPSLATE_SALTPETER_ORE(
         "deepslate_saltpeter_ore", "Deepslate Saltpeter Ore", "深層硝石鉱石",
         null,
-        BaseStoneType.DEEPSLATE, "saltpeter_ore", MaterialCard.SALTPETER.item, 2 to 5,
+        BaseStoneType.DEEPSLATE, "saltpeter_ore", MaterialCard.SALTPETER.item, Material.SALTPETER, 2 to 5,
     ),
     DIRT_SALTPETER_ORE(
         "dirt_saltpeter_ore", "Dirt Saltpeter Ore", "土硝石鉱石",
         null,
-        BaseStoneType.DIRT, "saltpeter_ore", MaterialCard.SALTPETER.item, 2 to 5,
+        BaseStoneType.DIRT, "saltpeter_ore", MaterialCard.SALTPETER.item, Material.SALTPETER, 2 to 5,
     ),
     SANDSTONE_SALTPETER_ORE(
         "sandstone_saltpeter_ore", "Sandstone Saltpeter Ore", "砂岩硝石鉱石",
         null,
-        BaseStoneType.SANDSTONE, "saltpeter_ore", MaterialCard.SALTPETER.item, 2 to 5,
+        BaseStoneType.SANDSTONE, "saltpeter_ore", MaterialCard.SALTPETER.item, Material.SALTPETER, 2 to 5,
     ),
     SULFUR_ORE(
         "sulfur_ore", "Sulfur Ore", "硫黄鉱石",
         null,
-        BaseStoneType.STONE, "sulfur_ore", MaterialCard.SULFUR.item, 2 to 5,
+        BaseStoneType.STONE, "sulfur_ore", MaterialCard.SULFUR.item, Material.SULFUR, 2 to 5,
     ),
     DEEPSLATE_SULFUR_ORE(
         "deepslate_sulfur_ore", "Deepslate Sulfur Ore", "深層硫黄鉱石",
         null,
-        BaseStoneType.DEEPSLATE, "sulfur_ore", MaterialCard.SULFUR.item, 2 to 5,
+        BaseStoneType.DEEPSLATE, "sulfur_ore", MaterialCard.SULFUR.item, Material.SULFUR, 2 to 5,
     ),
     NETHER_SULFUR_ORE(
         "nether_sulfur_ore", "Nether Sulfur Ore", "ネザー硫黄鉱石",
         null,
-        BaseStoneType.NETHERRACK, "sulfur_ore", MaterialCard.SULFUR.item, 2 to 5,
+        BaseStoneType.NETHERRACK, "sulfur_ore", MaterialCard.SULFUR.item, Material.SULFUR, 2 to 5,
     ),
     BLACKSTONE_SULFUR_ORE(
         "blackstone_sulfur_ore", "Blackstone Sulfur Ore", "ブラックストーン硫黄鉱石",
         null,
-        BaseStoneType.BLACKSTONE, "sulfur_ore", MaterialCard.SULFUR.item, 2 to 5,
+        BaseStoneType.BLACKSTONE, "sulfur_ore", MaterialCard.SULFUR.item, Material.SULFUR, 2 to 5,
     ),
     NEPHRITE_ORE(
         "nephrite_ore", "Nephrite Ore", "ネフライト鉱石",
         null,
-        BaseStoneType.STONE, "nephrite_ore", MaterialCard.NEPHRITE.item, 2 to 5,
+        BaseStoneType.STONE, "nephrite_ore", MaterialCard.NEPHRITE.item, Material.NEPHRITE, 2 to 5,
     ),
     DEEPSLATE_NEPHRITE_ORE(
         "deepslate_nephrite_ore", "Deepslate Nephrite Ore", "深層ネフライト鉱石",
         null,
-        BaseStoneType.DEEPSLATE, "nephrite_ore", MaterialCard.NEPHRITE.item, 2 to 5,
+        BaseStoneType.DEEPSLATE, "nephrite_ore", MaterialCard.NEPHRITE.item, Material.NEPHRITE, 2 to 5,
     ),
     MIRANAGITE_ORE(
         "miranagite_ore", "Miranagite Ore", "蒼天石鉱石",
         PoemList(2).poem("What lies beyond a Garden of Eden?", "秩序の石は楽園の先に何を見るのか？"),
-        BaseStoneType.STONE, "miranagite_ore", MaterialCard.MIRANAGITE.item, 2 to 5,
+        BaseStoneType.STONE, "miranagite_ore", MaterialCard.MIRANAGITE.item, Material.MIRANAGITE, 2 to 5,
     ),
     DEEPSLATE_MIRANAGITE_ORE(
         "deepslate_miranagite_ore", "Deepslate Miranagite Ore", "深層蒼天石鉱石",
         PoemList(2).poem("Singularities built by the Creator", "楽園が楽園であるための奇跡。"),
-        BaseStoneType.DEEPSLATE, "miranagite_ore", MaterialCard.MIRANAGITE.item, 2 to 5,
+        BaseStoneType.DEEPSLATE, "miranagite_ore", MaterialCard.MIRANAGITE.item, Material.MIRANAGITE, 2 to 5,
     ),
     DIRT_FAIRY_PLASTIC_ORE(
         "dirt_fairy_plastic_ore", "Dirt Fairy Plastic Ore", "土妖精のプラスチック鉱石",
         PoemList(4).poem("An asteric condensation chamber.", "千年越しに見る光。"),
-        BaseStoneType.DIRT, "fairy_plastic_ore", MaterialCard.FAIRY_PLASTIC.item, 10 to 20,
+        BaseStoneType.DIRT, "fairy_plastic_ore", MaterialCard.FAIRY_PLASTIC.item, Material.FAIRY_PLASTIC, 10 to 20,
     ),
     RESIN_CEMENT_FAIRY_PLASTIC_ORE(
         "resin_cement_fairy_plastic_ore", "Resin Cement Fairy Plastic Ore", "石化した樹脂妖精のプラスチック鉱石",
         PoemList(4).poem("Negative aura-resistance in the ground", "膠着した堆積物の護り。"),
-        BaseStoneType.RESIN_CEMENT, "fairy_plastic_ore", MaterialCard.FAIRY_PLASTIC.item, 10 to 20,
+        BaseStoneType.RESIN_CEMENT, "fairy_plastic_ore", MaterialCard.FAIRY_PLASTIC.item, Material.FAIRY_PLASTIC, 10 to 20,
     ),
     RESIN_CEMENT_RETINITE_ORE(
         "resin_cement_retinite_ore", "Resin Cement Retinite Ore", "石化した樹脂レチナイト鉱石",
         null,
-        BaseStoneType.RESIN_CEMENT, "retinite_ore", MaterialCard.RETINITE.item, 2 to 5,
+        BaseStoneType.RESIN_CEMENT, "retinite_ore", MaterialCard.RETINITE.item, Material.RETINITE, 2 to 5,
     ),
     RESIN_CEMENT_COPAL_ORE(
         "resin_cement_copal_ore", "Resin Cement Copal Ore", "石化した樹脂コーパル鉱石",
         null,
-        BaseStoneType.RESIN_CEMENT, "copal_ore", MaterialCard.COPAL.item, 2 to 5,
+        BaseStoneType.RESIN_CEMENT, "copal_ore", MaterialCard.COPAL.item, Material.COPAL, 2 to 5,
     ),
     ;
 
@@ -254,6 +251,7 @@ enum class OreCard(
         OreBlock(UniformInt.of(experience.first, experience.second), settings)
     }
     val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    val ore = Ore(Shape.ORE, material)
     val texturedModelFactory = TexturedModel.Provider {
         OreModelCard.model.with(
             TextureSlot.BACK to baseStoneType.baseStoneTexture,
@@ -297,21 +295,17 @@ fun initOresModule() {
         card.baseStoneType.mineableTag.generator.registerChild(card.block)
         card.baseStoneType.needsToolTag?.generator?.registerChild(card.block)
         card.baseStoneType.oresInGroundTag?.generator?.registerChild(card.block)
-        ConventionalBlockTags.ORES.generator.registerChild(card.block)
-        ConventionalItemTags.ORES.generator.registerChild(card.item)
+
+        card.ore.tag.generator.registerChild(card.item)
+        card.ore.shape.tag.generator.registerChild(card.ore.tag)
+        card.ore.blockTag.generator.registerChild(card.block)
+        card.ore.shape.blockTag.generator.registerChild(card.ore.blockTag)
 
         card.tags.forEach {
             it.generator.registerChild(card.block)
         }
 
     }
-
-    FLUORITE_ORES_BLOCK_TAG.enJa(EnJa("Fluorite Ores", "蛍石鉱石"))
-    FLUORITE_ORES_ITEM_TAG.enJa(EnJa("Fluorite Ores", "蛍石鉱石"))
-    FLUORITE_ORES_BLOCK_TAG.generator.registerChild(OreCard.FLUORITE_ORE.block)
-    FLUORITE_ORES_BLOCK_TAG.generator.registerChild(OreCard.DEEPSLATE_FLUORITE_ORE.block)
-    FLUORITE_ORES_ITEM_TAG.generator.registerChild(OreCard.FLUORITE_ORE.item)
-    FLUORITE_ORES_ITEM_TAG.generator.registerChild(OreCard.DEEPSLATE_FLUORITE_ORE.item)
 
     /**
      * @param countPerCube

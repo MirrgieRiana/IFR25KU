@@ -6,7 +6,7 @@ import miragefairy2024.mod.ItemTagCard
 import miragefairy2024.mod.materials.Material
 import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.mod.materials.Shape
-import miragefairy2024.mod.materials.ingredientOf
+import miragefairy2024.mod.materials.tagOf
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
@@ -19,8 +19,10 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.Tier
 import net.minecraft.world.item.Tiers
-import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.block.Block
+
+private val REPAIRS_MIRAGE_TOOLS_TAG = MirageFairy2024.identifier("repairs_mirage_tools").toItemTag()
+private val REPAIRS_NEUTRONIUM_TOOLS_TAG = MirageFairy2024.identifier("repairs_neutronium_tools").toItemTag()
 
 enum class FairyToolMaterials(
     private val miningLevel: Tiers,
@@ -29,43 +31,43 @@ enum class FairyToolMaterials(
     private val attackDamage: Float,
     val axeAttackDamage: Float,
     private val enchantability: Int,
-    private val repairIngredient: () -> Ingredient,
+    private val repairTag: TagKey<Item>,
 ) : Tier {
-    COPPER(Tiers.IRON, 196, 5.0F, 1.0F, 2.0F, 18, { ingredientOf(Shape.INGOT, Material.COPPER) }),
-    GLASS(Tiers.STONE, 8, 6.0F, 4.0F, 3.5F, 14, { ConventionalItemTags.GLASS_BLOCKS.toIngredient() }),
-    LAPIS_LAZULI(Tiers.STONE, 140, 4.0F, 1.0F, 1.5F, 21, { ingredientOf(Shape.GEM, Material.LAPIS) }),
-    AMETHYST(Tiers.IRON, 218, 5.5F, 2.0F, 2.5F, 23, { ingredientOf(Shape.SHARD, Material.AMETHYST) }),
-    OBSIDIAN(Tiers.IRON, 804, 5.0F, 4.5F, 3.0F, 20, { ConventionalItemTags.OBSIDIANS.toIngredient() }),
-    EMERALD(Tiers.DIAMOND, 1192, 7.0F, 2.5F, 2.0F, 16, { ingredientOf(Shape.GEM, Material.EMERALD) }),
-    ECHO_SHARD(Tiers.NETHERITE, 1366, 12.0F, 4.0F, 3.0F, 12, { ItemTagCard.ECHO_SHARDS.tag.toIngredient() }),
-    NETHER_STAR(Tiers.NETHERITE, 5048, 11.0F, 5.0F, 3.5F, 25, { ConventionalItemTags.NETHER_STARS.toIngredient() }),
+    COPPER(Tiers.IRON, 196, 5.0F, 1.0F, 2.0F, 18, tagOf(Shape.INGOT, Material.COPPER)),
+    GLASS(Tiers.STONE, 8, 6.0F, 4.0F, 3.5F, 14, ConventionalItemTags.GLASS_BLOCKS),
+    LAPIS_LAZULI(Tiers.STONE, 140, 4.0F, 1.0F, 1.5F, 21, tagOf(Shape.GEM, Material.LAPIS)),
+    AMETHYST(Tiers.IRON, 218, 5.5F, 2.0F, 2.5F, 23, tagOf(Shape.SHARD, Material.AMETHYST)),
+    OBSIDIAN(Tiers.IRON, 804, 5.0F, 4.5F, 3.0F, 20, ConventionalItemTags.OBSIDIANS),
+    EMERALD(Tiers.DIAMOND, 1192, 7.0F, 2.5F, 2.0F, 16, tagOf(Shape.GEM, Material.EMERALD)),
+    ECHO_SHARD(Tiers.NETHERITE, 1366, 12.0F, 4.0F, 3.0F, 12, ItemTagCard.ECHO_SHARDS.tag),
+    NETHER_STAR(Tiers.NETHERITE, 5048, 11.0F, 5.0F, 3.5F, 25, ConventionalItemTags.NETHER_STARS),
 
-    MAGNETITE(Tiers.STONE, 220, 5.0F, 1.5F, 2.0F, 3, { ingredientOf(Shape.GEM, Material.MAGNETITE) }),
-    BISMUTH(Tiers.IRON, 4, 4.0F, 1.0F, 1.5F, 19, { ingredientOf(Shape.INGOT, Material.BISMUTH) }),
-    FLUORITE(Tiers.STONE, 96, 3.0F, 1.0F, 1.5F, 20, { ingredientOf(Shape.GEM, Material.FLUORITE) }),
-    NEPHRITE(Tiers.IRON, 420, 1.2F, 1.0F, 2.0F, 16, { ingredientOf(Shape.GEM, Material.NEPHRITE) }),
-    TOPAZ(Tiers.DIAMOND, 1285, 6.5F, 4.0F, 1.5F, 12, { ingredientOf(Shape.GEM, Material.TOPAZ) }),
-    FLINT(Tiers.STONE, 150, 3.5F, 1.5F, 1.0F, 6, { ingredientOf(Shape.GEM, Material.FLINT) }),
+    MAGNETITE(Tiers.STONE, 220, 5.0F, 1.5F, 2.0F, 3, tagOf(Shape.GEM, Material.MAGNETITE)),
+    BISMUTH(Tiers.IRON, 4, 4.0F, 1.0F, 1.5F, 19, tagOf(Shape.INGOT, Material.BISMUTH)),
+    FLUORITE(Tiers.STONE, 96, 3.0F, 1.0F, 1.5F, 20, tagOf(Shape.GEM, Material.FLUORITE)),
+    NEPHRITE(Tiers.IRON, 420, 1.2F, 1.0F, 2.0F, 16, tagOf(Shape.GEM, Material.NEPHRITE)),
+    TOPAZ(Tiers.DIAMOND, 1285, 6.5F, 4.0F, 1.5F, 12, tagOf(Shape.GEM, Material.TOPAZ)),
+    FLINT(Tiers.STONE, 150, 3.5F, 1.5F, 1.0F, 6, tagOf(Shape.GEM, Material.FLINT)),
 
-    MIRAGE(Tiers.WOOD, 48, 1.6F, 0.0F, 0.0F, 17, { MaterialCard.MIRAGE_STEM.item().toIngredient() }),
-    MIRAGIUM(Tiers.IRON, 478, 2.0F, 2.0F, 0.0F, 26, { ingredientOf(Shape.INGOT, Material.MIRAGIUM) }),
-    LILAGIUM(Tiers.IRON, 505, 2.0F, 2.0F, 0.0F, 9, { ingredientOf(Shape.INGOT, Material.LILAGIUM) }),
-    MIRAGIDIAN(Tiers.NETHERITE, 7826, 7.0F, 2.5F, 1.5F, 2, { ingredientOf(Shape.GEM, Material.MIRAGIDIAN) }),
-    FAIRY_CRYSTAL(Tiers.IRON, 235, 5.0F, 1.5F, 1.5F, 23, { ingredientOf(Shape.GEM, Material.FAIRY_CRYSTAL) }),
-    PHANTOM_DROP(Tiers.NETHERITE, 777, 9.0F, 2.0F, 1.0F, 12, { ingredientOf(Shape.GEM, Material.PHANTOM_DROP) }),
-    LUMINITE(Tiers.DIAMOND, 1361, 9.0F, 4.0F, 3.0F, 21, { ingredientOf(Shape.GEM, Material.LUMINITE) }),
-    RESONITE(Tiers.NETHERITE, 2705, 16.0F, 9.0F, 7.0F, 7, { ingredientOf(Shape.INGOT, Material.RESONITE) }),
-    PROMINITE(Tiers.DIAMOND, 925, 7.0F, 2.0F, 0.0F, 13, { ingredientOf(Shape.GEM, Material.PROMINITE) }),
-    XARPITE(Tiers.IRON, 283, 1.2F, 2.0F, 2.0F, 1, { ingredientOf(Shape.GEM, Material.XARPITE) }),
-    MIRANAGITE(Tiers.IRON, 256, 6.5F, 2.0F, 2.5F, 24, { ingredientOf(Shape.GEM, Material.MIRANAGITE) }),
-    CHAOS_STONE(Tiers.NETHERITE, 666, 9.0F, 2.0F, 2.0F, 6, { ingredientOf(Shape.GEM, Material.CHAOS_STONE) }),
-    CALCULITE(Tiers.NETHERITE, 2048, 7.0F, 2.0F, 2.0F, 16, { ingredientOf(Shape.GEM, Material.CALCULITE) }),
-    NOISE(Tiers.NETHERITE, 101, 8.9F, 1.1F, 1.3F, 3, { ingredientOf(Shape.GEM, Material.NOISE) }),
-    HAIMEVISKA_ROSIN(Tiers.WOOD, 73, 1.2F, 0.0F, 0.0F, 16, { ingredientOf(Shape.GEM, Material.HAIMEVISKA_ROSIN) }),
-    COPAL(Tiers.IRON, 182, 5.0F, 1.5F, 1.5F, 19, { ingredientOf(Shape.GEM, Material.COPAL) }),
-    FAIRY_PLASTIC(Tiers.IRON, 966, 3.0F, 2.0F, 0.0F, 24, { ingredientOf(Shape.GEM, Material.FAIRY_PLASTIC) }),
+    MIRAGE(Tiers.WOOD, 48, 1.6F, 0.0F, 0.0F, 17, REPAIRS_MIRAGE_TOOLS_TAG),
+    MIRAGIUM(Tiers.IRON, 478, 2.0F, 2.0F, 0.0F, 26, tagOf(Shape.INGOT, Material.MIRAGIUM)),
+    LILAGIUM(Tiers.IRON, 505, 2.0F, 2.0F, 0.0F, 9, tagOf(Shape.INGOT, Material.LILAGIUM)),
+    MIRAGIDIAN(Tiers.NETHERITE, 7826, 7.0F, 2.5F, 1.5F, 2, tagOf(Shape.GEM, Material.MIRAGIDIAN)),
+    FAIRY_CRYSTAL(Tiers.IRON, 235, 5.0F, 1.5F, 1.5F, 23, tagOf(Shape.GEM, Material.FAIRY_CRYSTAL)),
+    PHANTOM_DROP(Tiers.NETHERITE, 777, 9.0F, 2.0F, 1.0F, 12, tagOf(Shape.GEM, Material.PHANTOM_DROP)),
+    LUMINITE(Tiers.DIAMOND, 1361, 9.0F, 4.0F, 3.0F, 21, tagOf(Shape.GEM, Material.LUMINITE)),
+    RESONITE(Tiers.NETHERITE, 2705, 16.0F, 9.0F, 7.0F, 7, tagOf(Shape.INGOT, Material.RESONITE)),
+    PROMINITE(Tiers.DIAMOND, 925, 7.0F, 2.0F, 0.0F, 13, tagOf(Shape.GEM, Material.PROMINITE)),
+    XARPITE(Tiers.IRON, 283, 1.2F, 2.0F, 2.0F, 1, tagOf(Shape.GEM, Material.XARPITE)),
+    MIRANAGITE(Tiers.IRON, 256, 6.5F, 2.0F, 2.5F, 24, tagOf(Shape.GEM, Material.MIRANAGITE)),
+    CHAOS_STONE(Tiers.NETHERITE, 666, 9.0F, 2.0F, 2.0F, 6, tagOf(Shape.GEM, Material.CHAOS_STONE)),
+    CALCULITE(Tiers.NETHERITE, 2048, 7.0F, 2.0F, 2.0F, 16, tagOf(Shape.GEM, Material.CALCULITE)),
+    NOISE(Tiers.NETHERITE, 101, 8.9F, 1.1F, 1.3F, 3, tagOf(Shape.GEM, Material.NOISE)),
+    HAIMEVISKA_ROSIN(Tiers.WOOD, 73, 1.2F, 0.0F, 0.0F, 16, tagOf(Shape.GEM, Material.HAIMEVISKA_ROSIN)),
+    COPAL(Tiers.IRON, 182, 5.0F, 1.5F, 1.5F, 19, tagOf(Shape.GEM, Material.COPAL)),
+    FAIRY_PLASTIC(Tiers.IRON, 966, 3.0F, 2.0F, 0.0F, 24, tagOf(Shape.GEM, Material.FAIRY_PLASTIC)),
 
-    NEUTRONIUM(Tiers.NETHERITE, Int.MAX_VALUE - 100, 8.0F, 3.0F, 3.0F, 10, { Items.BEDROCK.toIngredient() }),
+    NEUTRONIUM(Tiers.NETHERITE, Int.MAX_VALUE - 100, 8.0F, 3.0F, 3.0F, 10, REPAIRS_NEUTRONIUM_TOOLS_TAG),
     ;
 
     override fun getUses() = durability
@@ -73,7 +75,7 @@ enum class FairyToolMaterials(
     override fun getAttackDamageBonus() = attackDamage
     override fun getIncorrectBlocksForDrops(): TagKey<Block> = miningLevel.incorrectBlocksForDrops
     override fun getEnchantmentValue() = enchantability
-    override fun getRepairIngredient() = repairIngredient()
+    override fun getRepairIngredient() = repairTag.toIngredient()
 }
 
 val Tier.axeAttackDamageBonus
@@ -139,6 +141,9 @@ enum class ToolMaterialCard(val toolMaterial: Tier, path: String, val title: EnJ
 
 context(_: ModContext)
 fun initToolMaterial() {
+
+    REPAIRS_MIRAGE_TOOLS_TAG.generator.registerChild { MaterialCard.MIRAGE_STEM.item() }
+    REPAIRS_NEUTRONIUM_TOOLS_TAG.generator.registerChild { Items.BEDROCK }
 
     ToolMaterialCard.entries.forEach { card ->
         card.tag.enJa(card.title)

@@ -5,6 +5,7 @@ import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.migration.registryOrThrow__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.tagNames__MIGRATION2612_ReplaceMethod5 // MIGRATION2612 RemoveImport5
 import miragefairy2024.mod.common.CustomizedRemainderRegistry
 import miragefairy2024.mod.materials.Material
 import miragefairy2024.mod.materials.Shape
@@ -15,7 +16,7 @@ import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
-import miragefairy2024.util.get
+import miragefairy2024.util.get__MIGRATION2612_ReplaceMethod4 // MIGRATION2612 RemoveImport4
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerClientDebugItem
 import miragefairy2024.util.string
@@ -120,11 +121,11 @@ fun initVanillaModule() {
 
 
     registerClientDebugItem("dump_biome_tags", Items.STRING.toTextureSource(), 0xFF00FF00.toInt()) { level, player, _, _ ->
-        val tags = level.registryAccess().registryOrThrow__MIGRATION2612_ReplaceMethod(Registries.BIOME).tagNames.toList()
+        val tags = level.registryAccess().registryOrThrow__MIGRATION2612_ReplaceMethod(Registries.BIOME).tagNames__MIGRATION2612_ReplaceMethod5.toList()
         val sb = StringBuilder()
         tags.sortedBy { it.location() }.forEach { tag ->
             sb.append("${tag.location()}\n")
-            val biomes = level.registryAccess().registryOrThrow__MIGRATION2612_ReplaceMethod(Registries.BIOME)[tag].toList()
+            val biomes = level.registryAccess().registryOrThrow__MIGRATION2612_ReplaceMethod(Registries.BIOME).get__MIGRATION2612_ReplaceMethod4(tag).toList()
             biomes.sortedBy { it.unwrapKey().get().location__MIGRATION2612_ReplaceMethod() }.forEach { biome ->
                 sb.append("  ${biome.unwrapKey().get().location__MIGRATION2612_ReplaceMethod().string}\n")
             }
