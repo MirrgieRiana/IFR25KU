@@ -26,10 +26,10 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.recipes.RecipeBuilder
 import net.minecraft.data.recipes.RecipeCategory
-import net.minecraft.data.recipes.RecipeProvider
 import net.minecraft.data.recipes.ShapedRecipeBuilder
 import net.minecraft.data.recipes.ShapelessRecipeBuilder
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder
+import net.minecraft.data.recipes.SingleItemRecipeBuilder
 import net.minecraft.data.recipes.SpecialRecipeBuilder
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
@@ -424,5 +424,9 @@ fun (() -> Item).registerFuel(ticks: Int) = ModEvents.onInitialize {
 
 context(_: ModContext)
 fun registerStonecutterRecipeGeneration(input: () -> Item, output: () -> Item, count: Int = 1, category: RecipeCategory = RecipeCategory.BUILDING_BLOCKS) = DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
-    RecipeProvider.stonecutterResultFromBase(recipeOutput, category, output(), input(), count)
+    val inputItem = input()
+    val outputItem = output()
+    SingleItemRecipeBuilder.stonecutting(inputItem.toIngredient(), category, outputItem, count)
+        .criterion(inputItem)
+        .save(recipeOutput, "${outputItem.getIdentifier().path}_from_${inputItem.getIdentifier().path}_stonecutting")
 }
