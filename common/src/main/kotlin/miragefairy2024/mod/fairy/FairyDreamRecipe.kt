@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.clientProxy
+import miragefairy2024.migration.getTag__MIGRATION2612_ReplaceMethod5 // MIGRATION2612 RemoveImport5
 import miragefairy2024.mod.materials.MIRAGE_FLOUR_TAG
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
 import miragefairy2024.mod.recipeviewer.view.Alignment
@@ -65,7 +66,7 @@ fun initFairyDreamRecipe() {
     EntityTypeFairyDreamRecipeRecipeViewerCategoryCard.init()
 }
 
-class FairyDreamTable<T>(val registry: Registry<T>) {
+class FairyDreamTable<T : Any>(val registry: Registry<T>) {
     private val entries = mutableListOf<Pair<T, Motif>>()
     private val tagEntries = mutableListOf<Pair<TagKey<T>, Motif>>()
 
@@ -77,7 +78,7 @@ class FairyDreamTable<T>(val registry: Registry<T>) {
             reverseMap.getOrPut(motif) { mutableSetOf() } += key
         }
         tagEntries.forEach { (tag, motif) ->
-            registry.getTag(tag).getOrElse { return@forEach }.map { it.value() }.forEach { key ->
+            registry.getTag__MIGRATION2612_ReplaceMethod5(tag).getOrElse { return@forEach }.map { it.value() }.forEach { key ->
                 map.getOrPut(key) { mutableSetOf() } += motif
                 reverseMap.getOrPut(motif) { mutableSetOf() } += key
             }
@@ -92,7 +93,7 @@ class FairyDreamTable<T>(val registry: Registry<T>) {
     fun getDisplayMap() = mapPair.second
 }
 
-abstract class FairyDreamRecipeRecipeViewerCategoryCard<T> : RecipeViewerCategoryCard<Pair<Motif, List<T>>>() {
+abstract class FairyDreamRecipeRecipeViewerCategoryCard<T : Any> : RecipeViewerCategoryCard<Pair<Motif, List<T>>>() {
     abstract fun getTypePath(): String
     override fun getId() = MirageFairy2024.identifier("${getTypePath()}_fairy_dream_recipe")
     abstract fun getTypeName(): EnJa
@@ -116,7 +117,7 @@ abstract class FairyDreamRecipeRecipeViewerCategoryCard<T> : RecipeViewerCategor
 
     abstract fun getName(key: T): Component
 
-    override fun createView(recipeEntry: RecipeEntry<Pair<Motif, List<T>>>) = View {
+    override fun createView(recipeEntry: RecipeEntry<Pair<Motif, List<T>>>, level: Level) = View {
         view += XListView().configure {
             view.sizingX = Sizing.FILL
             val gained = clientProxy.or { return@configure }.getClientPlayer().or { return@configure }.fairyDreamContainer.getOrDefault()[recipeEntry.recipe.first]

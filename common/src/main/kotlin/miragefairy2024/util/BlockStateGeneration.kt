@@ -9,8 +9,6 @@ import mirrg.kotlin.gson.hydrogen.jsonObjectNotNull
 import mirrg.kotlin.helium.join
 import mirrg.kotlin.helium.or
 import net.minecraft.core.Direction
-import net.minecraft.data.models.BlockModelGenerators
-import net.minecraft.data.models.blockstates.BlockStateGenerator as BlockModelDefinitionGenerator // MIGRATION2612 ReplaceImport net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.properties.Property
@@ -19,11 +17,8 @@ import net.minecraft.world.level.block.state.properties.Property
 // registerBlockStateGeneration
 
 context(_: ModContext)
-fun (() -> Block).registerBlockStateGeneration(creator: () -> JsonElement) = DataGenerationEvents.onGenerateBlockModel {
-    it.blockStateOutput.accept(object : BlockModelDefinitionGenerator {
-        override fun get() = creator()
-        override fun getBlock() = this@registerBlockStateGeneration()
-    })
+fun (() -> Block).registerBlockStateGeneration(creator: () -> JsonElement) = DataGenerationEvents.onGenerateBlockState {
+    it(this(), creator)
 }
 
 context(_: ModContext)
@@ -46,8 +41,8 @@ fun (() -> Block).registerVariantsBlockStateGeneration(entriesGetter: VariantsBl
 }
 
 context(_: ModContext)
-fun (() -> Block).registerSingletonBlockStateGeneration() = DataGenerationEvents.onGenerateBlockModel {
-    it.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(this(), "block/" * this().getIdentifier()))
+fun (() -> Block).registerSingletonBlockStateGeneration() = this.registerVariantsBlockStateGeneration {
+    normal("block/" * this@registerSingletonBlockStateGeneration().getIdentifier())
 }
 
 

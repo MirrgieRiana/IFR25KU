@@ -10,7 +10,6 @@ import miragefairy2024.mod.Emoji
 import miragefairy2024.mod.FairyStatueFountainBlock
 import miragefairy2024.mod.FoodIngredientCategoryCard
 import miragefairy2024.mod.ItemTagCard
-import miragefairy2024.mod.OreCard
 import miragefairy2024.mod.biome.FairyForestBiomeCard
 import miragefairy2024.mod.machine.AthanorRecipeCard
 import miragefairy2024.mod.machine.SimpleMachineRecipe
@@ -20,6 +19,7 @@ import miragefairy2024.mod.magicplant.contents.magicplants.PhantomFlowerCard
 import miragefairy2024.mod.magicplant.contents.magicplants.VeropedaCard
 import miragefairy2024.mod.materials.BlockMaterialCard
 import miragefairy2024.mod.materials.MaterialCard
+import miragefairy2024.mod.materials.OreCard
 import miragefairy2024.mod.passiveskill.PassiveSkillCondition
 import miragefairy2024.mod.passiveskill.PassiveSkillEffect
 import miragefairy2024.mod.passiveskill.PassiveSkillSpecification

@@ -83,11 +83,11 @@ import mirrg.kotlin.hydrogen.argbOf
 import mirrg.kotlin.hydrogen.formatAs
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
-import net.minecraft.advancements.critereon.InventoryChangeTrigger
-import net.minecraft.advancements.critereon.ItemPredicate
+import net.minecraft.advancements.critereon.InventoryChangeTrigger // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.InventoryChangeTrigger
+import net.minecraft.advancements.critereon.ItemPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.ItemPredicate
 import net.minecraft.advancements.critereon.ItemSubPredicate
-import net.minecraft.advancements.critereon.MinMaxBounds
-import net.minecraft.advancements.critereon.SingleComponentItemPredicate
+import net.minecraft.advancements.critereon.MinMaxBounds // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.MinMaxBounds
+import net.minecraft.advancements.critereon.SingleComponentItemPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.SingleComponentItemPredicate
 import net.minecraft.core.HolderSet
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.component.DataComponentType
@@ -99,6 +99,7 @@ import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.level.Level
 import java.math.BigInteger
 import kotlin.math.log
 import kotlin.math.roundToInt
@@ -482,7 +483,7 @@ object FairyFamilyRecipeViewerCategoryCard : RecipeViewerCategoryCard<FairyFamil
         }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<FairyFamilyNotation>) = View {
+    override fun createView(recipeEntry: RecipeEntry<FairyFamilyNotation>, level: Level) = View {
         view += YListView().configure {
             view.sizingX = Sizing.FILL
             view.sizingY = Sizing.FILL

@@ -9,6 +9,8 @@
 マイグレーションが既に完了しているにも関わらず、本セクションが残っている場合は、ユーザーにこの事実を軽く報告しなければなりません。
 
 マイグレーションのために行った特別な措置は、本セクションに簡潔に記述しなければなりません。
+一般的なリファクタリングなど、マイグレーションのために行った特別な措置でないものは、本セクションに記述してはいけません。
+ここはあなたの作業ログを書くためのゴミ貯めではありません。
 
 ### クラス変更マーカー
 
@@ -31,6 +33,17 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 後続の PR では、マーカー名の末尾に PR ごとの未使用の連番を付けます。たとえば、接尾辞 `__MIGRATION2612_ReplaceMethod2` と、マーカー `ReplaceMethod2`、`RemoveImport2`、`ReplaceImport2` は同じ PR の変更を示します。
 連番の付いた変更を復元するときは、その PR のヘルパーファイルと、同じ番号の `RemoveImport` マーカーが付いた import 行を除き、呼び出しの接尾辞を取り除きます。
 
+### レジストリのタグ取得マーカー
+
+`Registry<T>` のタグ取得に使う拡張演算子は、26.1.2 のメンバと衝突するため、接尾辞 `__MIGRATION2612_ReplaceMethod4` の付いた通常の拡張関数として呼び出します。
+`ReplaceMethod4` が付いたタグ取得の呼び出しは、26.1.2 への移行時に `getTagOrEmpty(tag)` に置き換え、ヘルパーの定義と `RemoveImport4` の付いた import 行を除きます。
+比較元のソースは、呼び出しを添字構文に戻し、拡張関数の定義を `operator fun get` に戻して移行先の式を示すコメントを取り除き、元の `import miragefairy2024.util.get` を復元すると一致します。
+
+`Registry<T>.getTag(tag)` の呼び出しと `Registry<T>.tagNames` の参照は、接尾辞 `__MIGRATION2612_ReplaceMethod5` が付いた拡張関数と拡張プロパティをそれぞれ経由します。
+`ReplaceMethod5` には 26.1.2 の `get(tag)` と `listTagIds()` を移行先として記録します。
+`FairyDreamTable` と `FairyDreamRecipeRecipeViewerCategoryCard` には、26.1.2 の非 null 型境界に合わせて `T : Any` を先行適用しています。
+比較元のソースを復元するときは、連番付きの変更の復元手順に加えて、この 2 クラスの `<T : Any>` を `<T>` に戻します。
+
 ### 静的フィールド変更マーカー
 
 `MobEffects` の静的フィールド参照は、接尾辞 `__MIGRATION2612_Static3` のオブジェクトにある、接尾辞 `__MIGRATION2612_ReplaceField3` の読み取り専用プロパティを経由します。
@@ -40,6 +53,10 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 ### 文字描画のアルファ
 
 26.1.2 の `GuiGraphicsExtractor.text` はアルファ 0 の文字を描画しないため、妖精物流の処理能力表示と魔法植物の差分数字では、先行して不透明アルファ `FF` を明示しています。
+
+### アタノールの燃料判定
+
+26.1.2 では `AthanorCard.getFuelValue` で `level.fuelValues()` を使います。1.21.1 では従来どおり `FuelRegistry.get(itemStack)` を使います。
 
 ## ソースコードの入手
 
