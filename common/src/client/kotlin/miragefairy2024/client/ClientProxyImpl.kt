@@ -29,6 +29,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
 import net.minecraft.client.resources.model.ModelResourceLocation
+import net.minecraft.data.models.BlockModelGenerators // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.BlockModelGenerators
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
@@ -127,6 +128,10 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun ellipsizeText(text: FormattedText, maxWidth: Int, ellipsis: FormattedText): FormattedCharSequence = Minecraft.getInstance().font.ellipsize(text, maxWidth, ellipsis)
+
+    override fun generateLogWithHorizontal(blockModelGenerators: BlockModelGenerators, block: Block) {
+        blockModelGenerators.woodProvider(block).logWithHorizontal(block)
+    }
 }
 
 class RenderingProxyBlockEntityRenderer<T>(

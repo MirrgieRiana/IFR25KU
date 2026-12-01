@@ -3,6 +3,7 @@ package miragefairy2024.mod.tree.contents.blockcards
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
+import miragefairy2024.clientProxy
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.mod.tree.createBaseWoodSetting
@@ -31,8 +32,8 @@ abstract class AbstractTreeLogBlockCard(configuration: TreeBlockConfiguration) :
     }
 
     context(_: ModContext)
-    protected fun registerLogWithHorizontalModelGeneration() = DataGenerationEvents.onGenerateLogWithHorizontalModel {
-        it(block())
+    protected fun registerLogWithHorizontalModelGeneration() = DataGenerationEvents.onGenerateBlockModel {
+        clientProxy!!.generateLogWithHorizontal(it, block())
     }
 
     context(_: ModContext)
