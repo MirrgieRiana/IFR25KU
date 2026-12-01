@@ -2,6 +2,7 @@ package miragefairy2024.util
 
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
@@ -18,6 +19,8 @@ fun Entity.obtain(itemStack: ItemStack) {
 val Entity.eyeBlockPos get() = this.eyePosition.toBlockPos()
 
 val InteractionHand.opposite get() = if (this == InteractionHand.MAIN_HAND) InteractionHand.OFF_HAND else InteractionHand.MAIN_HAND
+
+val PLAYER_ARMOR_SLOTS = listOf(EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD)
 
 fun Player.removeItemStackFromMainInventoryAndOffhand(searchingItemStack: ItemStack): ItemStack? {
     return ((0 until Inventory.INVENTORY_SIZE) + Inventory.SLOT_OFFHAND)
