@@ -343,6 +343,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
+            tags = listOf(ConventionalItemTags.FOODS),
             advancementCreator = {
                 AdvancementCard(
                     identifier = identifier,
@@ -471,6 +472,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
+            tags = listOf(ConventionalItemTags.FOODS),
         ) {
             item.registerComposterInput(0.3F)
         }
@@ -560,6 +562,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
+            tags = listOf(ConventionalItemTags.FOODS),
         ) {
             AuraReflectorFurnaceRecipe.registerFuel(item.key, 20 * 5)
             item.registerComposterInput(0.3F)
@@ -596,7 +599,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
-            tags = listOf(ItemTags.PIGLIN_LOVED),
+            tags = listOf(ItemTags.PIGLIN_LOVED, ConventionalItemTags.FOODS),
         ) {
             AuraReflectorFurnaceRecipe.registerFuel(item.key, 20 * 5)
             registerSmeltingRecipeGeneration(item, { Items.GOLD_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
@@ -615,6 +618,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
+            tags = listOf(ConventionalItemTags.FOODS),
             advancementCreator = {
                 AdvancementCard(
                     identifier = identifier,
@@ -639,7 +643,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
-            tags = listOf(ItemTagCard.SAP.tag),
+            tags = listOf(ItemTagCard.SAP.tag, ConventionalItemTags.FOODS),
         )
         val HAIMEVISKA_SAP: MaterialCard = !MaterialCard(
             "haimeviska_sap", "Haimeviska Sap", "ハイメヴィスカの樹液",
@@ -653,7 +657,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
-            tags = listOf(ItemTagCard.SAP.tag),
+            tags = listOf(ItemTagCard.SAP.tag, ConventionalItemTags.FOODS),
         )
         val HAIMEVISKA_ROSIN: MaterialCard = !MaterialCard(
             "haimeviska_rosin", "Haimeviska Resin", "ハイメヴィスカの涙",
@@ -1125,6 +1129,7 @@ class MaterialCard(
                     .build()
             },
             creator = { DrinkItem(it) },
+            tags = listOf(ConventionalItemTags.FOODS),
         ) {
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
@@ -1165,7 +1170,7 @@ class MaterialCard(
         val RUM: MaterialCard = !MaterialCard(
             "rum", "Rum", "ラム酒",
             null,
-            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag),
+            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.FOODS),
             foodComponentCreator = {
                 FoodProperties.Builder()
                     .nutrition(6)
@@ -1201,6 +1206,7 @@ class MaterialCard(
                     .build()
             },
             creator = { DrinkItem(it) },
+            tags = listOf(ConventionalItemTags.FOODS),
         ) {
             registerSimpleMachineRecipeGeneration(
                 FermentationBarrelRecipeCard,
@@ -1219,7 +1225,7 @@ class MaterialCard(
         val APPLE_BRANDY: MaterialCard = !MaterialCard(
             "apple_brandy", "Apple Brandy", "アップルブランデー",
             null,
-            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag),
+            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.FOODS),
             foodComponentCreator = {
                 FoodProperties.Builder()
                     .nutrition(6)
@@ -1246,7 +1252,7 @@ class MaterialCard(
         val FAIRY_LIQUEUR: MaterialCard = !MaterialCard(
             "fairy_liqueur", "Fairy Liqueur", "妖精のリキュール",
             PoemList(2).poem("Fairies get high, humans get burned", "妖精はハイになり、人間は火傷する。"),
-            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag),
+            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.FOODS),
             foodComponentCreator = {
                 FoodProperties.Builder()
                     .nutrition(6)
@@ -1274,7 +1280,7 @@ class MaterialCard(
         val VEROPEDELIQUORA: MaterialCard = !MaterialCard(
             "veropedeliquora", "Veropedeliquora", "ヴェロペデリコラ",
             PoemList(2).poem("A dark flavour from the underworld.", "冥界へといざなう、暗黒の味。"),
-            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag),
+            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.FOODS),
             foodComponentCreator = {
                 FoodProperties.Builder()
                     .nutrition(6)
@@ -1312,6 +1318,7 @@ class MaterialCard(
                     .build()
             },
             creator = { DrinkItem(it) },
+            tags = listOf(ConventionalItemTags.FOODS),
             advancementCreator = {
                 AdvancementCard(
                     identifier = identifier,
@@ -1426,6 +1433,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
+            tags = listOf(ConventionalItemTags.FOODS),
         ) {
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
@@ -1476,6 +1484,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
+            tags = listOf(ConventionalItemTags.FOODS),
         ) {
             registerCompressionRecipeGeneration(item, { item().toIngredient() }, SOLID_FUEL.item, { SOLID_FUEL.item().toIngredient() }, 8)
         }
@@ -1487,6 +1496,7 @@ class MaterialCard(
             poemList: PoemList?,
             input: () -> Item,
             effect: suspend (FoodProperties.Builder) -> FoodProperties.Builder,
+            tags: List<TagKey<Item>>,
         ): MaterialCard {
             return !MaterialCard(
                 path, enName, jaName,
@@ -1499,6 +1509,7 @@ class MaterialCard(
                         .build()
                 },
                 creator = { FoodItem(it) },
+                tags = tags,
             ) {
                 // 琥珀糖は寒天と甘味を煮溶かして固め、数日かけて乾燥させる干菓子なのだ～🌱
                 // 寒天の代わりに乾燥した昆布を使い、長い乾燥工程をアタノールの加工時間で表現するのだ～🌱
@@ -1522,30 +1533,35 @@ class MaterialCard(
             null,
             { Items.SUGAR },
             { it.effect(MobEffectInstance(MobEffects__MIGRATION2612_Static3.MOVEMENT_SPEED__MIGRATION2612_ReplaceField3, 20 * 60 * 2), 1.0F) },
+            tags = listOf(ConventionalItemTags.FOODS),
         )
         val PLASTIC_TREE_SAP_KOHAKUTO = createKohakuto(
             "plastic_tree_sap_kohakuto", "Plastic Tree Sap Kohakuto", "プラノキの樹液の琥珀糖",
             PoemList(1).poem("Elastic organic polymer.", "粘つく砂糖の宿る石。"),
             PLASTIC_TREE_SAP.item,
             { it.effect(MobEffectInstance(stickyMiningStatusEffect.awaitHolder(), 20 * 60 * 30), 1.0F) },
+            tags = listOf(ConventionalItemTags.FOODS),
         )
         val HAIMEVISKA_SAP_KOHAKUTO = createKohakuto(
             "haimeviska_sap_kohakuto", "Haimeviska Sap Kohakuto", "ハイメヴィスカの樹液の琥珀糖",
             PoemList(1).poem("Steganographic agarose tablet.", "琥珀の中のデジャヴュー。"),
             HAIMEVISKA_SAP.item,
             { it.effect(MobEffectInstance(experienceStatusEffect.awaitHolder(), 20 * 8), 1.0F) },
+            tags = listOf(ConventionalItemTags.FOODS),
         )
         val BLACK_TREACLE_KOHAKUTO = createKohakuto(
             "black_treacle_kohakuto", "Black Treacle Kohakuto", "黒蜜の琥珀糖",
             null,
             BLACK_TREACLE.item,
             { it.effect(MobEffectInstance(MobEffects__MIGRATION2612_Static3.MOVEMENT_SPEED__MIGRATION2612_ReplaceField3, 20 * 60 * 2, 1), 1.0F) },
+            tags = listOf(ConventionalItemTags.FOODS),
         )
         val MERRRRIA_DROP_KOHAKUTO = createKohakuto(
             "merrrria_drop_kohakuto", "Merrrria Drop Kohakuto", "月のしずくの琥珀糖",
             PoemList(3).poem("Interaction with the shine aura.", "妖精の目に映る世界。"),
             MERRRRIA_DROP.item,
             { it.effect(MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 60 * 30 + 20 * 10), 1.0F) },
+            tags = listOf(ConventionalItemTags.FOODS),
         )
         val PHANTOM_DROP_KOHAKUTO = createKohakuto(
             "phantom_drop_kohakuto", "Phantom Drop Kohakuto", "幻想の雫の琥珀糖",
@@ -1556,6 +1572,7 @@ class MaterialCard(
                     .effect(MobEffectInstance(MobEffects.REGENERATION, 20 * 30, 1), 1.0F)
                     .effect(MobEffectInstance(MobEffects.LUCK, 20 * 60 * 30, 1), 1.0F)
             },
+            tags = listOf(ConventionalItemTags.FOODS),
         )
     }
 
@@ -1599,7 +1616,6 @@ fun initMaterialsModule() {
                 tag.generator.registerChild(card.item)
             }
         }
-        if (card.foodComponentCreator != null) ConventionalItemTags.FOODS.generator.registerChild(card.item)
         if (card.ore != null) {
             card.ore.tag.generator.registerChild(card.item)
             card.ore.shape.tag.generator.registerChild(card.ore.tag)
