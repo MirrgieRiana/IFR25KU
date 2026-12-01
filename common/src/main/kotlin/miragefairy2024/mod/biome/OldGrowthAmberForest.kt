@@ -21,14 +21,15 @@ import miragefairy2024.util.surface
 import miragefairy2024.util.tree
 import miragefairy2024.util.with
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
+import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderGetter
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.worldgen.BiomeDefaultFeatures
-import net.minecraft.data.worldgen.features.FeatureUtils
 import net.minecraft.data.worldgen.features.TreeFeatures
 import net.minecraft.data.worldgen.placement.PlacementUtils
 import net.minecraft.tags.BiomeTags
+import net.minecraft.util.valueproviders.UniformInt
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.level.biome.Biome
@@ -44,14 +45,16 @@ import net.minecraft.world.level.levelgen.SurfaceRules
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver
 import net.minecraft.world.level.levelgen.feature.Feature
-import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
 import net.minecraft.world.level.levelgen.placement.BiomeFilter
 import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter
 import net.minecraft.world.level.levelgen.placement.CaveSurface
+import net.minecraft.world.level.levelgen.placement.CountPlacement
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement
 import net.minecraft.world.level.levelgen.placement.PlacedFeature
+import net.minecraft.world.level.levelgen.placement.PlacementModifier
+import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement
 
 val onResinCement get() = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.normal, BlockMaterialCard.RESIN_CEMENT.block())))
 
@@ -149,7 +152,14 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
             val onGrassBlock = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.normal, Blocks.GRASS_BLOCK)))
             val onCoarseDirt = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.normal, Blocks.COARSE_DIRT)))
 
-            fun placerOn(groundBlock: Block, block: Block) = PlacementUtils.filtered(Feature.SIMPLE_BLOCK, SimpleBlockConfiguration(BlockStateProvider.simple(block)), BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN.normal, groundBlock)))
+            fun patch(tries: Int, xzSpread: Int, ySpread: Int, groundBlock: Block): List<PlacementModifier> {
+                return listOf(
+                    CountPlacement.of(tries),
+                    RandomOffsetPlacement.of(UniformInt.of(0, xzSpread), UniformInt.of(0, ySpread)),
+                    RandomOffsetPlacement.of(UniformInt.of(-xzSpread, 0), UniformInt.of(-ySpread, 0)),
+                    BlockPredicateFilter.forPredicate(BlockPredicate.allOf(BlockPredicate.matchesBlocks(Blocks.AIR), BlockPredicate.matchesBlocks(BlockPos.ZERO.below(), groundBlock))),
+                )
+            }
 
             // プラノキの巨木
             Feature.TREE.generator(MirageFairy2024.identifier("giant_plastic_tree_old_growth_amber_forest")) {
@@ -188,30 +198,30 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
             }
 
             // 背の高い草
-            Feature.RANDOM_PATCH.generator(MirageFairy2024.identifier("tall_grass_old_growth_amber_forest")) {
-                registerConfiguredFeature { FeatureUtils.simplePatchConfiguration(Feature.SIMPLE_BLOCK, SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.TALL_GRASS)), listOf(Blocks.GRASS_BLOCK)) }.generator {
-                    registerPlacedFeature(tallGrassPlacedFeatureKey) { count(8) + flower(square, surface) }
+            Feature.SIMPLE_BLOCK.generator(MirageFairy2024.identifier("tall_grass_old_growth_amber_forest")) {
+                registerConfiguredFeature { SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.TALL_GRASS)) }.generator {
+                    registerPlacedFeature(tallGrassPlacedFeatureKey) { count(8) + flower(square, surface) + patch(96, 7, 3, Blocks.GRASS_BLOCK) }
                 }
             }
 
             // 枯れ木
-            Feature.RANDOM_PATCH.generator(MirageFairy2024.identifier("dead_bush_old_growth_amber_forest")) {
-                registerConfiguredFeature { FeatureUtils.simplePatchConfiguration(Feature.SIMPLE_BLOCK, SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.DEAD_BUSH)), listOf(Blocks.COARSE_DIRT), 4) }.generator {
-                    registerPlacedFeature(deadBushPlacedFeatureKey) { count(8) + listOf(InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_WORLD_SURFACE, BiomeFilter.biome()) }
+            Feature.SIMPLE_BLOCK.generator(MirageFairy2024.identifier("dead_bush_old_growth_amber_forest")) {
+                registerConfiguredFeature { SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.DEAD_BUSH)) }.generator {
+                    registerPlacedFeature(deadBushPlacedFeatureKey) { count(8) + listOf(InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_WORLD_SURFACE, BiomeFilter.biome()) + patch(4, 7, 3, Blocks.COARSE_DIRT) }
                 }
             }
 
             // ツユクサ
-            Feature.RANDOM_PATCH.generator(MirageFairy2024.identifier("dayflower_old_growth_amber_forest")) {
-                registerConfiguredFeature { RandomPatchConfiguration(6, 6, 2, placerOn(Blocks.GRASS_BLOCK, BlockMaterialCard.DAYFLOWER.block())) }.generator {
-                    registerPlacedFeature(dayflowerPlacedFeatureKey) { count(4) + flower(square, surface) }
+            Feature.SIMPLE_BLOCK.generator(MirageFairy2024.identifier("dayflower_old_growth_amber_forest")) {
+                registerConfiguredFeature { SimpleBlockConfiguration(BlockStateProvider.simple(BlockMaterialCard.DAYFLOWER.block())) }.generator {
+                    registerPlacedFeature(dayflowerPlacedFeatureKey) { count(4) + flower(square, surface) + patch(6, 6, 2, Blocks.GRASS_BLOCK) }
                 }
             }
 
             // ミツクサ
-            Feature.RANDOM_PATCH.generator(MirageFairy2024.identifier("nectarflower_old_growth_amber_forest")) {
-                registerConfiguredFeature { RandomPatchConfiguration(12, 7, 3, placerOn(BlockMaterialCard.RESIN_CEMENT.block(), BlockMaterialCard.NECTARFLOWER.block())) }.generator {
-                    registerPlacedFeature(nectarflowerPlacedFeatureKey) { count(8) + flower(square, surface) }
+            Feature.SIMPLE_BLOCK.generator(MirageFairy2024.identifier("nectarflower_old_growth_amber_forest")) {
+                registerConfiguredFeature { SimpleBlockConfiguration(BlockStateProvider.simple(BlockMaterialCard.NECTARFLOWER.block())) }.generator {
+                    registerPlacedFeature(nectarflowerPlacedFeatureKey) { count(8) + flower(square, surface) + patch(12, 7, 3, BlockMaterialCard.RESIN_CEMENT.block()) }
                 }
             }
 

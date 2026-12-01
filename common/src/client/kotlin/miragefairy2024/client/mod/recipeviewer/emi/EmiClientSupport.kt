@@ -19,6 +19,7 @@ import miragefairy2024.mod.recipeviewer.RecipeViewerEvents
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.ViewPlacerRegistry
 import miragefairy2024.mod.recipeviewer.view.evaluateActualSize
+import miragefairy2024.mod.recipeviewer.views.EmptyView
 import miragefairy2024.util.invoke
 import miragefairy2024.util.pathString
 import miragefairy2024.util.plus
@@ -142,7 +143,8 @@ class SupportedEmiRecipe<R>(val support: EmiClientSupport<R>, val recipeEntry: R
     override fun getOutputs(): List<EmiStack> = support.card.getOutputs(recipeEntry).map { EmiStack.of(it) }
 
     private val sizeCache = run {
-        val view = support.card.createView(recipeEntry)
+        val level = Minecraft.getInstance().level
+        val view = if (level != null) support.card.createView(recipeEntry, level) else EmptyView()
         view.initSizeCalculation(renderingProxy, { EmiClientSupport.MAX_SIZE.x - 5 - 5 }, { EmiClientSupport.MAX_SIZE.y - 5 - 5 })
         view.evaluateActualSize()
     }
@@ -152,7 +154,8 @@ class SupportedEmiRecipe<R>(val support: EmiClientSupport<R>, val recipeEntry: R
     override fun addWidgets(widgets: WidgetHolder) {
         val widgets2 = mutableListOf<Widget>()
         val containerWidget = EmiContainerWidget()
-        val view = support.card.createView(recipeEntry)
+        val level = Minecraft.getInstance().level
+        val view = if (level != null) support.card.createView(recipeEntry, level) else EmptyView()
         view.initSizeCalculation(renderingProxy, { EmiClientSupport.MAX_SIZE.x - 5 - 5 }, { EmiClientSupport.MAX_SIZE.y - 5 - 5 })
         view.attachTo(IntPoint(1, 1)) { view2, bounds ->
             EMI_VIEW_PLACER_REGISTRY.place(EmiViewPlacerContext(widgets2, containerWidget, this), view2, bounds)

@@ -95,7 +95,7 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
         SlotConfiguration(40, 61, setOf(Direction.SOUTH), setOf()),
     )
     val fuelSlot = object : SlotConfiguration(40, 39, setOf(Direction.UP), setOf()) {
-        override fun isValid(itemStack: ItemStack) = FuelRegistry.get(itemStack) != 0
+        override fun isValid(itemStack: ItemStack, level: Level) = getFuelValue(itemStack, level) != 0
     }
     override val outputSlots = listOf(
         SlotConfiguration(120, 30, setOf(), setOf(Direction.DOWN)),
@@ -110,6 +110,9 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
     override val properties = super.properties + FUEL_PROPERTY + FUEL_MAX_PROPERTY
 
     override val recipeType = AthanorRecipeCard.type
+
+    @Suppress("UNUSED_PARAMETER")
+    fun getFuelValue(itemStack: ItemStack, level: Level) = FuelRegistry.get(itemStack)
 
     override fun createAdvancement() = AdvancementCard(
         identifier = identifier,
@@ -346,12 +349,12 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
     var fuelMax = 0
     var fuel = 0
 
-    fun checkFuelInsert(): (() -> Unit)? {
+    fun checkFuelInsert(level: Level): (() -> Unit)? {
         if (!shouldUpdateFuel) return null
         shouldUpdateFuel = false
 
         val fuelItemStack = this[card.inventorySlotIndexTable[card.fuelSlot]!!]
-        val fuelValue = FuelRegistry.get(fuelItemStack).takeIf { it != 0 }
+        val fuelValue = card.getFuelValue(fuelItemStack, level).takeIf { it != 0 }
         if (!(fuelValue != null && fuelItemStack.count >= 1)) return null
 
         return {
@@ -372,13 +375,13 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
 
     override fun onRecipeCheck(level: Level, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
         if (!super.onRecipeCheck(level, pos, state, listeners)) return false
-        if (fuel == 0) listeners += checkFuelInsert() ?: return false
+        if (fuel == 0) listeners += checkFuelInsert(level) ?: return false
         return true
     }
 
     override fun onCraftingTick(level: Level, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
         if (!super.onCraftingTick(level, pos, state, listeners)) return false
-        if (fuel == 0) listeners += checkFuelInsert() ?: return false
+        if (fuel == 0) listeners += checkFuelInsert(level) ?: return false
         return true
     }
 
