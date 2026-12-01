@@ -424,10 +424,9 @@ fun (() -> Item).registerFuel(ticks: Int) = ModEvents.onInitialize {
 
 context(_: ModContext)
 fun registerStonecutterRecipeGeneration(input: () -> Item, output: () -> Item, count: Int = 1, category: RecipeCategory = RecipeCategory.BUILDING_BLOCKS) = DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
-    val outputItem = output()
     val inputItem = input()
-    val builder: SingleItemRecipeBuilder = SingleItemRecipeBuilder.stonecutting(inputItem.toIngredient(), category, outputItem, count)
-    builder.criterion(inputItem)
-    val identifier = "${outputItem.getIdentifier().path}_from_${inputItem.getIdentifier().path}_stonecutting"
-    builder.save(recipeOutput, identifier)
+    val outputItem = output()
+    SingleItemRecipeBuilder.stonecutting(inputItem.toIngredient(), category, outputItem, count)
+        .criterion(inputItem)
+        .save(recipeOutput, "${outputItem.getIdentifier().path}_from_${inputItem.getIdentifier().path}_stonecutting")
 }
