@@ -7,18 +7,23 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper as KeyMappi
 import net.minecraft.client.KeyMapping
 import net.minecraft.network.chat.Component
 
-/** @param category この文字列は識別と翻訳キーの両方に使われます。 */
 class KeyMappingCard(
     val nameTranslationKey: String,
     private val defaultKeyCode: Int,
-    private val category: String,
+    private val category: Category,
     private val listener: () -> Unit,
 ) {
+    /** @param translationKey この文字列は識別と翻訳キーの両方に使われます。 */
+    enum class Category(val translationKey: String) {
+        GAMEPLAY(KeyMapping.CATEGORY_GAMEPLAY),
+        INVENTORY(KeyMapping.CATEGORY_INVENTORY),
+    }
+
     lateinit var keyMapping: KeyMapping
 
     context(_: ModContext)
     fun init() {
-        keyMapping = KeyMapping(nameTranslationKey, defaultKeyCode, category)
+        keyMapping = KeyMapping(nameTranslationKey, defaultKeyCode, category.translationKey)
         inputEventsHandlers += {
             while (keyMapping.consumeClick()) {
                 listener()
