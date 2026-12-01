@@ -298,13 +298,10 @@ fun initOresModule() {
             it.generator.registerChild(card.block)
         }
         card.ore.tag.generator.registerChild(card.item)
+        card.ore.shape.tag.generator.registerChild(card.ore.tag)
         card.ore.blockTag.generator.registerChild(card.block)
+        card.ore.shape.blockTag.generator.registerChild(card.ore.blockTag)
 
-    }
-
-    OreCard.entries.map { it.ore }.distinct().forEach {
-        it.shape.tag.generator.registerChild(it.tag)
-        it.shape.blockTag.generator.registerChild(it.blockTag)
     }
 
     /**
