@@ -81,11 +81,10 @@ fun initEmiClientSupport() {
     RecipeViewerEvents.recipeViewerCategoryCardRecipeManagerBridges.subscribe { bridge ->
         EmiClientEvents.onRegisterGeneral { registry ->
             fun <I : RecipeInput, R : Recipe<I>> f(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
-                val level = Minecraft.getInstance().level ?: return
                 val support = EmiClientSupport.get(bridge.card)
-                level.recipeManager.getAllRecipesFor(bridge.recipeType).forEach { holder ->
+                registry.recipeManager.getAllRecipesFor(bridge.recipeType).forEach { holder ->
                     if (bridge.recipeClass.isInstance(holder.value())) {
-                        val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(level.registryAccess(), holder.id(), holder.value(), false)
+                        val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(Minecraft.getInstance().level!!.registryAccess(), holder.id(), holder.value(), false)
                         registry.addRecipe(SupportedEmiRecipe(support, recipeEntry))
                     }
                 }
@@ -125,12 +124,11 @@ class EmiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
     }
 
     fun register(registry: EmiRegistry) {
-        val level = Minecraft.getInstance().level ?: return
         registry.addCategory(emiRecipeCategory.first)
         card.getWorkstations().forEach {
             registry.addWorkstation(emiRecipeCategory.first, it.toEmiStack())
         }
-        card.createRecipeEntries(level.registryAccess()).forEach {
+        card.createRecipeEntries(Minecraft.getInstance().level!!.registryAccess()).forEach {
             registry.addRecipe(SupportedEmiRecipe(this, it))
         }
     }
@@ -144,31 +142,20 @@ class SupportedEmiRecipe<R>(val support: EmiClientSupport<R>, val recipeEntry: R
     override fun getCatalysts(): List<EmiIngredient> = support.card.getInputs(recipeEntry).filter { it.isCatalyst }.map { it.ingredientStack.toEmiIngredient() }
     override fun getOutputs(): List<EmiStack> = support.card.getOutputs(recipeEntry).map { EmiStack.of(it) }
 
-    private var sizeCache: IntPoint? = null
-
-    init {
-        getSize()
-    }
-
-    @Synchronized
-    private fun getSize(): IntPoint {
-        val cachedSize = sizeCache
-        if (cachedSize != null) return cachedSize
+    private val sizeCache = run {
         val level = Minecraft.getInstance().level
         val view = if (level != null) support.card.createView(recipeEntry, level) else EmptyView()
         view.initSizeCalculation(renderingProxy, { EmiClientSupport.MAX_SIZE.x - 5 - 5 }, { EmiClientSupport.MAX_SIZE.y - 5 - 5 })
-        val size = view.evaluateActualSize()
-        if (level != null) sizeCache = size
-        return size
+        view.evaluateActualSize()
     }
 
-    override fun getDisplayWidth() = 1 + getSize().x + 1
-    override fun getDisplayHeight() = 1 + getSize().y + 1
+    override fun getDisplayWidth() = 1 + sizeCache.x + 1
+    override fun getDisplayHeight() = 1 + sizeCache.y + 1
     override fun addWidgets(widgets: WidgetHolder) {
-        val level = Minecraft.getInstance().level
-        val view = if (level != null) support.card.createView(recipeEntry, level) else EmptyView()
         val widgets2 = mutableListOf<Widget>()
         val containerWidget = EmiContainerWidget()
+        val level = Minecraft.getInstance().level
+        val view = if (level != null) support.card.createView(recipeEntry, level) else EmptyView()
         view.initSizeCalculation(renderingProxy, { EmiClientSupport.MAX_SIZE.x - 5 - 5 }, { EmiClientSupport.MAX_SIZE.y - 5 - 5 })
         view.attachTo(IntPoint(1, 1)) { view2, bounds ->
             EMI_VIEW_PLACER_REGISTRY.place(EmiViewPlacerContext(widgets2, containerWidget, this), view2, bounds)
