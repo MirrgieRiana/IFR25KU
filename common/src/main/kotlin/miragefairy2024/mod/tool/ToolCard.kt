@@ -57,7 +57,7 @@ import miragefairy2024.util.toBlockTag
 import mirrg.kotlin.helium.toUpperCamelCase
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.ModelTemplates
+import net.minecraft.data.models.model.ModelTemplates // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.ItemTags

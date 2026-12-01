@@ -27,16 +27,17 @@ import miragefairy2024.util.EnJa
 import miragefairy2024.util.get
 import miragefairy2024.util.toIngredientStack
 import net.minecraft.core.registries.Registries
+import net.minecraft.world.level.Level
 
 object AuraReflectorFurnaceRecipeViewerCategoryCard : SimpleMachineRecipeViewerCategoryCard<AuraReflectorFurnaceRecipe>() {
     override fun getId() = MirageFairy2024.identifier("aura_reflector_furnace")
     override fun getName() = EnJa("Aura Reflector Furnace", "オーラ反射炉")
-    private fun getFuelIngredientStack(recipeEntry: RecipeEntry<AuraReflectorFurnaceRecipe>) = AuraReflectorFurnaceRecipe.FUELS.map { recipeEntry.registryAccess[Registries.ITEM, it.key].value() }.toIngredientStack()
+    private fun getFuelIngredientStack(level: Level) = AuraReflectorFurnaceRecipe.FUELS.map { level.registryAccess()[Registries.ITEM, it.key].value() }.toIngredientStack()
     override fun getRecipeCard() = AuraReflectorFurnaceRecipeCard
     override fun getMachineCard() = AuraReflectorFurnaceCard
     override fun getScreenClickAreas() = listOf(Pair(getMachineCard().screenHandlerType.key, IntRectangle(88, 34, 24, 17)))
 
-    override fun createView(recipeEntry: RecipeEntry<AuraReflectorFurnaceRecipe>) = View {
+    override fun createView(recipeEntry: RecipeEntry<AuraReflectorFurnaceRecipe>, level: Level) = View {
         val imageBound = IntRectangle(28, 16, 116, 54)
         val bounds = imageBound.grow(6, 2)
         val p = bounds.offset
@@ -47,7 +48,7 @@ object AuraReflectorFurnaceRecipeViewerCategoryCard : SimpleMachineRecipeViewerC
             view += createInputSlot(recipeEntry, 0, IntPoint(29, 17) - p)
             view += createInputSlot(recipeEntry, 1, IntPoint(47, 17) - p)
             view += createInputSlot(recipeEntry, 2, IntPoint(65, 17) - p)
-            view += CatalystSlotView(getFuelIngredientStack(recipeEntry)).noBackground().noMargin().configure {
+            view += CatalystSlotView(getFuelIngredientStack(level)).noBackground().noMargin().configure {
                 position = AbsoluteView.Offset(IntPoint(47, 53) - p)
             }
             view += BlueFuelView().configure {

@@ -6,7 +6,7 @@ import miragefairy2024.migration.displayClientMessage__MIGRATION2612_ReplaceMeth
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import mirrg.kotlin.helium.toUpperCamelCase
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.ModelTemplates
+import net.minecraft.data.models.model.ModelTemplates // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.data.models.model.TextureMapping
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerLevel

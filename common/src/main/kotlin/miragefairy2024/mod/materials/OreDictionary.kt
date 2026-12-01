@@ -8,7 +8,7 @@ fun initOreDictionary() {
 
     val itemOres = MaterialCard.entries.mapNotNull { it.ore }
     val blockOres = BlockMaterialCard.entries.mapNotNull { it.ore }
-    val oreOres = OreCard.entries.mapNotNull { it.ore }
+    val oreOres = OreCard.entries.map { it.ore }
 
     (itemOres + oreOres).distinct().forEach {
         it.tag.enJa(it.title)

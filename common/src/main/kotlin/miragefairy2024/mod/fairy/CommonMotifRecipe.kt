@@ -31,6 +31,7 @@ import miragefairy2024.util.translate
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
+import net.minecraft.world.level.Level
 
 val COMMON_MOTIF_RECIPES = mutableListOf<CommonMotifRecipe>()
 
@@ -73,7 +74,7 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
             .map { (recipe, id) -> RecipeEntry(registryAccess, id, recipe, true) }
     }
 
-    override fun createView(recipeEntry: RecipeEntry<CommonMotifRecipe>) = View {
+    override fun createView(recipeEntry: RecipeEntry<CommonMotifRecipe>, level: Level) = View {
         view += XListView().configure {
             view.sizingX = Sizing.FILL
             val condition = recipeEntry.recipe.biomeCondition
@@ -90,7 +91,7 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
                 is BiomeCondition.Always -> label
                 is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.location__MIGRATION2612_ReplaceMethod().toLanguageKey("biome")) })
                 is BiomeCondition.BiomeTag -> {
-                    val biomes = recipeEntry.registryAccess.registryOrThrow__MIGRATION2612_ReplaceMethod(Registries.BIOME).get__MIGRATION2612_ReplaceMethod4(condition.biomeTag).toList()
+                    val biomes = level.registryAccess().registryOrThrow__MIGRATION2612_ReplaceMethod(Registries.BIOME).get__MIGRATION2612_ReplaceMethod4(condition.biomeTag).toList()
                     val lines = mutableListOf<Component>()
                     lines += biomes.sortedBy { it.unwrapKey().get().location__MIGRATION2612_ReplaceMethod() }.take(10).map {
                         text { translate(it.unwrapKey().get().location__MIGRATION2612_ReplaceMethod().toLanguageKey("biome")) }

@@ -37,7 +37,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.TextureSlot
+import net.minecraft.data.models.model.TextureSlot // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.item.ItemStack
@@ -70,7 +70,7 @@ object AuraReflectorFurnaceCard : SimpleMachineCard<AuraReflectorFurnaceBlock, A
         SlotConfiguration(65, 17, setOf(Direction.EAST), setOf()),
     )
     val fuelSlot = object : SlotConfiguration(47, 53, setOf(Direction.NORTH, Direction.SOUTH), setOf()) {
-        override fun isValid(itemStack: ItemStack) = AuraReflectorFurnaceRecipe.getFuelValue(itemStack) != null
+        override fun isValid(itemStack: ItemStack, level: Level) = AuraReflectorFurnaceRecipe.getFuelValue(itemStack) != null
     }
     override val outputSlots = listOf(
         SlotConfiguration(123, 35, setOf(), setOf(Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.DOWN)),

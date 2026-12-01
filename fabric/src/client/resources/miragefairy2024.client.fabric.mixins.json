@@ -3,7 +3,8 @@
   "package": "miragefairy2024.client.fabric.mixins.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
-    "ParticleEngineMixin"
+    "ParticleEngineMixin",
+    "TagsProviderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

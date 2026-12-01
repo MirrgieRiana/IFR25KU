@@ -8,7 +8,7 @@ import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
 import mirrg.kotlin.gson.hydrogen.jsonObjectNotNull
 import net.minecraft.data.models.model.ModelTemplate
-import net.minecraft.data.models.model.ModelTemplates
+import net.minecraft.data.models.model.ModelTemplates // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.data.models.model.TextureMapping
 import net.minecraft.data.models.model.TextureSlot
 import net.minecraft.data.models.model.TexturedModel
@@ -200,3 +200,7 @@ fun (() -> Item).registerBlockGeneratedModelGeneration(block: () -> Block) = thi
 context(_: ModContext)
 @JvmName("registerBlockModelGeneration")
 fun (() -> Block).registerModelGeneration(texturedModelFactory: TexturedModel.Provider) = registerModelGeneration({ "block/" * this().getIdentifier() }) { texturedModelFactory.get(this()) }
+
+context(_: ModContext)
+@JvmName("registerBlockModelDataModelGeneration")
+fun (() -> Block).registerModelDataModelGeneration(modelDataCreator: () -> ModelData) = this.registerModelGeneration { Model { modelDataCreator() }.with() }

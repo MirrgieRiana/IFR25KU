@@ -58,7 +58,7 @@ subprojects.filter { it.name in listOf("common", "fabric", "neoforge") }.f {
             maven(uri(rootProject.file("maven")))
         }
 
-        // runServer runDatagenでArchitectury Transformerがクライアント用のクラスを変換しようとして落ちる対策のためにclassの出力先を分ける
+        // runServer で Architectury Transformer がクライアント用のクラスを変換しようとして落ちるので、クラスの出力先を分けるのだ～🌱
         sourceSets.all {
             java.destinationDirectory.set(layout.buildDirectory.dir("classes/${this.name}/java"))
         }

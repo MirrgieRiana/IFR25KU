@@ -11,12 +11,12 @@ import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.advancements.AdvancementRewards
 import net.minecraft.advancements.AdvancementType
 import net.minecraft.advancements.Criterion
-import net.minecraft.advancements.critereon.EntityPredicate
-import net.minecraft.advancements.critereon.InventoryChangeTrigger
-import net.minecraft.advancements.critereon.ItemPredicate
-import net.minecraft.advancements.critereon.KilledTrigger
-import net.minecraft.advancements.critereon.LocationPredicate
-import net.minecraft.advancements.critereon.PlayerTrigger
+import net.minecraft.advancements.critereon.EntityPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.EntityPredicate
+import net.minecraft.advancements.critereon.InventoryChangeTrigger // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.InventoryChangeTrigger
+import net.minecraft.advancements.critereon.ItemPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.ItemPredicate
+import net.minecraft.advancements.critereon.KilledTrigger // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.KilledTrigger
+import net.minecraft.advancements.critereon.LocationPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.LocationPredicate
+import net.minecraft.advancements.critereon.PlayerTrigger // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.PlayerTrigger
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries

@@ -8,6 +8,7 @@ import miragefairy2024.mod.fairy.SoulStream
 import miragefairy2024.mod.fairy.contains
 import miragefairy2024.mod.fairy.soulStream
 import miragefairy2024.mod.passiveskill.effects.ManaBoostPassiveSkillEffect
+import miragefairy2024.util.PLAYER_ARMOR_SLOTS
 import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
 import miragefairy2024.util.eyeBlockPos
@@ -139,8 +140,8 @@ fun Player.findPassiveSkillProviders(): PassiveSkillProviders {
 
     // アイテムを検出
     addItemStack(this.offhandItem, true)
-    this.armorSlots.forEach {
-        addItemStack(it, true)
+    PLAYER_ARMOR_SLOTS.forEach { slot ->
+        addItemStack(this.getItemBySlot(slot), true)
     }
     repeat(SoulStream.SLOT_COUNT) { index ->
         addItemStack(this.soulStream.getOrCreate()[index], index < SoulStream.PASSIVE_SKILL_SLOT_COUNT)

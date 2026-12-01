@@ -21,14 +21,17 @@ import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCardRecipeManagerBri
 import miragefairy2024.mod.recipeviewer.RecipeViewerEvents
 import miragefairy2024.mod.recipeviewer.rei.ReiSupport
 import miragefairy2024.mod.recipeviewer.rei.SupportedDisplay
+import miragefairy2024.mod.recipeviewer.rei.createDisplay
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.ViewPlacerRegistry
 import miragefairy2024.mod.recipeviewer.view.evaluateActualSize
+import miragefairy2024.mod.recipeviewer.views.EmptyView
 import miragefairy2024.util.invoke
 import miragefairy2024.util.plus
 import miragefairy2024.util.text
 import miragefairy2024.util.toEntryStack
 import mirrg.kotlin.helium.max
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.network.chat.Component
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -80,8 +83,7 @@ fun initReiClientSupport() {
             fun <I : RecipeInput, R : Recipe<I>> f(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
                 val support = ReiSupport.get(bridge.card)
                 registry.registerRecipeFiller(bridge.recipeClass, bridge.recipeType) { holder ->
-                    val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), holder.id(), holder.value(), false)
-                    SupportedDisplay(support, recipeEntry)
+                    support.createDisplay(holder)
                 }
             }
             f(bridge)
@@ -107,10 +109,11 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
     private fun getSize(recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>): IntPoint {
         return synchronized(cacheLock) {
             sizeCache.getOrPut(recipeEntry) {
-                val view = card.createView(recipeEntry)
+                val level = Minecraft.getInstance().level
+                val view = if (level != null) card.createView(recipeEntry, level) else EmptyView()
                 view.initSizeCalculation(renderingProxy, { MAX_SIZE.x - 5 - 5 }, { MAX_SIZE.y - 5 - 5 })
                 val size = view.evaluateActualSize()
-                heightCache = (heightCache ?: 0) max size.y
+                if (level != null) heightCache = (heightCache ?: 0) max size.y
                 size
             }
         }
@@ -124,7 +127,8 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
         override fun getDisplayHeight() = synchronized(cacheLock) { 5 + (heightCache ?: 0) + 5 }
         override fun setupDisplay(display: SupportedDisplay<R>, bounds: Rectangle): List<Widget> {
             val containerWidget = ReiContainerWidget()
-            val view = card.createView(display.recipeEntry)
+            val level = Minecraft.getInstance().level
+            val view = if (level != null) card.createView(display.recipeEntry, level) else EmptyView()
             view.initSizeCalculation(renderingProxy, { MAX_SIZE.x - 5 - 5 }, { MAX_SIZE.y - 5 - 5 })
             view.attachTo(IntPoint(bounds.x + 5, bounds.y + 5)) { view2, bounds ->
                 REI_VIEW_PLACER_REGISTRY.place(containerWidget, view2, bounds)
