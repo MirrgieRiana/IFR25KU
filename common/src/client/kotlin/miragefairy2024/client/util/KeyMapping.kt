@@ -18,7 +18,7 @@ class KeyMappingCard(
 
     context(_: ModContext)
     fun init() {
-        keyMapping = KeyMapping__MIGRATION2612_ReplaceConstructor(nameTranslationKey, defaultKeyCode, category)
+        keyMapping = KeyMapping__MIGRATION2612_ReplaceConstructor9(nameTranslationKey, defaultKeyCode, category)
         inputEventsHandlers += {
             while (keyMapping.consumeClick()) {
                 listener()
@@ -28,12 +28,12 @@ class KeyMappingCard(
     }
 }
 
-private fun KeyMapping__MIGRATION2612_ReplaceConstructor(
+private fun KeyMapping__MIGRATION2612_ReplaceConstructor9(
     nameTranslationKey: String,
     defaultKeyCode: Int,
     category: String,
 ): KeyMapping {
-    /* MIGRATION2612 ReplaceConstructor
+    /* MIGRATION2612 ReplaceConstructor9
     val mappedCategory = when (category) {
         "key.categories.gameplay" -> KeyMapping.Category.GAMEPLAY
         "key.categories.inventory" -> KeyMapping.Category.INVENTORY
