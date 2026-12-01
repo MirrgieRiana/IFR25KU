@@ -1,5 +1,6 @@
 package miragefairy2024.util
 
+import com.mojang.serialization.Codec
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.slf4j.hydrogen.getLogger
 import net.minecraft.core.HolderLookup
@@ -22,12 +23,16 @@ val ItemStack?.orEmpty get() = this ?: EMPTY_ITEM_STACK
 val ItemStack.isNotEmpty get() = !this.isEmpty
 val ItemStack.notEmptyOrNull get() = if (this.isNotEmpty) this else null
 
-fun ItemStack.toNbt(registries: HolderLookup.Provider): Tag {
-    return ItemStack.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), this).getOrThrow()
+fun ItemStack.toNbt(registries: HolderLookup.Provider): Tag = this.toNbt(registries, ItemStack.CODEC)
+
+fun ItemStack.toNbt(registries: HolderLookup.Provider, codec: Codec<ItemStack>): Tag {
+    return codec.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), this).getOrThrow()
 }
 
-fun Tag.toItemStack(registries: HolderLookup.Provider): ItemStack? {
-    return ItemStack.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), this).resultOrPartial { message ->
+fun Tag.toItemStack(registries: HolderLookup.Provider): ItemStack? = this.toItemStack(registries, ItemStack.CODEC)
+
+fun Tag.toItemStack(registries: HolderLookup.Provider, codec: Codec<ItemStack>): ItemStack? {
+    return codec.parse(registries.createSerializationContext(NbtOps.INSTANCE), this).resultOrPartial { message ->
         itemStackLogger.error("Tried to load invalid item: '{}'", message)
     }.getOrNull()
 }
