@@ -13,6 +13,7 @@ import mirrg.kotlin.gson.hydrogen.jsonObject
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents
 import net.fabricmc.fabric.api.registry.FuelRegistry
 import net.minecraft.advancements.critereon.EnchantmentPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.EnchantmentPredicate
+import net.minecraft.advancements.critereon.InventoryChangeTrigger // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.InventoryChangeTrigger
 import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate as EnchantmentsPredicate // MIGRATION2612 ReplaceImport net.minecraft.core.component.predicates.EnchantmentsPredicate
 import net.minecraft.advancements.critereon.ItemPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.ItemPredicate
 import net.minecraft.advancements.critereon.ItemSubPredicates
@@ -68,8 +69,8 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator
 
 // Crafting
 
-fun <T : RecipeBuilder> T.criterion(item: Item) = this.also { it.unlockedBy("has_${item.getIdentifier().path}", RecipeProvider.has(item)) }
-fun <T : RecipeBuilder> T.criterion(tagKey: TagKey<Item>) = this.also { it.unlockedBy("has_${tagKey.location().path}", RecipeProvider.has(tagKey)) }
+fun <T : RecipeBuilder> T.criterion(item: Item) = this.also { it.unlockedBy("has_${item.getIdentifier().path}", InventoryChangeTrigger.TriggerInstance.hasItems(item)) }
+fun <T : RecipeBuilder> T.criterion(tagKey: TagKey<Item>) = this.also { it.unlockedBy("has_${tagKey.location().path}", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(tagKey))) }
 fun <T : RecipeBuilder> T.group(item: Item) = this.also { it.group(recipeGroupRegistry[item] ?: "${item.getIdentifier()}") }
 
 class RecipeGenerationSettings<T> {
