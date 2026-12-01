@@ -6,6 +6,7 @@ import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.ItemView
 import mirrg.kotlin.helium.Slot
 import net.minecraft.SharedConstants
+import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -26,7 +27,8 @@ class ItemViewRendererTest {
 
     @Test
     fun `既定ではアイテム本体の後に個数などの表示を描画し無効時には本体だけを描画するのだ`() {
-        GuiTestEnvironment().use {
+        val font: Font = Mockito.mock(Font::class.java)
+        GuiTestEnvironment(font).use {
             val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
             val itemStack: ItemStack = ItemStack(Items.STONE, 64)
             val view = ItemView(itemStack)
@@ -35,7 +37,7 @@ class ItemViewRendererTest {
             ItemViewRenderer.render(view, Slot(Unit), bounds, graphics, 0, 0, false, 0.0F, false)
             val inOrder: InOrder = Mockito.inOrder(graphics)
             inOrder.verify(graphics).fakeItem(itemStack, 10, 20)
-            inOrder.verify(graphics).itemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
+            inOrder.verify(graphics).itemDecorations(font, itemStack, 10, 20)
             Mockito.verifyNoMoreInteractions(graphics)
 
             Mockito.clearInvocations(graphics)

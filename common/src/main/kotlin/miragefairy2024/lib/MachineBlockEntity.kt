@@ -65,7 +65,7 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
     // Container
 
     protected open fun createInventory(): BlockEntityStorage {
-        return InventoryBlockEntityStorage(card.inventorySlotConfigurations.size, { level }, object : BlockEntityStorage.Callback {
+        return InventoryBlockEntityStorage(card.inventorySlotConfigurations.size, object : BlockEntityStorage.Callback {
             override fun onDataChanged() {
                 // TODO スロットアップデートのための軽量カスタムパケット
                 level?.sendBlockUpdated(worldPosition, blockState, blockState, Block.UPDATE_ALL)
@@ -255,7 +255,7 @@ interface BlockEntityStorage {
     fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor
 }
 
-class InventoryBlockEntityStorage(size: Int, private val getLevel: () -> Level?, private val callback: BlockEntityStorage.Callback) : BlockEntityStorage {
+class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntityStorage.Callback) : BlockEntityStorage {
 
     private val inventory = MutableList(size) { EMPTY_ITEM_STACK }
     private var isDataChanged = false

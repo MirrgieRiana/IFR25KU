@@ -67,21 +67,21 @@ fun initCommonClientModule() {
             override val hitResult get() = minecraft.hitResult
         }
         val outlines = CommonRenderingEvents.onRenderBlockPosesOutline.getAllImmediately().mapNotNull { listener ->
-            val outline = listener.getBlockPoses(outlineContext) ?: return@mapNotNull null
-            if (outline.blockPoses.isEmpty()) return@mapNotNull null
+            val blockPosesOutline = listener.getBlockPoses(outlineContext) ?: return@mapNotNull null
+            if (blockPosesOutline.blockPoses.isEmpty()) return@mapNotNull null
 
-            val packedLight = LevelRenderer.getLightCoords(level, outline.baseBlockPos)
+            val packedLight = LevelRenderer.getLightCoords(level, blockPosesOutline.baseBlockPos)
             val skyLightLevel = LightCoordsUtil.sky(packedLight)
             val blockLightLevel = LightCoordsUtil.block(packedLight)
             val skyFactor = 0.15 + 0.85 * (skyLightLevel.toDouble() / 15.0)
             val blockFactor = 0.15 + 0.85 * (blockLightLevel.toDouble() / 15.0)
             val lightFactor = skyFactor max blockFactor
-            val red = (((outline.rgb shr 16) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
-            val green = (((outline.rgb shr 8) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
-            val blue = ((outline.rgb and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
+            val red = (((blockPosesOutline.rgb shr 16) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
+            val green = (((blockPosesOutline.rgb shr 8) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
+            val blue = ((blockPosesOutline.rgb and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
             val theta = (System.nanoTime() % 2_000_000_000L).toDouble() / 1_000_000_000.0 * 2.0 * Math.PI
             val alpha = (255.0 * (0.5 + 0.25 * sin(theta))).roundToInt()
-            OutlineDrawState.Outline(outline.blockPoses.toSet(), ARGB.color(alpha, red, green, blue))
+            OutlineDrawState.Outline(blockPosesOutline.blockPoses.toSet(), ARGB.color(alpha, red, green, blue))
         }
         (context.levelState() as FabricRenderState).setData(OUTLINE_DRAW_STATE, OutlineDrawState(outlines, minecraft.window.appropriateLineWidth))
     }

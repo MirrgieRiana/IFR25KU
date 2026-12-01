@@ -4,6 +4,7 @@ import java.util.function.Consumer
 import net.minecraft.world.item.component.TooltipDisplay
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModifyItemEnchantmentsHandler
+import miragefairy2024.migration.isSolidRender__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
 import miragefairy2024.mod.common.BlockPosesOutline
 import miragefairy2024.mod.common.RenderBlockPosesOutlineContext
 import miragefairy2024.mod.common.RenderBlockPosesOutlineListenerItem
@@ -143,7 +144,7 @@ open class UncreationRodItem(toolMaterial: ToolMaterial, private val range: Int,
             val isTargetBlock = if (ignoresBlockStateProperties) wallBlockState.block === targetBlockState.block else wallBlockState == targetBlockState
             if (!isTargetBlock) return@blockVisitor false // 壁が対象ブロックでない
 
-            if (level.getBlockState(airBlockPos).isSolidRender()) return@blockVisitor false // 壁の手前が塞がっている
+            if (level.getBlockState(airBlockPos).isSolidRender__MIGRATION2612_ReplaceMethod2(level, airBlockPos)) return@blockVisitor false // 壁の手前が塞がっている
 
             true
         }.map { it.second.relative(wallDirection) }

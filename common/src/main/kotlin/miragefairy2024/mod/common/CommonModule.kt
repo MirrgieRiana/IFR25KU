@@ -7,6 +7,7 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import miragefairy2024.ModifyItemEnchantmentsHandler
+import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.mod.fairy.MotifCard
 import miragefairy2024.mod.fairy.createFairyItemStack
 import miragefairy2024.mod.materials.MaterialCard
@@ -70,6 +71,13 @@ enum class SlotType(texture: Identifier, size: IntPoint, val margin: IntPoint) {
     val viewTexture = ViewTexture(texture, size)
 }
 
+enum class KeyMappingType {
+    PLACE_ITEM,
+    OPEN_TOOLTIP_VIEWER,
+    OPEN_SOUL_STREAM,
+    TOGGLE_COLLECTION_ENABLED,
+}
+
 val guiAlwaysTranslation = Translation({ "gui.${MirageFairy2024.identifier("common").toLanguageKey()}.always" }, "Always", "常時")
 val guiFullScreenTranslation = Translation({ "gui.${MirageFairy2024.identifier("common").toLanguageKey()}.full_screen" }, "Click to full screen", "クリックで全画面表示")
 val guiBackToGameTranslation = Translation({ "gui.${MirageFairy2024.identifier("common").toLanguageKey()}.back_to_game" }, "Back to game", "ゲームに戻る")
@@ -95,7 +103,7 @@ fun initCommonModule() {
         val lines = mutableListOf<List<String>>()
         level.registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach { biome ->
             lines += listOf(
-                text { translate(biome.key().identifier().toLanguageKey("biome")) }.string,
+                text { translate(biome.key().location__MIGRATION2612_ReplaceMethod().toLanguageKey("biome")) }.string,
                 "${biome.humidityCategory}",
                 "${biome.temperatureCategory}",
             )
@@ -108,7 +116,7 @@ fun initCommonModule() {
     }
     registerServerDebugItem("dump_biome_features", Blocks.SPRUCE_SAPLING.toTextureSource(), 0xFFFF00FF.toInt()) { level, player, _, _ ->
         fun Level.getBiomes() = this.registryAccess().lookupOrThrow(Registries.BIOME).listElements().toList()
-        fun Holder<*>.getId() = this.unwrapKey().getOrNull()?.identifier()?.string
+        fun Holder<*>.getId() = this.unwrapKey().getOrNull()?.location__MIGRATION2612_ReplaceMethod()?.string
         fun Holder<Biome>.getPlacedFeatureSets() = this.value().generationSettings.features()
 
         // PlacedFeatureの単純リスト

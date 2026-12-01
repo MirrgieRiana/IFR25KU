@@ -4,6 +4,7 @@ import miragefairy2024.isModelDataGeneration
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.migration.noCollission__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.mod.HarvestNotation
 import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
@@ -42,7 +43,7 @@ import net.minecraft.world.level.material.PushReaction
 @Suppress("LeakingThis") // ブートストラップ問題のため解決不可能なので妥協する
 abstract class MagicPlantCard<B : MagicPlantBlock> {
     protected fun createCommonSettings(): BlockBehaviour.Properties =
-        BlockBehaviour.Properties.of().withId(blockIdentifier).noCollision().randomTicks().pushReaction(PushReaction.DESTROY)
+        BlockBehaviour.Properties.of().withId(blockIdentifier).noCollission__MIGRATION2612_ReplaceMethod().randomTicks().pushReaction(PushReaction.DESTROY)
 
     abstract fun getBlockPath(): String
     val blockIdentifier = MirageFairy2024.identifier(getBlockPath())

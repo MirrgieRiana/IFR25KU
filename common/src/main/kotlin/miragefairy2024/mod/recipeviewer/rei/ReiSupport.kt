@@ -1,6 +1,5 @@
 package miragefairy2024.mod.recipeviewer.rei
 
-import com.mojang.serialization.MapCodec
 import me.shedaniel.rei.api.common.category.CategoryIdentifier
 import me.shedaniel.rei.api.common.display.Display
 import me.shedaniel.rei.api.common.display.DisplaySerializer
@@ -18,7 +17,6 @@ import miragefairy2024.mod.recipeviewer.RecipeViewerEvents
 import miragefairy2024.util.toEntryIngredient
 import mirrg.kotlin.helium.Single
 import mirrg.kotlin.java.hydrogen.toOptional
-import net.minecraft.core.RegistryAccess
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
 import net.minecraft.network.RegistryFriendlyByteBuf
@@ -87,10 +85,6 @@ class ReiSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {
     val categoryIdentifier: Single<CategoryIdentifier<SupportedDisplay<R>>> by lazy { // 非ロード環境用のSingle
         Single(CategoryIdentifier.of(card.getId()))
     }
-
-    private fun getDisplayCodec(registryAccess: RegistryAccess): MapCodec<SupportedDisplay<R>> = card.getRecipeEntryCodec(registryAccess)
-        .fieldOf("RecipeEntry")
-        .xmap({ SupportedDisplay(this, it) }, { it.recipeEntry })
 
     val displaySerializer: Single<DisplaySerializer<SupportedDisplay<R>>> by lazy { // 非ロード環境用のSingle
         val codec = CompoundTag.CODEC.fieldOf("RecipeEntry").flatXmap(

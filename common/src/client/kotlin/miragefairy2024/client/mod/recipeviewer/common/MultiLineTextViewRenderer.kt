@@ -1,5 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.common
 
+import miragefairy2024.client.migration.drawString__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
 import miragefairy2024.client.mod.recipeviewer.RenderOverflow
 import miragefairy2024.client.mod.recipeviewer.ViewRenderer
 import miragefairy2024.mod.recipeviewer.view.Alignment
@@ -23,7 +24,7 @@ object MultiLineTextViewRenderer : ViewRenderer<MultiLineTextView, Unit> {
                 Alignment.CENTER -> bounds.x + view.evaluateActualSizeX() / 2 - font.width(line) / 2
                 Alignment.END -> bounds.x + view.evaluateActualSizeX() - font.width(line)
             }
-            graphics.text(
+            graphics.drawString__MIGRATION2612_ReplaceMethod2(
                 font,
                 line,
                 x,

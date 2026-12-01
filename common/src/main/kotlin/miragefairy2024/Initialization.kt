@@ -38,3 +38,17 @@ class ReusableInitializationEventRegistry<T> {
         }
     }
 }
+
+object Modules {
+    private val lock = Any()
+    private var initialized = false
+
+    context(_: ModContext)
+    fun init() {
+        synchronized(lock) {
+            if (initialized) return
+            initialized = true
+            initModules()
+        }
+    }
+}

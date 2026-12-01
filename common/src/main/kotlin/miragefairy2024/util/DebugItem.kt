@@ -3,6 +3,7 @@ package miragefairy2024.util
 import miragefairy2024.isModelDataGeneration
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.migration.displayClientMessage__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import mirrg.kotlin.helium.toUpperCamelCase
 import net.minecraft.core.registries.BuiltInRegistries
@@ -67,7 +68,7 @@ fun registerServerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTex
 
 fun writeAction(player: Player, fileName: String, text: String) {
     val file = File("debug").resolve(fileName)
-    player.sendSystemMessage(text { "Saved to "() + file() })
+    player.displayClientMessage__MIGRATION2612_ReplaceMethod2(text { "Saved to "() + file() }, false)
     when {
         file.parentFile.isDirectory -> Unit
         file.parentFile.exists() -> throw IOException("Failed to create directory: $file")

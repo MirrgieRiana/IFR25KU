@@ -3,7 +3,8 @@ package miragefairy2024.mod.magicplant
 import com.mojang.serialization.Codec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder
+import miragefairy2024.migration.FabricRegistryBuilder__MIGRATION2612_Static // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.get__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.util.en
 import miragefairy2024.util.ja
 import miragefairy2024.util.text
@@ -25,7 +26,7 @@ import net.minecraft.world.level.Level
 // api
 
 val traitRegistryKey: ResourceKey<Registry<Trait>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("trait"))
-val traitRegistry: Registry<Trait> = FabricRegistryBuilder.create(traitRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+val traitRegistry: Registry<Trait> = FabricRegistryBuilder__MIGRATION2612_Static.createSimple__MIGRATION2612_ReplaceMethod(traitRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
 
 abstract class Trait(val style: Style, val text: Component) : Comparable<Trait> {
     companion object {
@@ -62,7 +63,7 @@ fun Trait.enJa(enName: String, jaName: String) {
 // util
 
 fun Trait.getIdentifier() = traitRegistry.getKey(this)!!
-fun Identifier.toTrait() = traitRegistry.getValue(this)
+fun Identifier.toTrait() = traitRegistry.get__MIGRATION2612_ReplaceMethod(this)
 
 fun Trait.getTranslationKey(): String = this.getIdentifier().toLanguageKey("${MirageFairy2024.MOD_ID}.trait")
 fun Trait.getName() = run { text { translate(this@run.getTranslationKey()) } }

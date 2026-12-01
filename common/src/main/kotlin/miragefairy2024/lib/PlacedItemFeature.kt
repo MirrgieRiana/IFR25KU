@@ -1,6 +1,7 @@
 package miragefairy2024.lib
 
 import com.mojang.serialization.Codec
+import miragefairy2024.migration.isSolidRender__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
 import miragefairy2024.mod.placeditem.PlacedItemBlockEntity
 import miragefairy2024.mod.placeditem.PlacedItemCard
 import net.minecraft.core.BlockPos
@@ -50,7 +51,7 @@ fun placePlacedItem(level: WorldGenLevel, blockPos: BlockPos, itemStack: ItemSta
 
     // 生成環境判定
     if (!level.getBlockState(actualBlockPos).canBeReplaced()) return false // 配置先が埋まっている
-    if (!level.getBlockState(actualBlockPos.below()).isSolidRender()) return false // 配置先が地面でない
+    if (!level.getBlockState(actualBlockPos.below()).isSolidRender__MIGRATION2612_ReplaceMethod2(level, actualBlockPos.below())) return false // 配置先が地面でない
 
     // 成功
 

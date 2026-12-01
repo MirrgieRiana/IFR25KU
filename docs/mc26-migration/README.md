@@ -5,7 +5,7 @@
 本番の移行の設計の、参照用の資料なのだ～🌱
 
 移植コードは `common`、`fabric`、`neoforge` のソースに含まれるのだ～🌱 `ifr-common` も現在のソースを直接参照するのだ～🌱
-以下のパッチ適用手順とコンパイル結果は、パッチが存在した時点の実験記録なのだ～🌱 [実験時点のソースと再現手順](https://github.com/MirrgieRiana/IFR25KU/tree/f309d4ba2b8d47a73094a7431c6396febd1f5288/docs/mc26-migration)
+以下のパッチ適用手順、ソースを選んでコンパイルする手順、その結果は、パッチが存在した時点の実験記録なのだ～🌱 [実験時点のソースと再現手順](https://github.com/MirrgieRiana/IFR25KU/tree/f309d4ba2b8d47a73094a7431c6396febd1f5288/docs/mc26-migration)
 `ifr-common` には、IFR 本体のソースを 26.1.2 でコンパイルするための独立したビルドがあるのだ～🌱
 
 ## ファイルの対応なのだ～🌱
@@ -130,7 +130,7 @@ IFR 本体のソースを一部ずつコンパイラーに渡し、`ResourceLoca
 
 ### モジュールを順に追加する実験なのだ～🌱
 
-`-PmigrationSources` にパッケージルートからの相対パスやグロブをカンマ区切りで渡すと、選んだソースをコンパイルできるのだ～🌱 `Initialization.kt` と `MirageFairy2024.kt` に集まっていた定義から、全モジュールを初期化する処理とデータ生成のイベントを別ファイルへ移し、実コードの共通初期化だけを選べるようにしたのだ～🌱
+実験時点のリビジョンでは、`-PmigrationSources` にパッケージルートからの相対パスやグロブをカンマ区切りで渡すと、選んだソースをコンパイルできるのだ～🌱 `Initialization.kt` と `MirageFairy2024.kt` に集まっていた定義から、全モジュールを初期化する処理とデータ生成のイベントを別ファイルへ移し、実コードの共通初期化だけを選べるようにしたのだ～🌱
 
 ```sh
 ./gradlew -p docs/mc26-migration/ifr-common '-PmigrationSources=miragefairy2024/Initialization.kt,miragefairy2024/MirageFairy2024.kt,miragefairy2024/util/Identifier.kt,miragefairy2024/mod/RecipeGroupModule.kt' :compileKotlin

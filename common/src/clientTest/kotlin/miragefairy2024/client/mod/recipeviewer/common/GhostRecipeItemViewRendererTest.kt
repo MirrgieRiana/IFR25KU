@@ -33,7 +33,7 @@ class GhostRecipeItemViewRendererTest {
     }
 
     private fun checkItemStack(view: GhostRecipeItemView, time: Double, expected: ItemStack) {
-        GuiTestEnvironment().use {
+        GuiTestEnvironment(Mockito.mock(Font::class.java)).use {
             Mockito.mockStatic(InputConstants::class.java).use { screen ->
                 screen.`when`<Boolean> { InputConstants.isKeyDown(Mockito.any(), Mockito.anyInt()) }.thenReturn(true)
                 val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
@@ -45,7 +45,8 @@ class GhostRecipeItemViewRendererTest {
 
     @Test
     fun `背景とゴースト本体と白い重ね描きと個数を順に描画するのだ`() {
-        GuiTestEnvironment().use {
+        val font: Font = Mockito.mock(Font::class.java)
+        GuiTestEnvironment(font).use {
             Mockito.mockStatic(InputConstants::class.java).use { screen ->
                 screen.`when`<Boolean> { InputConstants.isKeyDown(Mockito.any(), Mockito.anyInt()) }.thenReturn(true)
                 val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
@@ -63,7 +64,7 @@ class GhostRecipeItemViewRendererTest {
                 inOrder.verify(graphics).fill(10, 20, 26, 36, 0x20FF0000)
                 inOrder.verify(graphics).fakeItem(itemStack, 10, 20)
                 inOrder.verify(graphics).fill(10, 20, 26, 36, 0x60FFFFFF)
-                inOrder.verify(graphics).itemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
+                inOrder.verify(graphics).itemDecorations(font, itemStack, 10, 20)
                 Mockito.verifyNoMoreInteractions(graphics)
 
                 Mockito.clearInvocations(graphics)
@@ -71,7 +72,7 @@ class GhostRecipeItemViewRendererTest {
                 GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F, false)
                 inOrder.verify(graphics).fakeItem(itemStack, 10, 20)
                 inOrder.verify(graphics).fill(10, 20, 26, 36, 0x60FFFFFF)
-                inOrder.verify(graphics).itemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
+                inOrder.verify(graphics).itemDecorations(font, itemStack, 10, 20)
                 Mockito.verifyNoMoreInteractions(graphics)
             }
         }
@@ -79,7 +80,7 @@ class GhostRecipeItemViewRendererTest {
 
     @Test
     fun `本体を隠したときも背景を表示でき両方を隠すと描画しないのだ`() {
-        GuiTestEnvironment().use {
+        GuiTestEnvironment(Mockito.mock(Font::class.java)).use {
             Mockito.mockStatic(InputConstants::class.java).use { screen ->
                 screen.`when`<Boolean> { InputConstants.isKeyDown(Mockito.any(), Mockito.anyInt()) }.thenReturn(true)
                 val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
@@ -132,7 +133,7 @@ class GhostRecipeItemViewRendererTest {
 
     @Test
     fun `同じViewでも配置ごとの候補を描画しCtrl中は時間を進めないのだ`() {
-        GuiTestEnvironment().use {
+        GuiTestEnvironment(Mockito.mock(Font::class.java)).use {
             Mockito.mockStatic(InputConstants::class.java).use { screen ->
                 screen.`when`<Boolean> { InputConstants.isKeyDown(Mockito.any(), Mockito.anyInt()) }.thenReturn(true)
                 val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
@@ -211,7 +212,7 @@ class GhostRecipeItemViewRendererTest {
     @Test
     fun `非ホバーと空候補ではツールチップを予約しないのだ`() {
         fun check(view: GhostRecipeItemView, isHovered: Boolean) {
-            GuiTestEnvironment().use { environment ->
+            GuiTestEnvironment(Mockito.mock(Font::class.java)).use { environment ->
                 Mockito.mockStatic(InputConstants::class.java).use { input ->
                     Mockito.mockStatic(Screen::class.java).use { screen ->
                         input.`when`<Boolean> { InputConstants.isKeyDown(Mockito.any(), Mockito.anyInt()) }.thenReturn(true)

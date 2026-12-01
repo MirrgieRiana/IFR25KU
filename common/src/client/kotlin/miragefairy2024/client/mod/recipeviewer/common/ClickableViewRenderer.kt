@@ -1,5 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.common
 
+import miragefairy2024.client.migration.renderOutline__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
 import miragefairy2024.client.mod.recipeviewer.ViewRenderer
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.view.x1
@@ -45,7 +46,7 @@ object ClickableViewRenderer : ViewRenderer<ClickableView, Unit> {
             )
         }
         if (isFocused && bounds.sizeX > 0 && bounds.sizeY > 0) {
-            graphics.outline(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, 0xFFFFFFFF.toInt())
+            graphics.renderOutline__MIGRATION2612_ReplaceMethod2(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, 0xFFFFFFFF.toInt())
         }
     }
 
