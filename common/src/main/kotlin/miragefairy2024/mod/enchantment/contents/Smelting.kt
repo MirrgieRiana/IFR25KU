@@ -17,8 +17,9 @@ fun initSmelting() {
         if (smeltingLevel == 0) return@register drops
         if (!tool.isCorrectToolForDrops(state)) return@register drops
         drops.map {
-            val recipe = level.recipeManager.getRecipeFor(RecipeType.SMELTING, SingleRecipeInput(it), level).orNull ?: return@map it
-            val result = recipe.value.getResultItem(level.registryAccess())
+            val input = SingleRecipeInput(it)
+            val recipe = level.recipeManager.getRecipeFor(RecipeType.SMELTING, input, level).orNull ?: return@map it
+            val result = recipe.value.assemble(input, level.registryAccess())
             if (result.isEmpty) return@map it
             result.copyWithCount(it.count)
         }
