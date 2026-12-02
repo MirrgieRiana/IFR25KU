@@ -472,7 +472,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
-            tags = listOf(ConventionalItemTags.FOODS),
+            tags = listOf(ConventionalItemTags.BERRY_FOODS),
         ) {
             item.registerComposterInput(0.3F)
         }
@@ -562,7 +562,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
-            tags = listOf(ConventionalItemTags.FOODS),
+            tags = listOf(ConventionalItemTags.BERRY_FOODS),
         ) {
             AuraReflectorFurnaceRecipe.registerFuel(item.key, 20 * 5)
             item.registerComposterInput(0.3F)
@@ -599,7 +599,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
-            tags = listOf(ItemTags.PIGLIN_LOVED, ConventionalItemTags.FOODS),
+            tags = listOf(ItemTags.PIGLIN_LOVED, ConventionalItemTags.BERRY_FOODS, ConventionalItemTags.GOLDEN_FOODS),
         ) {
             AuraReflectorFurnaceRecipe.registerFuel(item.key, 20 * 5)
             registerSmeltingRecipeGeneration(item, { Items.GOLD_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
@@ -1129,7 +1129,7 @@ class MaterialCard(
                     .build()
             },
             creator = { DrinkItem(it) },
-            tags = listOf(ConventionalItemTags.FOODS),
+            tags = listOf(ConventionalItemTags.FOODS, ConventionalItemTags.DRINKS),
         ) {
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
@@ -1506,7 +1506,7 @@ class MaterialCard(
                         .build()
                 },
                 creator = { FoodItem(it) },
-                tags = listOf(ConventionalItemTags.FOODS),
+                tags = listOf(ConventionalItemTags.CANDY_FOODS),
             ) {
                 // 琥珀糖は寒天と甘味を煮溶かして固め、数日かけて乾燥させる干菓子なのだ～🌱
                 // 寒天の代わりに乾燥した昆布を使い、長い乾燥工程をアタノールの加工時間で表現するのだ～🌱
