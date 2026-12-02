@@ -2,13 +2,13 @@ package miragefairy2024.util
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.displayClientMessage__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
+import miragefairy2024.migration.displayClientMessage__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import mirrg.kotlin.helium.toUpperCamelCase
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.ModelTemplates // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.data.models.model.ModelTemplates // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.data.models.model.TextureMapping
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
@@ -65,7 +65,7 @@ fun registerServerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTex
 
 fun writeAction(player: Player, fileName: String, text: String) {
     val file = File("debug").resolve(fileName)
-    player.displayClientMessage__MIGRATION2612_ReplaceMethod2(text { "Saved to "() + file() }, false)
+    player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { "Saved to "() + file() }, false)
     when {
         file.parentFile.isDirectory -> Unit
         file.parentFile.exists() -> throw IOException("Failed to create directory: $file")

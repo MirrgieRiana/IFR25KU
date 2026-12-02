@@ -37,7 +37,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.TextureSlot // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.data.models.model.TextureSlot // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.item.ItemStack

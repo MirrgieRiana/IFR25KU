@@ -24,7 +24,7 @@ import miragefairy2024.util.yellow
 import mirrg.kotlin.helium.Single
 import mirrg.kotlin.helium.cmp
 import mirrg.kotlin.hydrogen.formatAs
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider // MIGRATION2612_868_ReplaceImport net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
@@ -38,7 +38,7 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
-import net.minecraft.world.item.UseAnim as ItemUseAnimation // MIGRATION2612 ReplaceImport net.minecraft.world.item.ItemUseAnimation
+import net.minecraft.world.item.UseAnim as ItemUseAnimation // MIGRATION2612_868_ReplaceImport net.minecraft.world.item.ItemUseAnimation
 import net.minecraft.world.level.Level
 import java.math.BigInteger
 import java.math.RoundingMode
