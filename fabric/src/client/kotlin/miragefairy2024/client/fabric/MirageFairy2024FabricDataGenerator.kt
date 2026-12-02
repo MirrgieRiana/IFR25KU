@@ -85,6 +85,10 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         val (textureSource, block) = it()
                         blockStateModelGenerator.woodProvider(textureSource).wood(block)
                     }
+                    DataGenerationEvents.onGenerateBlockModelJson.fire {
+                        val (identifier, creator) = it()
+                        blockStateModelGenerator.modelOutput.accept(identifier) { creator() }
+                    }
                     DataGenerationEvents.onGenerateBlockState.fire {
                         it { block, creator ->
                             blockStateModelGenerator.blockStateOutput.accept(object : BlockModelDefinitionGenerator {
