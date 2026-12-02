@@ -30,10 +30,7 @@ fun (() -> Block).registerFlammable(burn: Int, spread: Int) = ModEvents.onInitia
 
 operator fun <T : Comparable<T>> BlockState.get(property: Property<T>): T = this.getValue(property)
 
-fun <T : Comparable<T>> BlockState.getOrNull(property: Property<T>): T? {
-    val value = this.values[property] ?: return null
-    return property.valueClass.cast(value)
-}
+fun <T : Comparable<T>> BlockState.getOrNull(property: Property<T>): T? = this.getOptionalValue(property).orElse(null)
 
 fun <T : Comparable<T>> BlockState.getOr(property: Property<T>, default: () -> T) = this.getOrNull(property) ?: default()
 
