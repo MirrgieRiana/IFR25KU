@@ -31,12 +31,12 @@ abstract class AbstractTreeLogBlockCard(configuration: TreeBlockConfiguration) :
     }
 
     context(_: ModContext)
-    protected fun registerLogWithHorizontalModelGeneration() = DataGenerationEvents.onGenerateLogWithHorizontalBlockModel {
+    protected fun registerLogWithHorizontalBlockModelGeneration() = DataGenerationEvents.onGenerateLogWithHorizontalBlockModel {
         block()
     }
 
     context(_: ModContext)
-    protected fun registerWoodModelGeneration(parent: () -> Block) = DataGenerationEvents.onGenerateWoodBlockModel {
+    protected fun registerWoodBlockModelGeneration(parent: () -> Block) = DataGenerationEvents.onGenerateWoodBlockModel {
         Pair(parent(), block())
     }
 
@@ -63,7 +63,7 @@ class TreeStrippedLogBlockCard(configuration: TreeBlockConfiguration, private va
     context(_: ModContext)
     override fun init() {
         super.init()
-        registerLogWithHorizontalModelGeneration()
+        registerLogWithHorizontalBlockModelGeneration()
         initStripped { log().block() }
     }
 }
@@ -74,7 +74,7 @@ class TreeWoodBlockCard(configuration: TreeBlockConfiguration, private val log: 
     context(_: ModContext)
     override fun init() {
         super.init()
-        registerWoodModelGeneration { log().block() }
+        registerWoodBlockModelGeneration { log().block() }
         initWood { log().item() }
     }
 }
@@ -85,7 +85,7 @@ class TreeStrippedWoodBlockCard(configuration: TreeBlockConfiguration, private v
     context(_: ModContext)
     override fun init() {
         super.init()
-        registerWoodModelGeneration { strippedLog().block() }
+        registerWoodBlockModelGeneration { strippedLog().block() }
         initStripped { wood().block() }
         initWood { strippedLog().item() }
     }
