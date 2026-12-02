@@ -60,7 +60,7 @@ fun initReiClientSupport() {
     RecipeViewerEvents.informationEntries.subscribe { informationEntry ->
         ReiClientEvents.onRegisterDisplays { _ ->
             BuiltinClientPlugin.getInstance().registerInformation(
-                EntryIngredients.ofIngredient(informationEntry.input()),
+                EntryIngredients.ofItemStacks(informationEntry.input()),
                 informationEntry.title,
             ) { list -> list.also { list2 -> list2 += listOf(text { "== "() + informationEntry.title + " =="() }) + informationEntry.contents } }
         }
