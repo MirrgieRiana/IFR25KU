@@ -64,7 +64,7 @@ fun initEmiClientSupport() {
         EmiClientEvents.onRegisterGeneral { registry ->
             registry.addRecipe(
                 EmiInfoRecipe(
-                    listOf(EmiIngredient.of(informationEntry.input().map { it.toEmiStack() })),
+                    listOf(informationEntry.input().toEmiIngredient()),
                     listOf(text { "== "() + informationEntry.title + " =="() }) + informationEntry.contents,
                     informationEntry.id,
                 )
