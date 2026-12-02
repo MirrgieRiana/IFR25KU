@@ -69,7 +69,7 @@ run {
             }
         }
     }
-    val markerFile = layout.buildDirectory.file("datagen-markers/.lastrun").get().asFile
+    val markerFile = file("build/datagen-markers/.lastrun")
     val inputFiles = files(
         tasks.named("compileJava"),
         tasks.named("compileKotlin"),
@@ -110,7 +110,7 @@ run {
             }
         }
     }
-    val markerFile = layout.buildDirectory.file("datagen-markers/.lastrunNeoForge").get().asFile
+    val markerFile = file("build/datagen-markers/.lastrunNeoForge")
     val inputFiles = files(
         tasks.named("compileJava"),
         tasks.named("compileKotlin"),

@@ -19,8 +19,12 @@ configurations.create("shadowBundle") {
 evaluationDependsOn(":common")
 val commonSourceSets = project(":common").extensions.getByType<SourceSetContainer>()
 
-sourceSets.main {
-    resources.srcDir("src/generated/resources")
+sourceSets {
+    main {
+        resources {
+            srcDir(file("src/generated/resources"))
+        }
+    }
 }
 
 neoForge {
@@ -56,7 +60,9 @@ repositories {
             includeGroup("org.sinytra.forgified-fabric-api")
         }
     }
-    maven("https://thedarkcolour.github.io/KotlinForForge/") { content { includeGroup("thedarkcolour") } }
+    //maven("https://thedarkcolour.github.io/KotlinForForge/") { // kotlin-for-forge
+
+    //}
     maven("https://maven.shedaniel.me") { // RoughlyEnoughItems
         content {
             includeGroup("me.shedaniel")

@@ -115,9 +115,7 @@ fun initDebrisModule() {
 
     DebrisCard.entries.forEach { card ->
         DEBRIS_FEATURE.generator(card.identifier) {
-            registerConfiguredFeature {
-                DebrisFeature.Config(UniformInt.of(card.count.first, card.count.last), ItemStackTemplate.fromNonEmptyStack(card.itemStackGetter()))
-            }.generator {
+            registerConfiguredFeature { DebrisFeature.Config(UniformInt.of(card.count.first, card.count.last), ItemStackTemplate.fromNonEmptyStack(card.itemStackGetter())) }.generator {
                 registerPlacedFeature {
                     per(card.perChunks) + flower(square, surface) + card.extraPlacementModifier(this)
                 }.placeWhenVegetalDecoration { +card.biomeCondition }
