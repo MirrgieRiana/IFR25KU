@@ -4,24 +4,24 @@ import kotlinx.coroutines.CompletableDeferred
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.mod.materials.MaterialCard
 import net.minecraft.advancements.Advancement
 import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.advancements.AdvancementRewards
 import net.minecraft.advancements.AdvancementType
 import net.minecraft.advancements.Criterion
-import net.minecraft.advancements.critereon.EntityPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.EntityPredicate
-import net.minecraft.advancements.critereon.InventoryChangeTrigger // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.InventoryChangeTrigger
-import net.minecraft.advancements.critereon.ItemPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.ItemPredicate
-import net.minecraft.advancements.critereon.KilledTrigger // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.KilledTrigger
-import net.minecraft.advancements.critereon.LocationPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.LocationPredicate
-import net.minecraft.advancements.critereon.PlayerTrigger // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.PlayerTrigger
+import net.minecraft.advancements.critereon.EntityPredicate // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.EntityPredicate
+import net.minecraft.advancements.critereon.InventoryChangeTrigger // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.InventoryChangeTrigger
+import net.minecraft.advancements.critereon.ItemPredicate // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.ItemPredicate
+import net.minecraft.advancements.critereon.KilledTrigger // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.KilledTrigger
+import net.minecraft.advancements.critereon.LocationPredicate // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.LocationPredicate
+import net.minecraft.advancements.critereon.PlayerTrigger // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.PlayerTrigger
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.Item
@@ -118,7 +118,7 @@ class AdvancementCard(
         fun visit(structure: ResourceKey<Structure>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
             return { registries ->
                 Pair(
-                    "visit_${structure.location__MIGRATION2612_ReplaceMethod().path}",
+                    "visit_${structure.location__MIGRATION2612_879_ReplaceMethod().path}",
                     PlayerTrigger.TriggerInstance.located(
                         LocationPredicate.Builder.inStructure(
                             registries.lookupOrThrow(Registries.STRUCTURE).getOrThrow(structure)
@@ -132,7 +132,7 @@ class AdvancementCard(
         fun visit(biome: ResourceKey<Biome>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
             return { registries ->
                 Pair(
-                    biome.location__MIGRATION2612_ReplaceMethod().path,
+                    biome.location__MIGRATION2612_879_ReplaceMethod().path,
                     PlayerTrigger.TriggerInstance.located(
                         LocationPredicate.Builder.inBiome(
                             registries.lookupOrThrow(Registries.BIOME).getOrThrow(biome)

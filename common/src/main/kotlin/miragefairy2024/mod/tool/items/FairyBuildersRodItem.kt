@@ -2,7 +2,7 @@ package miragefairy2024.mod.tool.items
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModifyItemEnchantmentsHandler
-import miragefairy2024.migration.displayClientMessage__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
+import miragefairy2024.migration.displayClientMessage__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.mod.common.BlockPosesOutline
 import miragefairy2024.mod.common.RenderBlockPosesOutlineContext
 import miragefairy2024.mod.common.RenderBlockPosesOutlineListenerItem
@@ -170,7 +170,7 @@ open class BuildersRodItem(toolMaterial: ToolMaterial, private val range: Int, s
         val toolItemStack = player.getItemInHand(usedHand)
 
         fun failByNoPlaceableBlock(): InteractionResult {
-            if (level.isServer) player.displayClientMessage__MIGRATION2612_ReplaceMethod2(text { NO_PLACEABLE_BLOCK_TRANSLATION() }, true)
+            if (level.isServer) player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { NO_PLACEABLE_BLOCK_TRANSLATION() }, true)
             return InteractionResult.FAIL
         }
 

@@ -37,24 +37,27 @@ exampleValue__MIGRATION2612_123_FooBar
 
 #### クラス変更マーカー
 
-次のように書くことで、正規表現によって、新しいクラスに簡単に切り替えできるようになります。
-また、必然的に、ソースコードの本体においても、前もって新しいクラス名で記述することになります。
+26.1.2 への移行時は、`ReplaceImport` マーカーの後ろに記録した完全修飾名を import します。
+クラス名も変わる場合は、次の例のようにエイリアスを付け、先行移行の時点からソースコードで新しいクラス名を使います。
 
-```shell
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+```kotlin
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612_868_ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 ```
 
 #### メソッド変更マーカー
 
-単純なメソッド改名では、呼び出し名の末尾に `__MIGRATION2612_ReplaceMethod` を付け、移行用の拡張関数を経由します。
-拡張関数には `/* MIGRATION2612 ReplaceMethod <移行先の式> */` を、呼び出し側の import には行末に `// MIGRATION2612 RemoveImport` を付けます。
-比較元のソースは、移行用の拡張関数のファイルとマーカー付きの import 行を除き、呼び出し名の接尾辞を取り除くと復元できます。
+単純なメソッド改名では、呼び出し名の末尾に `__MIGRATION2612_879_ReplaceMethod` などの接尾辞を付け、移行用の拡張関数を経由します。
+拡張関数には `/* MIGRATION2612_879_ReplaceMethod <移行先の式> */` を、呼び出し側の import には行末に `// MIGRATION2612_879_RemoveImport` を付けます。
+26.1.2 への移行時は、記録した式の `this` に元の呼び出しのレシーバーを、仮引数に対応する実引数を当てはめます。元のセーフコールは維持します。
+たとえば `Holder<*>.getId()` では、記録した式 `this.identifier()` に従い、`this.unwrapKey().getOrNull()?.location__MIGRATION2612_879_ReplaceMethod()?.string` を `this.unwrapKey().getOrNull()?.identifier()?.string` に置き換えます。
+呼び出しの置き換え後は、ヘルパーと `RemoveImport` マーカーが付いた import 行を除きます。
+比較元のソースを復元するときは、対象 PR の移行用の拡張関数を定義するファイルと、同じ PR 番号の `RemoveImport` マーカーが付いた import 行を除き、呼び出し名の接尾辞を取り除きます。
 
-静的メソッドの単純な改名では、クラス名の末尾にも `__MIGRATION2612_Static` を付け、移行用のオブジェクトを経由します。
-比較元のソースは、静的メソッド用のヘルパーファイルとマーカー付きの import 行を除き、クラス名とメソッド名の接尾辞を取り除くと復元できます。
+静的メソッドの単純な改名では、たとえば移行用のオブジェクト名に `__MIGRATION2612_883_Static`、メソッド名に `__MIGRATION2612_883_ReplaceMethod` を付け、そのオブジェクトを経由して呼び出します。
+比較元のソースを復元するときは、静的メソッド用のヘルパーファイルと `MIGRATION2612_883_RemoveImport` が付いた import 行を除き、クラス名とメソッド名の接尾辞を取り除きます。
 
-後続の PR では、マーカー名の末尾に PR ごとの未使用の連番を付けます。たとえば、接尾辞 `__MIGRATION2612_ReplaceMethod2` と、マーカー `ReplaceMethod2`、`RemoveImport2`、`ReplaceImport2` は同じ PR の変更を示します。
-連番の付いた変更を復元するときは、その PR のヘルパーファイルと、同じ番号の `RemoveImport` マーカーが付いた import 行を除き、呼び出しの接尾辞を取り除きます。
+マーカーの PR 番号は、対応する移行項目を導入した PR の番号です。既存のヘルパーを使うときは、その定義と同じ PR 番号を使います。
+たとえば `MIGRATION2612_886_ReplaceMethod`、`MIGRATION2612_886_RemoveImport`、`MIGRATION2612_886_ReplaceImport` は、いずれも PR #886 の移行項目を示します。
 
 #### キー割り当てのコンストラクター
 
@@ -68,20 +71,20 @@ Minecraft 1.21.1 のバニラには `KeyMapping.Category` が存在しないた�
 
 #### レジストリのタグ取得マーカー
 
-`Registry<T>` のタグ取得に使う拡張演算子は、26.1.2 のメンバと衝突するため、接尾辞 `__MIGRATION2612_ReplaceMethod4` の付いた通常の拡張関数として呼び出します。
-`ReplaceMethod4` が付いたタグ取得の呼び出しは、26.1.2 への移行時に `getTagOrEmpty(tag)` に置き換え、ヘルパーの定義と `RemoveImport4` の付いた import 行を除きます。
+`Registry<T>` のタグ取得に使う拡張演算子は、26.1.2 のメンバと衝突するため、接尾辞 `__MIGRATION2612_895_ReplaceMethod` の付いた通常の拡張関数として呼び出します。
+`MIGRATION2612_895_ReplaceMethod` が付いたタグ取得の呼び出しは、26.1.2 への移行時に `getTagOrEmpty(tag)` に置き換え、ヘルパーの定義と `MIGRATION2612_895_RemoveImport` が付いた import 行を除きます。
 比較元のソースは、呼び出しを添字構文に戻し、拡張関数の定義を `operator fun get` に戻して移行先の式を示すコメントを取り除き、元の `import miragefairy2024.util.get` を復元すると一致します。
 
-`Registry<T>.getTag(tag)` の呼び出しと `Registry<T>.tagNames` の参照は、接尾辞 `__MIGRATION2612_ReplaceMethod5` が付いた拡張関数と拡張プロパティをそれぞれ経由します。
-`ReplaceMethod5` には 26.1.2 の `get(tag)` と `listTagIds()` を移行先として記録します。
+`Registry<T>.getTag(tag)` の呼び出しと `Registry<T>.tagNames` の参照は、接尾辞 `__MIGRATION2612_901_ReplaceMethod` が付いた拡張関数と拡張プロパティをそれぞれ経由します。
+`MIGRATION2612_901_ReplaceMethod` には 26.1.2 の `get(tag)` と `listTagIds()` を移行先として記録します。
 `FairyDreamTable` と `FairyDreamRecipeRecipeViewerCategoryCard` には、26.1.2 の非 null 型境界に合わせて `T : Any` を先行適用しています。
-比較元のソースを復元するときは、連番付きの変更の復元手順に加えて、この 2 クラスの `<T : Any>` を `<T>` に戻します。
+比較元のソースを復元するときは、PR #901 のヘルパーと `MIGRATION2612_901_RemoveImport` が付いた import 行を除き、呼び出し名とプロパティ名の接尾辞を取り除きます。この 2 クラスの `<T : Any>` は `<T>` に戻します。
 
 #### 静的フィールド変更マーカー
 
-`MobEffects` の静的フィールド参照は、接尾辞 `__MIGRATION2612_Static3` のオブジェクトにある、接尾辞 `__MIGRATION2612_ReplaceField3` の読み取り専用プロパティを経由します。
-ゲッターの `/* MIGRATION2612 ReplaceField3 <移行先の式> */` に 26.1.2 のフィールド参照を記録し、参照側の import の末尾に `// MIGRATION2612 RemoveImport3` を付けています。
-比較元のソースは、このヘルパーファイルと `RemoveImport3` が付いた import 行を除き、オブジェクト名とプロパティ名の接尾辞を取り除くと復元できます。
+`MobEffects` の静的フィールド参照は、接尾辞 `__MIGRATION2612_893_Static` のオブジェクトにある、接尾辞 `__MIGRATION2612_893_ReplaceField` の読み取り専用プロパティを経由します。
+ゲッターの `/* MIGRATION2612_893_ReplaceField <移行先の式> */` に 26.1.2 のフィールド参照を記録し、参照側の import の末尾に `// MIGRATION2612_893_RemoveImport` を付けています。
+比較元のソースは、このヘルパーファイルと `MIGRATION2612_893_RemoveImport` が付いた import 行を除き、オブジェクト名とプロパティ名の接尾辞を取り除くと復元できます。
 
 #### 文字描画のアルファ
 

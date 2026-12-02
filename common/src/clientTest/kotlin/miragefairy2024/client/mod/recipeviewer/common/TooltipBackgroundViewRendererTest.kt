@@ -3,7 +3,7 @@ package miragefairy2024.client.mod.recipeviewer.common
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.TooltipBackgroundView
 import mirrg.kotlin.helium.Slot
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612_868_ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito
 

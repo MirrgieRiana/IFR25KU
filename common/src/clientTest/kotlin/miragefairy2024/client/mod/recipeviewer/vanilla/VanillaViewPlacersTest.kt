@@ -51,17 +51,17 @@ import miragefairy2024.util.observe
 import miragefairy2024.util.register
 import miragefairy2024.util.text
 import net.minecraft.SharedConstants
-import net.minecraft.Util // MIGRATION2612 ReplaceImport7 net.minecraft.util.Util
+import net.minecraft.Util // MIGRATION2612_905_ReplaceImport net.minecraft.util.Util
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.GameNarrator
 import net.minecraft.client.InputType
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612_868_ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.components.toasts.Toast
-import net.minecraft.client.gui.components.toasts.ToastComponent as ToastManager // MIGRATION2612 ReplaceImport net.minecraft.client.gui.components.toasts.ToastManager
+import net.minecraft.client.gui.components.toasts.ToastComponent as ToastManager // MIGRATION2612_868_ReplaceImport net.minecraft.client.gui.components.toasts.ToastManager
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText

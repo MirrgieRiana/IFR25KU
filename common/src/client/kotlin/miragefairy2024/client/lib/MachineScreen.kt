@@ -1,9 +1,9 @@
 package miragefairy2024.client.lib
 
-import miragefairy2024.client.migration.renderTooltip__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
+import miragefairy2024.client.migration.renderTooltip__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.lib.MachineCard
 import miragefairy2024.lib.MachineScreenHandler
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612_868_ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Inventory
@@ -32,7 +32,7 @@ open class MachineScreen<H : MachineScreenHandler>(private val card: MachineCard
         run {
             val slot = hoveredSlot ?: return@run
             val tooltip = menu.getTooltip(slot) ?: return@run
-            context.renderTooltip__MIGRATION2612_ReplaceMethod2(font, tooltip, Optional.empty(), x, y)
+            context.renderTooltip__MIGRATION2612_886_ReplaceMethod(font, tooltip, Optional.empty(), x, y)
         }
     }
 

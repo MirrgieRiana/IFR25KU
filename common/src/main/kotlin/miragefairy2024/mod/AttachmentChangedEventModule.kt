@@ -8,7 +8,7 @@ import miragefairy2024.util.registerServerToClientPayloadType
 import miragefairy2024.util.sendToClient
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.minecraft.network.RegistryFriendlyByteBuf
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 
 // TODO 1.21.6 になったらこれに移行する↓

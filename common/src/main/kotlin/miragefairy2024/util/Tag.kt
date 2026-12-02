@@ -2,13 +2,13 @@ package miragefairy2024.util
 
 import miragefairy2024.InitializationEventRegistry
 import miragefairy2024.ModContext
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput as FabricPackOutput // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.datagen.v1.FabricPackOutput
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider as FabricTagsProvider // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput as FabricPackOutput // MIGRATION2612_868_ReplaceImport net.fabricmc.fabric.api.datagen.v1.FabricPackOutput
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider as FabricTagsProvider // MIGRATION2612_868_ReplaceImport net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.TagKey
 import net.minecraft.world.damagesource.DamageType
 import net.minecraft.world.entity.EntityType

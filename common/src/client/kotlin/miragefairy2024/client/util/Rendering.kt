@@ -7,15 +7,15 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.Tesselator
 import com.mojang.blaze3d.vertex.VertexFormat
-import miragefairy2024.client.migration.drawCenteredString__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
-import miragefairy2024.client.migration.drawString__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
+import miragefairy2024.client.migration.drawCenteredString__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
+import miragefairy2024.client.migration.drawString__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.mod.NinePatchTextureCard
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.max
 import net.minecraft.client.gui.Font
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612_868_ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.renderer.GameRenderer
 import net.minecraft.locale.Language
 import net.minecraft.network.chat.Component
@@ -61,16 +61,16 @@ fun Font.ellipsize(text: FormattedText, maxWidth: Int, ellipsis: FormattedText):
 }
 
 fun GuiGraphicsExtractor.drawRightText(textRenderer: Font, text: String, rightX: Int, y: Int, color: Int, shadow: Boolean) {
-    this.drawString__MIGRATION2612_ReplaceMethod2(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
+    this.drawString__MIGRATION2612_886_ReplaceMethod(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
 }
 
 fun GuiGraphicsExtractor.drawRightText(textRenderer: Font, text: Component, rightX: Int, y: Int, color: Int, shadow: Boolean) {
     val orderedText = text.visualOrderText
-    this.drawString__MIGRATION2612_ReplaceMethod2(textRenderer, orderedText, rightX - textRenderer.width(orderedText), y, color, shadow)
+    this.drawString__MIGRATION2612_886_ReplaceMethod(textRenderer, orderedText, rightX - textRenderer.width(orderedText), y, color, shadow)
 }
 
 fun GuiGraphicsExtractor.drawRightText(textRenderer: Font, text: FormattedCharSequence, rightX: Int, y: Int, color: Int, shadow: Boolean) {
-    this.drawString__MIGRATION2612_ReplaceMethod2(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
+    this.drawString__MIGRATION2612_886_ReplaceMethod(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
 }
 
 // net.minecraft.client.gui.components.AbstractWidget#renderScrollingString
@@ -85,11 +85,11 @@ fun GuiGraphicsExtractor.drawScrollingString(font: Font, text: FormattedCharSequ
         val delta = sin((PI / 2) * cos((PI * 2) * seconds / speed)) / 2.0 + 0.5
         val leftOffset = Mth.lerp(delta, 0.0, overflowX.toDouble())
         this.enableScissor(minX, minY, maxX, maxY)
-        this.drawString__MIGRATION2612_ReplaceMethod2(font, text, minX - leftOffset.toInt(), y, color)
+        this.drawString__MIGRATION2612_886_ReplaceMethod(font, text, minX - leftOffset.toInt(), y, color)
         this.disableScissor()
     } else {
         val x = Mth.clamp(centerX, minX + textWidth / 2, maxX - textWidth / 2)
-        this.drawCenteredString__MIGRATION2612_ReplaceMethod2(font, text, x, y, color)
+        this.drawCenteredString__MIGRATION2612_886_ReplaceMethod(font, text, x, y, color)
     }
 }
 
@@ -128,7 +128,7 @@ fun GuiGraphicsExtractor.drawScrollingString(
     }
     this.enableScissor(minX, y, maxX, y + font.lineHeight)
     try {
-        this.drawString__MIGRATION2612_ReplaceMethod2(font, text, x.roundToInt(), y, color, dropShadow)
+        this.drawString__MIGRATION2612_886_ReplaceMethod(font, text, x.roundToInt(), y, color, dropShadow)
     } finally {
         this.disableScissor()
     }

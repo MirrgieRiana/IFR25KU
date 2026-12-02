@@ -5,25 +5,25 @@ import net.minecraft.core.Holder
 import net.minecraft.core.Registry
 import net.minecraft.core.RegistryAccess
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_879_ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
 import java.util.Optional
 
-fun ResourceKey<*>.location__MIGRATION2612_ReplaceMethod(): Identifier = this.identifier()
+fun ResourceKey<*>.location__MIGRATION2612_879_ReplaceMethod(): Identifier = this.identifier()
 
-fun <T : Any> Registry<T>.get__MIGRATION2612_ReplaceMethod(identifier: Identifier?): T? = this.getValue(identifier)
+fun <T : Any> Registry<T>.get__MIGRATION2612_879_ReplaceMethod(identifier: Identifier?): T? = this.getValue(identifier)
 
-fun <T : Any> DefaultedRegistry<T>.get__MIGRATION2612_ReplaceMethod(identifier: Identifier?): T = this.getValue(identifier)
+fun <T : Any> DefaultedRegistry<T>.get__MIGRATION2612_879_ReplaceMethod(identifier: Identifier?): T = this.getValue(identifier)
 
-fun <T : Any> Registry<T>.getHolder__MIGRATION2612_ReplaceMethod(key: ResourceKey<T>): Optional<Holder.Reference<T>> = this.get(key)
+fun <T : Any> Registry<T>.getHolder__MIGRATION2612_879_ReplaceMethod(key: ResourceKey<T>): Optional<Holder.Reference<T>> = this.get(key)
 
-fun <T : Any> RegistryAccess.registryOrThrow__MIGRATION2612_ReplaceMethod(key: ResourceKey<out Registry<out T>>): Registry<T> = this.lookupOrThrow(key)
+fun <T : Any> RegistryAccess.registryOrThrow__MIGRATION2612_879_ReplaceMethod(key: ResourceKey<out Registry<out T>>): Registry<T> = this.lookupOrThrow(key)
 
-fun BlockBehaviour.Properties.noCollission__MIGRATION2612_ReplaceMethod(): BlockBehaviour.Properties = this.noCollision()
+fun BlockBehaviour.Properties.noCollission__MIGRATION2612_879_ReplaceMethod(): BlockBehaviour.Properties = this.noCollision()
 
-fun TreeConfiguration.TreeConfigurationBuilder.dirt__MIGRATION2612_ReplaceMethod(provider: BlockStateProvider): TreeConfiguration.TreeConfigurationBuilder = this.belowTrunkProvider(provider)
+fun TreeConfiguration.TreeConfigurationBuilder.dirt__MIGRATION2612_879_ReplaceMethod(provider: BlockStateProvider): TreeConfiguration.TreeConfigurationBuilder = this.belowTrunkProvider(provider)
 
-fun Entity.moveTo__MIGRATION2612_ReplaceMethod(x: Double, y: Double, z: Double, yaw: Float, pitch: Float) = this.snapTo(x, y, z, yaw, pitch)
+fun Entity.moveTo__MIGRATION2612_879_ReplaceMethod(x: Double, y: Double, z: Double, yaw: Float, pitch: Float) = this.snapTo(x, y, z, yaw, pitch)

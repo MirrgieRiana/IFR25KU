@@ -7,7 +7,7 @@ import miragefairy2024.DataGenerationEvents
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
-import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.get
 import miragefairy2024.util.string
@@ -22,13 +22,13 @@ import mirrg.kotlin.gson.hydrogen.toJsonElement
 import mirrg.kotlin.gson.hydrogen.toJsonWrapper
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput as FabricPackOutput // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.datagen.v1.FabricPackOutput
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider as FabricBlockLootSubProvider // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput as FabricPackOutput // MIGRATION2612_868_ReplaceImport net.fabricmc.fabric.api.datagen.v1.FabricPackOutput
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider as FabricBlockLootSubProvider // MIGRATION2612_868_ReplaceImport net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricDynamicRegistryProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider // MIGRATION2612 ReplaceImport7 net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider // MIGRATION2612_905_ReplaceImport net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider
-import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider as SimpleFabricLootTableSubProvider // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider
+import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider as SimpleFabricLootTableSubProvider // MIGRATION2612_868_ReplaceImport net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider
 import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
@@ -41,12 +41,12 @@ import net.minecraft.data.advancements.AdvancementProvider
 import net.minecraft.data.advancements.AdvancementSubProvider
 import net.minecraft.data.info.BlockListReport
 import net.minecraft.data.info.ItemListReport
-import net.minecraft.data.models.BlockModelGenerators // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.BlockModelGenerators
-import net.minecraft.data.models.ItemModelGenerators // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.ItemModelGenerators
-import net.minecraft.data.models.blockstates.BlockStateGenerator as BlockModelDefinitionGenerator // MIGRATION2612 ReplaceImport net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator
+import net.minecraft.data.models.BlockModelGenerators // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.BlockModelGenerators
+import net.minecraft.data.models.ItemModelGenerators // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.ItemModelGenerators
+import net.minecraft.data.models.blockstates.BlockStateGenerator as BlockModelDefinitionGenerator // MIGRATION2612_868_ReplaceImport net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.level.biome.FeatureSorter
 import net.minecraft.world.level.storage.loot.LootTable
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets
@@ -76,6 +76,14 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 override fun generateBlockStateModels(blockStateModelGenerator: BlockModelGenerators) {
                     DataGenerationEvents.onGenerateBlockModel.fire {
                         it(blockStateModelGenerator)
+                    }
+                    DataGenerationEvents.onGenerateLogWithHorizontalBlockModel.fire {
+                        val block = it()
+                        blockStateModelGenerator.woodProvider(block).logWithHorizontal(block)
+                    }
+                    DataGenerationEvents.onGenerateWoodBlockModel.fire {
+                        val (textureSource, block) = it()
+                        blockStateModelGenerator.woodProvider(textureSource).wood(block)
                     }
                     DataGenerationEvents.onGenerateBlockState.fire {
                         it { block, creator ->
@@ -329,8 +337,8 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             override fun <T : Any> accept(registry: ResourceKey<Registry<T>>, type: Identifier, target: ResourceKey<T>, data: JsonElement) {
                                 val typeMap = registryMap.getOrPut(registry) { mutableMapOf() }
                                 val targetMap = typeMap.getOrPut(type) { mutableMapOf() }
-                                if (target.location__MIGRATION2612_ReplaceMethod() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.location__MIGRATION2612_ReplaceMethod()} in registry ${registry.location__MIGRATION2612_ReplaceMethod()}")
-                                targetMap[target.location__MIGRATION2612_ReplaceMethod()] = data
+                                if (target.location__MIGRATION2612_879_ReplaceMethod() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.location__MIGRATION2612_879_ReplaceMethod()} in registry ${registry.location__MIGRATION2612_879_ReplaceMethod()}")
+                                targetMap[target.location__MIGRATION2612_879_ReplaceMethod()] = data
                             }
                         }, registries)
                     }
@@ -340,7 +348,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             val jsonElement = jsonObject(
                                 "values" to targetMap.mapKeys { it.key.string }.jsonObject,
                             )
-                            val registryPath = (if (registry.location__MIGRATION2612_ReplaceMethod().namespace == "minecraft") "" else "${registry.location__MIGRATION2612_ReplaceMethod().namespace}/") + registry.location__MIGRATION2612_ReplaceMethod().path
+                            val registryPath = (if (registry.location__MIGRATION2612_879_ReplaceMethod().namespace == "minecraft") "" else "${registry.location__MIGRATION2612_879_ReplaceMethod().namespace}/") + registry.location__MIGRATION2612_879_ReplaceMethod().path
                             futures += DataProvider.saveStable(writer, jsonElement, pathResolver.json("$registryPath/" * type))
                         }
                     }

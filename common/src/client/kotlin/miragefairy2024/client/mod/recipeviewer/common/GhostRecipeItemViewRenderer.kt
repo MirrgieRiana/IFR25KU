@@ -1,7 +1,7 @@
 package miragefairy2024.client.mod.recipeviewer.common
 
-import miragefairy2024.client.migration.renderFakeItem__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
-import miragefairy2024.client.migration.renderItemDecorations__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
+import miragefairy2024.client.migration.renderFakeItem__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
+import miragefairy2024.client.migration.renderItemDecorations__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.client.mod.recipeviewer.RenderOverflow
 import miragefairy2024.client.mod.recipeviewer.ViewRenderer
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
@@ -11,7 +11,7 @@ import miragefairy2024.mod.recipeviewer.views.GhostRecipeItemView
 import miragefairy2024.util.isNotEmpty
 import mirrg.kotlin.helium.Slot
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612_868_ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.world.item.ItemStack
@@ -37,9 +37,9 @@ object GhostRecipeItemViewRenderer : ViewRenderer<GhostRecipeItemView, Double> {
             graphics.fill(bounds.x, bounds.y, bounds.x2, bounds.y2, view.overlayArgb)
         }
         if (view.showItemStack) {
-            graphics.renderFakeItem__MIGRATION2612_ReplaceMethod2(itemStack, bounds.x, bounds.y)
+            graphics.renderFakeItem__MIGRATION2612_886_ReplaceMethod(itemStack, bounds.x, bounds.y)
             graphics.fill(bounds.x, bounds.y, bounds.x2, bounds.y2, 0x60FFFFFF)
-            graphics.renderItemDecorations__MIGRATION2612_ReplaceMethod2(minecraft.font, itemStack, bounds.x, bounds.y)
+            graphics.renderItemDecorations__MIGRATION2612_886_ReplaceMethod(minecraft.font, itemStack, bounds.x, bounds.y)
             if (isHovered && itemStack.isNotEmpty) {
                 graphics.setTooltipForNextFrame(minecraft.font, itemStack, mouseX, mouseY)
             }

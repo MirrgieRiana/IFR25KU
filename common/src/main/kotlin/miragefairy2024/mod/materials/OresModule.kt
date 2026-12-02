@@ -47,9 +47,9 @@ import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.TextureSlot // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TextureSlot
-import net.minecraft.data.models.model.TexturedModel // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TexturedModel
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.data.models.model.TextureSlot // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.data.models.model.TexturedModel // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.TexturedModel
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.TagKey
 import net.minecraft.util.valueproviders.UniformInt
@@ -76,7 +76,7 @@ enum class BaseStoneType(val target: () -> RuleTest, val baseStoneTexture: Ident
     SANDSTONE({ BlockMatchTest(Blocks.SANDSTONE) }, Identifier("minecraft", "block/sandstone_top"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, null),
     DIRT({ BlockMatchTest(Blocks.DIRT) }, Identifier("minecraft", "block/dirt"), BlockTags.MINEABLE_WITH_SHOVEL, null, null),
     RESIN_CEMENT({ BlockMatchTest(BlockMaterialCard.RESIN_CEMENT.block()) }, MirageFairy2024.identifier("block/resin_cement"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, null),
-    NETHERRACK({ BlockMatchTest(Blocks.NETHERRACK) }, Identifier("minecraft", "block/netherrack"), BlockTags.MINEABLE_WITH_PICKAXE, null, null),
+    NETHERRACK({ BlockMatchTest(Blocks.NETHERRACK) }, Identifier("minecraft", "block/netherrack"), BlockTags.MINEABLE_WITH_PICKAXE, null, ConventionalBlockTags.ORES_IN_GROUND_NETHERRACK),
     BLACKSTONE({ BlockMatchTest(Blocks.BLACKSTONE) }, Identifier("minecraft", "block/blackstone"), BlockTags.MINEABLE_WITH_PICKAXE, null, null),
 }
 
