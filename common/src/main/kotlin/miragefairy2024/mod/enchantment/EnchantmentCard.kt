@@ -9,6 +9,7 @@ import miragefairy2024.util.ja
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerDynamicGeneration
 import miragefairy2024.util.with
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEnchantmentTags
 import net.minecraft.core.registries.Registries
 import net.minecraft.tags.EnchantmentTags
 import net.minecraft.tags.ItemTags
@@ -58,7 +59,7 @@ enum class EnchantmentCard(
         "fortune_up", EnJa("Fortune Up", "幸運強化"),
         ItemTags.MINING_LOOT_ENCHANTABLE, NONE_ITEM_TAG, EnchantmentRarity.VERY_RARE,
         3, 25, 25, 50,
-        tags = listOf(EnchantmentTags.TREASURE),
+        tags = listOf(EnchantmentTags.TREASURE, ConventionalEnchantmentTags.INCREASE_BLOCK_DROPS),
     ),
     SMELTING(
         "smelting", EnJa("Smelting", "精錬"),

@@ -28,6 +28,7 @@ import miragefairy2024.util.registerComposterInput
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
@@ -105,6 +106,7 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
         //block.registerTagGenerate(BlockTags.SMALL_FLOWERS) // これをやるとエンダーマンが勝手に引っこ抜いていく
         BlockTags.MAINTAINS_FARMLAND.generator.registerChild(block)
         BlockTags.CROPS.generator.registerChild(block)
+        ConventionalItemTags.SEEDS.generator.registerChild(item)
 
         // レシピ
         item.registerComposterInput(0.3F) // 種はコンポスターに投入可能
