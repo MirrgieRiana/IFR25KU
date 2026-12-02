@@ -12,7 +12,7 @@ fun <E : BlockEntity> BlockEntityType(
     creator: (BlockPos, BlockState) -> E,
     blocks: Set<Block>,
 ): BlockEntityType<E> {
-    return FabricBlockEntityTypeBuilder.create(creator).addBlocks(blocks).build()
+    return FabricBlockEntityTypeBuilder.create(creator, *blocks.toTypedArray()).build()
 }
 
 fun <A : BlockEntity, E : BlockEntity> checkType(

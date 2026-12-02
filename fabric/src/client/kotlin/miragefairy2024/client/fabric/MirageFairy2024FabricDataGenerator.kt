@@ -12,7 +12,7 @@ import miragefairy2024.ModRecipeProvider
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
-import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.string
 import miragefairy2024.util.times
@@ -80,6 +80,14 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 override fun generateBlockStateModels(blockStateModelGenerator: BlockModelGenerators) {
                     DataGenerationEvents.onGenerateBlockModel.fire {
                         it(blockStateModelGenerator)
+                    }
+                    DataGenerationEvents.onGenerateLogWithHorizontalBlockModel.fire {
+                        val block = it()
+                        blockStateModelGenerator.woodProvider(block).logWithHorizontal(block)
+                    }
+                    DataGenerationEvents.onGenerateWoodBlockModel.fire {
+                        val (textureSource, block) = it()
+                        blockStateModelGenerator.woodProvider(textureSource).wood(block)
                     }
                     DataGenerationEvents.onGenerateBlockState.fire {
                         it { block, creator ->
@@ -333,8 +341,8 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             override fun <T : Any> accept(registry: ResourceKey<Registry<T>>, type: Identifier, target: ResourceKey<T>, data: JsonElement) {
                                 val typeMap = registryMap.getOrPut(registry) { mutableMapOf() }
                                 val targetMap = typeMap.getOrPut(type) { mutableMapOf() }
-                                if (target.location__MIGRATION2612_ReplaceMethod() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.location__MIGRATION2612_ReplaceMethod()} in registry ${registry.location__MIGRATION2612_ReplaceMethod()}")
-                                targetMap[target.location__MIGRATION2612_ReplaceMethod()] = data
+                                if (target.location__MIGRATION2612_879_ReplaceMethod() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.location__MIGRATION2612_879_ReplaceMethod()} in registry ${registry.location__MIGRATION2612_879_ReplaceMethod()}")
+                                targetMap[target.location__MIGRATION2612_879_ReplaceMethod()] = data
                             }
                         }, registries)
                     }
@@ -344,7 +352,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             val jsonElement = jsonObject(
                                 "values" to targetMap.mapKeys { it.key.string }.jsonObject,
                             )
-                            val registryPath = (if (registry.location__MIGRATION2612_ReplaceMethod().namespace == "minecraft") "" else "${registry.location__MIGRATION2612_ReplaceMethod().namespace}/") + registry.location__MIGRATION2612_ReplaceMethod().path
+                            val registryPath = (if (registry.location__MIGRATION2612_879_ReplaceMethod().namespace == "minecraft") "" else "${registry.location__MIGRATION2612_879_ReplaceMethod().namespace}/") + registry.location__MIGRATION2612_879_ReplaceMethod().path
                             futures += DataProvider.saveStable(writer, jsonElement, pathResolver.json("$registryPath/" * type))
                         }
                     }

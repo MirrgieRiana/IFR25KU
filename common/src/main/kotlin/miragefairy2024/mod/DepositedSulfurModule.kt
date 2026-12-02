@@ -6,7 +6,7 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.noCollission__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.mod.particle.ParticleTypeCard
@@ -96,7 +96,7 @@ object DepositedSulfurCard {
             BlockBehaviour.Properties.of().withId(identifier)
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
-                .noCollission__MIGRATION2612_ReplaceMethod()
+                .noCollission__MIGRATION2612_879_ReplaceMethod()
                 .requiresCorrectToolForDrops()
                 .strength(0.2F)
                 .sound(SoundType.STONE)
@@ -113,7 +113,7 @@ object SolfataraCard {
             BlockBehaviour.Properties.of().withId(identifier)
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
-                .noCollission__MIGRATION2612_ReplaceMethod()
+                .noCollission__MIGRATION2612_879_ReplaceMethod()
                 .noOcclusion()
                 .requiresCorrectToolForDrops()
                 .strength(0.2F)

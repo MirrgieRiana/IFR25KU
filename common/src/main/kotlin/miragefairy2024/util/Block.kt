@@ -3,7 +3,7 @@ package miragefairy2024.util
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-import miragefairy2024.migration.get__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.platformProxy
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry
 import net.minecraft.core.registries.BuiltInRegistries
@@ -18,11 +18,12 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.Property
+import kotlin.jvm.optionals.getOrNull
 
 /** レジストリに登録する前に呼び出すことはできません。 */
 fun Block.getIdentifier() = BuiltInRegistries.BLOCK.getKey(this)
 
-fun Identifier.toBlock() = BuiltInRegistries.BLOCK.get__MIGRATION2612_ReplaceMethod(this)
+fun Identifier.toBlock() = BuiltInRegistries.BLOCK.get__MIGRATION2612_879_ReplaceMethod(this)
 
 fun BlockBehaviour.Properties.withId(identifier: Identifier) = this.setId(Registries.BLOCK with identifier)
 
@@ -33,7 +34,7 @@ fun (() -> Block).registerFlammable(burn: Int, spread: Int) = ModEvents.onInitia
 
 operator fun <T : Comparable<T>> BlockState.get(property: Property<T>): T = this.getValue(property)
 
-fun <T : Comparable<T>> BlockState.getOrNull(property: Property<T>): T? = this.getOptionalValue(property).orElse(null)
+fun <T : Comparable<T>> BlockState.getOrNull(property: Property<T>): T? = this.getOptionalValue(property).getOrNull()
 
 fun <T : Comparable<T>> BlockState.getOr(property: Property<T>, default: () -> T) = this.getOrNull(property) ?: default()
 

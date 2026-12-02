@@ -4,8 +4,8 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.displayClientMessage__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
-import miragefairy2024.migration.get__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.displayClientMessage__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
+import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.mod.common.CommandEvents
 import miragefairy2024.mod.common.deadPlayerCommandExceptionType
 import miragefairy2024.util.executesThrowable
@@ -55,7 +55,7 @@ fun initFairyDreamContainer() {
 
     registerServerDebugItem("debug_clear_fairy_dream", Items.STRING.toTextureSource(), 0xFF0000DD.toInt()) { level, player, _, _ ->
         player.fairyDreamContainer.mutate { it.clear() }
-        player.displayClientMessage__MIGRATION2612_ReplaceMethod2(text { "Cleared fairy dream"() }, true)
+        player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { "Cleared fairy dream"() }, true)
     }
     registerServerDebugItem("debug_gain_fairy_dream", Items.STRING.toTextureSource(), 0xFF0000BB.toInt()) { level, player, hand, _ ->
         val fairyItemStack = player.getItemInHand(hand.opposite)
@@ -99,7 +99,7 @@ fun initFairyDreamContainer() {
                                         val player = context.source.playerOrException
                                         if (!player.isAlive) throw deadPlayerCommandExceptionType.create(player.displayName)
                                         val id = context.getArgument("motif", Identifier::class.java)
-                                        val motif = motifRegistry.get__MIGRATION2612_ReplaceMethod(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
+                                        val motif = motifRegistry.get__MIGRATION2612_879_ReplaceMethod(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
                                         val count = player.fairyDreamContainer.getOrCreate().gain(player, setOf(motif))
                                         if (count == 1) {
                                             context.source.sendSuccess({ text { GIVE_ONE_SUCCESS_TRANSLATION(motif.displayName) } }, true)
@@ -135,7 +135,7 @@ fun initFairyDreamContainer() {
                                         val player = context.source.playerOrException
                                         if (!player.isAlive) throw deadPlayerCommandExceptionType.create(player.displayName)
                                         val id = context.getArgument("motif", Identifier::class.java)
-                                        val motif = motifRegistry.get__MIGRATION2612_ReplaceMethod(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
+                                        val motif = motifRegistry.get__MIGRATION2612_879_ReplaceMethod(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
                                         val have = player.fairyDreamContainer.getOrCreate()[motif]
                                         if (have) {
                                             player.fairyDreamContainer.mutate { it[motif] = false }
@@ -209,7 +209,7 @@ class FairyDreamContainer {
             set(motif, true)
             if (motif.rare <= 9) {
                 player.obtain(motif.createFairyItemStack())
-                player.displayClientMessage__MIGRATION2612_ReplaceMethod2(text { GAIN_FAIRY_TRANSLATION(motif.displayName) }, true)
+                player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { GAIN_FAIRY_TRANSLATION(motif.displayName) }, true)
             }
             GainFairyDreamChannel.sendToClient(player, motif)
         }

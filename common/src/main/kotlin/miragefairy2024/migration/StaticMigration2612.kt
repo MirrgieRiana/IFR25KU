@@ -5,6 +5,6 @@ import net.minecraft.core.MappedRegistry
 import net.minecraft.core.Registry
 import net.minecraft.resources.ResourceKey
 
-object FabricRegistryBuilder__MIGRATION2612_Static {
-    fun <T : Any> createSimple__MIGRATION2612_ReplaceMethod(registryKey: ResourceKey<Registry<T>>): FabricRegistryBuilder<T, MappedRegistry<T>> = FabricRegistryBuilder.create(registryKey)
+object FabricRegistryBuilder__MIGRATION2612_883_Static {
+    fun <T : Any> createSimple__MIGRATION2612_883_ReplaceMethod(registryKey: ResourceKey<Registry<T>>): FabricRegistryBuilder<T, MappedRegistry<T>> = FabricRegistryBuilder.create(registryKey)
 }

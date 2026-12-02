@@ -3,7 +3,7 @@ package miragefairy2024.client.mod.fairy
 import com.mojang.blaze3d.platform.InputConstants
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.client.migration.Screens__MIGRATION2612_Static // MIGRATION2612 RemoveImport
+import miragefairy2024.client.migration.Screens__MIGRATION2612_883_Static // MIGRATION2612_883_RemoveImport
 import miragefairy2024.client.mixins.api.RenderingEvent
 import miragefairy2024.client.mixins.mixin.AbstractRecipeBookScreenAccessor
 import miragefairy2024.client.mod.recipeviewer.vanilla.ViewContainerScreen
@@ -81,7 +81,7 @@ fun initSoulStreamClientModule() {
             }.also {
                 it.setTooltip(Tooltip.create(text { OPEN_SOUL_STREAM_KEY_TRANSLATION() + "("() + soulStreamKeyMappingCard() + ")"() }))
             }
-            Screens__MIGRATION2612_Static.getButtons__MIGRATION2612_ReplaceMethod(screen).add(button)
+            Screens__MIGRATION2612_883_Static.getButtons__MIGRATION2612_883_ReplaceMethod(screen).add(button)
 
             fun updatePosition() {
                 val offsetX = if ((screen as AbstractRecipeBookScreenAccessor).`mirageFairy2024$getRecipeBookComponent`().isVisible) 130 else 53

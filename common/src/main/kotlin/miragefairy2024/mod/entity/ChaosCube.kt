@@ -32,9 +32,9 @@ import miragefairy2024.util.isValid
 import miragefairy2024.util.itemProperties
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
+import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
-import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerSpawn
 import miragefairy2024.util.sendToAround
 import miragefairy2024.util.times

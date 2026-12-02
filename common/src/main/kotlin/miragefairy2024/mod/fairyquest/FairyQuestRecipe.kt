@@ -6,9 +6,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.PlacedItemFeature
-import miragefairy2024.migration.FabricRegistryBuilder__MIGRATION2612_Static // MIGRATION2612 RemoveImport
-import miragefairy2024.migration.get__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
-import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.FabricRegistryBuilder__MIGRATION2612_883_Static // MIGRATION2612_883_RemoveImport
+import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
+import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.mod.common.guiFullScreenTranslation
 import miragefairy2024.mod.materials.BlockMaterialCard
 import miragefairy2024.mod.materials.MaterialCard
@@ -80,7 +80,7 @@ import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunct
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition
 
 val fairyQuestRecipeRegistryKey: ResourceKey<Registry<FairyQuestRecipe>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("fairy_quest_recipe"))
-val fairyQuestRecipeRegistry: Registry<FairyQuestRecipe> = FabricRegistryBuilder__MIGRATION2612_Static.createSimple__MIGRATION2612_ReplaceMethod(fairyQuestRecipeRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+val fairyQuestRecipeRegistry: Registry<FairyQuestRecipe> = FabricRegistryBuilder__MIGRATION2612_883_Static.createSimple__MIGRATION2612_883_ReplaceMethod(fairyQuestRecipeRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
 
 interface FairyQuestRecipe {
     val color: Int
@@ -496,7 +496,7 @@ class FairyQuestCardFeature(codec: Codec<NoneFeatureConfiguration>) : PlacedItem
         }
         val recipeId = table.weightedRandom(context.random()) ?: return null // 有効なレシピが一つもない
 
-        return FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(fairyQuestRecipeRegistry.get__MIGRATION2612_ReplaceMethod(recipeId)!!) }
+        return FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(fairyQuestRecipeRegistry.get__MIGRATION2612_879_ReplaceMethod(recipeId)!!) }
     }
 }
 
@@ -512,7 +512,7 @@ class SetFairyQuestRecipeLootFunction(conditions: List<LootItemCondition>, priva
     override fun codec() = SERIALIZER
 
     override fun run(stack: ItemStack, context: LootContext): ItemStack {
-        stack.setFairyQuestRecipe(fairyQuestRecipeRegistry.get__MIGRATION2612_ReplaceMethod(recipeId)!!)
+        stack.setFairyQuestRecipe(fairyQuestRecipeRegistry.get__MIGRATION2612_879_ReplaceMethod(recipeId)!!)
         return stack
     }
 }
@@ -536,7 +536,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<FairyQuestRecipe>> {
         return fairyQuestRecipeRegistry.entrySet().map { (id, recipe) ->
-            RecipeEntry(registryAccess, id.location__MIGRATION2612_ReplaceMethod(), recipe, true)
+            RecipeEntry(registryAccess, id.location__MIGRATION2612_879_ReplaceMethod(), recipe, true)
         }
     }
 

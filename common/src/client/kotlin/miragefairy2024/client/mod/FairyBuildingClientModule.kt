@@ -5,8 +5,8 @@ import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import miragefairy2024.clientProxy
 import miragefairy2024.client.lib.MachineScreen
-import miragefairy2024.client.migration.blit__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
-import miragefairy2024.client.migration.renderTooltip__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
+import miragefairy2024.client.migration.blit__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
+import miragefairy2024.client.migration.renderTooltip__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.client.util.registerHandledScreen
 import miragefairy2024.mod.fairybuilding.FOLIA_TRANSLATION
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
@@ -46,7 +46,7 @@ open class FairyFactoryScreen<H : FairyFactoryScreenHandler>(private val card: F
     override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
         super.extractBackground(context, mouseX, mouseY, delta)
         val h = (9.0 * (menu.folia / card.maxFolia.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
-        context.blit__MIGRATION2612_ReplaceMethod2(SPRITES_TEXTURE, leftPos + 164, topPos + imageHeight - 94 + (9 - h), 32F, 0F + (9 - h).toFloat(), 5, h, 64, 64)
+        context.blit__MIGRATION2612_886_ReplaceMethod(SPRITES_TEXTURE, leftPos + 164, topPos + imageHeight - 94 + (9 - h), 32F, 0F + (9 - h).toFloat(), 5, h, 64, 64)
     }
 
     override fun extractTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
@@ -57,7 +57,7 @@ open class FairyFactoryScreen<H : FairyFactoryScreenHandler>(private val card: F
                     text { FOLIA_TRANSLATION() },
                     text { "${menu.folia} / ${card.maxFolia}"() },
                 )
-                context.renderTooltip__MIGRATION2612_ReplaceMethod2(font, texts, Optional.empty(), x, y)
+                context.renderTooltip__MIGRATION2612_886_ReplaceMethod(font, texts, Optional.empty(), x, y)
             }
         }
     }
@@ -68,18 +68,18 @@ class FairyHouseScreen(card: FairyHouseCard, arguments: Arguments<FairyHouseScre
 class FairyCollectorScreen(card: FairyCollectorCard, arguments: Arguments<FairyCollectorScreenHandler>) : FairyFactoryScreen<FairyCollectorScreenHandler>(card, arguments) {
     override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
         super.extractBackground(context, mouseX, mouseY, delta)
-        context.blit__MIGRATION2612_ReplaceMethod2(SPRITES_TEXTURE, leftPos + 14, topPos + 28, 0F, 0F, (18.0 * (menu.collectionProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
-        context.blit__MIGRATION2612_ReplaceMethod2(SPRITES_TEXTURE, leftPos + 80, topPos + 28, 0F, 0F, (18.0 * (menu.sortProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
+        context.blit__MIGRATION2612_886_ReplaceMethod(SPRITES_TEXTURE, leftPos + 14, topPos + 28, 0F, 0F, (18.0 * (menu.collectionProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
+        context.blit__MIGRATION2612_886_ReplaceMethod(SPRITES_TEXTURE, leftPos + 80, topPos + 28, 0F, 0F, (18.0 * (menu.sortProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
     }
 
     override fun extractTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
         super.extractTooltip(context, x, y)
         run {
             if (x in this.leftPos + 14 until this.leftPos + 14 + 18 && y in this.topPos + 28 until this.topPos + 28 + 4) {
-                context.renderTooltip__MIGRATION2612_ReplaceMethod2(font, listOf(text { "${menu.collectionProgress} / 10000 (+${menu.collectionSpeed * 20}/s)"() }), Optional.empty(), x, y)
+                context.renderTooltip__MIGRATION2612_886_ReplaceMethod(font, listOf(text { "${menu.collectionProgress} / 10000 (+${menu.collectionSpeed * 20}/s)"() }), Optional.empty(), x, y)
             }
             if (x in this.leftPos + 80 until this.leftPos + 80 + 18 && y in this.topPos + 28 until this.topPos + 28 + 4) {
-                context.renderTooltip__MIGRATION2612_ReplaceMethod2(font, listOf(text { "${menu.sortProgress} / 10000 (+${menu.sortSpeed * 20}/s)"() }), Optional.empty(), x, y)
+                context.renderTooltip__MIGRATION2612_886_ReplaceMethod(font, listOf(text { "${menu.sortProgress} / 10000 (+${menu.sortSpeed * 20}/s)"() }), Optional.empty(), x, y)
             }
         }
     }

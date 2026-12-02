@@ -1,7 +1,7 @@
 package miragefairy2024.client.mod.recipeviewer.emi
 
 import dev.emi.emi.api.widget.Widget
-import miragefairy2024.client.migration.drawString__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
+import miragefairy2024.client.migration.drawString__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.client.util.drawScrollingString
 import miragefairy2024.mod.recipeviewer.view.Alignment
 import miragefairy2024.mod.recipeviewer.view.IntPoint
@@ -41,7 +41,7 @@ class EmiTextWidget(private val offset: IntPoint, private val view: TextView) : 
                 Alignment.CENTER -> offset.x + view.evaluateActualSizeX() / 2 - font.width(view.text.value) / 2
                 Alignment.END -> offset.x + view.evaluateActualSizeX() - font.width(view.text.value)
             }
-            draw.drawString__MIGRATION2612_ReplaceMethod2(
+            draw.drawString__MIGRATION2612_886_ReplaceMethod(
                 font,
                 view.text.value,
                 x,
