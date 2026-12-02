@@ -11,7 +11,6 @@ import miragefairy2024.util.isNotIn
 import miragefairy2024.util.isValid
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
-import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.core.Direction
 import net.minecraft.util.Mth

@@ -1,12 +1,12 @@
 package miragefairy2024.util
 
 import miragefairy2024.ModContext
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup as FabricCreativeModeTab // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents as CreativeModeTabEvents // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.Identifier
 import net.minecraft.world.item.CreativeModeTab
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack

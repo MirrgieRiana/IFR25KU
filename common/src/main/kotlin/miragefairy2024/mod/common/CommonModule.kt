@@ -21,7 +21,6 @@ import miragefairy2024.util.ItemGroupCard
 import miragefairy2024.util.Translation
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
-import miragefairy2024.util.get
 import miragefairy2024.util.humidityCategory
 import miragefairy2024.util.invoke
 import miragefairy2024.util.register
@@ -42,7 +41,7 @@ import mirrg.kotlin.helium.join
 import net.minecraft.commands.Commands
 import net.minecraft.core.Holder
 import net.minecraft.core.registries.Registries
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.Identifier
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.biome.Biome

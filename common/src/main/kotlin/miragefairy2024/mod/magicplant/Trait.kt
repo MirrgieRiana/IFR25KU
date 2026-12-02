@@ -11,7 +11,6 @@ import miragefairy2024.util.text
 import miragefairy2024.util.times
 import miragefairy2024.util.translate
 import mirrg.kotlin.helium.cmp
-import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder
 import net.fabricmc.fabric.api.event.registry.RegistryAttribute
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Registry
@@ -21,7 +20,7 @@ import net.minecraft.network.chat.Style
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.Identifier
 import net.minecraft.world.level.Level
 
 // api

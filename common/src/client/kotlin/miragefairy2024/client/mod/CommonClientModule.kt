@@ -1,8 +1,11 @@
 package miragefairy2024.client.mod
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.blaze3d.vertex.VertexFormat
+import com.mojang.blaze3d.pipeline.BlendFunction
+import com.mojang.blaze3d.pipeline.ColorTargetState
+import com.mojang.blaze3d.pipeline.RenderPipeline
+import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.client.mixins.mixin.GameRendererAccessor
 import miragefairy2024.client.mod.fairy.soulStreamKeyMappingCard
 import miragefairy2024.client.mod.fairy.toggleCollectionEnabledKeyMappingCard
 import miragefairy2024.mod.common.CommonRenderingEvents
@@ -10,15 +13,20 @@ import miragefairy2024.mod.common.KeyMappingType
 import miragefairy2024.mod.common.RenderBlockPosesOutlineContext
 import miragefairy2024.util.isValid
 import mirrg.kotlin.helium.max
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents as LevelRenderEvents // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
+import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.LevelRenderer
-import net.minecraft.client.renderer.LightTexture
-import net.minecraft.client.renderer.RenderStateShard
-import net.minecraft.client.renderer.RenderType
+import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.renderer.rendertype.LayeringTransform
+import net.minecraft.client.renderer.rendertype.RenderSetup
+import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.core.BlockPos
-import java.util.OptionalDouble
+import net.minecraft.util.ARGB
+import net.minecraft.util.LightCoordsUtil
+import java.util.Optional
 import kotlin.math.roundToInt
 import kotlin.math.sin
 

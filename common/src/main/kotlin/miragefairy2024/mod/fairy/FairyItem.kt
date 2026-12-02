@@ -1,5 +1,8 @@
 package miragefairy2024.mod.fairy
 
+import miragefairy2024.isModelDataGeneration
+import java.util.function.Consumer
+import net.minecraft.world.item.component.TooltipDisplay
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
@@ -39,6 +42,7 @@ import miragefairy2024.mod.recipeviewer.views.configure
 import miragefairy2024.mod.recipeviewer.views.margin
 import miragefairy2024.mod.recipeviewer.views.noBackground
 import miragefairy2024.mod.recipeviewer.views.plusAssign
+import miragefairy2024.util.itemProperties
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.BIG_INTEGER_CODEC
@@ -49,7 +53,7 @@ import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.Translation
 import miragefairy2024.util.aqua
 import miragefairy2024.util.createItemStack
@@ -83,14 +87,16 @@ import mirrg.kotlin.hydrogen.argbOf
 import mirrg.kotlin.hydrogen.formatAs
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
-import net.minecraft.advancements.critereon.InventoryChangeTrigger // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.InventoryChangeTrigger
-import net.minecraft.advancements.critereon.ItemPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.ItemPredicate
-import net.minecraft.advancements.critereon.ItemSubPredicate
-import net.minecraft.advancements.critereon.MinMaxBounds // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.MinMaxBounds
-import net.minecraft.advancements.critereon.SingleComponentItemPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.SingleComponentItemPredicate
+import net.minecraft.advancements.criterion.InventoryChangeTrigger
+import net.minecraft.advancements.criterion.ItemPredicate
+import net.minecraft.advancements.criterion.DataComponentMatchers
+import net.minecraft.advancements.criterion.MinMaxBounds
+import net.minecraft.advancements.criterion.SingleComponentItemPredicate
+import net.minecraft.core.Holder
 import net.minecraft.core.HolderSet
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.component.DataComponentType
+import net.minecraft.core.component.predicates.DataComponentPredicate
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.chat.Component
@@ -98,6 +104,9 @@ import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStackTemplate
+import net.minecraft.world.item.crafting.display.SlotDisplay
+import java.util.stream.Stream
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.Level
 import java.math.BigInteger

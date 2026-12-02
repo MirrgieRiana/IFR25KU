@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:xarpite",
   "ingredients": [
-    {
-      "tag": "c:storage_blocks/xarpite"
-    }
+    "#c:storage_blocks/xarpite"
   ],
   "result": {
     "count": 9,

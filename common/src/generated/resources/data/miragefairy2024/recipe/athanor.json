@@ -3,18 +3,10 @@
   "category": "misc",
   "group": "miragefairy2024:athanor",
   "key": {
-    "B": {
-      "item": "miragefairy2024:fairy_ceramic_bricks"
-    },
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "I": {
-      "item": "minecraft:hopper"
-    },
-    "P": {
-      "item": "miragefairy2024:fairy_pot"
-    }
+    "B": "miragefairy2024:fairy_ceramic_bricks",
+    "F": "minecraft:furnace",
+    "I": "minecraft:hopper",
+    "P": "miragefairy2024:fairy_pot"
   },
   "pattern": [
     "BIB",
@@ -22,7 +14,6 @@
     "BFB"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:athanor"
   }
 }

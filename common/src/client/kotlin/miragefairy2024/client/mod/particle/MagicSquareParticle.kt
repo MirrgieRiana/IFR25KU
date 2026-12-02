@@ -1,6 +1,5 @@
 package miragefairy2024.client.mod.particle
 
-import com.mojang.blaze3d.vertex.VertexConsumer
 import miragefairy2024.ModContext
 import miragefairy2024.mod.particle.MagicSquareParticleChannel
 import miragefairy2024.mod.particle.MagicSquareParticleEffect
@@ -9,19 +8,18 @@ import mirrg.kotlin.helium.max
 import mirrg.kotlin.hydrogen.blueOfRgb
 import mirrg.kotlin.hydrogen.greenOfRgb
 import mirrg.kotlin.hydrogen.redOfRgb
-import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteProvider as FabricSpriteSet // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.client.particle.v1.FabricSpriteSet
+import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteSet
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.particle.ParticleProvider
-import net.minecraft.client.particle.ParticleRenderType
 import net.minecraft.client.particle.SpriteSet
-import net.minecraft.client.particle.TextureSheetParticle
-import net.minecraft.client.renderer.LightTexture
+import net.minecraft.client.particle.SingleQuadParticle
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState
+import net.minecraft.util.LightCoordsUtil
 import net.minecraft.util.Mth
 import net.minecraft.world.phys.Vec3
 import org.joml.Quaternionf
-import org.joml.Vector3f
 import kotlin.math.roundToInt
 
 context(_: ModContext)

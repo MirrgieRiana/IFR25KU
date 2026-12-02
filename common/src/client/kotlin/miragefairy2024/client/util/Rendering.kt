@@ -1,12 +1,6 @@
 package miragefairy2024.client.util
 
-import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.blaze3d.vertex.BufferBuilder
-import com.mojang.blaze3d.vertex.BufferUploader
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.PoseStack
-import com.mojang.blaze3d.vertex.Tesselator
-import com.mojang.blaze3d.vertex.VertexFormat
 import miragefairy2024.client.migration.drawCenteredString__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
 import miragefairy2024.client.migration.drawString__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
 import miragefairy2024.mod.NinePatchTextureCard
@@ -15,15 +9,13 @@ import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.max
 import net.minecraft.client.gui.Font
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.GameRenderer
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.locale.Language
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.Mth
-import org.joml.Matrix4f
-import org.joml.Vector3f
+import org.joml.Matrix3x2fStack
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt

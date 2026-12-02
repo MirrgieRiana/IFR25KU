@@ -1,5 +1,6 @@
 package miragefairy2024.mod
 
+import miragefairy2024.isModelDataGeneration
 import com.google.gson.JsonElement
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
@@ -9,6 +10,8 @@ import miragefairy2024.migration.noCollission__MIGRATION2612_ReplaceMethod // MI
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.mod.particle.ParticleTypeCard
+import miragefairy2024.util.itemProperties
+import miragefairy2024.util.withId
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ModelData
@@ -54,8 +57,8 @@ import mirrg.kotlin.gson.hydrogen.jsonObjectNotNull
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.ModelTemplates // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.ModelTemplates
-import net.minecraft.data.models.model.TextureSlot // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.valueproviders.UniformInt
@@ -69,6 +72,7 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.MultifaceBlock
+import net.minecraft.world.level.block.MultifaceSpreadeableBlock
 import net.minecraft.world.level.block.MultifaceSpreader
 import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.SoundType

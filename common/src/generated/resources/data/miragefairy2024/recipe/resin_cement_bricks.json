@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:resin_cement_bricks",
   "key": {
-    "#": {
-      "item": "miragefairy2024:resin_cement"
-    }
+    "#": "miragefairy2024:resin_cement"
   },
   "pattern": [
     "##",

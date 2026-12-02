@@ -11,15 +11,12 @@ import miragefairy2024.util.EnJa
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
 import miragefairy2024.util.registerChild
-import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toItemTag
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.tags.TagKey
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
-import net.minecraft.world.item.Tier
-import net.minecraft.world.item.Tiers
-import net.minecraft.world.level.block.Block
+import net.minecraft.world.item.ToolMaterial
 
 private val REPAIRS_MIRAGE_TOOLS_TAG = MirageFairy2024.identifier("repairs_mirage_tools").toItemTag()
 private val REPAIRS_NEUTRONIUM_TOOLS_TAG = MirageFairy2024.identifier("repairs_neutronium_tools").toItemTag()

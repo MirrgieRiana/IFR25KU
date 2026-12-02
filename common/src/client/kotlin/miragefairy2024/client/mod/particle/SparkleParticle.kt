@@ -1,15 +1,14 @@
 package miragefairy2024.client.mod.particle
 
-import com.mojang.blaze3d.vertex.VertexConsumer
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import net.minecraft.client.Camera
 import net.minecraft.client.particle.ParticleProvider
-import net.minecraft.client.particle.ParticleRenderType
 import net.minecraft.client.particle.SpriteSet
-import net.minecraft.client.particle.TextureSheetParticle
-import net.minecraft.client.renderer.LightTexture
+import net.minecraft.client.particle.SingleQuadParticle
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState
 import net.minecraft.core.particles.SimpleParticleType
+import net.minecraft.util.LightCoordsUtil
 import net.minecraft.util.Mth
 import org.joml.Quaternionf
 

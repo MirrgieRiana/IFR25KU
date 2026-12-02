@@ -1,8 +1,10 @@
 package miragefairy2024.mod.materials
 
+import miragefairy2024.isModelDataGeneration
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
+import net.minecraft.world.effect.MobEffects
 import miragefairy2024.migration.MobEffects__MIGRATION2612_Static3 // MIGRATION2612 RemoveImport3
 import miragefairy2024.mod.FoodIngredientCategoryCard
 import miragefairy2024.mod.FoodIngredients
@@ -51,11 +53,13 @@ import miragefairy2024.mod.stickyMiningStatusEffect
 import miragefairy2024.mod.structure.WeatheredAncientRemnantsCard
 import miragefairy2024.mod.translation
 import miragefairy2024.mod.tree.contents.haimeviska.haimeviskaAdvancement
+import miragefairy2024.util.itemProperties
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.RecipeGenerationSettings
 import miragefairy2024.util.Registration
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.SpecialRecipeResult
 import miragefairy2024.util.Translation
 import miragefairy2024.util.createItemStack
@@ -88,13 +92,16 @@ import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toItemTag
 import miragefairy2024.util.using
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
+import net.minecraft.core.HolderGetter
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.tags.ItemTags
 import net.minecraft.tags.TagKey
 import net.minecraft.world.effect.MobEffectInstance
-import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.food.FoodProperties
+import net.minecraft.world.item.component.Consumable
+import net.minecraft.world.item.component.Consumables
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.alchemy.PotionContents

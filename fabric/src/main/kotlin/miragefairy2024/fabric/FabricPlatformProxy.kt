@@ -3,9 +3,10 @@ package miragefairy2024.fabric
 import miragefairy2024.ModifyItemEnchantmentsHandler
 import miragefairy2024.PlatformProxy
 import miragefairy2024.fabric.mixins.api.ItemEnchantmentsCallback
+import miragefairy2024.fabric.mixins.mixin.BlockFamilyProviderAccessor
 import net.minecraft.core.registries.Registries
-import net.minecraft.data.models.BlockModelGenerators
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.client.renderer.block.dispatch.Variant
+import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.ComposterBlock
 

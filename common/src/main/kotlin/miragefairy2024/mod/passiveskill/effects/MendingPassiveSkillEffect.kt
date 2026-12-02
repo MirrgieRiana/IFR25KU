@@ -16,6 +16,7 @@ import miragefairy2024.util.join
 import miragefairy2024.util.plus
 import miragefairy2024.util.randomInt
 import miragefairy2024.util.repair
+import miragefairy2024.util.armorStacks
 import miragefairy2024.util.text
 import mirrg.kotlin.hydrogen.formatAs
 import net.minecraft.network.chat.Component

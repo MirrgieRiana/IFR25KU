@@ -2,6 +2,8 @@ package miragefairy2024.client.mod
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.ModEvents
+import miragefairy2024.clientProxy
 import miragefairy2024.client.lib.MachineScreen
 import miragefairy2024.client.migration.blit__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
 import miragefairy2024.client.migration.renderTooltip__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
@@ -18,8 +20,7 @@ import miragefairy2024.mod.fairybuilding.FairyHouseCard
 import miragefairy2024.mod.fairybuilding.FairyHouseScreenHandler
 import miragefairy2024.util.invoke
 import miragefairy2024.util.text
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import java.util.Optional
 import kotlin.math.roundToInt
 

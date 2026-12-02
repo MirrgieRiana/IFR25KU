@@ -11,21 +11,22 @@ import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.advancements.AdvancementRewards
 import net.minecraft.advancements.AdvancementType
 import net.minecraft.advancements.Criterion
-import net.minecraft.advancements.critereon.EntityPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.EntityPredicate
-import net.minecraft.advancements.critereon.InventoryChangeTrigger // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.InventoryChangeTrigger
-import net.minecraft.advancements.critereon.ItemPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.ItemPredicate
-import net.minecraft.advancements.critereon.KilledTrigger // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.KilledTrigger
-import net.minecraft.advancements.critereon.LocationPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.LocationPredicate
-import net.minecraft.advancements.critereon.PlayerTrigger // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.PlayerTrigger
+import net.minecraft.advancements.criterion.EntityPredicate
+import net.minecraft.advancements.criterion.InventoryChangeTrigger
+import net.minecraft.advancements.criterion.ItemPredicate
+import net.minecraft.advancements.criterion.KilledTrigger
+import net.minecraft.advancements.criterion.LocationPredicate
+import net.minecraft.advancements.criterion.PlayerTrigger
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.Identifier
 import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.levelgen.structure.Structure
 import net.minecraft.world.level.storage.loot.LootTable

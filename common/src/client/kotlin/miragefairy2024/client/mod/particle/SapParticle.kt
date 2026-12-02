@@ -2,9 +2,8 @@ package miragefairy2024.client.mod.particle
 
 import miragefairy2024.client.util.setRgb
 import net.minecraft.client.multiplayer.ClientLevel
-import net.minecraft.client.particle.ParticleRenderType
 import net.minecraft.client.particle.SpriteSet
-import net.minecraft.client.particle.TextureSheetParticle
+import net.minecraft.client.particle.SingleQuadParticle
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource

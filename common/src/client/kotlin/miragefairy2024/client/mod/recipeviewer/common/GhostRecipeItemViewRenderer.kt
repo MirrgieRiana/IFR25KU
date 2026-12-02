@@ -1,5 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.common
 
+import com.mojang.blaze3d.platform.InputConstants
 import miragefairy2024.client.migration.renderFakeItem__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
 import miragefairy2024.client.migration.renderItemDecorations__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
 import miragefairy2024.client.mod.recipeviewer.RenderOverflow
@@ -11,10 +12,10 @@ import miragefairy2024.mod.recipeviewer.views.GhostRecipeItemView
 import miragefairy2024.util.isNotEmpty
 import mirrg.kotlin.helium.Slot
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.gui.screens.Screen
-import net.minecraft.client.renderer.RenderType
+import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.util.Util
 import net.minecraft.world.item.ItemStack
+import org.lwjgl.glfw.GLFW
 
 object GhostRecipeItemViewRenderer : ViewRenderer<GhostRecipeItemView, Double> {
     override fun createState(view: GhostRecipeItemView) = 0.0

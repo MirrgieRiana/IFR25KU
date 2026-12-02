@@ -5,20 +5,15 @@
   "inputs": [
     {
       "Amount": 36,
-      "Ingredient": {
-        "item": "miragefairy2024:black_treacle"
-      }
+      "Ingredient": "miragefairy2024:black_treacle"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:dried_kelp_block"
-      }
+      "Ingredient": "minecraft:dried_kelp_block"
     }
   ],
   "outputs": [
     {
-      "count": 1,
       "id": "miragefairy2024:black_treacle_kohakuto_block"
     }
   ]

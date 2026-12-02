@@ -13,7 +13,7 @@ import miragefairy2024.mod.fairylogistics.FairyPassiveSupplierCard
 import miragefairy2024.mod.fairylogistics.FairyPassiveSupplierScreenHandler
 import miragefairy2024.util.invoke
 import miragefairy2024.util.text
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphicsExtractor
 
 context(_: ModContext)
 fun initFairyLogisticsClientModule() {

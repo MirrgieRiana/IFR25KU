@@ -5,7 +5,7 @@ import miragefairy2024.mod.recipeviewer.view.PlaceableView
 import miragefairy2024.util.SubscribableBuffer
 import miragefairy2024.util.plusAssign
 import mirrg.kotlin.helium.Slot
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.network.chat.Component
 
 interface ViewRenderer<in V : PlaceableView, S> {

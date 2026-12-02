@@ -26,7 +26,8 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.pathString
 import miragefairy2024.util.text
 import miragefairy2024.util.times
-import miragefairy2024.util.toIngredient
+import miragefairy2024.util.createItemStack
+import net.minecraft.core.registries.BuiltInRegistries
 import miragefairy2024.util.translate
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.registries.Registries

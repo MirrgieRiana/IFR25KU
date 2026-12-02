@@ -28,7 +28,7 @@ import miragefairy2024.util.with
 import net.minecraft.core.HolderSet
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.worldgen.Pools
-import net.minecraft.util.random.WeightedRandomList
+import net.minecraft.util.random.WeightedList
 import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.biome.Biomes

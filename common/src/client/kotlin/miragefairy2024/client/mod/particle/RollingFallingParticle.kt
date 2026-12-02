@@ -3,9 +3,8 @@ package miragefairy2024.client.mod.particle
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import net.minecraft.client.particle.ParticleProvider
-import net.minecraft.client.particle.ParticleRenderType
 import net.minecraft.client.particle.SpriteSet
-import net.minecraft.client.particle.TextureSheetParticle
+import net.minecraft.client.particle.SingleQuadParticle
 import net.minecraft.core.particles.SimpleParticleType
 import net.minecraft.util.Mth
 

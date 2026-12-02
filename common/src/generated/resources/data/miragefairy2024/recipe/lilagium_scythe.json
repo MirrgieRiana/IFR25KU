@@ -3,12 +3,8 @@
   "category": "misc",
   "group": "miragefairy2024:lilagium_scythe",
   "key": {
-    "#": {
-      "tag": "c:ingots/lilagium"
-    },
-    "R": {
-      "tag": "c:rods/wooden"
-    }
+    "#": "#c:ingots/lilagium",
+    "R": "#c:rods/wooden"
   },
   "pattern": [
     " ##",
@@ -16,7 +12,6 @@
     "  R"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:lilagium_scythe"
   }
 }

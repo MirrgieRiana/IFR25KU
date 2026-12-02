@@ -1,19 +1,20 @@
 {
-  "carvers": {
-    "air": [
-      "minecraft:cave",
-      "minecraft:cave_extra_underground",
-      "minecraft:canyon"
-    ]
+  "attributes": {
+    "minecraft:gameplay/increased_fire_burnout": true,
+    "minecraft:visual/fog_color": "#ffd1b2",
+    "minecraft:visual/sky_color": "#7098ff",
+    "minecraft:visual/water_fog_color": "#ffb16d"
   },
+  "carvers": [
+    "minecraft:cave",
+    "minecraft:cave_extra_underground",
+    "minecraft:canyon"
+  ],
   "downfall": 0.9,
   "effects": {
-    "fog_color": 16765362,
-    "foliage_color": 3575333,
-    "grass_color": 5485075,
-    "sky_color": 7379199,
-    "water_color": 16757101,
-    "water_fog_color": 16757101
+    "foliage_color": "#368e25",
+    "grass_color": "#53b213",
+    "water_color": "#ffb16d"
   },
   "features": [
     [],
@@ -83,8 +84,8 @@
       "miragefairy2024:dead_bush_old_growth_amber_forest",
       "miragefairy2024:dayflower_old_growth_amber_forest",
       "miragefairy2024:nectarflower_old_growth_amber_forest",
-      "minecraft:patch_sugar_cane",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "minecraft:patch_sugar_cane"
     ],
     [
       "minecraft:freeze_top_layer"

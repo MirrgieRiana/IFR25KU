@@ -3,12 +3,9 @@
   "category": "misc",
   "group": "minecraft:sugar",
   "ingredients": [
-    {
-      "item": "miragefairy2024:sarracenia_leaf"
-    }
+    "miragefairy2024:sarracenia_leaf"
   ],
   "result": {
-    "count": 1,
     "id": "minecraft:sugar"
   }
 }

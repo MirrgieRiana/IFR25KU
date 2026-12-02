@@ -1,5 +1,9 @@
 package miragefairy2024.client.mod.recipeviewer
 
+import miragefairy2024.bootstrapMinecraftTestRegistries
+import net.minecraft.client.input.MouseButtonInfo
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.KeyEvent
 import miragefairy2024.client.mod.recipeviewer.emi.EmiViewRendererWidget
 import miragefairy2024.client.mod.recipeviewer.rei.ReiViewRendererWidget
 import miragefairy2024.client.mod.recipeviewer.vanilla.GuiTestEnvironment
@@ -9,9 +13,8 @@ import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.FixedWidgetView
 import mirrg.kotlin.helium.Slot
 import net.minecraft.SharedConstants
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
-import net.minecraft.server.Bootstrap
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -27,7 +30,7 @@ class ViewRendererStateTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
-        Bootstrap.bootStrap()
+        bootstrapMinecraftTestRegistries()
     }
 
     private fun checkState(createWidget: (ViewRenderer<StateTestView, Int>, StateTestView, IntRectangle, GuiGraphicsExtractor) -> RendererWidgetOperations) {
@@ -95,9 +98,9 @@ class ViewRendererStateTest {
         checkState { renderer, view, bounds, graphics ->
             val widget = VanillaViewRendererWidget(renderer, view, bounds)
             RendererWidgetOperations(
-                { widget.render(graphics, 30, 40, 0.0F) },
-                { widget.mouseClicked(30.0, 40.0, 0) },
-                { widget.keyPressed(32, 0, 0) },
+                { widget.extractRenderState(graphics, 30, 40, 0.0F) },
+                { widget.mouseClicked(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(0, 0)), false) },
+                { widget.keyPressed(KeyEvent(32, 0, 0)) },
             )
         }
     }
@@ -107,9 +110,9 @@ class ViewRendererStateTest {
         checkState { renderer, view, bounds, graphics ->
             val widget = ReiViewRendererWidget(renderer, view, bounds)
             RendererWidgetOperations(
-                { widget.render(graphics, 30, 40, 0.0F) },
-                { widget.mouseClicked(30.0, 40.0, 0) },
-                { widget.keyPressed(32, 0, 0) },
+                { widget.extractRenderState(graphics, 30, 40, 0.0F) },
+                { widget.mouseClicked(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(0, 0)), false) },
+                { widget.keyPressed(KeyEvent(32, 0, 0)) },
             )
         }
     }
@@ -119,7 +122,7 @@ class ViewRendererStateTest {
         checkState { renderer, view, bounds, graphics ->
             val widget = EmiViewRendererWidget(renderer, view, bounds)
             RendererWidgetOperations(
-                { widget.render(graphics, 30, 40, 0.0F) },
+                { widget.extractRenderState(graphics, 30, 40, 0.0F) },
                 { widget.mouseClicked(30, 40, 0) },
                 { widget.keyPressed(32, 0, 0) },
             )
@@ -147,7 +150,7 @@ class ViewRendererStateTest {
             }
             val widget = VanillaViewRendererWidget(renderer, StateTestView(10), IntRectangle(10, 20, 100, 100))
             widget.setPosition(20, 30)
-            widget.render(environment.graphics, 30, 40, 0.0F)
+            widget.extractRenderState(environment.graphics, 30, 40, 0.0F)
             Assertions.assertNotNull(widget.nextFocusPath(FocusNavigationEvent.TabNavigation(true)))
             Assertions.assertEquals(2, observedStates.size)
             Assertions.assertSame(observedStates[0], observedStates[1])

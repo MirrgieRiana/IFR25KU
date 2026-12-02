@@ -8,7 +8,7 @@ import miragefairy2024.mod.recipeviewer.view.y1
 import miragefairy2024.mod.recipeviewer.view.y2
 import miragefairy2024.mod.recipeviewer.views.FilledRectangleView
 import mirrg.kotlin.helium.Slot
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphicsExtractor
 
 object FilledRectangleViewRenderer : ViewRenderer<FilledRectangleView, Unit> {
     override fun createState(view: FilledRectangleView) = Unit

@@ -2,36 +2,17 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "miragefairy2024:mirage_flour_of_universe"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_universe"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_universe"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_universe"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_universe"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_universe"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_universe"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_universe"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_universe"
-    }
+    "miragefairy2024:mirage_flour_of_universe",
+    "miragefairy2024:mirage_flour_of_universe",
+    "miragefairy2024:mirage_flour_of_universe",
+    "miragefairy2024:mirage_flour_of_universe",
+    "miragefairy2024:mirage_flour_of_universe",
+    "miragefairy2024:mirage_flour_of_universe",
+    "miragefairy2024:mirage_flour_of_universe",
+    "miragefairy2024:mirage_flour_of_universe",
+    "miragefairy2024:mirage_flour_of_universe"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:mirage_flour_of_time"
   }
 }

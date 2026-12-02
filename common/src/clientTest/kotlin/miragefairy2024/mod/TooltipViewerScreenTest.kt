@@ -1,5 +1,6 @@
 package miragefairy2024.mod
 
+import miragefairy2024.bootstrapMinecraftTestRegistries
 import miragefairy2024.ClientProxy
 import miragefairy2024.MessageViewScreenDefinition
 import miragefairy2024.clientProxy
@@ -16,7 +17,6 @@ import mirrg.kotlin.helium.atLeast
 import net.minecraft.SharedConstants
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
-import net.minecraft.server.Bootstrap
 import net.minecraft.util.FormattedCharSequence
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
@@ -40,7 +40,7 @@ class TooltipViewerScreenTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
-        Bootstrap.bootStrap()
+        bootstrapMinecraftTestRegistries()
     }
 
     @Test

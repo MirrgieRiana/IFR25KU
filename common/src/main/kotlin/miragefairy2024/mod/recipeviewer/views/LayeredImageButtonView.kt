@@ -4,7 +4,7 @@ import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.util.EventRegistry
 import miragefairy2024.util.ObservableValue
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.Identifier
 
 class LayeredImageButtonView(size: IntPoint) : FixedWidgetView(size) {
     class Sprites(

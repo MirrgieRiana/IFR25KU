@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:fluorite",
   "ingredients": [
-    {
-      "tag": "c:storage_blocks/fluorite"
-    }
+    "#c:storage_blocks/fluorite"
   ],
   "result": {
     "count": 9,

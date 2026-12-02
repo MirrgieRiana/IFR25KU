@@ -20,7 +20,6 @@ import miragefairy2024.mod.passiveskill.effects.StatusEffectPassiveSkillEffect
 import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
 import mirrg.kotlin.hydrogen.formatAs
-import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder
 import net.fabricmc.fabric.api.event.registry.RegistryAttribute
 import net.minecraft.core.Registry
 import net.minecraft.resources.ResourceKey

@@ -15,8 +15,8 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.string
 import miragefairy2024.util.success
 import miragefairy2024.util.text
-import net.minecraft.commands.arguments.ResourceLocationArgument as IdentifierArgument // MIGRATION2612 ReplaceImport net.minecraft.commands.arguments.IdentifierArgument
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.commands.arguments.IdentifierArgument
+import net.minecraft.resources.Identifier
 
 object NegativeTraitBitsRegistry {
     private val map: MutableMap<Trait, Int?> = mutableMapOf()

@@ -4,10 +4,10 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.util.Registration
 import miragefairy2024.util.en
-import miragefairy2024.util.isServer
 import miragefairy2024.util.ja
 import miragefairy2024.util.register
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.effect.MobEffect

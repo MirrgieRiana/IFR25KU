@@ -1,5 +1,7 @@
 package miragefairy2024.mod.materials.contents
 
+import java.util.function.Consumer
+import net.minecraft.world.item.component.TooltipDisplay
 import miragefairy2024.util.blue
 import miragefairy2024.util.invoke
 import miragefairy2024.util.plus
@@ -13,6 +15,7 @@ import net.minecraft.util.StringUtil
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect
 
 open class FoodItem(settings: Properties) : Item(settings) {
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {

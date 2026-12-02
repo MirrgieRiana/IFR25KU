@@ -3,15 +3,10 @@
   "category": "misc",
   "group": "miragefairy2024:jewel_1000",
   "ingredients": [
-    {
-      "item": "miragefairy2024:jewel_500"
-    },
-    {
-      "item": "miragefairy2024:jewel_500"
-    }
+    "miragefairy2024:jewel_500",
+    "miragefairy2024:jewel_500"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:jewel_1000"
   }
 }

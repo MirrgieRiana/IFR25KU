@@ -2,7 +2,7 @@ package miragefairy2024.client.mixins.mixin;
 
 import miragefairy2024.client.mixins.api.RenderingEvent;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
