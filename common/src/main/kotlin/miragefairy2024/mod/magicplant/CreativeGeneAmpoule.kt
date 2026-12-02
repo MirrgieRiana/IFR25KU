@@ -108,14 +108,17 @@ class CreativeGeneAmpouleItem(settings: Properties) : Item(settings) {
 
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
         val itemStack = user.getItemInHand(hand)
-        if (level.isClientSide) return InteractionResultHolder.success(itemStack)
-        val traitStacks = itemStack.getTraitStacks() ?: TraitStacks.EMPTY
-        if (!user.isShiftKeyDown) {
-            itemStack.setTraitStacks(TraitStacks.of(traitStacks.traitStackMap.mapValues { (it.value shl 1).let { level -> if (level <= 0) 1 else level } }))
-        } else {
-            itemStack.setTraitStacks(TraitStacks.of(traitStacks.traitStackMap.mapValues { (it.value shr 1).let { level -> if (level <= 0) 1 else level } }))
+        val result = run {
+            if (level.isClientSide) return@run InteractionResult.SUCCESS
+            val traitStacks = itemStack.getTraitStacks() ?: TraitStacks.EMPTY
+            if (!user.isShiftKeyDown) {
+                itemStack.setTraitStacks(TraitStacks.of(traitStacks.traitStackMap.mapValues { (it.value shl 1).let { level -> if (level <= 0) 1 else level } }))
+            } else {
+                itemStack.setTraitStacks(TraitStacks.of(traitStacks.traitStackMap.mapValues { (it.value shr 1).let { level -> if (level <= 0) 1 else level } }))
+            }
+            InteractionResult.CONSUME
         }
-        return InteractionResultHolder.consume(itemStack)
+        return InteractionResultHolder(result, itemStack)
     }
 }
 

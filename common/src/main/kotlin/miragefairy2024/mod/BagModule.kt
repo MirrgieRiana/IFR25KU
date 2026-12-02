@@ -65,6 +65,7 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.Container
 import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.InteractionResultHolder
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.SlotAccess
@@ -237,24 +238,27 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
 
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
         val itemStack = user.getItemInHand(hand)
-        if (level.isClientSide) return InteractionResultHolder.success(itemStack)
-        val slotIndex = if (hand == InteractionHand.MAIN_HAND) {
-            val selectedSlot = user.inventory.selected
-            if (!Inventory.isHotbarSlot(selectedSlot)) return InteractionResultHolder.fail(itemStack)
-            selectedSlot
-        } else {
-            -1
-        }
-        user.openMenu(object : ExtendedMenuProvider<Int> {
-            override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
-                return createBagScreenHandler(syncId, playerInventory, slotIndex)
+        val result = run {
+            if (level.isClientSide) return@run InteractionResult.SUCCESS
+            val slotIndex = if (hand == InteractionHand.MAIN_HAND) {
+                val selectedSlot = user.inventory.selected
+                if (!Inventory.isHotbarSlot(selectedSlot)) return@run InteractionResult.FAIL
+                selectedSlot
+            } else {
+                -1
             }
+            user.openMenu(object : ExtendedMenuProvider<Int> {
+                override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
+                    return createBagScreenHandler(syncId, playerInventory, slotIndex)
+                }
 
-            override fun getDisplayName() = itemStack.hoverName
+                override fun getDisplayName() = itemStack.hoverName
 
-            override fun getScreenOpeningData(player: ServerPlayer) = slotIndex
-        })
-        return InteractionResultHolder.consume(itemStack)
+                override fun getScreenOpeningData(player: ServerPlayer) = slotIndex
+            })
+            InteractionResult.CONSUME
+        }
+        return InteractionResultHolder(result, itemStack)
     }
 
     // カバンを持って種子のスロットを右クリックした場合の処理
