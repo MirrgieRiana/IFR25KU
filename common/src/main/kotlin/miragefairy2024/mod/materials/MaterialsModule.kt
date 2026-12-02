@@ -343,6 +343,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
+            tags = listOf(ConventionalItemTags.FOODS),
             advancementCreator = {
                 AdvancementCard(
                     identifier = identifier,
@@ -598,7 +599,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
-            tags = listOf(ItemTags.PIGLIN_LOVED, ConventionalItemTags.BERRY_FOODS),
+            tags = listOf(ItemTags.PIGLIN_LOVED, ConventionalItemTags.BERRY_FOODS, ConventionalItemTags.GOLDEN_FOODS),
         ) {
             AuraReflectorFurnaceRecipe.registerFuel(item.key, 20 * 5)
             registerSmeltingRecipeGeneration(item, { Items.GOLD_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
@@ -617,6 +618,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
+            tags = listOf(ConventionalItemTags.FOODS),
             advancementCreator = {
                 AdvancementCard(
                     identifier = identifier,
@@ -641,7 +643,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
-            tags = listOf(ItemTagCard.SAP.tag),
+            tags = listOf(ItemTagCard.SAP.tag, ConventionalItemTags.FOODS),
         )
         val HAIMEVISKA_SAP: MaterialCard = !MaterialCard(
             "haimeviska_sap", "Haimeviska Sap", "ハイメヴィスカの樹液",
@@ -655,7 +657,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
-            tags = listOf(ItemTagCard.SAP.tag),
+            tags = listOf(ItemTagCard.SAP.tag, ConventionalItemTags.FOODS),
         )
         val HAIMEVISKA_ROSIN: MaterialCard = !MaterialCard(
             "haimeviska_rosin", "Haimeviska Resin", "ハイメヴィスカの涙",
@@ -1127,6 +1129,7 @@ class MaterialCard(
                     .build()
             },
             creator = { DrinkItem(it) },
+            tags = listOf(ConventionalItemTags.FOODS, ConventionalItemTags.DRINKS),
         ) {
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
@@ -1429,6 +1432,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
+            tags = listOf(ConventionalItemTags.FOODS),
         ) {
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
@@ -1479,6 +1483,7 @@ class MaterialCard(
                     .build()
             },
             creator = { FoodItem(it) },
+            tags = listOf(ConventionalItemTags.FOODS),
         ) {
             registerCompressionRecipeGeneration(item, { item().toIngredient() }, SOLID_FUEL.item, { SOLID_FUEL.item().toIngredient() }, 8)
         }
@@ -1502,6 +1507,7 @@ class MaterialCard(
                         .build()
                 },
                 creator = { FoodItem(it) },
+                tags = listOf(ConventionalItemTags.CANDY_FOODS),
             ) {
                 // 琥珀糖は寒天と甘味を煮溶かして固め、数日かけて乾燥させる干菓子なのだ～🌱
                 // 寒天の代わりに乾燥した昆布を使い、長い乾燥工程をアタノールの加工時間で表現するのだ～🌱
@@ -1602,7 +1608,6 @@ fun initMaterialsModule() {
                 tag.generator.registerChild(card.item)
             }
         }
-        if (card.foodComponentCreator != null && ConventionalItemTags.BERRY_FOODS !in card.tags.orEmpty()) ConventionalItemTags.FOODS.generator.registerChild(card.item)
         if (card.ore != null) {
             card.ore.tag.generator.registerChild(card.item)
             card.ore.shape.tag.generator.registerChild(card.ore.tag)
