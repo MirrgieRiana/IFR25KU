@@ -7,17 +7,18 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.minecraft.client.KeyMapping
 import net.minecraft.network.chat.Component
 
+/** @param category 1.21.1 でカテゴリの識別と翻訳に使われたキーです。 */
 class KeyMappingCard(
     val nameTranslationKey: String,
     private val defaultKeyCode: Int,
-    private val category: KeyMapping.Category,
+    private val category: String,
     private val listener: () -> Unit,
 ) {
     lateinit var keyMapping: KeyMapping
 
     context(_: ModContext)
     fun init() {
-        keyMapping = KeyMapping(nameTranslationKey, defaultKeyCode, category)
+        keyMapping = KeyMapping__MIGRATION2612_920_ReplaceConstructor(nameTranslationKey, defaultKeyCode, category)
         inputEventsHandlers += {
             while (keyMapping.consumeClick()) {
                 listener()
@@ -25,6 +26,19 @@ class KeyMappingCard(
         }
         KeyMappingHelper.registerKeyMapping(keyMapping)
     }
+}
+
+private fun KeyMapping__MIGRATION2612_920_ReplaceConstructor(
+    nameTranslationKey: String,
+    defaultKeyCode: Int,
+    category: String,
+): KeyMapping {
+    val mappedCategory = when (category) {
+        "key.categories.gameplay" -> KeyMapping.Category.GAMEPLAY
+        "key.categories.inventory" -> KeyMapping.Category.INVENTORY
+        else -> error("Unknown key mapping category: $category")
+    }
+    return KeyMapping(nameTranslationKey, defaultKeyCode, mappedCategory)
 }
 
 context(_: TextScope)
