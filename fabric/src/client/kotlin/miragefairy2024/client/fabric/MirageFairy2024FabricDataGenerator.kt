@@ -85,6 +85,14 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             })
                         }
                     }
+                    DataGenerationEvents.onGenerateLogWithHorizontalModel.fire {
+                        val block = it()
+                        blockStateModelGenerator.woodProvider(block).logWithHorizontal(block)
+                    }
+                    DataGenerationEvents.onGenerateWoodModel.fire {
+                        val (textureSource, block) = it()
+                        blockStateModelGenerator.woodProvider(textureSource).wood(block)
+                    }
                 }
 
                 override fun generateItemModels(itemModelGenerator: ItemModelGenerators) = Unit

@@ -5,7 +5,6 @@ import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
 import net.minecraft.core.BlockPos
-import net.minecraft.data.models.BlockModelGenerators
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
@@ -49,9 +48,6 @@ interface ClientProxy<S : Any> {
     fun addToast(rootView: View)
 
     fun ellipsizeText(text: FormattedText, maxWidth: Int, ellipsis: FormattedText): FormattedCharSequence
-
-    fun generateLogWithHorizontal(blockModelGenerators: BlockModelGenerators, block: Block)
-    fun generateWood(blockModelGenerators: BlockModelGenerators, textureSource: Block, block: Block)
 }
 
 fun interface BlockColorProvider {
