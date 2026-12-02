@@ -36,6 +36,20 @@ val TagKey<EntityType<*>>.generator @JvmName("getEntityTypeGenerator") get() = P
 val TagKey<DamageType>.generator @JvmName("getDamageTypeGenerator") get() = Pair(this, TagGenerator.DAMAGE_TYPE)
 val TagKey<Enchantment>.generator @JvmName("getEnchantmentGenerator") get() = Pair(this, TagGenerator.ENCHANTMENT)
 
+private val TagKey<Block>.itemTag get() = this.location().toItemTag()
+
+context(_: ModContext)
+fun TagKey<Block>.registerBlockAndItem(block: () -> Block, item: () -> Item) {
+    this.generator.registerChild(block)
+    this.itemTag.generator.registerChild(item)
+}
+
+context(_: ModContext)
+fun TagKey<Block>.registerBlockAndItem(tag: TagKey<Block>) {
+    this.generator.registerChild(tag)
+    this.itemTag.generator.registerChild(tag.itemTag)
+}
+
 class TagGenerator<T>(
     private val registryKey: ResourceKey<out Registry<T>>,
     private val providerFactory: (TagGenerator<T>.(FabricPackOutput, CompletableFuture<HolderLookup.Provider>) -> FabricTagsProvider<T>)? = null,
@@ -108,18 +122,4 @@ fun <T> Pair<TagKey<T>, TagGenerator<T>>.registerChild(tag: TagKey<T>) {
     this.second.eventRegistry {
         it(this.first).addOptionalTag(tag)
     }
-}
-
-private val TagKey<Block>.itemTag get() = this.location().toItemTag()
-
-context(_: ModContext)
-fun TagKey<Block>.registerBlockAndItem(block: () -> Block, item: () -> Item) {
-    this.generator.registerChild(block)
-    this.itemTag.generator.registerChild(item)
-}
-
-context(_: ModContext)
-fun TagKey<Block>.registerBlockAndItem(tag: TagKey<Block>) {
-    this.generator.registerChild(tag)
-    this.itemTag.generator.registerChild(tag.itemTag)
 }
