@@ -1,5 +1,6 @@
 package miragefairy2024.util
 
+import com.mojang.datafixers.util.Either
 import me.shedaniel.math.Dimension
 import me.shedaniel.math.Point
 import me.shedaniel.math.Rectangle
@@ -32,6 +33,7 @@ fun IngredientStack.toEntryIngredient(): EntryIngredient {
         .toEntryIngredient()
 }
 
+fun Either<IngredientStack, ItemStack>.toEntryIngredient(): EntryIngredient = this.map({ it.toEntryIngredient() }, { it.toEntryIngredient() })
 
 fun IntPoint.toReiPoint() = Point(x, y)
 fun IntPoint.toReiDimension() = Dimension(x, y)

@@ -1,5 +1,6 @@
 package miragefairy2024.util
 
+import com.mojang.datafixers.util.Either
 import dev.emi.emi.api.stack.EmiIngredient
 import dev.emi.emi.api.stack.EmiStack
 import dev.emi.emi.api.widget.Bounds
@@ -14,6 +15,7 @@ fun Ingredient.toEmiIngredient(): EmiIngredient = EmiIngredient.of(this)
 fun ItemStack.toEmiIngredient(): EmiIngredient = this.toIngredient().toEmiIngredient()
 fun Iterable<ItemStack>.toEmiIngredient(): EmiIngredient = EmiIngredient.of(this.map { it.toEmiStack() })
 fun IngredientStack.toEmiIngredient(): EmiIngredient = EmiIngredient.of(this.ingredient, this.count.toLong())
+fun Either<IngredientStack, ItemStack>.toEmiIngredient(): EmiIngredient = this.map({ it.toEmiIngredient() }, { it.toEmiStack() })
 
 
 fun IntRectangle.toEmiBounds() = Bounds(x, y, sizeX, sizeY)

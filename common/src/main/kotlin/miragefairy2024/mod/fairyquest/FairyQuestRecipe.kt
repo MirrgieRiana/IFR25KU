@@ -523,6 +523,8 @@ class SetFairyQuestRecipeLootFunction(conditions: List<LootItemCondition>, priva
 val onOpenFairyQuestMessageScreen = EventRegistry<(FairyQuestRecipe) -> Boolean>()
 
 object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<FairyQuestRecipe>() {
+    private fun createCardStack(recipe: FairyQuestRecipe) = FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(recipe) }
+
     override fun getId() = MirageFairy2024.identifier("fairy_quest_recipe")
     override fun getName() = EnJa("Fairy Quest", "フェアリークエスト")
     override fun getIcon() = FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(FairyQuestRecipeCard.NEW_PRODUCT_FROM_FRI) }
@@ -530,7 +532,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
     override fun getRecipeCodec(registryAccess: RegistryAccess): Codec<FairyQuestRecipe> = fairyQuestRecipeRegistry.byNameCodec()
     override fun getInputs(recipeEntry: RecipeEntry<FairyQuestRecipe>): List<Input> {
         return listOf(
-            Input(FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(recipeEntry.recipe) }.toIngredientStack(), true),
+            Input(createCardStack(recipeEntry.recipe), true),
             *recipeEntry.recipe.inputs.map { input -> Input(input(), false) }.toTypedArray<Input>(),
         )
     }
@@ -550,7 +552,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
             // クエスト名行
             view += XListView().configure {
                 view.sizingX = Sizing.FILL
-                view += CatalystSlotView(FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(recipeEntry.recipe) }.toIngredientStack()).noBackground()
+                view += CatalystSlotView(createCardStack(recipeEntry.recipe)).noBackground()
                 view += XSpaceView(4)
                 view += TextView(recipeEntry.recipe.title).configure {
                     position.alignmentY = Alignment.CENTER

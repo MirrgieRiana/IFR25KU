@@ -37,7 +37,7 @@ fun initEmiViewPlacers() {
             }
     }
     EMI_VIEW_PLACER_REGISTRY.register { context, view: CatalystSlotView, bounds ->
-        context.containerWidget place SlotWidget(view.ingredientStack.toEmiIngredient(), bounds.x - 1 + view.margin, bounds.y - 1 + view.margin)
+        context.containerWidget place SlotWidget(view.stack.toEmiIngredient(), bounds.x - 1 + view.margin, bounds.y - 1 + view.margin)
             .catalyst(true)
             .drawBack(view.drawBackground)
             .also { widget ->
