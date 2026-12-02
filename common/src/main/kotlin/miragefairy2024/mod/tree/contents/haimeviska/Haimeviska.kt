@@ -13,12 +13,11 @@ import miragefairy2024.util.Registration
 import miragefairy2024.util.count
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
-import miragefairy2024.util.generator
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
 import miragefairy2024.util.plus
 import miragefairy2024.util.register
-import miragefairy2024.util.registerChild
+import miragefairy2024.util.registerBlockAndItem
 import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.toBlockTag
@@ -32,7 +31,6 @@ import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.tags.BlockTags
-import net.minecraft.tags.ItemTags
 import net.minecraft.util.valueproviders.ConstantInt
 import net.minecraft.world.level.block.state.properties.BlockSetType
 import net.minecraft.world.level.block.state.properties.WoodType
@@ -48,7 +46,6 @@ val HAIMEVISKA_CARD = object : TreeCard {
     override fun getWoodMapColor() = MapColor.TERRACOTTA_ORANGE
     override fun getPlankMapColor() = MapColor.RAW_IRON
     override fun getBlockTag() = HAIMEVISKA_LOGS_BLOCK_TAG
-    override fun getItemTag() = HAIMEVISKA_LOGS_ITEM_TAG
     override fun getBlockSetType() = HAIMEVISKA_BLOCK_SET_TYPE
     override fun getWoodType() = HAIMEVISKA_WOOD_TYPE
     override fun getTreeGrowerName() = MirageFairy2024.identifier("haimeviska")
@@ -106,8 +103,7 @@ fun initHaimeviska() {
     // タグ
     HAIMEVISKA_LOGS_BLOCK_TAG.enJa(EnJa("Haimeviska Logs", "ハイメヴィスカの原木"))
     HAIMEVISKA_LOGS_ITEM_TAG.enJa(EnJa("Haimeviska Logs", "ハイメヴィスカの原木"))
-    BlockTags.LOGS_THAT_BURN.generator.registerChild(HAIMEVISKA_LOGS_BLOCK_TAG)
-    ItemTags.LOGS_THAT_BURN.generator.registerChild(HAIMEVISKA_LOGS_ITEM_TAG)
+    BlockTags.LOGS_THAT_BURN.registerBlockAndItem(HAIMEVISKA_LOGS_BLOCK_TAG)
 
 
     // 地形生成
