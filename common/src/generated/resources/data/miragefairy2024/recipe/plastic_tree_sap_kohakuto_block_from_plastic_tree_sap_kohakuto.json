@@ -3,17 +3,36 @@
   "category": "misc",
   "group": "miragefairy2024:plastic_tree_sap_kohakuto_block",
   "ingredients": [
-    "miragefairy2024:plastic_tree_sap_kohakuto",
-    "miragefairy2024:plastic_tree_sap_kohakuto",
-    "miragefairy2024:plastic_tree_sap_kohakuto",
-    "miragefairy2024:plastic_tree_sap_kohakuto",
-    "miragefairy2024:plastic_tree_sap_kohakuto",
-    "miragefairy2024:plastic_tree_sap_kohakuto",
-    "miragefairy2024:plastic_tree_sap_kohakuto",
-    "miragefairy2024:plastic_tree_sap_kohakuto",
-    "miragefairy2024:plastic_tree_sap_kohakuto"
+    {
+      "item": "miragefairy2024:plastic_tree_sap_kohakuto"
+    },
+    {
+      "item": "miragefairy2024:plastic_tree_sap_kohakuto"
+    },
+    {
+      "item": "miragefairy2024:plastic_tree_sap_kohakuto"
+    },
+    {
+      "item": "miragefairy2024:plastic_tree_sap_kohakuto"
+    },
+    {
+      "item": "miragefairy2024:plastic_tree_sap_kohakuto"
+    },
+    {
+      "item": "miragefairy2024:plastic_tree_sap_kohakuto"
+    },
+    {
+      "item": "miragefairy2024:plastic_tree_sap_kohakuto"
+    },
+    {
+      "item": "miragefairy2024:plastic_tree_sap_kohakuto"
+    },
+    {
+      "item": "miragefairy2024:plastic_tree_sap_kohakuto"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:plastic_tree_sap_kohakuto_block"
   }
 }

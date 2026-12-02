@@ -3,17 +3,36 @@
   "category": "misc",
   "group": "miragefairy2024:bismuth_dust",
   "ingredients": [
-    "#c:tiny_dusts/bismuth",
-    "#c:tiny_dusts/bismuth",
-    "#c:tiny_dusts/bismuth",
-    "#c:tiny_dusts/bismuth",
-    "#c:tiny_dusts/bismuth",
-    "#c:tiny_dusts/bismuth",
-    "#c:tiny_dusts/bismuth",
-    "#c:tiny_dusts/bismuth",
-    "#c:tiny_dusts/bismuth"
+    {
+      "tag": "c:tiny_dusts/bismuth"
+    },
+    {
+      "tag": "c:tiny_dusts/bismuth"
+    },
+    {
+      "tag": "c:tiny_dusts/bismuth"
+    },
+    {
+      "tag": "c:tiny_dusts/bismuth"
+    },
+    {
+      "tag": "c:tiny_dusts/bismuth"
+    },
+    {
+      "tag": "c:tiny_dusts/bismuth"
+    },
+    {
+      "tag": "c:tiny_dusts/bismuth"
+    },
+    {
+      "tag": "c:tiny_dusts/bismuth"
+    },
+    {
+      "tag": "c:tiny_dusts/bismuth"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:bismuth_dust"
   }
 }

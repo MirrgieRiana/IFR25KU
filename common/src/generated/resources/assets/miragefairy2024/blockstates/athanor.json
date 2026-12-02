@@ -17,16 +17,20 @@
       "y": 90
     },
     "facing=north,half=lower,lit=false": {
-      "model": "miragefairy2024:block/athanor"
+      "model": "miragefairy2024:block/athanor",
+      "y": 0
     },
     "facing=north,half=lower,lit=true": {
-      "model": "miragefairy2024:block/athanor_lit"
+      "model": "miragefairy2024:block/athanor_lit",
+      "y": 0
     },
     "facing=north,half=upper,lit=false": {
-      "model": "miragefairy2024:block/athanor_top"
+      "model": "miragefairy2024:block/athanor_top",
+      "y": 0
     },
     "facing=north,half=upper,lit=true": {
-      "model": "miragefairy2024:block/athanor_top_lit"
+      "model": "miragefairy2024:block/athanor_top_lit",
+      "y": 0
     },
     "facing=south,half=lower,lit=false": {
       "model": "miragefairy2024:block/athanor",

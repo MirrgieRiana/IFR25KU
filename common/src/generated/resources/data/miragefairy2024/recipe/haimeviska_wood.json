@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "miragefairy2024:haimeviska_wood",
   "key": {
-    "#": "miragefairy2024:haimeviska_log"
+    "#": {
+      "item": "miragefairy2024:haimeviska_log"
+    }
   },
   "pattern": [
     "##",

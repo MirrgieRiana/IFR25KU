@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "miragefairy2024:miragidian_lamp",
   "key": {
-    "#": "miragefairy2024:miragidian_steel_tiles",
-    "L": "minecraft:lantern"
+    "#": {
+      "item": "miragefairy2024:miragidian_steel_tiles"
+    },
+    "L": {
+      "item": "minecraft:lantern"
+    }
   },
   "pattern": [
     "L",
@@ -12,6 +16,7 @@
     "#"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:miragidian_lamp"
   }
 }

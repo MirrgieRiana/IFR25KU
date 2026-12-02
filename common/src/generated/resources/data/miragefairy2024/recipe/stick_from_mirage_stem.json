@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "sticks",
   "key": {
-    "#": "miragefairy2024:mirage_stem"
+    "#": {
+      "item": "miragefairy2024:mirage_stem"
+    }
   },
   "pattern": [
     "#",

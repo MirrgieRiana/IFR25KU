@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "miragefairy2024:phantom_drop_kohakuto",
   "ingredients": [
-    "miragefairy2024:phantom_drop_kohakuto_block"
+    {
+      "item": "miragefairy2024:phantom_drop_kohakuto_block"
+    }
   ],
   "result": {
     "count": 9,

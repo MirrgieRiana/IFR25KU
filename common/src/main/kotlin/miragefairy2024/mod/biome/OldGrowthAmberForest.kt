@@ -14,10 +14,8 @@ import miragefairy2024.util.createItemStack
 import miragefairy2024.util.flower
 import miragefairy2024.util.generator
 import miragefairy2024.util.getSurfaceNoiseThreshold
-import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration
 import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
-import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
 import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.tree
@@ -28,14 +26,12 @@ import net.minecraft.core.Direction
 import net.minecraft.core.HolderGetter
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.worldgen.BiomeDefaultFeatures
-import net.minecraft.data.worldgen.placement.VegetationPlacements
 import net.minecraft.data.worldgen.features.TreeFeatures
 import net.minecraft.data.worldgen.placement.PlacementUtils
 import net.minecraft.tags.BiomeTags
 import net.minecraft.util.valueproviders.UniformInt
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.MobCategory
-import net.minecraft.world.attribute.EnvironmentAttributes
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.biome.BiomeGenerationSettings
 import net.minecraft.world.level.biome.BiomeSpecialEffects
@@ -49,6 +45,8 @@ import net.minecraft.world.level.levelgen.SurfaceRules
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver
 import net.minecraft.world.level.levelgen.feature.Feature
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
 import net.minecraft.world.level.levelgen.placement.BiomeFilter
 import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter
 import net.minecraft.world.level.levelgen.placement.CaveSurface

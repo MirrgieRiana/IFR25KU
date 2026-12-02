@@ -3,9 +3,15 @@
   "category": "misc",
   "group": "miragefairy2024:fermentation_barrel",
   "key": {
-    "I": "#c:nuggets/iron",
-    "L": "miragefairy2024:haimeviska_log",
-    "R": "#c:gems/haimeviska_rosin"
+    "I": {
+      "tag": "c:nuggets/iron"
+    },
+    "L": {
+      "item": "miragefairy2024:haimeviska_log"
+    },
+    "R": {
+      "tag": "c:gems/haimeviska_rosin"
+    }
   },
   "pattern": [
     "ILI",
@@ -13,6 +19,7 @@
     "ILI"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:fermentation_barrel"
   }
 }

@@ -25,10 +25,9 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.Slot
 import mirrg.kotlin.java.hydrogen.floorMod
-import net.minecraft.client.renderer.RenderPipelines
-import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.renderer.Rect2i
-import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import java.util.Optional
 import kotlin.math.roundToInt
 

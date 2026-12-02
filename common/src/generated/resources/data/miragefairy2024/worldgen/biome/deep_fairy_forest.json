@@ -1,19 +1,19 @@
 {
-  "attributes": {
-    "minecraft:visual/fog_color": "#b7c9ff",
-    "minecraft:visual/sky_color": "#87a9ff",
-    "minecraft:visual/water_fog_color": "#d1fcff"
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
   },
-  "carvers": [
-    "minecraft:cave",
-    "minecraft:cave_extra_underground",
-    "minecraft:canyon"
-  ],
   "downfall": 0.6,
   "effects": {
-    "foliage_color": "#b2a8ff",
-    "grass_color": "#31edcd",
-    "water_color": "#d1fcff"
+    "fog_color": 12044799,
+    "foliage_color": 11708671,
+    "grass_color": 3272141,
+    "sky_color": 8890879,
+    "water_color": 13761791,
+    "water_fog_color": 13761791
   },
   "features": [
     [],

@@ -5,15 +5,21 @@
   "inputs": [
     {
       "Amount": 16,
-      "Ingredient": "minecraft:sugar"
+      "Ingredient": {
+        "item": "minecraft:sugar"
+      }
     },
     {
       "Amount": 4,
-      "Ingredient": "#miragefairy2024:sap"
+      "Ingredient": {
+        "tag": "miragefairy2024:sap"
+      }
     },
     {
       "Amount": 1,
-      "Ingredient": "miragefairy2024:ethanol"
+      "Ingredient": {
+        "item": "miragefairy2024:ethanol"
+      }
     }
   ],
   "outputs": [

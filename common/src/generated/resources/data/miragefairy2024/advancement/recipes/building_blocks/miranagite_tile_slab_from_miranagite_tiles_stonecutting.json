@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "miragefairy2024:miranagite_tile_slab_from_miranagite_tiles_stonecutting"
+        "recipe": "minecraft:miranagite_tile_slab_from_miranagite_tiles_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "miragefairy2024:miranagite_tile_slab_from_miranagite_tiles_stonecutting"
+      "minecraft:miranagite_tile_slab_from_miranagite_tiles_stonecutting"
     ]
   }
 }

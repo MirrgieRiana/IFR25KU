@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "miragefairy2024:haimeviska_sap",
   "ingredients": [
-    "miragefairy2024:haimeviska_sap_block"
+    {
+      "item": "miragefairy2024:haimeviska_sap_block"
+    }
   ],
   "result": {
     "count": 9,

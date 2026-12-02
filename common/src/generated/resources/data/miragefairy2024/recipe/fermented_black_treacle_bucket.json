@@ -5,15 +5,20 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": "minecraft:bucket"
+      "Ingredient": {
+        "item": "minecraft:bucket"
+      }
     },
     {
       "Amount": 4,
-      "Ingredient": "miragefairy2024:black_treacle"
+      "Ingredient": {
+        "item": "miragefairy2024:black_treacle"
+      }
     }
   ],
   "outputs": [
     {
+      "count": 1,
       "id": "miragefairy2024:fermented_black_treacle_bucket"
     }
   ]

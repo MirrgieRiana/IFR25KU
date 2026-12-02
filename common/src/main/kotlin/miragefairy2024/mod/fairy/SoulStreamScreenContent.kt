@@ -52,7 +52,7 @@ import miragefairy2024.util.red
 import miragefairy2024.util.register
 import miragefairy2024.util.text
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.entity.player.Player
 
 private val SELECTED_FILTER_TEXT_COLOR = ColorPair(0xFFFFAA00.toInt(), 0xFFFFAA00.toInt())

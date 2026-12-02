@@ -1,6 +1,5 @@
 package miragefairy2024.mod.tree.contents.blockcards
 
-import miragefairy2024.isModelDataGeneration
 import miragefairy2024.ModContext
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
@@ -13,7 +12,7 @@ import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
-import net.minecraft.client.data.models.model.TexturedModel
+import net.minecraft.data.models.model.TexturedModel // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TexturedModel
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.state.BlockBehaviour
 

@@ -1,6 +1,5 @@
 package miragefairy2024.mod.magicplant.contents.magicplants
 
-import miragefairy2024.isModelDataGeneration
 import miragefairy2024.ModContext
 import miragefairy2024.mod.magicplant.MagicPlantBlock
 import miragefairy2024.mod.magicplant.MagicPlantCard
@@ -8,7 +7,6 @@ import miragefairy2024.mod.magicplant.MutableTraitEffects
 import miragefairy2024.mod.magicplant.Trait
 import miragefairy2024.mod.magicplant.TraitStacks
 import miragefairy2024.mod.magicplant.contents.TraitEffectKeyCard
-import miragefairy2024.util.itemProperties
 import miragefairy2024.util.Registration
 import miragefairy2024.util.TextureMapping
 import miragefairy2024.util.get
@@ -25,13 +23,12 @@ import mirrg.kotlin.helium.atMost
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
-import net.minecraft.client.data.models.model.ModelTemplates
-import net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.data.models.model.ModelTemplates // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.data.models.model.TextureSlot // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.util.RandomSource
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
-import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.enchantment.EnchantmentHelper
 import net.minecraft.world.item.enchantment.Enchantments

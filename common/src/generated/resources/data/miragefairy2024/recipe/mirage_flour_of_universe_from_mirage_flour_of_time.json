@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "miragefairy2024:mirage_flour_of_time"
+    {
+      "item": "miragefairy2024:mirage_flour_of_time"
+    }
   ],
   "result": {
     "count": 9,

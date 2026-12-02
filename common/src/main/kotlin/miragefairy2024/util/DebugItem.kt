@@ -1,20 +1,18 @@
 package miragefairy2024.util
 
-import miragefairy2024.isModelDataGeneration
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.migration.displayClientMessage__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import mirrg.kotlin.helium.toUpperCamelCase
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.client.data.models.model.ModelTemplates
-import net.minecraft.client.data.models.model.TextureMapping
-import net.minecraft.client.resources.model.sprite.Material
-import net.minecraft.resources.Identifier
+import net.minecraft.data.models.model.ModelTemplates // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.data.models.model.TextureMapping
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.InteractionResult
+import net.minecraft.world.InteractionResultHolder
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack

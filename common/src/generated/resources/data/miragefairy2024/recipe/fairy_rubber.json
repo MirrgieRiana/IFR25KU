@@ -5,23 +5,32 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": "miragefairy2024:merrrria_drop"
+      "Ingredient": {
+        "item": "miragefairy2024:merrrria_drop"
+      }
     },
     {
       "Amount": 1,
-      "Ingredient": "miragefairy2024:sarracenia_leaf"
+      "Ingredient": {
+        "item": "miragefairy2024:sarracenia_leaf"
+      }
     },
     {
       "Amount": 1,
-      "Ingredient": "#minecraft:coals"
+      "Ingredient": {
+        "tag": "minecraft:coals"
+      }
     },
     {
       "Amount": 1,
-      "Ingredient": "miragefairy2024:sulfur"
+      "Ingredient": {
+        "item": "miragefairy2024:sulfur"
+      }
     }
   ],
   "outputs": [
     {
+      "count": 1,
       "id": "miragefairy2024:fairy_rubber"
     }
   ]

@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "miragefairy2024:black_treacle_kohakuto",
   "ingredients": [
-    "miragefairy2024:black_treacle_kohakuto_block"
+    {
+      "item": "miragefairy2024:black_treacle_kohakuto_block"
+    }
   ],
   "result": {
     "count": 9,

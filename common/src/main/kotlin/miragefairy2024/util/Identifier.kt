@@ -2,7 +2,7 @@ package miragefairy2024.util
 
 import net.minecraft.core.Registry
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 
 fun Identifier(namespace: String, path: String): Identifier = Identifier.fromNamespaceAndPath(namespace, path)
 fun Identifier(path: String): Identifier = Identifier.withDefaultNamespace(path)

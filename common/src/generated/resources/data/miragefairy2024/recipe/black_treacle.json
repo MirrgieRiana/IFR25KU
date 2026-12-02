@@ -5,11 +5,15 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": "minecraft:glass_bottle"
+      "Ingredient": {
+        "item": "minecraft:glass_bottle"
+      }
     },
     {
       "Amount": 16,
-      "Ingredient": "minecraft:sugar_cane"
+      "Ingredient": {
+        "item": "minecraft:sugar_cane"
+      }
     },
     {
       "Amount": 1,
@@ -20,6 +24,7 @@
   ],
   "outputs": [
     {
+      "count": 1,
       "id": "miragefairy2024:black_treacle"
     },
     {

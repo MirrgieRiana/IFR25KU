@@ -3,13 +3,24 @@
   "category": "misc",
   "group": "miragefairy2024:mina_50",
   "ingredients": [
-    "miragefairy2024:mina_10",
-    "miragefairy2024:mina_10",
-    "miragefairy2024:mina_10",
-    "miragefairy2024:mina_10",
-    "miragefairy2024:mina_10"
+    {
+      "item": "miragefairy2024:mina_10"
+    },
+    {
+      "item": "miragefairy2024:mina_10"
+    },
+    {
+      "item": "miragefairy2024:mina_10"
+    },
+    {
+      "item": "miragefairy2024:mina_10"
+    },
+    {
+      "item": "miragefairy2024:mina_10"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:mina_50"
   }
 }

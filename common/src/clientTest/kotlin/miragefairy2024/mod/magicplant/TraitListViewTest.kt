@@ -1,7 +1,5 @@
 package miragefairy2024.mod.magicplant
 
-import miragefairy2024.bootstrapMinecraftTestRegistries
-import net.minecraft.world.entity.EntityEquipment
 import com.mojang.serialization.Lifecycle
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.MirageFairy2024
@@ -26,7 +24,7 @@ import miragefairy2024.util.register
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.Slot
 import mirrg.kotlin.helium.atLeast
-import net.fabricmc.fabric.mixin.registry.sync.BuiltInRegistriesAccessor
+import net.fabricmc.fabric.mixin.registry.sync.RegistriesAccessor
 import net.minecraft.SharedConstants
 import net.minecraft.client.Minecraft
 import net.minecraft.client.resources.sounds.SoundInstance
@@ -40,6 +38,7 @@ import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 import net.minecraft.resources.ResourceKey
+import net.minecraft.server.Bootstrap
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
@@ -59,11 +58,11 @@ class TraitListViewTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
-        bootstrapMinecraftTestRegistries()
+        Bootstrap.bootStrap()
         val rootRegistry: MappedRegistry<WritableRegistry<*>> = MappedRegistry(ResourceKey.createRegistryKey(Registries.ROOT_REGISTRY_NAME), Lifecycle.stable(), false)
         // テスト JVM では Fabric の Mixin が適用されないので、アクセサーがテスト用のルートレジストリを返すようにするのだ～🌱
-        Mockito.mockStatic(BuiltInRegistriesAccessor::class.java).use { registries ->
-            registries.`when`<WritableRegistry<WritableRegistry<*>>> { BuiltInRegistriesAccessor.getWRITABLE_REGISTRY() }.thenReturn(rootRegistry)
+        Mockito.mockStatic(RegistriesAccessor::class.java).use { registries ->
+            registries.`when`<WritableRegistry<WritableRegistry<*>>> { RegistriesAccessor.getROOT() }.thenReturn(rootRegistry)
             val menuType = runBlocking { traitListScreenHandlerType.creator() }
             traitListScreenHandlerType.complete(menuType, Holder.direct(menuType))
             traitStacks = TraitStacks.of((1..8).map { index ->
@@ -84,7 +83,7 @@ class TraitListViewTest {
         val player: Player = Mockito.mock(Player::class.java)
         val level: Level = Mockito.mock(Level::class.java)
         Mockito.`when`(player.level()).thenReturn(level)
-        val menu = TraitListScreenHandler(0, Inventory(player, EntityEquipment()), ContainerLevelAccess.NULL, traitStacks, BlockPos.ZERO)
+        val menu = TraitListScreenHandler(0, Inventory(player), ContainerLevelAccess.NULL, traitStacks, BlockPos.ZERO)
         val state = menu.createScreenState()
         val rootView = menu.createRootView(text { "Traits"() }, text { "Inventory"() }, ScreenEventSource(), state)
         val proxy: RenderingProxy = object : RenderingProxy {

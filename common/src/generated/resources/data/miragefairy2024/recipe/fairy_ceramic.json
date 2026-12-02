@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "miragefairy2024:fairy_ceramic",
   "key": {
-    "F": "miragefairy2024:fairy_scales",
-    "T": "minecraft:terracotta"
+    "F": {
+      "item": "miragefairy2024:fairy_scales"
+    },
+    "T": {
+      "item": "minecraft:terracotta"
+    }
   },
   "pattern": [
     "FT",

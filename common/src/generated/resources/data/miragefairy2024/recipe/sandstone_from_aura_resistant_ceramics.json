@@ -5,7 +5,9 @@
   "inputs": [
     {
       "Amount": 4,
-      "Ingredient": "#miragefairy2024:aura_resistant_ceramics"
+      "Ingredient": {
+        "tag": "miragefairy2024:aura_resistant_ceramics"
+      }
     }
   ],
   "outputs": [
@@ -14,6 +16,7 @@
       "id": "minecraft:sandstone"
     },
     {
+      "count": 1,
       "id": "miragefairy2024:xarpite"
     }
   ]

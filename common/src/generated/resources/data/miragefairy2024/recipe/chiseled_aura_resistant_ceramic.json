@@ -3,13 +3,16 @@
   "category": "misc",
   "group": "miragefairy2024:chiseled_aura_resistant_ceramic",
   "key": {
-    "#": "miragefairy2024:aura_resistant_ceramic_slab"
+    "#": {
+      "item": "miragefairy2024:aura_resistant_ceramic_slab"
+    }
   },
   "pattern": [
     "#",
     "#"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:chiseled_aura_resistant_ceramic"
   }
 }

@@ -3,17 +3,36 @@
   "category": "misc",
   "group": "miragefairy2024:chaos_stone_block",
   "ingredients": [
-    "#c:gems/chaos_stone",
-    "#c:gems/chaos_stone",
-    "#c:gems/chaos_stone",
-    "#c:gems/chaos_stone",
-    "#c:gems/chaos_stone",
-    "#c:gems/chaos_stone",
-    "#c:gems/chaos_stone",
-    "#c:gems/chaos_stone",
-    "#c:gems/chaos_stone"
+    {
+      "tag": "c:gems/chaos_stone"
+    },
+    {
+      "tag": "c:gems/chaos_stone"
+    },
+    {
+      "tag": "c:gems/chaos_stone"
+    },
+    {
+      "tag": "c:gems/chaos_stone"
+    },
+    {
+      "tag": "c:gems/chaos_stone"
+    },
+    {
+      "tag": "c:gems/chaos_stone"
+    },
+    {
+      "tag": "c:gems/chaos_stone"
+    },
+    {
+      "tag": "c:gems/chaos_stone"
+    },
+    {
+      "tag": "c:gems/chaos_stone"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:chaos_stone_block"
   }
 }

@@ -25,13 +25,16 @@
       "y": 180
     },
     "facing=south,vertical_facing=down": {
-      "model": "miragefairy2024:block/fairy_passive_supplier_down"
+      "model": "miragefairy2024:block/fairy_passive_supplier_down",
+      "y": 0
     },
     "facing=south,vertical_facing=side": {
-      "model": "miragefairy2024:block/fairy_passive_supplier"
+      "model": "miragefairy2024:block/fairy_passive_supplier",
+      "y": 0
     },
     "facing=south,vertical_facing=up": {
-      "model": "miragefairy2024:block/fairy_passive_supplier_up"
+      "model": "miragefairy2024:block/fairy_passive_supplier_up",
+      "y": 0
     },
     "facing=west,vertical_facing=down": {
       "model": "miragefairy2024:block/fairy_passive_supplier_down",

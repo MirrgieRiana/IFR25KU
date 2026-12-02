@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "miragefairy2024:copal_sword",
   "key": {
-    "#": "#c:gems/copal",
-    "R": "#c:rods/wooden"
+    "#": {
+      "tag": "c:gems/copal"
+    },
+    "R": {
+      "tag": "c:rods/wooden"
+    }
   },
   "pattern": [
     "#",
@@ -12,6 +16,7 @@
     "R"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:copal_sword"
   }
 }

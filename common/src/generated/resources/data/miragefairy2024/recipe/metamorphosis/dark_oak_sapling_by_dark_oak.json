@@ -13,11 +13,15 @@
     },
     {
       "Amount": 4,
-      "Ingredient": "miragefairy2024:aqua_vitae"
+      "Ingredient": {
+        "item": "miragefairy2024:aqua_vitae"
+      }
     },
     {
       "Amount": 4,
-      "Ingredient": "minecraft:dirt"
+      "Ingredient": {
+        "item": "minecraft:dirt"
+      }
     }
   ],
   "outputs": [

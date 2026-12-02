@@ -3,17 +3,36 @@
   "category": "misc",
   "group": "miragefairy2024:fairy_crystal_glass",
   "ingredients": [
-    "#c:gems/fairy_crystal",
-    "#c:gems/fairy_crystal",
-    "#c:gems/fairy_crystal",
-    "#c:gems/fairy_crystal",
-    "#c:gems/fairy_crystal",
-    "#c:gems/fairy_crystal",
-    "#c:gems/fairy_crystal",
-    "#c:gems/fairy_crystal",
-    "#c:gems/fairy_crystal"
+    {
+      "tag": "c:gems/fairy_crystal"
+    },
+    {
+      "tag": "c:gems/fairy_crystal"
+    },
+    {
+      "tag": "c:gems/fairy_crystal"
+    },
+    {
+      "tag": "c:gems/fairy_crystal"
+    },
+    {
+      "tag": "c:gems/fairy_crystal"
+    },
+    {
+      "tag": "c:gems/fairy_crystal"
+    },
+    {
+      "tag": "c:gems/fairy_crystal"
+    },
+    {
+      "tag": "c:gems/fairy_crystal"
+    },
+    {
+      "tag": "c:gems/fairy_crystal"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:fairy_crystal_glass"
   }
 }

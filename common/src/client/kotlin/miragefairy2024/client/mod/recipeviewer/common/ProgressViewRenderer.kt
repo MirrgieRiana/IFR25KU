@@ -9,8 +9,7 @@ import miragefairy2024.mod.recipeviewer.views.ProgressDirection
 import miragefairy2024.mod.recipeviewer.views.ProgressView
 import mirrg.kotlin.helium.Slot
 import mirrg.kotlin.helium.atMost
-import net.minecraft.client.renderer.RenderPipelines
-import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 
 object ProgressViewRenderer : ViewRenderer<ProgressView, Unit> {
     override fun createState(view: ProgressView) = Unit

@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "miragefairy2024:aura_reflector_furnace",
   "key": {
-    "F": "minecraft:furnace",
-    "X": "#c:gems/xarpite"
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "X": {
+      "tag": "c:gems/xarpite"
+    }
   },
   "pattern": [
     "XXX",
@@ -12,6 +16,7 @@
     "XXX"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:aura_reflector_furnace"
   }
 }

@@ -9,8 +9,8 @@ import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.hydrogen.alphaOfArgb
 import mirrg.kotlin.hydrogen.argbOf
-import net.minecraft.util.Util
-import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.Util // MIGRATION2612 ReplaceImport7 net.minecraft.util.Util
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 import org.lwjgl.glfw.GLFW
 import kotlin.math.PI
 import kotlin.math.roundToInt

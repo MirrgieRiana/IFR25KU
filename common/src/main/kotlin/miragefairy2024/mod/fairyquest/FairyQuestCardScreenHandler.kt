@@ -46,10 +46,10 @@ import miragefairy2024.util.set
 import miragefairy2024.util.size
 import miragefairy2024.util.text
 import miragefairy2024.util.toItemStacks
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType as ExtendedMenuType // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.menu.v1.ExtendedMenuType
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.SimpleContainer

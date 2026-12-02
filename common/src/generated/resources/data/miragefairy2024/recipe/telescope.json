@@ -3,9 +3,15 @@
   "category": "misc",
   "group": "miragefairy2024:telescope",
   "key": {
-    "G": "#c:gems/fairy_crystal",
-    "I": "#c:ingots/copper",
-    "S": "#c:rods/wooden"
+    "G": {
+      "tag": "c:gems/fairy_crystal"
+    },
+    "I": {
+      "tag": "c:ingots/copper"
+    },
+    "S": {
+      "tag": "c:rods/wooden"
+    }
   },
   "pattern": [
     "IIG",
@@ -13,6 +19,7 @@
     "S S"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:telescope"
   }
 }

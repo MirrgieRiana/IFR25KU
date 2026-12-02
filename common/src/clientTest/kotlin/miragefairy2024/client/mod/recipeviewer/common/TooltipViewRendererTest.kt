@@ -43,7 +43,7 @@ class TooltipViewRendererTest {
                 environment.render = { graphics, mouseX, mouseY, partialTick ->
                     graphics.enableScissor(10, 20, 50, 60)
                     try {
-                        widget.extractRenderState(graphics, mouseX, mouseY, partialTick)
+                        widget.render(graphics, mouseX, mouseY, partialTick)
                         Assertions.assertTrue(environment.tooltips.isEmpty())
                     } finally {
                         graphics.disableScissor()
@@ -51,14 +51,14 @@ class TooltipViewRendererTest {
                     environment.events += "scissor-end"
                 }
 
-                environment.screen.extractRenderStateWithTooltipAndSubtitles(environment.graphics, 30, 25, 0.0F)
+                environment.screen.renderWithTooltip(environment.graphics, 30, 25, 0.0F)
                 Assertions.assertTrue(widget.isHovered)
                 Assertions.assertEquals(listOf(listOf(tooltip.visualOrderText)), environment.tooltips)
                 Assertions.assertEquals(listOf("scissor-end", "screen-end", "tooltip"), environment.events.takeLast(3))
 
                 environment.events.clear()
                 environment.tooltips.clear()
-                environment.screen.extractRenderStateWithTooltipAndSubtitles(environment.graphics, 70, 25, 0.0F)
+                environment.screen.renderWithTooltip(environment.graphics, 70, 25, 0.0F)
                 Assertions.assertFalse(widget.isHovered)
                 Assertions.assertTrue(environment.tooltips.isEmpty())
                 Assertions.assertFalse("tooltip" in environment.events)

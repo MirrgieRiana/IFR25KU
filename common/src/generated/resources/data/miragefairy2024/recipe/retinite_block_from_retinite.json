@@ -3,17 +3,36 @@
   "category": "misc",
   "group": "miragefairy2024:retinite_block",
   "ingredients": [
-    "#c:gems/retinite",
-    "#c:gems/retinite",
-    "#c:gems/retinite",
-    "#c:gems/retinite",
-    "#c:gems/retinite",
-    "#c:gems/retinite",
-    "#c:gems/retinite",
-    "#c:gems/retinite",
-    "#c:gems/retinite"
+    {
+      "tag": "c:gems/retinite"
+    },
+    {
+      "tag": "c:gems/retinite"
+    },
+    {
+      "tag": "c:gems/retinite"
+    },
+    {
+      "tag": "c:gems/retinite"
+    },
+    {
+      "tag": "c:gems/retinite"
+    },
+    {
+      "tag": "c:gems/retinite"
+    },
+    {
+      "tag": "c:gems/retinite"
+    },
+    {
+      "tag": "c:gems/retinite"
+    },
+    {
+      "tag": "c:gems/retinite"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:retinite_block"
   }
 }

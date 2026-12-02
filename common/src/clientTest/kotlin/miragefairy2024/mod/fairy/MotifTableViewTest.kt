@@ -1,6 +1,5 @@
 package miragefairy2024.mod.fairy
 
-import miragefairy2024.bootstrapMinecraftTestRegistries
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.ClientProxy
 import miragefairy2024.clientProxy
@@ -30,6 +29,7 @@ import net.minecraft.core.Holder
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
+import net.minecraft.server.Bootstrap
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -55,7 +55,7 @@ class MotifTableViewTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
-        bootstrapMinecraftTestRegistries()
+        Bootstrap.bootStrap()
         val menuType = runBlocking { motifTableScreenHandlerType.creator() }
         motifTableScreenHandlerType.complete(menuType, Holder.direct(menuType))
     }

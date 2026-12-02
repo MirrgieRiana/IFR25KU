@@ -5,11 +5,15 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": "#miragefairy2024:sap"
+      "Ingredient": {
+        "tag": "miragefairy2024:sap"
+      }
     },
     {
       "Amount": 1,
-      "Ingredient": "minecraft:glass_bottle"
+      "Ingredient": {
+        "item": "minecraft:glass_bottle"
+      }
     }
   ],
   "outputs": [
@@ -23,6 +27,7 @@
           "potion": "minecraft:water"
         }
       },
+      "count": 1,
       "id": "minecraft:potion"
     }
   ]

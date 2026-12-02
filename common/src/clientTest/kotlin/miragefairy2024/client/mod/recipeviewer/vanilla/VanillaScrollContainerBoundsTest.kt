@@ -147,7 +147,7 @@ class VanillaScrollContainerBoundsTest {
                     Assertions.assertEquals(200, view.scrollBounds.value.viewportLength)
                     old.setSize(400, 400)
                     Assertions.assertEquals(200, view.scrollBounds.value.viewportLength)
-                    old.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                    old.render(environment.graphics, 50, 50, 0.0F)
                     Assertions.assertEquals(200, view.scrollBounds.value.viewportLength)
                 } finally {
                     current.dispose()

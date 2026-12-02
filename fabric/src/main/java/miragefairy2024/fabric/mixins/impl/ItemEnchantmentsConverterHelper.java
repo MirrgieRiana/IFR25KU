@@ -2,9 +2,7 @@ package miragefairy2024.fabric.mixins.impl;
 
 import miragefairy2024.fabric.mixins.api.ItemEnchantmentsCallback;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 public class ItemEnchantmentsConverterHelper {

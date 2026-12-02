@@ -5,19 +5,26 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": "miragefairy2024:miragium_ingot"
+      "Ingredient": {
+        "item": "miragefairy2024:miragium_ingot"
+      }
     },
     {
       "Amount": 4,
-      "Ingredient": "minecraft:lilac"
+      "Ingredient": {
+        "item": "minecraft:lilac"
+      }
     },
     {
       "Amount": 4,
-      "Ingredient": "minecraft:peony"
+      "Ingredient": {
+        "item": "minecraft:peony"
+      }
     }
   ],
   "outputs": [
     {
+      "count": 1,
       "id": "miragefairy2024:lilagium_ingot"
     }
   ]

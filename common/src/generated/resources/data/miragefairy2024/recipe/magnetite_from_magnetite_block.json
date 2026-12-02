@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "miragefairy2024:magnetite",
   "ingredients": [
-    "#c:storage_blocks/magnetite"
+    {
+      "tag": "c:storage_blocks/magnetite"
+    }
   ],
   "result": {
     "count": 9,

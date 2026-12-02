@@ -8,7 +8,6 @@ import miragefairy2024.mod.enchantment.contents.initMultiMine
 import miragefairy2024.mod.enchantment.contents.initSmelting
 import miragefairy2024.mod.enchantment.contents.initStickyMining
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
 import miragefairy2024.util.registerChild

@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "minecraft:stick",
-    "W": "miragefairy2024:haimeviska_planks"
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "W": {
+      "item": "miragefairy2024:haimeviska_planks"
+    }
   },
   "pattern": [
     "W#W",

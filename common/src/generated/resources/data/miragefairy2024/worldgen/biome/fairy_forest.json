@@ -1,19 +1,19 @@
 {
-  "attributes": {
-    "minecraft:visual/fog_color": "#d3c9ff",
-    "minecraft:visual/sky_color": "#a0a9ff",
-    "minecraft:visual/water_fog_color": "#f3d9ff"
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
   },
-  "carvers": [
-    "minecraft:cave",
-    "minecraft:cave_extra_underground",
-    "minecraft:canyon"
-  ],
   "downfall": 0.6,
   "effects": {
-    "foliage_color": "#cdafff",
-    "grass_color": "#82ffbf",
-    "water_color": "#f3d9ff"
+    "fog_color": 13879807,
+    "foliage_color": 13479935,
+    "grass_color": 8585151,
+    "sky_color": 10529279,
+    "water_color": 15981055,
+    "water_fog_color": 15981055
   },
   "features": [
     [],
@@ -71,19 +71,18 @@
       "minecraft:patch_large_fern",
       "miragefairy2024:giant_haimeviska_fairy_forest",
       "miragefairy2024:small_haimeviska_fairy_forest",
-      "minecraft:trees_birch_and_oak_leaf_litter",
+      "minecraft:trees_birch_and_oak",
       "minecraft:flower_default",
-      "minecraft:patch_grass_meadow",
+      "minecraft:patch_grass_plain",
       "minecraft:flower_meadow",
       "minecraft:trees_meadow",
-      "minecraft:wildflowers_meadow",
       "minecraft:patch_grass_taiga_2",
       "minecraft:brown_mushroom_taiga",
       "minecraft:red_mushroom_taiga",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_pumpkin",
       "minecraft:patch_sugar_cane",
+      "minecraft:patch_pumpkin",
       "minecraft:patch_berry_common",
       "minecraft:seagrass_river",
       "miragefairy2024:miramera_fairy_forest"

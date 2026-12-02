@@ -1,7 +1,5 @@
 package miragefairy2024.mod.materials.contents
 
-import java.util.function.Consumer
-import net.minecraft.world.item.component.TooltipDisplay
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.util.Translation
 import miragefairy2024.util.createItemStack
@@ -16,14 +14,14 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.stats.Stats
 import net.minecraft.util.StringUtil
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.InteractionResult
+import net.minecraft.world.InteractionResultHolder
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemUtils
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.TooltipFlag
-import net.minecraft.world.item.ItemUseAnimation
+import net.minecraft.world.item.UseAnim as ItemUseAnimation // MIGRATION2612 ReplaceImport net.minecraft.world.item.ItemUseAnimation
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.gameevent.GameEvent
 

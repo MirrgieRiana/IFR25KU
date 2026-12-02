@@ -28,7 +28,6 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.pairCodecOf
 import miragefairy2024.util.plus
 import miragefairy2024.util.text
-import miragefairy2024.util.createItemStack
 import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toIngredientStack
 import mirrg.kotlin.helium.or

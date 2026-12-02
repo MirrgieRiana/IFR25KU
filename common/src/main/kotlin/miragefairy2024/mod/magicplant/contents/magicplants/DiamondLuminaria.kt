@@ -17,23 +17,22 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.getOr
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
-import miragefairy2024.util.plantConfiguration
 import miragefairy2024.util.plus
-import miragefairy2024.util.registerFlowerConfiguredFeature
+import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
-import miragefairy2024.util.scatter
 import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
-import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.util.RandomSource
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.IntegerProperty
 import net.minecraft.world.level.levelgen.feature.Feature
+import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration
 import net.minecraft.world.level.material.MapColor
 
 object DiamondLuminariaCard : AbstractLuminariaCard<DiamondLuminariaBlock>() {

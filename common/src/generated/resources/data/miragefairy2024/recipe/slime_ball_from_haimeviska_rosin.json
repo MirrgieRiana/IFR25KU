@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "minecraft:slime_ball",
   "key": {
-    "#": "#c:gems/haimeviska_rosin",
-    "s": "#miragefairy2024:sap"
+    "#": {
+      "tag": "c:gems/haimeviska_rosin"
+    },
+    "s": {
+      "tag": "miragefairy2024:sap"
+    }
   },
   "pattern": [
     "sss",
@@ -12,6 +16,7 @@
     "sss"
   ],
   "result": {
+    "count": 1,
     "id": "minecraft:slime_ball"
   }
 }

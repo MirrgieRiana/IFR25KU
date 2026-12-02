@@ -4,7 +4,9 @@
   "cookingtime": 200,
   "experience": 0.0,
   "group": "miragefairy2024:miragidian_shard",
-  "ingredient": "miragefairy2024:etheroballistic_bolt_fragment",
+  "ingredient": {
+    "item": "miragefairy2024:etheroballistic_bolt_fragment"
+  },
   "result": {
     "id": "miragefairy2024:miragidian_shard"
   }

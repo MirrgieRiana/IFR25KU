@@ -1,8 +1,5 @@
 package miragefairy2024.client.mixins.api;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.world.inventory.Slot;
-import org.jspecify.annotations.Nullable;
 
 public interface ContainerScreenLayout {
     default int mirageFairy2024$getImageWidth(int vanillaWidth) {

@@ -1,7 +1,5 @@
 package miragefairy2024.mod
 
-import java.util.function.Consumer
-import net.minecraft.world.item.component.TooltipDisplay
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
@@ -17,8 +15,6 @@ import miragefairy2024.mod.materials.Shape
 import miragefairy2024.mod.materials.tag
 import miragefairy2024.mod.materials.tagOf
 import miragefairy2024.mod.particle.ParticleTypeCard
-import miragefairy2024.util.itemProperties
-import miragefairy2024.util.withId
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa

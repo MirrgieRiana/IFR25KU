@@ -50,7 +50,7 @@ class VanillaScrollOffsetBindingTest {
                     Mockito.verify(child).setPosition(if (horizontal) -165 else 10, if (horizontal) 20 else -155)
                     offset.value = 999.75
                     Mockito.verify(child).setPosition(if (horizontal) -990 else 10, if (horizontal) 20 else -980)
-                    first.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                    first.render(environment.graphics, 50, 50, 0.0F)
                     Assertions.assertEquals(999.75, offset.value)
                 } finally {
                     first.dispose()
@@ -75,7 +75,7 @@ class VanillaScrollOffsetBindingTest {
                 barOffset.value = 999.75
                 val scrollbar = if (horizontal) VanillaXFlatScrollbarViewWidget(bar as XFlatScrollbarView, IntRectangle(10, 200, 100, 5)) else VanillaYFlatScrollbarViewWidget(bar as YFlatScrollbarView, IntRectangle(200, 20, 5, 100))
                 try {
-                    scrollbar.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                    scrollbar.render(environment.graphics, 50, 50, 0.0F)
                     Assertions.assertEquals(if (horizontal) IntRectangle(101, 200, 9, 5) else IntRectangle(200, 111, 5, 9), environment.fills.last())
                     Assertions.assertEquals(999.75, barOffset.value)
                     Assertions.assertTrue(scrollbar.mouseScrolled(scrollbar.x + 1.0, scrollbar.y + 1.0, 0.0, 1.0))

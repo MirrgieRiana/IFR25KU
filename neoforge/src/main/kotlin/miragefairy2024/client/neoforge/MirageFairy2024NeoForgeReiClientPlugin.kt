@@ -4,8 +4,10 @@ import me.shedaniel.rei.api.client.plugins.REIClientPlugin
 import me.shedaniel.rei.api.client.registry.category.CategoryRegistry
 import me.shedaniel.rei.api.client.registry.display.DisplayRegistry
 import me.shedaniel.rei.api.client.registry.screen.ScreenRegistry
+import me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry
 import me.shedaniel.rei.forge.REIPluginClient
 import miragefairy2024.client.mod.recipeviewer.rei.ReiClientEvents
+import miragefairy2024.mod.recipeviewer.rei.ReiEvents
 
 @REIPluginClient
 @Suppress("unused")

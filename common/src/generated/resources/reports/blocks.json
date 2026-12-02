@@ -1946,10 +1946,6 @@
         "true",
         "false"
       ],
-      "waterlogged": [
-        "true",
-        "false"
-      ],
       "west": [
         "true",
         "false"
@@ -1963,7 +1959,6 @@
           "north": "true",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -1974,29 +1969,6 @@
           "north": "true",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "true",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "true",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2007,7 +1979,6 @@
           "north": "true",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2018,29 +1989,6 @@
           "north": "true",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "true",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "true",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2051,7 +1999,6 @@
           "north": "true",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2062,29 +2009,6 @@
           "north": "true",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "true",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "true",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2095,7 +2019,6 @@
           "north": "true",
           "south": "false",
           "up": "false",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2106,29 +2029,6 @@
           "north": "true",
           "south": "false",
           "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "true",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "true",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2139,7 +2039,6 @@
           "north": "false",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2150,29 +2049,6 @@
           "north": "false",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "false",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "false",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2183,7 +2059,6 @@
           "north": "false",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2194,29 +2069,6 @@
           "north": "false",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "false",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "false",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2227,7 +2079,6 @@
           "north": "false",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2238,29 +2089,6 @@
           "north": "false",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "false",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "false",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2271,7 +2099,6 @@
           "north": "false",
           "south": "false",
           "up": "false",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2282,29 +2109,6 @@
           "north": "false",
           "south": "false",
           "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "false",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "true",
-          "north": "false",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2315,7 +2119,6 @@
           "north": "true",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2326,29 +2129,6 @@
           "north": "true",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "true",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "true",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2359,7 +2139,6 @@
           "north": "true",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2370,29 +2149,6 @@
           "north": "true",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "true",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "true",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2403,7 +2159,6 @@
           "north": "true",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2414,29 +2169,6 @@
           "north": "true",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "true",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "true",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2447,7 +2179,6 @@
           "north": "true",
           "south": "false",
           "up": "false",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2458,29 +2189,6 @@
           "north": "true",
           "south": "false",
           "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "true",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "true",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2491,7 +2199,6 @@
           "north": "false",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2502,29 +2209,6 @@
           "north": "false",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "false",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "false",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2535,7 +2219,6 @@
           "north": "false",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2546,29 +2229,6 @@
           "north": "false",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "false",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "false",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2579,7 +2239,6 @@
           "north": "false",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2590,29 +2249,6 @@
           "north": "false",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "false",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "false",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2623,7 +2259,6 @@
           "north": "false",
           "south": "false",
           "up": "false",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2634,29 +2269,6 @@
           "north": "false",
           "south": "false",
           "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "false",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "true",
-          "east": "false",
-          "north": "false",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2667,7 +2279,6 @@
           "north": "true",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2678,29 +2289,6 @@
           "north": "true",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "true",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "true",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2711,7 +2299,6 @@
           "north": "true",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2722,29 +2309,6 @@
           "north": "true",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "true",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "true",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2755,7 +2319,6 @@
           "north": "true",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2766,29 +2329,6 @@
           "north": "true",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "true",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "true",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2799,7 +2339,6 @@
           "north": "true",
           "south": "false",
           "up": "false",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2810,29 +2349,6 @@
           "north": "true",
           "south": "false",
           "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "true",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "true",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2843,7 +2359,6 @@
           "north": "false",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2854,29 +2369,6 @@
           "north": "false",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "false",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "false",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2887,7 +2379,6 @@
           "north": "false",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2898,29 +2389,6 @@
           "north": "false",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "false",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "false",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2931,7 +2399,6 @@
           "north": "false",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2942,29 +2409,6 @@
           "north": "false",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "false",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "false",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -2975,7 +2419,6 @@
           "north": "false",
           "south": "false",
           "up": "false",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -2986,29 +2429,6 @@
           "north": "false",
           "south": "false",
           "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "false",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "true",
-          "north": "false",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -3019,7 +2439,6 @@
           "north": "true",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -3030,29 +2449,6 @@
           "north": "true",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "true",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "true",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -3063,7 +2459,6 @@
           "north": "true",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -3074,29 +2469,6 @@
           "north": "true",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "true",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "true",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -3107,7 +2479,6 @@
           "north": "true",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -3118,29 +2489,6 @@
           "north": "true",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "true",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "true",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -3151,7 +2499,6 @@
           "north": "true",
           "south": "false",
           "up": "false",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -3162,29 +2509,6 @@
           "north": "true",
           "south": "false",
           "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "true",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "true",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -3195,7 +2519,6 @@
           "north": "false",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -3206,29 +2529,6 @@
           "north": "false",
           "south": "true",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "false",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "false",
-          "south": "true",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -3239,7 +2539,6 @@
           "north": "false",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -3250,29 +2549,6 @@
           "north": "false",
           "south": "true",
           "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "false",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "false",
-          "south": "true",
-          "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -3283,7 +2559,6 @@
           "north": "false",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
           "west": "true"
         }
       },
@@ -3294,29 +2569,6 @@
           "north": "false",
           "south": "false",
           "up": "true",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "false",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "false",
-          "south": "false",
-          "up": "true",
-          "waterlogged": "false",
           "west": "false"
         }
       },
@@ -3327,29 +2579,6 @@
           "north": "false",
           "south": "false",
           "up": "false",
-          "waterlogged": "true",
-          "west": "true"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "false",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "true",
-          "west": "false"
-        }
-      },
-      {
-        "properties": {
-          "down": "false",
-          "east": "false",
-          "north": "false",
-          "south": "false",
-          "up": "false",
-          "waterlogged": "false",
           "west": "true"
         }
       },
@@ -3361,7 +2590,6 @@
           "north": "false",
           "south": "false",
           "up": "false",
-          "waterlogged": "false",
           "west": "false"
         }
       }

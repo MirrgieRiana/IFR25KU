@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "miragefairy2024:magnetite_axe",
   "key": {
-    "#": "#c:gems/magnetite",
-    "R": "#c:rods/wooden"
+    "#": {
+      "tag": "c:gems/magnetite"
+    },
+    "R": {
+      "tag": "c:rods/wooden"
+    }
   },
   "pattern": [
     "##",
@@ -12,6 +16,7 @@
     " R"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:magnetite_axe"
   }
 }

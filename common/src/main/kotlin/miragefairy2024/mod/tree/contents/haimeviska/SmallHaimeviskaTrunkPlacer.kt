@@ -6,7 +6,7 @@ import miragefairy2024.mod.tree.setGroundAt
 import mirrg.kotlin.helium.floorToInt
 import net.minecraft.core.BlockPos
 import net.minecraft.util.RandomSource
-import net.minecraft.world.level.WorldGenLevel
+import net.minecraft.world.level.LevelSimulatedReader
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer

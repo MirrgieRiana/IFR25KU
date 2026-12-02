@@ -3,10 +3,18 @@
   "category": "misc",
   "group": "miragefairy2024:fairy_active_consumer",
   "key": {
-    "#": "#c:ingots/iron",
-    "A": "miragefairy2024:aura_stone",
-    "C": "minecraft:item_frame",
-    "D": "minecraft:light_blue_dye"
+    "#": {
+      "tag": "c:ingots/iron"
+    },
+    "A": {
+      "item": "miragefairy2024:aura_stone"
+    },
+    "C": {
+      "item": "minecraft:item_frame"
+    },
+    "D": {
+      "item": "minecraft:light_blue_dye"
+    }
   },
   "pattern": [
     "#A#",
@@ -14,6 +22,7 @@
     "###"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:fairy_active_consumer"
   }
 }

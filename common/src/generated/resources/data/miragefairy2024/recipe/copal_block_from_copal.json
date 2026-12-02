@@ -3,17 +3,36 @@
   "category": "misc",
   "group": "miragefairy2024:copal_block",
   "ingredients": [
-    "#c:gems/copal",
-    "#c:gems/copal",
-    "#c:gems/copal",
-    "#c:gems/copal",
-    "#c:gems/copal",
-    "#c:gems/copal",
-    "#c:gems/copal",
-    "#c:gems/copal",
-    "#c:gems/copal"
+    {
+      "tag": "c:gems/copal"
+    },
+    {
+      "tag": "c:gems/copal"
+    },
+    {
+      "tag": "c:gems/copal"
+    },
+    {
+      "tag": "c:gems/copal"
+    },
+    {
+      "tag": "c:gems/copal"
+    },
+    {
+      "tag": "c:gems/copal"
+    },
+    {
+      "tag": "c:gems/copal"
+    },
+    {
+      "tag": "c:gems/copal"
+    },
+    {
+      "tag": "c:gems/copal"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:copal_block"
   }
 }

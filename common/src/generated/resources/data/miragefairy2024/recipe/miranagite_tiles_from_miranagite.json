@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "miragefairy2024:miranagite_tiles",
   "key": {
-    "#": "#c:gems/miranagite",
-    "B": "minecraft:stone_bricks"
+    "#": {
+      "tag": "c:gems/miranagite"
+    },
+    "B": {
+      "item": "minecraft:stone_bricks"
+    }
   },
   "pattern": [
     "B#",

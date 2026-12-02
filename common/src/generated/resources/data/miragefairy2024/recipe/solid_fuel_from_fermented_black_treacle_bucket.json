@@ -5,7 +5,9 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": "miragefairy2024:fermented_black_treacle_bucket"
+      "Ingredient": {
+        "item": "miragefairy2024:fermented_black_treacle_bucket"
+      }
     }
   ],
   "outputs": [

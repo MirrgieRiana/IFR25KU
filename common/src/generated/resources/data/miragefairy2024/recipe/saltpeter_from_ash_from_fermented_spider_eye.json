@@ -5,15 +5,20 @@
   "inputs": [
     {
       "Amount": 4,
-      "Ingredient": "miragefairy2024:ash"
+      "Ingredient": {
+        "item": "miragefairy2024:ash"
+      }
     },
     {
       "Amount": 2,
-      "Ingredient": "minecraft:fermented_spider_eye"
+      "Ingredient": {
+        "item": "minecraft:fermented_spider_eye"
+      }
     }
   ],
   "outputs": [
     {
+      "count": 1,
       "id": "miragefairy2024:saltpeter"
     }
   ]

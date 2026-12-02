@@ -18,7 +18,6 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.isValid
 import miragefairy2024.util.register
 import miragefairy2024.util.set
-import miragefairy2024.util.armorStacks
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.Slot
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
@@ -27,7 +26,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
-import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack

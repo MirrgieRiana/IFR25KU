@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "miragefairy2024:phantom_shovel",
   "key": {
-    "#": "#c:gems/phantom_drop",
-    "R": "#c:rods/wooden"
+    "#": {
+      "tag": "c:gems/phantom_drop"
+    },
+    "R": {
+      "tag": "c:rods/wooden"
+    }
   },
   "pattern": [
     "#",
@@ -12,6 +16,7 @@
     "R"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:phantom_shovel"
   }
 }

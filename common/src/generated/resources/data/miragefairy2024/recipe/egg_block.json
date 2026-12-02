@@ -3,13 +3,16 @@
   "category": "misc",
   "group": "miragefairy2024:egg_block",
   "key": {
-    "#": "minecraft:egg"
+    "#": {
+      "item": "minecraft:egg"
+    }
   },
   "pattern": [
     "##",
     "##"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:egg_block"
   }
 }

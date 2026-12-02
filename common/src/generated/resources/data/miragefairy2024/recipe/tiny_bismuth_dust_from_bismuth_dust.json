@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "miragefairy2024:tiny_bismuth_dust",
   "ingredients": [
-    "#c:dusts/bismuth"
+    {
+      "tag": "c:dusts/bismuth"
+    }
   ],
   "result": {
     "count": 9,

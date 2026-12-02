@@ -1,12 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
-import miragefairy2024.bootstrapMinecraftTestRegistries
-import net.minecraft.client.gui.Font
-import net.minecraft.world.entity.EntityEquipment
-import org.joml.Matrix3x2fStack
-import net.minecraft.client.input.MouseButtonInfo
-import net.minecraft.client.input.MouseButtonEvent
-import net.minecraft.client.input.KeyEvent
+import com.mojang.blaze3d.vertex.PoseStack
 import miragefairy2024.MessageViewScreenDefinition
 import miragefairy2024.ModContext
 import miragefairy2024.client.mixins.api.SlotPositionSetter
@@ -57,21 +51,22 @@ import miragefairy2024.util.observe
 import miragefairy2024.util.register
 import miragefairy2024.util.text
 import net.minecraft.SharedConstants
-import net.minecraft.util.Util
+import net.minecraft.Util // MIGRATION2612 ReplaceImport7 net.minecraft.util.Util
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.GameNarrator
 import net.minecraft.client.InputType
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.components.toasts.Toast
-import net.minecraft.client.gui.components.toasts.ToastManager
+import net.minecraft.client.gui.components.toasts.ToastComponent as ToastManager // MIGRATION2612 ReplaceImport net.minecraft.client.gui.components.toasts.ToastManager
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
+import net.minecraft.server.Bootstrap
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.Container
 import net.minecraft.world.SimpleContainer
@@ -128,7 +123,7 @@ class VanillaViewPlacersTest {
     @BeforeAll
     fun initRegistry() {
         SharedConstants.tryDetectVersion()
-        bootstrapMinecraftTestRegistries()
+        Bootstrap.bootStrap()
         with(ModContext()) {
             initVanillaViewPlacers()
         }
@@ -145,7 +140,7 @@ class VanillaViewPlacersTest {
         }
         VANILLA_VIEW_PLACER_REGISTRY.register { context, view: PlacerTestView, bounds ->
             val widget: AbstractWidget = object : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
-                override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+                override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
                     view.renders += 1
                 }
                 override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
@@ -188,7 +183,7 @@ class VanillaViewPlacersTest {
             val screen = MessageViewScreen(null, definition)
             minecraft.screen = screen
             try {
-                screen.init(200, 200)
+                screen.init(minecraft, 200, 200)
                 Assertions.assertEquals(listOf("opened"), calls)
             } finally {
                 screen.removed()
@@ -232,7 +227,7 @@ class VanillaViewPlacersTest {
             val screen = MessageViewScreen(null, definition)
             minecraft.screen = screen
             try {
-                screen.init(320, 100)
+                screen.init(minecraft, 320, 100)
                 val search = screen.children().filterIsInstance<EditBox>().single()
                 val viewport = screen.children().filterIsInstance<VanillaYScrollContainerViewWidget>().single()
                 Assertions.assertEquals(lines.toSet(), measuredLines)
@@ -243,7 +238,7 @@ class VanillaViewPlacersTest {
                 Assertions.assertEquals(30, offset)
 
                 measuredLines.clear()
-                screen.resize(400, 240)
+                screen.resize(minecraft, 400, 240)
 
                 val resizedSearch = screen.children().filterIsInstance<EditBox>().single()
                 val resizedViewport = screen.children().filterIsInstance<VanillaYScrollContainerViewWidget>().single()
@@ -274,27 +269,27 @@ class VanillaViewPlacersTest {
                 override fun quickMoveStack(player: Player, index: Int) = ItemStack.EMPTY
                 override fun stillValid(player: Player) = true
             }
-            val inventory = Inventory(Mockito.mock(Player::class.java), EntityEquipment())
+            val inventory = Inventory(Mockito.mock(Player::class.java))
             val screen: ClippedSlotTestScreen = ClippedSlotTestScreen(menu, inventory, view)
             val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
-            Mockito.`when`(graphics.pose()).thenReturn(Matrix3x2fStack(16))
+            Mockito.`when`(graphics.pose()).thenReturn(PoseStack())
 
             val minecraft: Minecraft = Minecraft.getInstance()
             Mockito.`when`(minecraft.lastInputType).thenReturn(InputType.MOUSE)
             Mockito.`when`(minecraft.narrator).thenReturn(Mockito.mock(GameNarrator::class.java))
             minecraft.screen = screen
             try {
-                screen.init(100, 100)
+                screen.init(minecraft, 100, 100)
                 listOf(IntPoint(-17, 0), IntPoint(32, 0), IntPoint(0, -17), IntPoint(0, 32)).forEach { (x, y) ->
                     screen.setClip(x, y)
-                    screen.extractRenderState(graphics, 0, 0, 0.0F)
+                    screen.render(graphics, 0, 0, 0.0F)
                 }
-                Mockito.verify(graphics, Mockito.never()).item(Mockito.eq(stack), Mockito.eq(slot.x), Mockito.eq(slot.y), Mockito.anyInt())
+                Mockito.verify(graphics, Mockito.never()).renderItem(Mockito.eq(stack), Mockito.eq(slot.x), Mockito.eq(slot.y), Mockito.anyInt())
 
                 listOf(IntPoint(-16, 0), IntPoint(31, 0), IntPoint(0, -16), IntPoint(0, 31)).forEachIndexed { index, (x, y) ->
                     screen.setClip(x, y)
-                    screen.extractRenderState(graphics, 0, 0, 0.0F)
-                    Mockito.verify(graphics, Mockito.times(index + 1)).item(Mockito.eq(stack), Mockito.eq(slot.x), Mockito.eq(slot.y), Mockito.anyInt())
+                    screen.render(graphics, 0, 0, 0.0F)
+                    Mockito.verify(graphics, Mockito.times(index + 1)).renderItem(Mockito.eq(stack), Mockito.eq(slot.x), Mockito.eq(slot.y), Mockito.anyInt())
                 }
 
                 Mockito.clearInvocations(graphics)
@@ -303,16 +298,16 @@ class VanillaViewPlacersTest {
                 val incompatibleStack = ItemStack(Items.DIRT)
                 slot.set(incompatibleStack)
                 screen.setClip(0, 32)
-                screen.extractRenderState(graphics, 0, 0, 0.0F)
+                screen.render(graphics, 0, 0, 0.0F)
 
                 Assertions.assertEquals(slots.drop(1).toSet(), screen.quickCraftingTargets())
-                val (x, y, width, height) = IntRectangle(slot.x, slot.y + 32, 1, 1)
+                val (x, y, width, height) = view.clipBounds
                 val remainingStack: ArgumentCaptor<ItemStack> = ArgumentCaptor.forClass(ItemStack::class.java)
                 val drawing: InOrder = Mockito.inOrder(graphics)
                 drawing.verify(graphics).enableScissor(x, y, x + width, y + height)
-                drawing.verify(graphics).item(Mockito.eq(incompatibleStack), Mockito.eq(slot.x), Mockito.eq(slot.y), Mockito.anyInt())
+                drawing.verify(graphics).renderItem(Mockito.eq(incompatibleStack), Mockito.eq(slot.x), Mockito.eq(slot.y), Mockito.anyInt())
                 drawing.verify(graphics).disableScissor()
-                drawing.verify(graphics).item(remainingStack.capture(), Mockito.anyInt(), Mockito.anyInt())
+                drawing.verify(graphics).renderItem(remainingStack.capture(), Mockito.anyInt(), Mockito.anyInt())
                 Assertions.assertEquals(1, remainingStack.value.count)
             } finally {
                 screen.removed()
@@ -329,7 +324,7 @@ class VanillaViewPlacersTest {
             override fun addRenderable(registration: WidgetRegistration) = throw AssertionError("No widget should be registered")
             override fun registerMenuSlotPlacement(slotId: Int, clipBounds: () -> IntRectangle?) = throw UnsupportedOperationException("Menu slots cannot be registered in this context")
         }
-        val slot = Slot(SimpleContainer(1), 0, 11, 22)
+        val slot = Slot(null, 0, 11, 22)
         val view = MenuSlotView(slot)
         view.initSizeCalculation(PLACER_RENDERING_PROXY, { 100 }, { 100 })
 
@@ -396,7 +391,7 @@ class VanillaViewPlacersTest {
         }
         listOf(false, true).forEach { horizontal ->
             listOf(false, true).forEach { nested ->
-                val slot = Slot(SimpleContainer(1), 0, 11, 22)
+                val slot = Slot(null, 0, 11, 22)
                 val view = if (horizontal) XScrollContainerView() else YScrollContainerView()
                 view += YListView().also { list ->
                     if (nested) {
@@ -447,7 +442,7 @@ class VanillaViewPlacersTest {
         Assertions.assertEquals(IntPoint(80, 20), IntPoint(button.width, button.height))
         Assertions.assertEquals(view.message, button.message)
 
-        button.onPress(KeyEvent(0, 0, 0))
+        button.onPress()
         Assertions.assertEquals(1, presses)
         controller.setOffset(IntPoint(40, 50))
         Assertions.assertEquals(IntPoint(40, 50), IntPoint(button.x, button.y))
@@ -488,10 +483,10 @@ class VanillaViewPlacersTest {
             val newMessage = text { "changed"() }
             view.message = newMessage
             Assertions.assertSame(newMessage, button.message)
-            button.onPress(KeyEvent(0, 0, 0))
+            button.onPress()
             Assertions.assertEquals(1, clicks)
             remover.remove()
-            button.onPress(KeyEvent(0, 0, 0))
+            button.onPress()
             Assertions.assertEquals(1, clicks)
             controller.setOffset(IntPoint(40, 60))
             Assertions.assertEquals(IntPoint(40, 60), IntPoint(button.x, button.y))
@@ -575,7 +570,7 @@ class VanillaViewPlacersTest {
                 Assertions.assertEquals(if (horizontal) IntPoint(100, 5) else IntPoint(5, 100), IntPoint(widget.width, widget.height))
                 controller.setOffset(IntPoint(40, 60))
                 Assertions.assertEquals(IntPoint(40, 60), IntPoint(widget.x, widget.y))
-                Assertions.assertTrue(widget.mouseClicked(MouseButtonEvent(42.0, 62.0, MouseButtonInfo(0, 0)), false))
+                Assertions.assertTrue(widget.mouseClicked(42.0, 62.0, 0))
                 Assertions.assertTrue(widget.hasMouseCapture(0))
             } finally {
                 controller.dispose()
@@ -603,10 +598,10 @@ class VanillaViewPlacersTest {
                 Assertions.assertEquals(if (horizontal) IntPoint(100, 18) else IntPoint(18, 100), IntPoint(widget.width, widget.height))
                 controller.setOffset(IntPoint(40, 60))
                 Assertions.assertEquals(IntPoint(40, 60), IntPoint(widget.x, widget.y))
-                Assertions.assertTrue(widget.mouseClicked(MouseButtonEvent(42.0, 62.0, MouseButtonInfo(0, 0)), false))
+                Assertions.assertTrue(widget.mouseClicked(42.0, 62.0, 0))
                 Assertions.assertTrue(widget.hasMouseCapture(0))
                 widget.isFocused = true
-                Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
+                Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
             } finally {
                 controller.dispose()
                 controller.detach()
@@ -620,8 +615,8 @@ class VanillaViewPlacersTest {
             val newWidget = widgets.single() as VanillaInventoryScrollbarViewWidget
             try {
                 newWidget.isFocused = true
-                Assertions.assertFalse(newWidget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
-                Assertions.assertTrue(newWidget.keyPressed(KeyEvent(GLFW.GLFW_KEY_HOME, 0, 0)))
+                Assertions.assertFalse(newWidget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
+                Assertions.assertTrue(newWidget.keyPressed(GLFW.GLFW_KEY_HOME, 0, 0))
             } finally {
                 newController.dispose()
                 newController.detach()
@@ -686,15 +681,15 @@ class VanillaViewPlacersTest {
                                 Assertions.assertEquals(if (horizontal) IntPoint(0, 20) else IntPoint(10, 10), IntPoint(child.x, child.y))
                                 Assertions.assertTrue(viewport.mouseScrolled(25.0, 30.0, 0.0, -1.0))
                                 Assertions.assertEquals(25.0, barOffset.value)
-                                viewport.extractRenderState(environment.graphics, 25, 30, 0.0F)
-                                scrollbar.extractRenderState(environment.graphics, 25, 30, 0.0F)
+                                viewport.render(environment.graphics, 25, 30, 0.0F)
+                                scrollbar.render(environment.graphics, 25, 30, 0.0F)
                                 Assertions.assertTrue(environment.fills.isNotEmpty())
                                 val mouseX = scrollbar.x + 1.0
                                 val mouseY = scrollbar.y + 1.0
-                                Assertions.assertTrue(scrollbar.mouseClicked(MouseButtonEvent(mouseX, mouseY, MouseButtonInfo(0, 0)), false))
-                                Assertions.assertTrue(scrollbar.mouseDragged(MouseButtonEvent(500.0, 500.0, MouseButtonInfo(0, 0)), 500.0 - mouseX, 500.0 - mouseY))
+                                Assertions.assertTrue(scrollbar.mouseClicked(mouseX, mouseY, 0))
+                                Assertions.assertTrue(scrollbar.mouseDragged(500.0, 500.0, 0, 500.0 - mouseX, 500.0 - mouseY))
                                 Assertions.assertEquals(if (horizontal) IntPoint(-40, 20) else IntPoint(10, 20 - (100 - viewportLength)), IntPoint(child.x, child.y))
-                                Assertions.assertTrue(scrollbar.mouseReleased(MouseButtonEvent(500.0, 500.0, MouseButtonInfo(0, 0))))
+                                Assertions.assertTrue(scrollbar.mouseReleased(500.0, 500.0, 0))
                                 controller.setOffset(IntPoint(30, 40))
                                 Assertions.assertEquals(IntPoint(30, 40), IntPoint(viewport.x, viewport.y))
                             } finally {
@@ -751,7 +746,7 @@ class VanillaViewPlacersTest {
                 try {
                     Assertions.assertEquals(100, bar.contentLength)
                     content.content.value = SpaceView(IntPoint(25, 25))
-                    widget.extractRenderState(environment.graphics, 20, 30, 0.0F)
+                    widget.render(environment.graphics, 20, 30, 0.0F)
                     Assertions.assertEquals(100, bar.contentLength)
                     context.screenEventSource.onBeforeRender.fire()
                     Assertions.assertEquals(25, bar.contentLength)
@@ -852,7 +847,7 @@ class VanillaViewPlacersTest {
                 fun assertColor(at: Long, color: Int, thumbY: Int) {
                     now = at
                     Mockito.clearInvocations(graphics)
-                    scrollbarWidget.extractRenderState(graphics, 50, 25, 0.0F)
+                    scrollbarWidget.render(graphics, 50, 25, 0.0F)
                     Mockito.verify(graphics).fill(200, thumbY, 205, thumbY + 33, color)
                 }
 
@@ -865,10 +860,10 @@ class VanillaViewPlacersTest {
                     assertColor(2250L, 0x00FFFFFF, 20)
 
                     scrollWidget.isFocused = true
-                    Assertions.assertTrue(scrollWidget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
+                    Assertions.assertTrue(scrollWidget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
                     assertColor(2250L, scrollbarView.scrollbarColor, 87)
                     assertColor(3500L, 0x00FFFFFF, 87)
-                    Assertions.assertTrue(scrollWidget.keyPressed(KeyEvent(GLFW.GLFW_KEY_HOME, 0, 0)))
+                    Assertions.assertTrue(scrollWidget.keyPressed(GLFW.GLFW_KEY_HOME, 0, 0))
                     assertColor(3500L, scrollbarView.scrollbarColor, 20)
                 } finally {
                     scrollbarController.dispose()
@@ -885,7 +880,7 @@ class VanillaViewPlacersTest {
     @Test
     fun `トーストは非表示アニメーション中も View を描画し破棄しないのだ`() {
         val minecraft = Mockito.mock(Minecraft::class.java)
-        Mockito.`when`(minecraft.deltaTracker).thenReturn(DeltaTracker.ZERO)
+        Mockito.`when`(minecraft.timer).thenReturn(DeltaTracker.ZERO)
         val toastComponent = Mockito.mock(ToastManager::class.java)
         Mockito.`when`(toastComponent.notificationDisplayTimeMultiplier).thenReturn(1.0)
         val graphics = Mockito.mock(GuiGraphicsExtractor::class.java)
@@ -895,15 +890,9 @@ class VanillaViewPlacersTest {
             mock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
             val toast = ViewToast(view)
 
-            toast.update(toastComponent, 4999L)
-            Assertions.assertEquals(Toast.Visibility.SHOW, toast.wantedVisibility)
-            toast.extractRenderState(graphics, Mockito.mock(Font::class.java), 4999L)
-            toast.update(toastComponent, 5000L)
-            Assertions.assertEquals(Toast.Visibility.HIDE, toast.wantedVisibility)
-            toast.extractRenderState(graphics, Mockito.mock(Font::class.java), 5000L)
-            toast.update(toastComponent, 5001L)
-            Assertions.assertEquals(Toast.Visibility.HIDE, toast.wantedVisibility)
-            toast.extractRenderState(graphics, Mockito.mock(Font::class.java), 5001L)
+            Assertions.assertEquals(Toast.Visibility.SHOW, toast.render(graphics, toastComponent, 4999L))
+            Assertions.assertEquals(Toast.Visibility.HIDE, toast.render(graphics, toastComponent, 5000L))
+            Assertions.assertEquals(Toast.Visibility.HIDE, toast.render(graphics, toastComponent, 5001L))
         }
 
         Assertions.assertEquals(3, view.renders)

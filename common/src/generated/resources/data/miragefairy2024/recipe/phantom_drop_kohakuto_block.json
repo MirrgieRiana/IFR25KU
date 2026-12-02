@@ -5,15 +5,20 @@
   "inputs": [
     {
       "Amount": 36,
-      "Ingredient": "miragefairy2024:phantom_drop"
+      "Ingredient": {
+        "item": "miragefairy2024:phantom_drop"
+      }
     },
     {
       "Amount": 1,
-      "Ingredient": "minecraft:dried_kelp_block"
+      "Ingredient": {
+        "item": "minecraft:dried_kelp_block"
+      }
     }
   ],
   "outputs": [
     {
+      "count": 1,
       "id": "miragefairy2024:phantom_drop_kohakuto_block"
     }
   ]

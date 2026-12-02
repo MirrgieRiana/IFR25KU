@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "miragefairy2024:miranagite_tiles"
+    "#": {
+      "item": "miragefairy2024:miranagite_tiles"
+    }
   },
   "pattern": [
     "###"

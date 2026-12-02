@@ -11,7 +11,6 @@ import miragefairy2024.util.getOrDefault
 import miragefairy2024.util.invoke
 import miragefairy2024.util.orEmpty
 import miragefairy2024.util.text
-import miragefairy2024.util.translate
 import net.minecraft.world.item.Item
 import java.time.Instant
 

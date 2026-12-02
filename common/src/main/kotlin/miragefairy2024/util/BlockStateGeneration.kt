@@ -9,7 +9,7 @@ import mirrg.kotlin.gson.hydrogen.jsonObjectNotNull
 import mirrg.kotlin.helium.join
 import mirrg.kotlin.helium.or
 import net.minecraft.core.Direction
-import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.properties.Property
 

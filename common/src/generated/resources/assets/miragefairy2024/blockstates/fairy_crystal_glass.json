@@ -3,7 +3,8 @@
     {
       "apply": {
         "model": "miragefairy2024:block/fairy_crystal_glass_frame",
-        "x": 90
+        "x": 90,
+        "y": 0
       },
       "when": {
         "north": "false"
@@ -22,7 +23,8 @@
     {
       "apply": {
         "model": "miragefairy2024:block/fairy_crystal_glass_frame",
-        "x": 270
+        "x": -90,
+        "y": 0
       },
       "when": {
         "south": "false"
@@ -32,7 +34,7 @@
       "apply": {
         "model": "miragefairy2024:block/fairy_crystal_glass_frame",
         "x": 90,
-        "y": 270
+        "y": -90
       },
       "when": {
         "west": "false"
@@ -40,7 +42,9 @@
     },
     {
       "apply": {
-        "model": "miragefairy2024:block/fairy_crystal_glass_frame"
+        "model": "miragefairy2024:block/fairy_crystal_glass_frame",
+        "x": 0,
+        "y": 0
       },
       "when": {
         "up": "false"
@@ -49,7 +53,8 @@
     {
       "apply": {
         "model": "miragefairy2024:block/fairy_crystal_glass_frame",
-        "x": 180
+        "x": 180,
+        "y": 0
       },
       "when": {
         "down": "false"

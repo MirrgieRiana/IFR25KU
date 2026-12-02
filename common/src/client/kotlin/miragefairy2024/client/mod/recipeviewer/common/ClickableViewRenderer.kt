@@ -12,8 +12,9 @@ import miragefairy2024.util.fire
 import mirrg.kotlin.helium.Slot
 import mirrg.kotlin.hydrogen.alphaOfArgb
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.navigation.CommonInputs
+import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.sounds.SoundEvents
 

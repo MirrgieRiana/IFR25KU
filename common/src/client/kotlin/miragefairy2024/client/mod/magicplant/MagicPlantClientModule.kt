@@ -16,6 +16,7 @@ import miragefairy2024.util.register
 import mirrg.kotlin.hydrogen.argbOf
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.RenderType
 
 context(_: ModContext)
 fun initMagicPlantClientModule() {

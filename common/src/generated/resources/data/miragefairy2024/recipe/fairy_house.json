@@ -3,12 +3,24 @@
   "category": "misc",
   "group": "miragefairy2024:fairy_house",
   "key": {
-    "#": "miragefairy2024:haimeviska_log",
-    "*": "#c:gems/fairy_crystal",
-    "D": "#minecraft:wool_carpets",
-    "L": "#c:glass_panes",
-    "R": "#minecraft:wooden_doors",
-    "U": "minecraft:lantern"
+    "#": {
+      "item": "miragefairy2024:haimeviska_log"
+    },
+    "*": {
+      "tag": "c:gems/fairy_crystal"
+    },
+    "D": {
+      "tag": "minecraft:wool_carpets"
+    },
+    "L": {
+      "tag": "c:glass_panes"
+    },
+    "R": {
+      "tag": "minecraft:wooden_doors"
+    },
+    "U": {
+      "item": "minecraft:lantern"
+    }
   },
   "pattern": [
     "#U#",
@@ -16,6 +28,7 @@
     "#D#"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:fairy_house"
   }
 }

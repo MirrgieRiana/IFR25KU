@@ -5,6 +5,7 @@ import miragefairy2024.ModContext
 import miragefairy2024.client.util.KeyMappingCard
 import miragefairy2024.mod.OPEN_TOOLTIP_VIEWER_KEY_TRANSLATION
 import miragefairy2024.mod.openTooltipViewerScreen
+import net.minecraft.client.KeyMapping
 
 val tooltipViewerKeyMappingCard = KeyMappingCard(
     OPEN_TOOLTIP_VIEWER_KEY_TRANSLATION.keyGetter(),

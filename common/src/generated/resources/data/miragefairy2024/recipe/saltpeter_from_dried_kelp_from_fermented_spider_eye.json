@@ -5,15 +5,20 @@
   "inputs": [
     {
       "Amount": 8,
-      "Ingredient": "minecraft:dried_kelp"
+      "Ingredient": {
+        "item": "minecraft:dried_kelp"
+      }
     },
     {
       "Amount": 2,
-      "Ingredient": "minecraft:fermented_spider_eye"
+      "Ingredient": {
+        "item": "minecraft:fermented_spider_eye"
+      }
     }
   ],
   "outputs": [
     {
+      "count": 1,
       "id": "miragefairy2024:saltpeter"
     }
   ]

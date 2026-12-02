@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "miragefairy2024:item/chaos_cube_egg"
-  }
+  "parent": "minecraft:item/template_spawn_egg"
 }

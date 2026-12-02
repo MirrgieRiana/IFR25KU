@@ -3,14 +3,19 @@
   "category": "misc",
   "group": "miragefairy2024:miranagite_knife",
   "key": {
-    "#": "#c:gems/miranagite",
-    "R": "#c:rods/wooden"
+    "#": {
+      "tag": "c:gems/miranagite"
+    },
+    "R": {
+      "tag": "c:rods/wooden"
+    }
   },
   "pattern": [
     "#",
     "R"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:miranagite_knife"
   }
 }

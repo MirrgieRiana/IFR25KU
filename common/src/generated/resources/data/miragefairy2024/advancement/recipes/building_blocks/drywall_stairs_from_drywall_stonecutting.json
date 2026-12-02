@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "miragefairy2024:drywall_stairs_from_drywall_stonecutting"
+        "recipe": "minecraft:drywall_stairs_from_drywall_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "miragefairy2024:drywall_stairs_from_drywall_stonecutting"
+      "minecraft:drywall_stairs_from_drywall_stonecutting"
     ]
   }
 }

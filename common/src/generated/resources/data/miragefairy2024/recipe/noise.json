@@ -5,19 +5,26 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": "miragefairy2024:calculite"
+      "Ingredient": {
+        "item": "miragefairy2024:calculite"
+      }
     },
     {
       "Amount": 8,
-      "Ingredient": "miragefairy2024:fairy_scales"
+      "Ingredient": {
+        "item": "miragefairy2024:fairy_scales"
+      }
     },
     {
       "Amount": 1,
-      "Ingredient": "miragefairy2024:poison"
+      "Ingredient": {
+        "item": "miragefairy2024:poison"
+      }
     }
   ],
   "outputs": [
     {
+      "count": 1,
       "id": "miragefairy2024:noise"
     }
   ]

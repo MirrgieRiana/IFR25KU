@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "miragefairy2024:fairy_ceramic_bricks"
+    "#": {
+      "item": "miragefairy2024:fairy_ceramic_bricks"
+    }
   },
   "pattern": [
     "#  ",

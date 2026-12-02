@@ -1,13 +1,12 @@
 package miragefairy2024.mod.passiveskill
 
 import com.mojang.serialization.Codec
-import com.mojang.serialization.MapCodec
 import miragefairy2024.mod.fairy.Motif
 import net.minecraft.core.BlockPos
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.chat.Component
 import net.minecraft.network.codec.StreamCodec
-import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level

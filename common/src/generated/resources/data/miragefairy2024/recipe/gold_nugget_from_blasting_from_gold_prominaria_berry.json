@@ -4,7 +4,9 @@
   "cookingtime": 100,
   "experience": 0.1,
   "group": "minecraft:gold_nugget",
-  "ingredient": "miragefairy2024:gold_prominaria_berry",
+  "ingredient": {
+    "item": "miragefairy2024:gold_prominaria_berry"
+  },
   "result": {
     "id": "minecraft:gold_nugget"
   }

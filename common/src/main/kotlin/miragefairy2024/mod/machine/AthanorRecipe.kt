@@ -2,7 +2,7 @@ package miragefairy2024.mod.machine
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.util.createItemStack
-import net.minecraft.world.item.ItemStackTemplate
+import net.minecraft.world.item.ItemStack
 
 object AthanorRecipeCard : SimpleMachineRecipeCard<AthanorRecipe>() {
     override val identifier = MirageFairy2024.identifier("athanor")

@@ -1,20 +1,5 @@
 package miragefairy2024.client.util
 
-import com.mojang.math.Transformation
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier
-import net.minecraft.client.multiplayer.ClientLevel
-import net.minecraft.client.renderer.item.CuboidItemModelWrapper
-import net.minecraft.client.renderer.item.ItemModel
-import net.minecraft.client.renderer.item.ItemModelResolver
-import net.minecraft.client.renderer.item.ItemStackRenderState
-import net.minecraft.client.renderer.item.ModelRenderProperties
-import net.minecraft.client.renderer.special.SpecialModelRenderer
-import net.minecraft.world.entity.ItemOwner
-import net.minecraft.world.item.ItemDisplayContext
-import net.minecraft.world.item.ItemStack
-import org.joml.Matrix4f
-import org.joml.Vector3fc
-import java.util.function.Consumer
 
 internal abstract class CuboidItemModelOverlay<T : Any>(
     private val baseModel: ItemModel,

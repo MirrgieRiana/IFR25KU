@@ -11,8 +11,9 @@ import net.minecraft.core.Holder
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.TagKey
+import kotlin.jvm.optionals.getOrElse
 
 object RegistryEvents {
     val registrations = mutableListOf<Registration<*, *>>()

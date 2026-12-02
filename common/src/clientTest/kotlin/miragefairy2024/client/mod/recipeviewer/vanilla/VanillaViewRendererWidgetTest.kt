@@ -1,9 +1,5 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
-import miragefairy2024.bootstrapMinecraftTestRegistries
-import net.minecraft.client.input.MouseButtonInfo
-import net.minecraft.client.input.MouseButtonEvent
-import net.minecraft.client.input.KeyEvent
 import miragefairy2024.client.mod.recipeviewer.ViewRenderer
 import miragefairy2024.client.mod.recipeviewer.common.ClickableViewRenderer
 import miragefairy2024.client.mod.recipeviewer.common.FilledRectangleViewRenderer
@@ -46,7 +42,8 @@ import net.minecraft.client.gui.navigation.ScreenDirection
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.client.sounds.SoundManager
-import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.server.Bootstrap
 import net.minecraft.world.item.ItemStack
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
@@ -63,7 +60,7 @@ class VanillaViewRendererWidgetTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
-        bootstrapMinecraftTestRegistries()
+        Bootstrap.bootStrap()
     }
 
     @Test
@@ -135,18 +132,18 @@ class VanillaViewRendererWidgetTest {
             val bounds = IntRectangle(10, 20, 100, 50)
             val widget = VanillaViewRendererWidget(ClickableViewRenderer, view, bounds)
 
-            widget.extractRenderState(environment.graphics, 30, 40, 0F)
+            widget.render(environment.graphics, 30, 40, 0F)
             Assertions.assertTrue(widget.isHovered)
             Assertions.assertTrue(environment.outlines.isEmpty())
 
             val path = checkNotNull(widget.nextFocusPath(FocusNavigationEvent.TabNavigation(true)))
             path.applyFocus(true)
-            widget.extractRenderState(environment.graphics, 30, 40, 0F)
+            widget.render(environment.graphics, 30, 40, 0F)
             Assertions.assertEquals(listOf(GuiTestEnvironment.Outline(bounds, 0xFFFFFFFF.toInt())), environment.outlines)
 
             environment.outlines.clear()
             path.applyFocus(false)
-            widget.extractRenderState(environment.graphics, 30, 40, 0F)
+            widget.render(environment.graphics, 30, 40, 0F)
             Assertions.assertTrue(environment.outlines.isEmpty())
         }
     }
@@ -172,18 +169,18 @@ class VanillaViewRendererWidgetTest {
                     addRenderableWidget(widget)
                 }
             }
-            Assertions.assertFalse(screen.keyPressed(KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0)))
+            Assertions.assertFalse(screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0))
             screen.focused = widget
-            Assertions.assertFalse(screen.keyPressed(KeyEvent(GLFW.GLFW_KEY_F, 0, 0)))
+            Assertions.assertFalse(screen.keyPressed(GLFW.GLFW_KEY_F, 0, 0))
             Assertions.assertEquals(0, listenerCalls)
 
-            Assertions.assertFalse(screen.keyPressed(KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0)))
+            Assertions.assertFalse(screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0))
             Assertions.assertEquals(1, listenerCalls)
             Mockito.verifyNoInteractions(soundManager)
 
             consumeClick = true
             listOf(GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_SPACE).forEach { keyCode ->
-                Assertions.assertTrue(screen.keyPressed(KeyEvent(keyCode, 0, 0)))
+                Assertions.assertTrue(screen.keyPressed(keyCode, 0, 0))
             }
             Assertions.assertEquals(4, listenerCalls)
             Mockito.verify(soundManager, Mockito.times(3)).play(Mockito.any(SoundInstance::class.java))
@@ -198,23 +195,23 @@ class VanillaViewRendererWidgetTest {
             override fun mouseClicked(view: RendererTestView, state: Slot<Unit>, bounds: IntRectangle, mouseX: Int, mouseY: Int, button: Int) = consumeClick
         }
         val widget = VanillaViewRendererWidget(renderer, RendererTestView(), IntRectangle(10, 20, 100, 100))
-        Assertions.assertFalse(widget.mouseClicked(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(0, 0)), false))
-        Assertions.assertFalse(widget.mouseDragged(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(0, 0)), 1.0, 1.0))
-        Assertions.assertFalse(widget.mouseReleased(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(0, 0))))
+        Assertions.assertFalse(widget.mouseClicked(30.0, 40.0, 0))
+        Assertions.assertFalse(widget.mouseDragged(30.0, 40.0, 0, 1.0, 1.0))
+        Assertions.assertFalse(widget.mouseReleased(30.0, 40.0, 0))
 
         consumeClick = true
-        Assertions.assertTrue(widget.mouseClicked(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(0, 0)), false))
-        Assertions.assertFalse(widget.mouseDragged(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(1, 0)), 1.0, 1.0))
-        Assertions.assertFalse(widget.mouseReleased(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(1, 0))))
-        Assertions.assertTrue(widget.mouseDragged(MouseButtonEvent(300.0, 400.0, MouseButtonInfo(0, 0)), 1.0, 1.0))
-        Assertions.assertTrue(widget.mouseReleased(MouseButtonEvent(300.0, 400.0, MouseButtonInfo(0, 0))))
-        Assertions.assertFalse(widget.mouseReleased(MouseButtonEvent(300.0, 400.0, MouseButtonInfo(0, 0))))
+        Assertions.assertTrue(widget.mouseClicked(30.0, 40.0, 0))
+        Assertions.assertFalse(widget.mouseDragged(30.0, 40.0, 1, 1.0, 1.0))
+        Assertions.assertFalse(widget.mouseReleased(30.0, 40.0, 1))
+        Assertions.assertTrue(widget.mouseDragged(300.0, 400.0, 0, 1.0, 1.0))
+        Assertions.assertTrue(widget.mouseReleased(300.0, 400.0, 0))
+        Assertions.assertFalse(widget.mouseReleased(300.0, 400.0, 0))
 
-        Assertions.assertTrue(widget.mouseClicked(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(0, 0)), false))
+        Assertions.assertTrue(widget.mouseClicked(30.0, 40.0, 0))
         consumeClick = false
-        Assertions.assertFalse(widget.mouseClicked(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(0, 0)), false))
-        Assertions.assertFalse(widget.mouseDragged(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(0, 0)), 1.0, 1.0))
-        Assertions.assertFalse(widget.mouseReleased(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(0, 0))))
+        Assertions.assertFalse(widget.mouseClicked(30.0, 40.0, 0))
+        Assertions.assertFalse(widget.mouseDragged(30.0, 40.0, 0, 1.0, 1.0))
+        Assertions.assertFalse(widget.mouseReleased(30.0, 40.0, 0))
     }
 
 }

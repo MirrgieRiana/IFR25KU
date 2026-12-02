@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "miragefairy2024:seed_bag",
   "key": {
-    "L": "miragefairy2024:phantom_leaves",
-    "S": "miragefairy2024:mirage_stem"
+    "L": {
+      "item": "miragefairy2024:phantom_leaves"
+    },
+    "S": {
+      "item": "miragefairy2024:mirage_stem"
+    }
   },
   "pattern": [
     " S ",
@@ -12,6 +16,7 @@
     "LLL"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:seed_bag"
   }
 }

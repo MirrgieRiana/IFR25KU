@@ -5,11 +5,14 @@
   "inputs": [
     {
       "Amount": 2,
-      "Ingredient": "minecraft:stick"
+      "Ingredient": {
+        "item": "minecraft:stick"
+      }
     }
   ],
   "outputs": [
     {
+      "count": 1,
       "id": "miragefairy2024:ash"
     }
   ]

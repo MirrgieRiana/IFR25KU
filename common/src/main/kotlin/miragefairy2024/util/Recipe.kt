@@ -11,21 +11,17 @@ import miragefairy2024.platformProxy
 import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents
-import net.fabricmc.fabric.api.registry.FuelValueEvents
-import net.minecraft.advancements.criterion.DataComponentMatchers
-import net.minecraft.advancements.criterion.EnchantmentPredicate
-import net.minecraft.advancements.criterion.InventoryChangeTrigger
-import net.minecraft.advancements.criterion.ItemPredicate
-import net.minecraft.advancements.criterion.LocationPredicate
-import net.minecraft.advancements.criterion.MinMaxBounds
-import net.minecraft.core.HolderGetter
+import net.fabricmc.fabric.api.registry.FuelRegistry
+import net.minecraft.advancements.critereon.EnchantmentPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.EnchantmentPredicate
+import net.minecraft.advancements.critereon.InventoryChangeTrigger // MIGRATION2612 ReplaceImport8 net.minecraft.advancements.criterion.InventoryChangeTrigger
+import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate as EnchantmentsPredicate // MIGRATION2612 ReplaceImport net.minecraft.core.component.predicates.EnchantmentsPredicate
+import net.minecraft.advancements.critereon.ItemPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.ItemPredicate
+import net.minecraft.advancements.critereon.ItemSubPredicates
+import net.minecraft.advancements.critereon.LocationPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.LocationPredicate
+import net.minecraft.advancements.critereon.MinMaxBounds // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.MinMaxBounds
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.HolderSet
 import net.minecraft.core.NonNullList
-import net.minecraft.core.component.DataComponentExactPredicate
-import net.minecraft.core.component.DataComponents
-import net.minecraft.core.component.predicates.DataComponentPredicates
-import net.minecraft.core.component.predicates.EnchantmentsPredicate
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.recipes.RecipeBuilder
@@ -38,20 +34,20 @@ import net.minecraft.data.recipes.SpecialRecipeBuilder
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.EntityType
-import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-import net.minecraft.world.item.crafting.CookingBookCategory
 import net.minecraft.world.item.crafting.CraftingBookCategory
 import net.minecraft.world.item.crafting.CraftingInput
-import net.minecraft.world.item.crafting.CraftingRecipe
 import net.minecraft.world.item.crafting.CustomRecipe
 import net.minecraft.world.item.crafting.Ingredient
+import net.minecraft.world.item.crafting.Recipe
+import net.minecraft.world.item.crafting.RecipeInput
 import net.minecraft.world.item.crafting.RecipeSerializer
+import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.item.enchantment.Enchantments
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.biome.Biome

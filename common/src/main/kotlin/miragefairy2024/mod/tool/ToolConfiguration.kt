@@ -13,7 +13,7 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.registerChild
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents
 import net.minecraft.core.BlockPos
-import net.minecraft.client.data.models.model.ModelTemplate
+import net.minecraft.data.models.model.ModelTemplate // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.ModelTemplate
 import net.minecraft.tags.TagKey
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.Entity

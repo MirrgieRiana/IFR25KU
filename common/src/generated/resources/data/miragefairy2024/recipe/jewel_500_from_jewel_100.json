@@ -3,13 +3,24 @@
   "category": "misc",
   "group": "miragefairy2024:jewel_500",
   "ingredients": [
-    "miragefairy2024:jewel_100",
-    "miragefairy2024:jewel_100",
-    "miragefairy2024:jewel_100",
-    "miragefairy2024:jewel_100",
-    "miragefairy2024:jewel_100"
+    {
+      "item": "miragefairy2024:jewel_100"
+    },
+    {
+      "item": "miragefairy2024:jewel_100"
+    },
+    {
+      "item": "miragefairy2024:jewel_100"
+    },
+    {
+      "item": "miragefairy2024:jewel_100"
+    },
+    {
+      "item": "miragefairy2024:jewel_100"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:jewel_500"
   }
 }

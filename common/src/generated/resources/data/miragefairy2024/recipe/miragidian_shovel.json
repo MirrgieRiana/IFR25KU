@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "miragefairy2024:miragidian_shovel",
   "key": {
-    "#": "#c:gems/miragidian",
-    "R": "#c:rods/wooden"
+    "#": {
+      "tag": "c:gems/miragidian"
+    },
+    "R": {
+      "tag": "c:rods/wooden"
+    }
   },
   "pattern": [
     "#",
@@ -12,6 +16,7 @@
     "R"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:miragidian_shovel"
   }
 }

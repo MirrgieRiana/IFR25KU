@@ -5,7 +5,9 @@
   "inputs": [
     {
       "Amount": 16,
-      "Ingredient": "#miragefairy2024:aura_resistant_ceramic_stairs"
+      "Ingredient": {
+        "tag": "miragefairy2024:aura_resistant_ceramic_stairs"
+      }
     }
   ],
   "outputs": [

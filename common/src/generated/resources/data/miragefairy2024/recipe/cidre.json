@@ -5,11 +5,15 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": "minecraft:glass_bottle"
+      "Ingredient": {
+        "item": "minecraft:glass_bottle"
+      }
     },
     {
       "Amount": 4,
-      "Ingredient": "minecraft:apple"
+      "Ingredient": {
+        "item": "minecraft:apple"
+      }
     },
     {
       "Amount": 1,
@@ -20,6 +24,7 @@
   ],
   "outputs": [
     {
+      "count": 1,
       "id": "miragefairy2024:cidre"
     }
   ]

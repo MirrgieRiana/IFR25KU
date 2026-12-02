@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "miragefairy2024:fairy_glass_fiber",
   "key": {
-    "#": "miragefairy2024:mirage_stem"
+    "#": {
+      "item": "miragefairy2024:mirage_stem"
+    }
   },
   "pattern": [
     "###",
@@ -11,6 +13,7 @@
     "###"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:fairy_glass_fiber"
   }
 }

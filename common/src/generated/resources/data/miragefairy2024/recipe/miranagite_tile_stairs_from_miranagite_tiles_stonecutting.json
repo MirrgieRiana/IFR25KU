@@ -1,7 +1,10 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": "miragefairy2024:miranagite_tiles",
+  "ingredient": {
+    "item": "miragefairy2024:miranagite_tiles"
+  },
   "result": {
+    "count": 1,
     "id": "miragefairy2024:miranagite_tile_stairs"
   }
 }

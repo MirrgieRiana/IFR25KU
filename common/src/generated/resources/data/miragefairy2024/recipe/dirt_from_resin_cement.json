@@ -5,7 +5,9 @@
   "inputs": [
     {
       "Amount": 16,
-      "Ingredient": "miragefairy2024:resin_cement"
+      "Ingredient": {
+        "item": "miragefairy2024:resin_cement"
+      }
     }
   ],
   "outputs": [
@@ -22,6 +24,7 @@
       "id": "miragefairy2024:retinite"
     },
     {
+      "count": 1,
       "id": "miragefairy2024:copal"
     }
   ]

@@ -1,16 +1,30 @@
 {
-  "type": "minecraft:simple_block",
+  "type": "minecraft:flower",
   "config": {
-    "to_place": {
-      "type": "minecraft:rule_based_state_provider",
-      "rules": [
+    "feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "miragefairy2024:sarracenia",
+              "Properties": {
+                "age": "3"
+              }
+            }
+          }
+        }
+      },
+      "placement": [
         {
-          "if_true": {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
             "type": "minecraft:all_of",
             "predicates": [
               {
-                "type": "minecraft:matching_block_tag",
-                "tag": "minecraft:air"
+                "type": "minecraft:matching_blocks",
+                "blocks": "minecraft:air"
               },
               {
                 "type": "minecraft:matching_blocks",
@@ -22,18 +36,12 @@
                 ]
               }
             ]
-          },
-          "then": {
-            "type": "minecraft:simple_state_provider",
-            "state": {
-              "Name": "miragefairy2024:sarracenia",
-              "Properties": {
-                "age": "3"
-              }
-            }
           }
         }
       ]
-    }
+    },
+    "tries": 20,
+    "xz_spread": 8,
+    "y_spread": 3
   }
 }

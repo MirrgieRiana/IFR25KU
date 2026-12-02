@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "miragefairy2024:echo_shard_hoe",
   "key": {
-    "#": "#c:echo_shards",
-    "R": "#c:rods/wooden"
+    "#": {
+      "tag": "c:echo_shards"
+    },
+    "R": {
+      "tag": "c:rods/wooden"
+    }
   },
   "pattern": [
     "##",
@@ -12,6 +16,7 @@
     " R"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:echo_shard_hoe"
   }
 }

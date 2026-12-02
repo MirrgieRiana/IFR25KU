@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "miragefairy2024:calculite_builders_rod",
   "key": {
-    "G": "#c:gems/calculite",
-    "R": "#c:rods/wooden"
+    "G": {
+      "tag": "c:gems/calculite"
+    },
+    "R": {
+      "tag": "c:rods/wooden"
+    }
   },
   "pattern": [
     " GG",
@@ -12,6 +16,7 @@
     "R  "
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:calculite_builders_rod"
   }
 }

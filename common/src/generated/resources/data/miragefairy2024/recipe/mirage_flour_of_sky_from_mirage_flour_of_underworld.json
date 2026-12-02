@@ -2,17 +2,36 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "miragefairy2024:mirage_flour_of_underworld",
-    "miragefairy2024:mirage_flour_of_underworld",
-    "miragefairy2024:mirage_flour_of_underworld",
-    "miragefairy2024:mirage_flour_of_underworld",
-    "miragefairy2024:mirage_flour_of_underworld",
-    "miragefairy2024:mirage_flour_of_underworld",
-    "miragefairy2024:mirage_flour_of_underworld",
-    "miragefairy2024:mirage_flour_of_underworld",
-    "miragefairy2024:mirage_flour_of_underworld"
+    {
+      "item": "miragefairy2024:mirage_flour_of_underworld"
+    },
+    {
+      "item": "miragefairy2024:mirage_flour_of_underworld"
+    },
+    {
+      "item": "miragefairy2024:mirage_flour_of_underworld"
+    },
+    {
+      "item": "miragefairy2024:mirage_flour_of_underworld"
+    },
+    {
+      "item": "miragefairy2024:mirage_flour_of_underworld"
+    },
+    {
+      "item": "miragefairy2024:mirage_flour_of_underworld"
+    },
+    {
+      "item": "miragefairy2024:mirage_flour_of_underworld"
+    },
+    {
+      "item": "miragefairy2024:mirage_flour_of_underworld"
+    },
+    {
+      "item": "miragefairy2024:mirage_flour_of_underworld"
+    }
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:mirage_flour_of_sky"
   }
 }

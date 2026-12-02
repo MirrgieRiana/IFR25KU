@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "miragefairy2024:iron_scythe",
   "key": {
-    "#": "#c:ingots/iron",
-    "R": "#c:rods/wooden"
+    "#": {
+      "tag": "c:ingots/iron"
+    },
+    "R": {
+      "tag": "c:rods/wooden"
+    }
   },
   "pattern": [
     " ##",
@@ -12,6 +16,7 @@
     "  R"
   ],
   "result": {
+    "count": 1,
     "id": "miragefairy2024:iron_scythe"
   }
 }
