@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-import miragefairy2024.migration.displayClientMessage__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
+import miragefairy2024.migration.displayClientMessage__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.mod.sendAttachmentChangedEvent
 import miragefairy2024.util.Channel
 import miragefairy2024.util.Translation
@@ -53,7 +53,7 @@ fun initCollectionEnabled() {
         SetCollectionEnabledChannel.registerServerPacketReceiver { player, value ->
             player.collectionEnabled.set(value)
             player.sendAttachmentChangedEvent(COLLECTION_ENABLED_ATTACHMENT_TYPE)
-            player.displayClientMessage__MIGRATION2612_ReplaceMethod2(text { if (value) COLLECTION_ENABLED_TRANSLATION() else COLLECTION_DISABLED_TRANSLATION() }, true)
+            player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { if (value) COLLECTION_ENABLED_TRANSLATION() else COLLECTION_DISABLED_TRANSLATION() }, true)
         }
     }
 

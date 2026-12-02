@@ -2,7 +2,7 @@ package miragefairy2024.mod.passiveskill.effects
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.mixins.api.DamageCallback
 import miragefairy2024.mod.Emoji
 import miragefairy2024.mod.invoke
@@ -27,7 +27,7 @@ import miragefairy2024.util.times
 import miragefairy2024.util.toDamageTypeTag
 import mirrg.kotlin.hydrogen.formatAs
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.DamageTypeTags
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.damagesource.DamageTypes
@@ -156,9 +156,9 @@ object ElementPassiveSkillEffect : AbstractPassiveSkillEffect<ElementPassiveSkil
             damage
         }
 
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.CACTUS.location__MIGRATION2612_ReplaceMethod())
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.SWEET_BERRY_BUSH.location__MIGRATION2612_ReplaceMethod())
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.STING.location__MIGRATION2612_ReplaceMethod())
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.THORNS.location__MIGRATION2612_ReplaceMethod())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.CACTUS.location__MIGRATION2612_879_ReplaceMethod())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.SWEET_BERRY_BUSH.location__MIGRATION2612_879_ReplaceMethod())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.STING.location__MIGRATION2612_879_ReplaceMethod())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.THORNS.location__MIGRATION2612_879_ReplaceMethod())
     }
 }

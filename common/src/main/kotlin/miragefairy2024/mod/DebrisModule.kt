@@ -5,8 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.PlacedItemFeature
-import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
-import miragefairy2024.migration.registryOrThrow__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
+import miragefairy2024.migration.registryOrThrow__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.mod.biome.FAIRY_BIOME_TAG
 import miragefairy2024.mod.biome.OldGrowthAmberForestBiomeCard
 import miragefairy2024.mod.biome.RetrospectiveCityBiomeCard
@@ -33,7 +33,7 @@ import miragefairy2024.util.Registration
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.flower
 import miragefairy2024.util.generator
-import miragefairy2024.util.get__MIGRATION2612_ReplaceMethod4 // MIGRATION2612 RemoveImport4
+import miragefairy2024.util.get__MIGRATION2612_895_ReplaceMethod // MIGRATION2612_895_RemoveImport
 import miragefairy2024.util.invoke
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
@@ -49,7 +49,7 @@ import net.minecraft.core.RegistryAccess
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.BiomeTags
 import net.minecraft.util.valueproviders.IntProvider
 import net.minecraft.util.valueproviders.UniformInt
@@ -164,12 +164,12 @@ object DebrisRecipeViewerCategoryCard : RecipeViewerCategoryCard<DebrisCard>() {
             }
             view += when (condition) {
                 is BiomeCondition.Always -> label
-                is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.location__MIGRATION2612_ReplaceMethod().toLanguageKey("biome")) })
+                is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.location__MIGRATION2612_879_ReplaceMethod().toLanguageKey("biome")) })
                 is BiomeCondition.BiomeTag -> {
-                    val biomes = level.registryAccess().registryOrThrow__MIGRATION2612_ReplaceMethod(Registries.BIOME).get__MIGRATION2612_ReplaceMethod4(condition.biomeTag).toList()
+                    val biomes = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.BIOME).get__MIGRATION2612_895_ReplaceMethod(condition.biomeTag).toList()
                     val lines = mutableListOf<Component>()
-                    lines += biomes.sortedBy { it.unwrapKey().get().location__MIGRATION2612_ReplaceMethod() }.take(10).map {
-                        text { translate(it.unwrapKey().get().location__MIGRATION2612_ReplaceMethod().toLanguageKey("biome")) }
+                    lines += biomes.sortedBy { it.unwrapKey().get().location__MIGRATION2612_879_ReplaceMethod() }.take(10).map {
+                        text { translate(it.unwrapKey().get().location__MIGRATION2612_879_ReplaceMethod().toLanguageKey("biome")) }
                     }
                     if (biomes.size > 10) lines += text { "..."() } // TODO 完全なリストGUI
                     label.tooltip(lines)

@@ -3,7 +3,7 @@ package miragefairy2024.mod.magicplant
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.noCollission__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.mod.HarvestNotation
 import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
@@ -30,7 +30,7 @@ import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.state.BlockBehaviour
@@ -41,7 +41,7 @@ import net.minecraft.world.level.material.PushReaction
 @Suppress("LeakingThis") // ブートストラップ問題のため解決不可能なので妥協する
 abstract class MagicPlantCard<B : MagicPlantBlock> {
     companion object {
-        fun createCommonSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().noCollission__MIGRATION2612_ReplaceMethod().randomTicks().pushReaction(PushReaction.DESTROY)
+        fun createCommonSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().noCollission__MIGRATION2612_879_ReplaceMethod().randomTicks().pushReaction(PushReaction.DESTROY)
     }
 
     abstract fun getBlockPath(): String

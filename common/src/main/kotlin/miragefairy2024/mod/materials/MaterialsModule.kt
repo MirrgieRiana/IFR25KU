@@ -3,7 +3,7 @@ package miragefairy2024.mod.materials
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-import miragefairy2024.migration.MobEffects__MIGRATION2612_Static3 // MIGRATION2612 RemoveImport3
+import miragefairy2024.migration.MobEffects__MIGRATION2612_893_Static // MIGRATION2612_893_RemoveImport
 import miragefairy2024.mod.FoodIngredientCategoryCard
 import miragefairy2024.mod.FoodIngredients
 import miragefairy2024.mod.FoodIngredientsRegistry
@@ -468,7 +468,7 @@ class MaterialCard(
                     .saturationModifier(0.1F)
                     .fast()
                     .effect(MobEffectInstance(MobEffects.REGENERATION, 20 * 3), 1.0F)
-                    .effect(MobEffectInstance(MobEffects__MIGRATION2612_Static3.CONFUSION__MIGRATION2612_ReplaceField3, 20 * 20), 0.01F)
+                    .effect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.CONFUSION__MIGRATION2612_893_ReplaceField, 20 * 20), 0.01F)
                     .build()
             },
             creator = { FoodItem(it) },
@@ -1125,7 +1125,7 @@ class MaterialCard(
                 FoodProperties.Builder()
                     .nutrition(6)
                     .saturationModifier(0.1F)
-                    .effect(MobEffectInstance(MobEffects__MIGRATION2612_Static3.MOVEMENT_SPEED__MIGRATION2612_ReplaceField3, 20 * 30), 1.0F)
+                    .effect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.MOVEMENT_SPEED__MIGRATION2612_893_ReplaceField, 20 * 30), 1.0F)
                     .build()
             },
             creator = { DrinkItem(it) },
@@ -1175,8 +1175,8 @@ class MaterialCard(
                 FoodProperties.Builder()
                     .nutrition(6)
                     .saturationModifier(0.1F)
-                    .effect(MobEffectInstance(MobEffects__MIGRATION2612_Static3.DAMAGE_BOOST__MIGRATION2612_ReplaceField3, 20 * 60, 1), 1.0F)
-                    .effect(MobEffectInstance(MobEffects__MIGRATION2612_Static3.CONFUSION__MIGRATION2612_ReplaceField3, 20 * 60), 0.1F)
+                    .effect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.DAMAGE_BOOST__MIGRATION2612_893_ReplaceField, 20 * 60, 1), 1.0F)
+                    .effect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.CONFUSION__MIGRATION2612_893_ReplaceField, 20 * 60), 0.1F)
                     .build()
             },
             creator = { DrinkItem(it) },
@@ -1202,7 +1202,7 @@ class MaterialCard(
                 FoodProperties.Builder()
                     .nutrition(6)
                     .saturationModifier(0.1F)
-                    .effect(MobEffectInstance(MobEffects__MIGRATION2612_Static3.DAMAGE_RESISTANCE__MIGRATION2612_ReplaceField3, 20 * 60), 1.0F)
+                    .effect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.DAMAGE_RESISTANCE__MIGRATION2612_893_ReplaceField, 20 * 60), 1.0F)
                     .build()
             },
             creator = { DrinkItem(it) },
@@ -1229,7 +1229,7 @@ class MaterialCard(
                 FoodProperties.Builder()
                     .nutrition(6)
                     .saturationModifier(0.1F)
-                    .effect(MobEffectInstance(MobEffects__MIGRATION2612_Static3.DAMAGE_RESISTANCE__MIGRATION2612_ReplaceField3, 20 * 60, 1), 1.0F)
+                    .effect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.DAMAGE_RESISTANCE__MIGRATION2612_893_ReplaceField, 20 * 60, 1), 1.0F)
                     .effect(MobEffectInstance(MobEffects.POISON, 20 * 60), 0.1F)
                     .build()
             },
@@ -1312,7 +1312,7 @@ class MaterialCard(
                 FoodProperties.Builder()
                     .nutrition(1)
                     .saturationModifier(0.1F)
-                    .effect(MobEffectInstance(MobEffects__MIGRATION2612_Static3.HARM__MIGRATION2612_ReplaceField3, 1, 9), 1.0F)
+                    .effect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.HARM__MIGRATION2612_893_ReplaceField, 1, 9), 1.0F)
                     .effect(MobEffectInstance(MobEffects.WITHER, 20 * 60, 4), 1.0F)
                     .build()
             },
@@ -1529,7 +1529,7 @@ class MaterialCard(
             "kohakuto", "Kohakuto", "琥珀糖",
             null,
             { Items.SUGAR },
-            { it.effect(MobEffectInstance(MobEffects__MIGRATION2612_Static3.MOVEMENT_SPEED__MIGRATION2612_ReplaceField3, 20 * 60 * 2), 1.0F) },
+            { it.effect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.MOVEMENT_SPEED__MIGRATION2612_893_ReplaceField, 20 * 60 * 2), 1.0F) },
         )
         val PLASTIC_TREE_SAP_KOHAKUTO = createKohakuto(
             "plastic_tree_sap_kohakuto", "Plastic Tree Sap Kohakuto", "プラノキの樹液の琥珀糖",
@@ -1547,7 +1547,7 @@ class MaterialCard(
             "black_treacle_kohakuto", "Black Treacle Kohakuto", "黒蜜の琥珀糖",
             null,
             BLACK_TREACLE.item,
-            { it.effect(MobEffectInstance(MobEffects__MIGRATION2612_Static3.MOVEMENT_SPEED__MIGRATION2612_ReplaceField3, 20 * 60 * 2, 1), 1.0F) },
+            { it.effect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.MOVEMENT_SPEED__MIGRATION2612_893_ReplaceField, 20 * 60 * 2, 1), 1.0F) },
         )
         val MERRRRIA_DROP_KOHAKUTO = createKohakuto(
             "merrrria_drop_kohakuto", "Merrrria Drop Kohakuto", "月のしずくの琥珀糖",
