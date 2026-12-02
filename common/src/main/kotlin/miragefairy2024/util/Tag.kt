@@ -109,3 +109,17 @@ fun <T> Pair<TagKey<T>, TagGenerator<T>>.registerChild(tag: TagKey<T>) {
         it(this.first).addOptionalTag(tag)
     }
 }
+
+private val TagKey<Block>.itemTag get() = this.location().toItemTag()
+
+context(_: ModContext)
+fun TagKey<Block>.registerBlockAndItem(block: () -> Block, item: () -> Item) {
+    this.generator.registerChild(block)
+    this.itemTag.generator.registerChild(item)
+}
+
+context(_: ModContext)
+fun TagKey<Block>.registerBlockAndItem(tag: TagKey<Block>) {
+    this.generator.registerChild(tag)
+    this.itemTag.generator.registerChild(tag.itemTag)
+}
