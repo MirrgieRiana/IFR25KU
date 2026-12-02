@@ -12,12 +12,13 @@ import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents
 import net.fabricmc.fabric.api.registry.FuelRegistry
-import net.minecraft.advancements.critereon.EnchantmentPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.EnchantmentPredicate
-import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate as EnchantmentsPredicate // MIGRATION2612 ReplaceImport net.minecraft.core.component.predicates.EnchantmentsPredicate
-import net.minecraft.advancements.critereon.ItemPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.ItemPredicate
+import net.minecraft.advancements.critereon.EnchantmentPredicate // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.EnchantmentPredicate
+import net.minecraft.advancements.critereon.InventoryChangeTrigger // MIGRATION2612_926_ReplaceImport net.minecraft.advancements.criterion.InventoryChangeTrigger
+import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate as EnchantmentsPredicate // MIGRATION2612_868_ReplaceImport net.minecraft.core.component.predicates.EnchantmentsPredicate
+import net.minecraft.advancements.critereon.ItemPredicate // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.ItemPredicate
 import net.minecraft.advancements.critereon.ItemSubPredicates
-import net.minecraft.advancements.critereon.LocationPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.LocationPredicate
-import net.minecraft.advancements.critereon.MinMaxBounds // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.MinMaxBounds
+import net.minecraft.advancements.critereon.LocationPredicate // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.LocationPredicate
+import net.minecraft.advancements.critereon.MinMaxBounds // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.MinMaxBounds
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.HolderSet
 import net.minecraft.core.NonNullList
@@ -25,15 +26,15 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.recipes.RecipeBuilder
 import net.minecraft.data.recipes.RecipeCategory
-import net.minecraft.data.recipes.RecipeProvider
 import net.minecraft.data.recipes.ShapedRecipeBuilder
 import net.minecraft.data.recipes.ShapelessRecipeBuilder
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder
+import net.minecraft.data.recipes.SingleItemRecipeBuilder
 import net.minecraft.data.recipes.SpecialRecipeBuilder
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.Item
@@ -68,8 +69,8 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator
 
 // Crafting
 
-fun <T : RecipeBuilder> T.criterion(item: Item) = this.also { it.unlockedBy("has_${item.getIdentifier().path}", RecipeProvider.has(item)) }
-fun <T : RecipeBuilder> T.criterion(tagKey: TagKey<Item>) = this.also { it.unlockedBy("has_${tagKey.location().path}", RecipeProvider.has(tagKey)) }
+fun <T : RecipeBuilder> T.criterion(item: Item) = this.also { it.unlockedBy("has_${item.getIdentifier().path}", InventoryChangeTrigger.TriggerInstance.hasItems(item)) }
+fun <T : RecipeBuilder> T.criterion(tagKey: TagKey<Item>) = this.also { it.unlockedBy("has_${tagKey.location().path}", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(tagKey))) }
 fun <T : RecipeBuilder> T.group(item: Item) = this.also { it.group(recipeGroupRegistry[item] ?: "${item.getIdentifier()}") }
 
 class RecipeGenerationSettings<T> {
@@ -423,5 +424,9 @@ fun (() -> Item).registerFuel(ticks: Int) = ModEvents.onInitialize {
 
 context(_: ModContext)
 fun registerStonecutterRecipeGeneration(input: () -> Item, output: () -> Item, count: Int = 1, category: RecipeCategory = RecipeCategory.BUILDING_BLOCKS) = DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
-    RecipeProvider.stonecutterResultFromBase(recipeOutput, category, output(), input(), count)
+    val inputItem = input()
+    val outputItem = output()
+    SingleItemRecipeBuilder.stonecutting(inputItem.toIngredient(), category, outputItem, count)
+        .criterion(inputItem)
+        .save(recipeOutput, "${outputItem.getIdentifier().path}_from_${inputItem.getIdentifier().path}_stonecutting")
 }

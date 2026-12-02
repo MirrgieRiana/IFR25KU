@@ -2,7 +2,7 @@ package miragefairy2024.mod.materials
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.noCollission__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.biome.RETROSPECTIVE_CITY_BUILDING_BLOCK_TAG
 import miragefairy2024.mod.biome.RETROSPECTIVE_CITY_FLOOR_BLOCK_TAG
@@ -84,9 +84,9 @@ import mirrg.kotlin.gson.hydrogen.jsonObject
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
-import net.minecraft.data.models.model.ModelTemplates // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.data.models.model.ModelTemplates // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.data.models.model.TextureSlot
-import net.minecraft.data.models.model.TexturedModel // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TexturedModel
+import net.minecraft.data.models.model.TexturedModel // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.TexturedModel
 import net.minecraft.data.recipes.RecipeCategory
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.ItemTags
@@ -894,7 +894,7 @@ open class BlockMaterialCard(
         ) {
             override fun createBlockProperties(): BlockBehaviour.Properties = super.createBlockProperties()
                 .replaceable()
-                .noCollission__MIGRATION2612_ReplaceMethod()
+                .noCollission__MIGRATION2612_879_ReplaceMethod()
                 .offsetType(BlockBehaviour.OffsetType.XZ)
                 .ignitedByLava()
                 .pushReaction(PushReaction.DESTROY)
@@ -940,7 +940,7 @@ open class BlockMaterialCard(
         ) {
             override fun createBlockProperties(): BlockBehaviour.Properties = super.createBlockProperties()
                 .replaceable()
-                .noCollission__MIGRATION2612_ReplaceMethod()
+                .noCollission__MIGRATION2612_879_ReplaceMethod()
                 .offsetType(BlockBehaviour.OffsetType.XZ)
                 .ignitedByLava()
                 .pushReaction(PushReaction.DESTROY)
@@ -974,7 +974,7 @@ open class BlockMaterialCard(
         ) {
             override fun createBlockProperties(): BlockBehaviour.Properties = super.createBlockProperties()
                 .replaceable()
-                .noCollission__MIGRATION2612_ReplaceMethod()
+                .noCollission__MIGRATION2612_879_ReplaceMethod()
                 .offsetType(BlockBehaviour.OffsetType.XZ)
                 .ignitedByLava()
                 .pushReaction(PushReaction.DESTROY)

@@ -3,9 +3,9 @@ package miragefairy2024.mod.fairy
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-import miragefairy2024.migration.FabricRegistryBuilder__MIGRATION2612_Static // MIGRATION2612 RemoveImport
-import miragefairy2024.migration.MobEffects__MIGRATION2612_Static3 // MIGRATION2612 RemoveImport3
-import miragefairy2024.migration.get__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.FabricRegistryBuilder__MIGRATION2612_883_Static // MIGRATION2612_883_RemoveImport
+import miragefairy2024.migration.MobEffects__MIGRATION2612_893_Static // MIGRATION2612_893_RemoveImport
+import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.mod.Emoji
 import miragefairy2024.mod.FairyStatueFountainBlock
 import miragefairy2024.mod.FoodIngredientCategoryCard
@@ -69,7 +69,7 @@ import net.minecraft.core.Holder
 import net.minecraft.core.Registry
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.ItemTags
 import net.minecraft.tags.TagKey
@@ -87,10 +87,10 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 
 val motifRegistryKey: ResourceKey<Registry<Motif>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("motif"))
-val motifRegistry: Registry<Motif> = FabricRegistryBuilder__MIGRATION2612_Static.createSimple__MIGRATION2612_ReplaceMethod(motifRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+val motifRegistry: Registry<Motif> = FabricRegistryBuilder__MIGRATION2612_883_Static.createSimple__MIGRATION2612_883_ReplaceMethod(motifRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
 
 fun Motif.getIdentifier() = motifRegistry.getKey(this)
-fun Identifier.toFairyMotif() = motifRegistry.get__MIGRATION2612_ReplaceMethod(this)
+fun Identifier.toFairyMotif() = motifRegistry.get__MIGRATION2612_879_ReplaceMethod(this)
 
 interface Motif {
     val displayName: Component
@@ -150,7 +150,7 @@ enum class MotifCard(
         "vacuum_decay", 13, "Vacuume Decia", "真空崩壊精ヴァツーメデーツャ", 0x00003B, 0x000012, 0x000012, 0x000078,
         ParentMotifs(),
         PassiveSkillBuilder()
-            + MobEffects__MIGRATION2612_Static3.DAMAGE_BOOST__MIGRATION2612_ReplaceField3(2)
+            + MobEffects__MIGRATION2612_893_Static.DAMAGE_BOOST__MIGRATION2612_893_ReplaceField(2)
             + overall.attack(0.4)
             + miningSpeed(0.3)
             + MobEffects.WITHER() // TODO 真空浸蝕：死ぬまで徐々にダメージ、近接攻撃時に感染
@@ -274,8 +274,8 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + overall.defence(0.8)
             + miningSpeed(0.4)
-            + MobEffects__MIGRATION2612_Static3.DAMAGE_RESISTANCE__MIGRATION2612_ReplaceField3() * ToolMaterialCard.STONE()
-            + MobEffects__MIGRATION2612_Static3.DAMAGE_RESISTANCE__MIGRATION2612_ReplaceField3(2) * ToolMaterialCard.STONE() * fairyLevel.atLeast(14.0),
+            + MobEffects__MIGRATION2612_893_Static.DAMAGE_RESISTANCE__MIGRATION2612_893_ReplaceField() * ToolMaterialCard.STONE()
+            + MobEffects__MIGRATION2612_893_Static.DAMAGE_RESISTANCE__MIGRATION2612_893_ReplaceField(2) * ToolMaterialCard.STONE() * fairyLevel.atLeast(14.0),
         MotifCardRecipes().R.overworld.block { Blocks.STONE },
     ),
     DRIPSTONE(
@@ -313,8 +313,8 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + luck(0.6)
             + overall.defence(0.6)
-            + MobEffects__MIGRATION2612_Static3.DAMAGE_RESISTANCE__MIGRATION2612_ReplaceField3() * ToolMaterialCard.COPPER() // TODO 魔法？電気？にちなんだステータス効果
-            + MobEffects__MIGRATION2612_Static3.DAMAGE_RESISTANCE__MIGRATION2612_ReplaceField3(2) * ToolMaterialCard.COPPER() * fairyLevel.atLeast(10.0),
+            + MobEffects__MIGRATION2612_893_Static.DAMAGE_RESISTANCE__MIGRATION2612_893_ReplaceField() * ToolMaterialCard.COPPER() // TODO 魔法？電気？にちなんだステータス効果
+            + MobEffects__MIGRATION2612_893_Static.DAMAGE_RESISTANCE__MIGRATION2612_893_ReplaceField(2) * ToolMaterialCard.COPPER() * fairyLevel.atLeast(10.0),
         MotifCardRecipes().R.block { Blocks.COPPER_BLOCK }.item { Items.COPPER_INGOT } + BlockTags.COPPER_ORES,
     ),
     IRON(
@@ -323,8 +323,8 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + melee.attack(0.6)
             + miningSpeed(0.5)
-            + MobEffects__MIGRATION2612_Static3.DAMAGE_BOOST__MIGRATION2612_ReplaceField3() * ToolMaterialCard.IRON()
-            + MobEffects__MIGRATION2612_Static3.DAMAGE_BOOST__MIGRATION2612_ReplaceField3(2) * ToolMaterialCard.IRON() * fairyLevel.atLeast(10.0),
+            + MobEffects__MIGRATION2612_893_Static.DAMAGE_BOOST__MIGRATION2612_893_ReplaceField() * ToolMaterialCard.IRON()
+            + MobEffects__MIGRATION2612_893_Static.DAMAGE_BOOST__MIGRATION2612_893_ReplaceField(2) * ToolMaterialCard.IRON() * fairyLevel.atLeast(10.0),
         MotifCardRecipes().R.block { Blocks.IRON_BLOCK }.item { Items.IRON_INGOT } + BlockTags.IRON_ORES,
     ),
     GOLD(
@@ -344,7 +344,7 @@ enum class MotifCard(
             + melee.attack(0.6)
             + luck(0.4)
             + MobEffects.FIRE_RESISTANCE() * ToolMaterialCard.NETHERITE()
-            + MobEffects__MIGRATION2612_Static3.DAMAGE_BOOST__MIGRATION2612_ReplaceField3(2) * ToolMaterialCard.NETHERITE() * fairyLevel.atLeast(16.0),
+            + MobEffects__MIGRATION2612_893_Static.DAMAGE_BOOST__MIGRATION2612_893_ReplaceField(2) * ToolMaterialCard.NETHERITE() * fairyLevel.atLeast(16.0),
         MotifCardRecipes().R.block { Blocks.NETHERITE_BLOCK }.item { Items.NETHERITE_INGOT },
     ),
 
@@ -364,8 +364,8 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + shooting.attack(0.7)
             + mana(0.4)
-            + MobEffects__MIGRATION2612_Static3.DIG_SPEED__MIGRATION2612_ReplaceField3() * ToolMaterialCard.XARPITE()
-            + MobEffects__MIGRATION2612_Static3.DIG_SPEED__MIGRATION2612_ReplaceField3(2) * ToolMaterialCard.XARPITE() * fairyLevel.atLeast(16.0),
+            + MobEffects__MIGRATION2612_893_Static.DIG_SPEED__MIGRATION2612_893_ReplaceField() * ToolMaterialCard.XARPITE()
+            + MobEffects__MIGRATION2612_893_Static.DIG_SPEED__MIGRATION2612_893_ReplaceField(2) * ToolMaterialCard.XARPITE() * fairyLevel.atLeast(16.0),
         MotifCardRecipes().R.block(BlockMaterialCard.XARPITE_BLOCK.block).item(MaterialCard.XARPITE.item),
     ),
     MIRANAGITE(
@@ -384,8 +384,8 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + shooting.attack(0.4)
             + miningSpeed(0.8)
-            + MobEffects__MIGRATION2612_Static3.DIG_SPEED__MIGRATION2612_ReplaceField3() * ToolMaterialCard.CHAOS_STONE()
-            + MobEffects__MIGRATION2612_Static3.DIG_SPEED__MIGRATION2612_ReplaceField3(2) * ToolMaterialCard.CHAOS_STONE() * fairyLevel.atLeast(16.0),
+            + MobEffects__MIGRATION2612_893_Static.DIG_SPEED__MIGRATION2612_893_ReplaceField() * ToolMaterialCard.CHAOS_STONE()
+            + MobEffects__MIGRATION2612_893_Static.DIG_SPEED__MIGRATION2612_893_ReplaceField(2) * ToolMaterialCard.CHAOS_STONE() * fairyLevel.atLeast(16.0),
         MotifCardRecipes().R.item(MaterialCard.CHAOS_STONE.item),
     ),
 
@@ -422,8 +422,8 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + luck(0.6)
             + miningSpeed(0.5)
-            + MobEffects__MIGRATION2612_Static3.DIG_SPEED__MIGRATION2612_ReplaceField3() * ToolMaterialCard.DIAMOND()
-            + MobEffects__MIGRATION2612_Static3.DIG_SPEED__MIGRATION2612_ReplaceField3(2) * ToolMaterialCard.DIAMOND() * fairyLevel.atLeast(16.0),
+            + MobEffects__MIGRATION2612_893_Static.DIG_SPEED__MIGRATION2612_893_ReplaceField() * ToolMaterialCard.DIAMOND()
+            + MobEffects__MIGRATION2612_893_Static.DIG_SPEED__MIGRATION2612_893_ReplaceField(2) * ToolMaterialCard.DIAMOND() * fairyLevel.atLeast(16.0),
         MotifCardRecipes().R.block { Blocks.DIAMOND_BLOCK }.item { Items.DIAMOND } + BlockTags.DIAMOND_ORES,
     ),
     EMERALD(
@@ -497,7 +497,7 @@ enum class MotifCard(
             + luck(0.4) * food.atLeast(12)
             + luck(0.4) * food { Items.CARROT }
             + luck(0.8) * food { Items.RABBIT }
-            + MobEffects__MIGRATION2612_Static3.JUMP__MIGRATION2612_ReplaceField3(2) * food { Items.CARROT } * fairyLevel.atLeast(14.0),
+            + MobEffects__MIGRATION2612_893_Static.JUMP__MIGRATION2612_893_ReplaceField(2) * food { Items.CARROT } * fairyLevel.atLeast(14.0),
         MotifCardRecipes().R.overworld + EntityType.RABBIT,
         metamorphosis({ Items.RABBIT.createItemStack(1) }, { Items.DIRT.toIngredientStack(1) }, aquaVitaeCount = 4),
     ),
@@ -558,7 +558,7 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + shooting.attack(1.0) * health.atLeast(18.0)
             + MobEffects.SLOW_FALLING() * health.atLeast(18.0)
-            + MobEffects__MIGRATION2612_Static3.JUMP__MIGRATION2612_ReplaceField3(5) * health.atLeast(18.0),
+            + MobEffects__MIGRATION2612_893_Static.JUMP__MIGRATION2612_893_ReplaceField(5) * health.atLeast(18.0),
         MotifCardRecipes().SSR,
     ),
     ENDERMAN(
@@ -598,7 +598,7 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + melee.attack(0.7) * light.atMost(5)
             + magic.attack(0.7) * light.atMost(5)
-            + MobEffects__MIGRATION2612_Static3.DAMAGE_BOOST__MIGRATION2612_ReplaceField3(2) * light.atMost(5),
+            + MobEffects__MIGRATION2612_893_Static.DAMAGE_BOOST__MIGRATION2612_893_ReplaceField(2) * light.atMost(5),
         MotifCardRecipes().R.common(Biomes.DEEP_DARK) + EntityType.WARDEN,
     ),
 
@@ -655,8 +655,8 @@ enum class MotifCard(
             + shooting.defence(1.0) * food.atMost(6)
             + miningSpeed(0.5) * food.atMost(6)
             + MobEffects.SLOW_FALLING() * food.atMost(6)
-            + MobEffects__MIGRATION2612_Static3.JUMP__MIGRATION2612_ReplaceField3(2) * food.atMost(6) * fairyLevel.atLeast(12.0)
-            + MobEffects__MIGRATION2612_Static3.MOVEMENT_SLOWDOWN__MIGRATION2612_ReplaceField3(3) * food.atMost(6) * fairyLevel.atMost(16.0),
+            + MobEffects__MIGRATION2612_893_Static.JUMP__MIGRATION2612_893_ReplaceField(2) * food.atMost(6) * fairyLevel.atLeast(12.0)
+            + MobEffects__MIGRATION2612_893_Static.MOVEMENT_SLOWDOWN__MIGRATION2612_893_ReplaceField(3) * food.atMost(6) * fairyLevel.atMost(16.0),
         MotifCardRecipes().R.nether + EntityType.WITHER,
     ),
     NETHER_STAR(
@@ -665,8 +665,8 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + luck(0.6)
             + magic.attack(0.4)
-            + MobEffects__MIGRATION2612_Static3.DIG_SPEED__MIGRATION2612_ReplaceField3() * ToolMaterialCard.NETHER_STAR()
-            + MobEffects__MIGRATION2612_Static3.DIG_SPEED__MIGRATION2612_ReplaceField3(2) * ToolMaterialCard.NETHER_STAR() * fairyLevel.atLeast(16.0),
+            + MobEffects__MIGRATION2612_893_Static.DIG_SPEED__MIGRATION2612_893_ReplaceField() * ToolMaterialCard.NETHER_STAR()
+            + MobEffects__MIGRATION2612_893_Static.DIG_SPEED__MIGRATION2612_893_ReplaceField(2) * ToolMaterialCard.NETHER_STAR() * fairyLevel.atLeast(16.0),
         MotifCardRecipes().R.item { Items.NETHER_STAR },
     ),
 
@@ -856,8 +856,8 @@ enum class MotifCard(
         ParentMotifs(),
         PassiveSkillBuilder()
             + overall.defence(1.0)
-            + MobEffects__MIGRATION2612_Static3.DAMAGE_RESISTANCE__MIGRATION2612_ReplaceField3() * ToolMaterialCard.LUMINITE()
-            + MobEffects__MIGRATION2612_Static3.DAMAGE_RESISTANCE__MIGRATION2612_ReplaceField3(2) * ToolMaterialCard.LUMINITE() * fairyLevel.atLeast(10.0), // TODO 発光効果
+            + MobEffects__MIGRATION2612_893_Static.DAMAGE_RESISTANCE__MIGRATION2612_893_ReplaceField() * ToolMaterialCard.LUMINITE()
+            + MobEffects__MIGRATION2612_893_Static.DAMAGE_RESISTANCE__MIGRATION2612_893_ReplaceField(2) * ToolMaterialCard.LUMINITE() * fairyLevel.atLeast(10.0), // TODO 発光効果
         MotifCardRecipes().R.item(MaterialCard.LUMINITE.item),
     ),
     GLOW_LICHEN(
@@ -893,8 +893,8 @@ enum class MotifCard(
         ParentMotifs(),
         PassiveSkillBuilder()
             + shooting.attack(1.0)
-            + MobEffects__MIGRATION2612_Static3.MOVEMENT_SPEED__MIGRATION2612_ReplaceField3() * ToolMaterialCard.WOOD() // TODO 射撃攻撃力増加ステータス効果
-            + MobEffects__MIGRATION2612_Static3.MOVEMENT_SPEED__MIGRATION2612_ReplaceField3(2) * ToolMaterialCard.WOOD() * fairyLevel.atLeast(12.0)
+            + MobEffects__MIGRATION2612_893_Static.MOVEMENT_SPEED__MIGRATION2612_893_ReplaceField() * ToolMaterialCard.WOOD() // TODO 射撃攻撃力増加ステータス効果
+            + MobEffects__MIGRATION2612_893_Static.MOVEMENT_SPEED__MIGRATION2612_893_ReplaceField(2) * ToolMaterialCard.WOOD() * fairyLevel.atLeast(12.0)
             + mending(1.0, ToolMaterialCard.WOOD.tag),
         MotifCardRecipes().SR.overworld + BlockTags.LOGS + BlockTags.PLANKS,
         metamorphosis({ Items.OAK_SAPLING.createItemStack(1) }, { Items.DIRT.toIngredientStack(1) }, aquaVitaeCount = 1),
@@ -1165,17 +1165,17 @@ enum class MotifCard(
         "beacon", 11, "Beaconia", "信標精ベアツォーニャ", 0x97FFE3, 0x6029B3, 0x2E095E, 0xD4EAE6,
         ParentMotifs(),
         PassiveSkillBuilder()
-            + MobEffects__MIGRATION2612_Static3.MOVEMENT_SPEED__MIGRATION2612_ReplaceField3() * skyVisible
-            + MobEffects__MIGRATION2612_Static3.DAMAGE_RESISTANCE__MIGRATION2612_ReplaceField3() * skyVisible
-            + MobEffects__MIGRATION2612_Static3.JUMP__MIGRATION2612_ReplaceField3() * skyVisible
-            + MobEffects__MIGRATION2612_Static3.DAMAGE_BOOST__MIGRATION2612_ReplaceField3() * skyVisible
-            + MobEffects__MIGRATION2612_Static3.DIG_SPEED__MIGRATION2612_ReplaceField3() * skyVisible
+            + MobEffects__MIGRATION2612_893_Static.MOVEMENT_SPEED__MIGRATION2612_893_ReplaceField() * skyVisible
+            + MobEffects__MIGRATION2612_893_Static.DAMAGE_RESISTANCE__MIGRATION2612_893_ReplaceField() * skyVisible
+            + MobEffects__MIGRATION2612_893_Static.JUMP__MIGRATION2612_893_ReplaceField() * skyVisible
+            + MobEffects__MIGRATION2612_893_Static.DAMAGE_BOOST__MIGRATION2612_893_ReplaceField() * skyVisible
+            + MobEffects__MIGRATION2612_893_Static.DIG_SPEED__MIGRATION2612_893_ReplaceField() * skyVisible
             + regeneration(0.1) * skyVisible * fairyLevel.atLeast(12.0)
-            + MobEffects__MIGRATION2612_Static3.MOVEMENT_SPEED__MIGRATION2612_ReplaceField3(2) * skyVisible * fairyLevel.atLeast(13.0)
-            + MobEffects__MIGRATION2612_Static3.DAMAGE_RESISTANCE__MIGRATION2612_ReplaceField3(2) * skyVisible * fairyLevel.atLeast(14.0)
-            + MobEffects__MIGRATION2612_Static3.JUMP__MIGRATION2612_ReplaceField3(2) * skyVisible * fairyLevel.atLeast(15.0)
-            + MobEffects__MIGRATION2612_Static3.DAMAGE_BOOST__MIGRATION2612_ReplaceField3(2) * skyVisible * fairyLevel.atLeast(16.0)
-            + MobEffects__MIGRATION2612_Static3.DIG_SPEED__MIGRATION2612_ReplaceField3(2) * skyVisible * fairyLevel.atLeast(17.0),
+            + MobEffects__MIGRATION2612_893_Static.MOVEMENT_SPEED__MIGRATION2612_893_ReplaceField(2) * skyVisible * fairyLevel.atLeast(13.0)
+            + MobEffects__MIGRATION2612_893_Static.DAMAGE_RESISTANCE__MIGRATION2612_893_ReplaceField(2) * skyVisible * fairyLevel.atLeast(14.0)
+            + MobEffects__MIGRATION2612_893_Static.JUMP__MIGRATION2612_893_ReplaceField(2) * skyVisible * fairyLevel.atLeast(15.0)
+            + MobEffects__MIGRATION2612_893_Static.DAMAGE_BOOST__MIGRATION2612_893_ReplaceField(2) * skyVisible * fairyLevel.atLeast(16.0)
+            + MobEffects__MIGRATION2612_893_Static.DIG_SPEED__MIGRATION2612_893_ReplaceField(2) * skyVisible * fairyLevel.atLeast(17.0),
         MotifCardRecipes().R.block { Blocks.BEACON },
     ),
 
@@ -1206,7 +1206,7 @@ enum class MotifCard(
         "time", 14, "Timia", "時精ティーミャ", 0xCDFFBF, 0xD5DEBC, 0xD8DEA7, 0x8DD586,
         ParentMotifs(),
         PassiveSkillBuilder()
-            + MobEffects__MIGRATION2612_Static3.MOVEMENT_SPEED__MIGRATION2612_ReplaceField3(2)
+            + MobEffects__MIGRATION2612_893_Static.MOVEMENT_SPEED__MIGRATION2612_893_ReplaceField(2)
             + speed(0.5) * fairyLevel.atLeast(16.0)
             + mana(5.0) { TIME },
         MotifCardRecipes().SR.always,

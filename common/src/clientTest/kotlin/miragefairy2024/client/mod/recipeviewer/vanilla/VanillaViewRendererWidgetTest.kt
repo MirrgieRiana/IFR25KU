@@ -42,7 +42,7 @@ import net.minecraft.client.gui.navigation.ScreenDirection
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.client.sounds.SoundManager
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.server.Bootstrap
 import net.minecraft.world.item.ItemStack
 import org.junit.jupiter.api.Assertions

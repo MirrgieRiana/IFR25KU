@@ -5,7 +5,7 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
-import miragefairy2024.migration.noCollission__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.Registration
@@ -39,6 +39,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.Mth
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -56,7 +57,7 @@ import net.minecraft.world.phys.shapes.VoxelShape
 
 object PlacedItemCard {
     val identifier = MirageFairy2024.identifier("placed_item")
-    val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(BlockBehaviour.Properties.of().noCollission__MIGRATION2612_ReplaceMethod().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
+    val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(BlockBehaviour.Properties.of().noCollission__MIGRATION2612_879_ReplaceMethod().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType(::PlacedItemBlockEntity, setOf(block.await())) }
 }
 
@@ -131,7 +132,7 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        nbt.wrapper["ItemStack"].set(itemStack.toNbt(registries))
+        nbt.wrapper["ItemStack"].set(itemStack.toNbt(registries, ItemStack.OPTIONAL_CODEC))
         nbt.wrapper["ItemX"].double.set(itemX)
         nbt.wrapper["ItemY"].double.set(itemY)
         nbt.wrapper["ItemZ"].double.set(itemZ)
@@ -141,7 +142,7 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        itemStack = nbt.wrapper["ItemStack"].compound.get()?.toItemStack(registries) ?: EMPTY_ITEM_STACK
+        itemStack = nbt.wrapper["ItemStack"].compound.get()?.toItemStack(registries, ItemStack.OPTIONAL_CODEC) ?: EMPTY_ITEM_STACK
         itemX = nbt.wrapper["ItemX"].double.get() ?: 0.0
         itemY = nbt.wrapper["ItemY"].double.get() ?: 0.0
         itemZ = nbt.wrapper["ItemZ"].double.get() ?: 0.0

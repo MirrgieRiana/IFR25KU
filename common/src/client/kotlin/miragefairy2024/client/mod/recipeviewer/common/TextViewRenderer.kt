@@ -1,6 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.common
 
-import miragefairy2024.client.migration.drawString__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
+import miragefairy2024.client.migration.drawString__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.client.mod.recipeviewer.RenderOverflow
 import miragefairy2024.client.mod.recipeviewer.ViewRenderer
 import miragefairy2024.client.util.drawScrollingString
@@ -9,7 +9,7 @@ import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.TextView
 import mirrg.kotlin.helium.Slot
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612_868_ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
 
 object TextViewRenderer : ViewRenderer<TextView, Unit> {
 
@@ -41,7 +41,7 @@ object TextViewRenderer : ViewRenderer<TextView, Unit> {
                 Alignment.CENTER -> bounds.x + view.evaluateActualSizeX() / 2 - font.width(view.text.value) / 2
                 Alignment.END -> bounds.x + view.evaluateActualSizeX() - font.width(view.text.value)
             }
-            graphics.drawString__MIGRATION2612_ReplaceMethod2(
+            graphics.drawString__MIGRATION2612_886_ReplaceMethod(
                 font,
                 view.text.value,
                 x,
