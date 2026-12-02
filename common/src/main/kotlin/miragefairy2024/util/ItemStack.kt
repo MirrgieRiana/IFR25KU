@@ -23,13 +23,13 @@ val ItemStack?.orEmpty get() = this ?: EMPTY_ITEM_STACK
 val ItemStack.isNotEmpty get() = !this.isEmpty
 val ItemStack.notEmptyOrNull get() = if (this.isNotEmpty) this else null
 
-fun ItemStack.toNbt(registries: HolderLookup.Provider): Tag = this.toNbt(registries, ItemStack.CODEC)
+fun ItemStack.toNbt(registries: HolderLookup.Provider) = this.toNbt(registries, ItemStack.CODEC)
 
 fun ItemStack.toNbt(registries: HolderLookup.Provider, codec: Codec<ItemStack>): Tag {
     return codec.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), this).getOrThrow()
 }
 
-fun Tag.toItemStack(registries: HolderLookup.Provider): ItemStack? = this.toItemStack(registries, ItemStack.CODEC)
+fun Tag.toItemStack(registries: HolderLookup.Provider) = this.toItemStack(registries, ItemStack.CODEC)
 
 fun Tag.toItemStack(registries: HolderLookup.Provider, codec: Codec<ItemStack>): ItemStack? {
     return codec.parse(registries.createSerializationContext(NbtOps.INSTANCE), this).resultOrPartial { message ->
