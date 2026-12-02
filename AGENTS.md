@@ -48,7 +48,9 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 
 単純なメソッド改名では、呼び出し名の末尾に `__MIGRATION2612_879_ReplaceMethod` などの接尾辞を付け、移行用の拡張関数を経由します。
 拡張関数には `/* MIGRATION2612_879_ReplaceMethod <移行先の式> */` を、呼び出し側の import には行末に `// MIGRATION2612_879_RemoveImport` を付けます。
-26.1.2 への移行時は、呼び出しを記録した式で置き換え、ヘルパーと `RemoveImport` マーカーが付いた import 行を除きます。
+26.1.2 への移行時は、記録した式の `this` に元の呼び出しのレシーバーを、仮引数に対応する実引数を当てはめます。元のセーフコールは維持します。
+たとえば `Holder<*>.getId()` では、記録した式 `this.identifier()` に従い、`this.unwrapKey().getOrNull()?.location__MIGRATION2612_879_ReplaceMethod()?.string` を `this.unwrapKey().getOrNull()?.identifier()?.string` に置き換えます。
+呼び出しの置き換え後は、ヘルパーと `RemoveImport` マーカーが付いた import 行を除きます。
 比較元のソースを復元するときは、対象 PR の移行用の拡張関数を定義するファイルと、同じ PR 番号の `RemoveImport` マーカーが付いた import 行を除き、呼び出し名の接尾辞を取り除きます。
 
 静的メソッドの単純な改名では、たとえば移行用のオブジェクト名に `__MIGRATION2612_883_Static`、メソッド名に `__MIGRATION2612_883_ReplaceMethod` を付け、そのオブジェクトを経由して呼び出します。
