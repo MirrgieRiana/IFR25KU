@@ -223,7 +223,11 @@ private class RenderingProxyBlockEntityRenderer<T>(
         val light = state.lightCoords
         val overlay = OverlayTexture.NO_OVERLAY
         val renderingProxy = object : RenderingProxy {
-            override fun stack(block: () -> Unit) = matrices.stack { block() }
+            override fun stack(block: () -> Unit) {
+                matrices.stack {
+                    block()
+                }
+            }
 
             override fun translate(x: Double, y: Double, z: Double) = matrices.translate(x, y, z)
             override fun scale(x: Float, y: Float, z: Float) = matrices.scale(x, y, z)
