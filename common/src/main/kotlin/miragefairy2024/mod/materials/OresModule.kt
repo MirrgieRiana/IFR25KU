@@ -40,6 +40,7 @@ import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.registerSingletonBlockStateGeneration
 import miragefairy2024.util.string
 import miragefairy2024.util.times
+import miragefairy2024.util.toItemTag
 import miragefairy2024.util.unaryPlus
 import miragefairy2024.util.uniformOre
 import miragefairy2024.util.with
@@ -294,7 +295,11 @@ fun initOresModule() {
 
         card.baseStoneType.mineableTag.generator.registerChild(card.block)
         card.baseStoneType.needsToolTag?.generator?.registerChild(card.block)
-        card.baseStoneType.oresInGroundTag?.generator?.registerChild(card.block)
+        val oresInGroundTag = card.baseStoneType.oresInGroundTag
+        if (oresInGroundTag != null) {
+            oresInGroundTag.generator.registerChild(card.block)
+            oresInGroundTag.location().toItemTag().generator.registerChild(card.item)
+        }
 
         card.ore.tag.generator.registerChild(card.item)
         card.ore.shape.tag.generator.registerChild(card.ore.tag)
