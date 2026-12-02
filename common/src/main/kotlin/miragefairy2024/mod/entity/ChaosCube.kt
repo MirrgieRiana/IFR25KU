@@ -20,9 +20,7 @@ import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemLootPoolEntry
 import miragefairy2024.util.LootPool
 import miragefairy2024.util.LootTable
-import miragefairy2024.util.Model
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.apply2
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
@@ -32,9 +30,9 @@ import miragefairy2024.util.isIn
 import miragefairy2024.util.isValid
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
+import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
-import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerSpawn
 import miragefairy2024.util.sendToAround
 import miragefairy2024.util.times
@@ -87,7 +85,10 @@ object ChaosCubeCard {
             .sized(width, height)
             .build()
     }
-    val spawnEggItem = Registration(BuiltInRegistries.ITEM, identifier * "_egg") { SpawnEggItem(entityType.await(), 0xB36235, 0xFFC21D, Item.Properties()) }
+    val spawnEggItem = Registration(BuiltInRegistries.ITEM, identifier * "_egg") {
+        // テクスチャの色を維持するため、スポーンエッグの着色には白を使うのだ～🌱
+        SpawnEggItem(entityType.await(), 0xFFFFFF, 0xFFFFFF, Item.Properties())
+    }
 
     val advancement = AdvancementCard(
         identifier = identifier,
@@ -139,7 +140,7 @@ object ChaosCubeCard {
 
         spawnEggItem.register()
         spawnEggItem.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
-        spawnEggItem.registerModelGeneration(Model(ResourceLocation("minecraft", "item/template_spawn_egg")))
+        spawnEggItem.registerGeneratedModelGeneration()
         spawnEggItem.enJa(EnJa("${name.en} Spawn Egg", "${name.ja}のスポーンエッグ"))
 
         advancement.init()
