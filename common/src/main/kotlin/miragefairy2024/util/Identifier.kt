@@ -15,4 +15,4 @@ val Identifier.string get() = this.toString()
 val Identifier.pathString get() = "${this.namespace}/${this.path}"
 
 
-infix fun <T> ResourceKey<out Registry<T>>.with(value: Identifier): ResourceKey<T> = ResourceKey.create(this, value)
+infix fun <T : Any> ResourceKey<out Registry<T>>.with(value: Identifier): ResourceKey<T> = ResourceKey.create(this, value)

@@ -61,12 +61,12 @@ infix fun Holder<ConfiguredFeature<*, *>>.with(placementModifiers: List<Placemen
 // Init
 
 context(context: BootstrapContext<*>)
-operator fun <T> ResourceKey<Registry<T>>.get(key: ResourceKey<T>): Holder<T> {
+operator fun <T : Any> ResourceKey<Registry<T>>.get(key: ResourceKey<T>): Holder<T> {
     return context.lookup(this).getOrThrow(key)
 }
 
 context(context: BootstrapContext<*>)
-operator fun <T> ResourceKey<Registry<T>>.get(key: TagKey<T>): HolderSet.Named<T> {
+operator fun <T : Any> ResourceKey<Registry<T>>.get(key: TagKey<T>): HolderSet.Named<T> {
     return context.lookup(this).getOrThrow(key)
 }
 

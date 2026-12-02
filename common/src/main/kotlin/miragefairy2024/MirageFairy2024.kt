@@ -48,7 +48,7 @@ object DataGenerationEvents {
 }
 
 interface DataMapConsumer {
-    fun <T> accept(registry: ResourceKey<Registry<T>>, type: Identifier, target: ResourceKey<T>, data: JsonElement)
+    fun <T : Any> accept(registry: ResourceKey<Registry<T>>, type: Identifier, target: ResourceKey<T>, data: JsonElement)
 }
 
 object MirageFairy2024 {

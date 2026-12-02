@@ -6,6 +6,6 @@ import net.minecraft.tags.TagKey
 import java.util.Optional
 import java.util.stream.Stream
 
-fun <T> Registry<T>.getTag__MIGRATION2612_901_ReplaceMethod(tag: TagKey<T>): Optional<HolderSet.Named<T>> = /* MIGRATION2612_901_ReplaceMethod this.get(tag) */ this.getTag(tag)
+fun <T : Any> Registry<T>.getTag__MIGRATION2612_901_ReplaceMethod(tag: TagKey<T>): Optional<HolderSet.Named<T>> = /* MIGRATION2612_901_ReplaceMethod this.get(tag) */ this.getTag(tag)
 
-val <T> Registry<T>.tagNames__MIGRATION2612_901_ReplaceMethod: Stream<TagKey<T>> get() = /* MIGRATION2612_901_ReplaceMethod this.listTagIds() */ this.tagNames
+val <T : Any> Registry<T>.tagNames__MIGRATION2612_901_ReplaceMethod: Stream<TagKey<T>> get() = /* MIGRATION2612_901_ReplaceMethod this.listTagIds() */ this.tagNames
