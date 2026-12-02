@@ -85,7 +85,7 @@ object ChaosCubeCard {
             .sized(width, height)
             .build()
     }
-        // テクスチャの色を維持するため、スポーンエッグの着色には白を使うのだ～🌱
+    // テクスチャの色を維持するため、スポーンエッグの着色には白を使うのだ～🌱
     val spawnEggItem = Registration(BuiltInRegistries.ITEM, identifier * "_egg") { SpawnEggItem(entityType.await(), 0xFFFFFF, 0xFFFFFF, Item.Properties()) }
 
     val advancement = AdvancementCard(
