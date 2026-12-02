@@ -1,6 +1,5 @@
 package miragefairy2024.mod.recipeviewer.views
 
-import com.mojang.datafixers.util.Either
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.PlaceableView
 import miragefairy2024.mod.recipeviewer.view.Sizing
@@ -28,8 +27,5 @@ fun <V : SlotView> V.margin(margin: Int) = this.apply { this.margin = margin }
 fun <V : SlotView> V.noMargin() = this.margin(0)
 
 class InputSlotView(val ingredientStack: IngredientStack?) : SlotView()
-class CatalystSlotView private constructor(val stack: Either<IngredientStack, ItemStack>) : SlotView() {
-    constructor(ingredientStack: IngredientStack) : this(Either.left(ingredientStack))
-    constructor(itemStack: ItemStack) : this(Either.right(itemStack))
-}
+class CatalystSlotView(val itemStacks: List<ItemStack>) : SlotView()
 class OutputSlotView(val itemStack: ItemStack) : SlotView()

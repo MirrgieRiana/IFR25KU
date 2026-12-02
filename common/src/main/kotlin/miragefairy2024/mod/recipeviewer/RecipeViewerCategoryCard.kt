@@ -1,13 +1,11 @@
 package miragefairy2024.mod.recipeviewer
 
-import com.mojang.datafixers.util.Either
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.ModContext
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.view.View
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.IngredientStack
 import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
 import miragefairy2024.util.invoke
@@ -46,10 +44,7 @@ abstract class RecipeViewerCategoryCard<R> {
     abstract fun getRecipeCodec(registryAccess: RegistryAccess): Codec<R>
     fun getRecipeEntryCodec(registryAccess: RegistryAccess): Codec<RecipeEntry<R>> = RecipeEntry.getCodec(registryAccess, getRecipeCodec(registryAccess))
 
-    class Input private constructor(val stack: Either<IngredientStack, ItemStack>, val isCatalyst: Boolean) {
-        constructor(ingredientStack: IngredientStack, isCatalyst: Boolean) : this(Either.left(ingredientStack), isCatalyst)
-        constructor(itemStack: ItemStack, isCatalyst: Boolean) : this(Either.right(itemStack), isCatalyst)
-    }
+    class Input(val itemStacks: List<ItemStack>, val isCatalyst: Boolean)
 
     open fun getInputs(recipeEntry: RecipeEntry<R>): List<Input> = listOf()
     open fun getOutputs(recipeEntry: RecipeEntry<R>): List<ItemStack> = listOf()
