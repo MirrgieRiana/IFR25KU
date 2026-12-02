@@ -77,11 +77,11 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     DataGenerationEvents.onGenerateBlockModel.fire {
                         it(blockStateModelGenerator)
                     }
-                    DataGenerationEvents.onGenerateLogWithHorizontalModel.fire {
+                    DataGenerationEvents.onGenerateLogWithHorizontalBlockModel.fire {
                         val block = it()
                         blockStateModelGenerator.woodProvider(block).logWithHorizontal(block)
                     }
-                    DataGenerationEvents.onGenerateWoodModel.fire {
+                    DataGenerationEvents.onGenerateWoodBlockModel.fire {
                         val (textureSource, block) = it()
                         blockStateModelGenerator.woodProvider(textureSource).wood(block)
                     }

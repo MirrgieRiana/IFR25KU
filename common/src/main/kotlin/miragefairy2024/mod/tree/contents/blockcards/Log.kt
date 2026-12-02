@@ -31,12 +31,12 @@ abstract class AbstractTreeLogBlockCard(configuration: TreeBlockConfiguration) :
     }
 
     context(_: ModContext)
-    protected fun registerLogWithHorizontalModelGeneration() = DataGenerationEvents.onGenerateLogWithHorizontalModel {
+    protected fun registerLogWithHorizontalModelGeneration() = DataGenerationEvents.onGenerateLogWithHorizontalBlockModel {
         block()
     }
 
     context(_: ModContext)
-    protected fun registerWoodModelGeneration(parent: () -> Block) = DataGenerationEvents.onGenerateWoodModel {
+    protected fun registerWoodModelGeneration(parent: () -> Block) = DataGenerationEvents.onGenerateWoodBlockModel {
         Pair(parent(), block())
     }
 
