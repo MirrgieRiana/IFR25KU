@@ -4,9 +4,6 @@ import com.mojang.serialization.Codec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.clientProxy
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.getTag__MIGRATION2612_901_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.materials.MIRAGE_FLOUR_TAG
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
 import miragefairy2024.mod.recipeviewer.view.Alignment
@@ -80,7 +77,12 @@ class FairyDreamTable<T : Any>(val registry: Registry<T>) {
             reverseMap.getOrPut(motif) { mutableSetOf() } += key
         }
         tagEntries.forEach { (tag, motif) ->
-            registry.getTag__MIGRATION2612_901_ReplaceMethod(tag).getOrElse { return@forEach }.map { it.value() }.forEach { key ->
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            registry.getTag(tag).getOrElse { return@forEach }.map { it.value() }.forEach { key ->
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            registry.get(tag).getOrElse { return@forEach }.map { it.value() }.forEach { key ->
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 map.getOrPut(key) { mutableSetOf() } += motif
                 reverseMap.getOrPut(motif) { mutableSetOf() } += key
             }
