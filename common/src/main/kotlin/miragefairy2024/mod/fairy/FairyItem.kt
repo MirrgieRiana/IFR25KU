@@ -83,11 +83,23 @@ import mirrg.kotlin.hydrogen.argbOf
 import mirrg.kotlin.hydrogen.formatAs
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
-import net.minecraft.advancements.critereon.InventoryChangeTrigger // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.InventoryChangeTrigger
-import net.minecraft.advancements.critereon.ItemPredicate // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.ItemPredicate
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.advancements.critereon.InventoryChangeTrigger
+import net.minecraft.advancements.critereon.ItemPredicate
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.advancements.criterion.InventoryChangeTrigger
+import net.minecraft.advancements.criterion.ItemPredicate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.advancements.critereon.ItemSubPredicate
-import net.minecraft.advancements.critereon.MinMaxBounds // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.MinMaxBounds
-import net.minecraft.advancements.critereon.SingleComponentItemPredicate // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.SingleComponentItemPredicate
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.advancements.critereon.MinMaxBounds
+import net.minecraft.advancements.critereon.SingleComponentItemPredicate
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.advancements.criterion.MinMaxBounds
+import net.minecraft.advancements.criterion.SingleComponentItemPredicate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.HolderSet
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.component.DataComponentType
