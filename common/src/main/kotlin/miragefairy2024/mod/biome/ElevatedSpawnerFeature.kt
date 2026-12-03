@@ -52,7 +52,12 @@ class ElevatedSpawnerFeature(codec: Codec<NoneFeatureConfiguration>) : Feature<N
         if (originBlockPos.y + totalHeight - 1 > level.maxBuildHeight - 1) return false
 
         // 検証
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (!level.getBlockState(originBlockPos.below()).isSolidRender(level, originBlockPos.below())) return false
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (!level.getBlockState(originBlockPos.below()).isSolidRender()) return false
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         (0 until pillarHeight).forEach { dy ->
             if (!level.isEmptyBlock(originBlockPos.above(dy))) return false
         }
