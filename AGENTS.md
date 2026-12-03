@@ -60,6 +60,31 @@ MIGRATION2612_0_DELETE */
 val a = 2 // MIGRATION2612_0_DELETE
 ```
 
+---
+
+変化部分を最小限にするために、不自然な改行を行ってはいけません。
+削除マーカーを削除した後に、フォーマットが完全になるように記述しなければなりません。
+
+```kotlin
+fun f(a: Int, s: String) = "result"
+fun f(a: Int, b: Int) = "result" // MIGRATION2612_0_DELETE
+
+// 悪い例
+val a = sum(
+    1,
+    /* MIGRATION2612_0_DELETE
+    "abc"
+    MIGRATION2612_0_DELETE */
+    2 // MIGRATION2612_0_DELETE
+)
+
+// 改善例
+val a = sum(1, 2) // MIGRATION2612_0_DELETE
+/* MIGRATION2612_0_DELETE
+val a = sum(1, "abc")
+*/ MIGRATION2612_0_DELETE
+```
+
 ### PR 個別マーカー（旧フォーマット）
 
 #### クラス変更マーカー
