@@ -82,7 +82,7 @@ val a = sum(
 val a = sum(1, 2) // MIGRATION2612_0_DELETE
 /* MIGRATION2612_0_DELETE
 val a = sum(1, "abc")
-*/ MIGRATION2612_0_DELETE
+MIGRATION2612_0_DELETE */
 ```
 
 ### PR 個別マーカー（旧フォーマット）
