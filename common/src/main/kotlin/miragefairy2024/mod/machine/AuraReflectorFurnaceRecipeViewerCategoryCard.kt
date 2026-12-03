@@ -26,6 +26,7 @@ import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.get
 import miragefairy2024.util.toIngredientStack
+import miragefairy2024.util.toItemStacks
 import net.minecraft.core.registries.Registries
 import net.minecraft.world.level.Level
 
@@ -48,7 +49,7 @@ object AuraReflectorFurnaceRecipeViewerCategoryCard : SimpleMachineRecipeViewerC
             view += createInputSlot(recipeEntry, 0, IntPoint(29, 17) - p)
             view += createInputSlot(recipeEntry, 1, IntPoint(47, 17) - p)
             view += createInputSlot(recipeEntry, 2, IntPoint(65, 17) - p)
-            view += CatalystSlotView(getFuelIngredientStack(level)).noBackground().noMargin().configure {
+            view += CatalystSlotView(getFuelIngredientStack(level).toItemStacks()).noBackground().noMargin().configure {
                 position = AbsoluteView.Offset(IntPoint(47, 53) - p)
             }
             view += BlueFuelView().configure {

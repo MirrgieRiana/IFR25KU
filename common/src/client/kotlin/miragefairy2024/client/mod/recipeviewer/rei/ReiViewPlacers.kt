@@ -19,6 +19,7 @@ import miragefairy2024.mod.recipeviewer.views.OutputSlotView
 import miragefairy2024.mod.recipeviewer.views.TextView
 import miragefairy2024.mod.recipeviewer.views.TooltipView
 import miragefairy2024.util.toEntryIngredient
+import miragefairy2024.util.toEntryStack
 import miragefairy2024.util.toReiPoint
 import miragefairy2024.util.toReiRectangle
 
@@ -39,7 +40,7 @@ fun initReiViewPlacers() {
             .backgroundEnabled(view.drawBackground)
     }
     REI_VIEW_PLACER_REGISTRY.register { widgets, view: CatalystSlotView, bounds ->
-        val entryIngredient = view.ingredientStack.toEntryIngredient()
+        val entryIngredient = view.itemStacks.map { it.toEntryStack() }.toEntryIngredient()
             .let {
                 if (view.additionalTooltip.isNotEmpty()) {
                     EntryIngredient.of(it.map { entryStack -> entryStack.tooltip(view.additionalTooltip) })
