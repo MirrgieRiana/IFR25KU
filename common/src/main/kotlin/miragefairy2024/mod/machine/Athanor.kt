@@ -1,9 +1,7 @@
 package miragefairy2024.mod.machine
 
 import com.mojang.serialization.MapCodec
-// MIGRATION2612_0 ----- DELETE START ----- //
 import dev.architectury.registry.fuel.FuelRegistry
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.BlockEntityStorage
@@ -123,7 +121,7 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
     fun getFuelValue(itemStack: ItemStack, level: Level) = FuelRegistry.get(itemStack)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    fun getFuelValue(itemStack: ItemStack, level: Level) = level.fuelValues().burnDuration(itemStack)
+    fun getFuelValue(itemStack: ItemStack, level: Level) = FuelRegistry.get(itemStack, null, level.fuelValues())
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
     override fun createAdvancement() = AdvancementCard(
