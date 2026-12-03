@@ -46,7 +46,12 @@ fun initMagicSquareParticle() {
 }
 
 fun createMagicSquareParticleFactory() = { spriteProvider: SpriteSet ->
+    // MIGRATION2612_0 ----- DELETE START ----- //
     ParticleProvider<MagicSquareParticleEffect> { parameters, level, x, y, z, _, _, _ ->
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    ParticleProvider<MagicSquareParticleEffect> { parameters, level, x, y, z, _, _, _, _ ->
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         MagicSquareParticle(level, x, y, z, parameters.targetPosition, spriteProvider)
     }
 }
