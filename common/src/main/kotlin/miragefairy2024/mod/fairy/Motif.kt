@@ -4,7 +4,6 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 // MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.FabricRegistryBuilder__MIGRATION2612_883_Static
 import miragefairy2024.migration.MobEffects__MIGRATION2612_893_Static
 import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -94,7 +93,12 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 
 val motifRegistryKey: ResourceKey<Registry<Motif>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("motif"))
-val motifRegistry: Registry<Motif> = FabricRegistryBuilder__MIGRATION2612_883_Static.createSimple__MIGRATION2612_883_ReplaceMethod(motifRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+// MIGRATION2612_0 ----- DELETE START ----- //
+val motifRegistry: Registry<Motif> = FabricRegistryBuilder.createSimple(motifRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val motifRegistry: Registry<Motif> = FabricRegistryBuilder.create(motifRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 fun Motif.getIdentifier() = motifRegistry.getKey(this)
 fun Identifier.toFairyMotif() = motifRegistry.get__MIGRATION2612_879_ReplaceMethod(this)
