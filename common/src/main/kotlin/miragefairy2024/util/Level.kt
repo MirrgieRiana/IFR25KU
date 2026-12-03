@@ -42,12 +42,10 @@ fun Level.getWeatherAt(blockPos: BlockPos): Biome.Precipitation {
 
 private fun Level.getBiomePrecipitationAt(blockPos: BlockPos): Biome.Precipitation {
     val biome = this.getBiome(blockPos).value()
-    return biome.getPrecipitationAt(
-        blockPos,
-        /* MIGRATION2612_0_DELETE
-        this.seaLevel,
-        MIGRATION2612_0_DELETE */
-    )
+    return biome.getPrecipitationAt(blockPos) // MIGRATION2612_0_DELETE
+    /* MIGRATION2612_0_DELETE
+    return biome.getPrecipitationAt(blockPos, this.seaLevel)
+    MIGRATION2612_0_DELETE */
 }
 
 fun BlockHitResult.withBlockPosAndLocation(blockPos: BlockPos): BlockHitResult {
