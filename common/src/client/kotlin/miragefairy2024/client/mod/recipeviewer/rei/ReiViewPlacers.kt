@@ -3,6 +3,7 @@ package miragefairy2024.client.mod.recipeviewer.rei
 import me.shedaniel.rei.api.client.gui.widgets.Tooltip
 import me.shedaniel.rei.api.client.gui.widgets.Widgets
 import me.shedaniel.rei.api.common.entry.EntryIngredient
+import me.shedaniel.rei.api.common.util.EntryIngredients
 import miragefairy2024.ModContext
 import miragefairy2024.client.mod.recipeviewer.ViewRendererRegistry
 import miragefairy2024.mod.recipeviewer.view.PlaceableView
@@ -19,7 +20,6 @@ import miragefairy2024.mod.recipeviewer.views.OutputSlotView
 import miragefairy2024.mod.recipeviewer.views.TextView
 import miragefairy2024.mod.recipeviewer.views.TooltipView
 import miragefairy2024.util.toEntryIngredient
-import miragefairy2024.util.toEntryStack
 import miragefairy2024.util.toReiPoint
 import miragefairy2024.util.toReiRectangle
 
@@ -40,7 +40,7 @@ fun initReiViewPlacers() {
             .backgroundEnabled(view.drawBackground)
     }
     REI_VIEW_PLACER_REGISTRY.register { widgets, view: CatalystSlotView, bounds ->
-        val entryIngredient = view.itemStacks.map { it.toEntryStack() }.toEntryIngredient()
+        val entryIngredient = EntryIngredients.ofItemStacks(view.itemStacks)
             .let {
                 if (view.additionalTooltip.isNotEmpty()) {
                     EntryIngredient.of(it.map { entryStack -> entryStack.tooltip(view.additionalTooltip) })

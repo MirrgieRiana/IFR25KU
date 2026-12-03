@@ -85,7 +85,7 @@ object HarvestNotationRecipeViewerCategoryCard : RecipeViewerCategoryCard<Harves
     override fun getName() = EnJa("Harvest", "収穫")
     override fun getIcon() = MaterialCard.VEROPEDA_BERRIES.item().createItemStack()
     override fun getRecipeCodec(registryAccess: RegistryAccess) = HarvestNotation.CODEC
-    override fun getInputs(recipeEntry: RecipeEntry<HarvestNotation>) = listOf(Input(listOf(recipeEntry.recipe.seed.copyWithCount(1)), true))
+    override fun getInputs(recipeEntry: RecipeEntry<HarvestNotation>) = listOf(Input(listOf(recipeEntry.recipe.seed), true))
     override fun getOutputs(recipeEntry: RecipeEntry<HarvestNotation>) = recipeEntry.recipe.crops.map { it.itemStack }
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<HarvestNotation>> {
@@ -96,7 +96,7 @@ object HarvestNotationRecipeViewerCategoryCard : RecipeViewerCategoryCard<Harves
 
     override fun createView(recipeEntry: RecipeEntry<HarvestNotation>, level: Level) = View {
         view += XListView().configure {
-            view += CatalystSlotView(listOf(recipeEntry.recipe.seed.copyWithCount(1)))
+            view += CatalystSlotView(listOf(recipeEntry.recipe.seed))
             view += XSpaceView(2)
             view += ArrowView()
             view += XSpaceView(2)
