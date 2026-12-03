@@ -27,10 +27,10 @@ object ModEvents {
 object DataGenerationEvents {
     val onInitializeDataGenerator = InitializationEventRegistry<() -> Unit>()
 
-    val onGenerateBlockModel = InitializationEventRegistry<(BlockModelGenerators) -> Unit>()
+    val onGenerateBlockModel = InitializationEventRegistry<(BlockModelGenerators) -> Unit>() // TODO このイベントの廃止後は `onGenerateBlockModel2` が `onGenerateBlockModel` になるのだ～🌱
+    val onGenerateBlockModel2 = InitializationEventRegistry<() -> Pair<Identifier, () -> JsonElement>>()
     val onGenerateLogWithHorizontalBlockModel = InitializationEventRegistry<() -> Block>()
     val onGenerateWoodBlockModel = InitializationEventRegistry<() -> Pair<Block, Block>>()
-    val onGenerateBlockModelJson = InitializationEventRegistry<() -> Pair<Identifier, () -> JsonElement>>()
     val onGenerateBlockState = InitializationEventRegistry<((Block, () -> JsonElement) -> Unit) -> Unit>()
     val onGenerateBlockLootTable = InitializationEventRegistry<(FabricBlockLootSubProvider, HolderLookup.Provider) -> Unit>()
     val onGenerateChestLootTable = InitializationEventRegistry<((ResourceKey<LootTable>, LootTable.Builder) -> Unit, HolderLookup.Provider) -> Unit>()

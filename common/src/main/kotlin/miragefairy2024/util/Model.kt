@@ -204,7 +204,7 @@ fun (() -> Block).registerModelGeneration(texturedModelFactory: TexturedModel.Pr
 context(_: ModContext)
 @JvmName("registerBlockModelDataModelGeneration")
 fun (() -> Block).registerModelDataModelGeneration(modelDataCreator: () -> ModelData) {
-    DataGenerationEvents.onGenerateBlockModelJson {
-        ("block/" * this().getIdentifier()) to { modelDataCreator().toJsonElement() }
+    DataGenerationEvents.onGenerateBlockModel2 {
+        Pair("block/" * this().getIdentifier(), { modelDataCreator().toJsonElement() })
     }
 }
