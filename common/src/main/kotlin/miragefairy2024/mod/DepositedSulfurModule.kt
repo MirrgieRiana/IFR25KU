@@ -5,7 +5,9 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_0_DELETE
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.mod.particle.ParticleTypeCard
@@ -54,8 +56,14 @@ import mirrg.kotlin.gson.hydrogen.jsonObjectNotNull
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.ModelTemplates // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.ModelTemplates
-import net.minecraft.data.models.model.TextureSlot // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.TextureSlot
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.data.models.model.ModelTemplates
+import net.minecraft.data.models.model.TextureSlot
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.client.data.models.model.TextureSlot
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.valueproviders.UniformInt

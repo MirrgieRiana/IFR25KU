@@ -15,7 +15,12 @@ import miragefairy2024.util.toBlockPos
 import miragefairy2024.util.yellow
 import mirrg.kotlin.helium.max
 import mirrg.kotlin.helium.unit
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider // MIGRATION2612_868_ReplaceImport net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer

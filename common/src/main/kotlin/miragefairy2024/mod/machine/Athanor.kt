@@ -44,7 +44,12 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.TextureSlot // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.TextureSlot
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.data.models.model.TextureSlot
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.data.models.model.TextureSlot
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.InteractionResult
