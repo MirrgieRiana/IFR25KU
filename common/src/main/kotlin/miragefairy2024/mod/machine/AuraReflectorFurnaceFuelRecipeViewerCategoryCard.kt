@@ -30,7 +30,7 @@ object AuraReflectorFurnaceFuelRecipeViewerCategoryCard : RecipeViewerCategoryCa
     override fun getIcon() = MaterialCard.PROMINITE.item().createItemStack()
     override fun getWorkstations() = listOf(AuraReflectorFurnaceCard.item().createItemStack())
     override fun getRecipeCodec(registryAccess: RegistryAccess) = AuraReflectorFurnaceFuel.CODEC
-    override fun getInputs(recipeEntry: RecipeEntry<AuraReflectorFurnaceFuel>) = listOf(Input(listOf(recipeEntry.registryAccess[Registries.ITEM, recipeEntry.recipe.fuel].value().defaultInstance), false))
+    override fun getInputs(recipeEntry: RecipeEntry<AuraReflectorFurnaceFuel>) = listOf(Input(listOf(recipeEntry.registryAccess[Registries.ITEM, recipeEntry.recipe.fuel].value().createItemStack()), false))
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<AuraReflectorFurnaceFuel>> {
         return AuraReflectorFurnaceRecipe.FUELS.map { (_, recipe) ->
