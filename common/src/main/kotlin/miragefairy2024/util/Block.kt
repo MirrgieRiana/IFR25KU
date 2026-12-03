@@ -6,16 +6,9 @@ import miragefairy2024.ModEvents
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
 // MIGRATION2612_0 ----- DELETE END ----- //
-import miragefairy2024.platformProxy
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.data.BlockFamily
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.TexturedModel
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.TexturedModel
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeProvider
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -55,13 +48,10 @@ infix fun BlockState.isIn(tag: TagKey<Block>) = this.`is`(tag)
 infix fun BlockState.isNotIn(tag: TagKey<Block>) = !(this isIn tag)
 
 context(_: ModContext)
-fun registerBlockFamily(texturedModelProvider: TexturedModel.Provider, baseBlock: () -> Block, initializer: (BlockFamily.Builder) -> BlockFamily.Builder) {
+fun registerBlockFamily(baseBlock: () -> Block, hasSeparateSideTexture: Boolean, initializer: (BlockFamily.Builder) -> BlockFamily.Builder) {
     val family by lazy { initializer(BlockFamily.Builder(baseBlock())).family }
-    DataGenerationEvents.onGenerateBlockModel {
-        val texturedModel = texturedModelProvider[baseBlock()]
-        val blockFamilyProvider = it.BlockFamilyProvider(texturedModel.mapping)
-        platformProxy!!.setFullBlock(blockFamilyProvider, "block/" * baseBlock().getIdentifier())
-        blockFamilyProvider.generateFor(family)
+    DataGenerationEvents.onGenerateBlockFamilyBlockModel {
+        Pair(family, hasSeparateSideTexture)
     }
     DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
         RecipeProvider.generateRecipes(recipeOutput, family, FeatureFlagSet.of(FeatureFlags.VANILLA))

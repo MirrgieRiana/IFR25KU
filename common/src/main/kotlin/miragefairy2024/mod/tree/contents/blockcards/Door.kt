@@ -6,12 +6,6 @@ import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.util.registerBlockFamily
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerLootTableGeneration
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.TexturedModel
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.TexturedModel
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.DoubleHighBlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
@@ -30,7 +24,7 @@ class TreeDoorBlockCard(configuration: TreeBlockConfiguration, private val paren
     override fun init() {
         super.init()
 
-        registerBlockFamily(TexturedModel.CUBE, parent) { it.door(block()) }
+        registerBlockFamily(parent, false) { it.door(block()) }
         block.registerLootTableGeneration { it, _ -> it.createDoorTable(block()) }
 
         // レンダリング

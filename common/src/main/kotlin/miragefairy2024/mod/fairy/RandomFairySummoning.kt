@@ -36,7 +36,12 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.RandomSource
 import net.minecraft.world.InteractionHand
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.InteractionResultHolder
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.InteractionResult
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
@@ -76,16 +81,31 @@ class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Proper
     override fun getUseAnimation(stack: ItemStack) = ItemUseAnimation.BOW
     override fun getUseDuration(stack: ItemStack, entity: LivingEntity) = 72000 // 1時間
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStack = user.getItemInHand(hand)
         if (!user.isShiftKeyDown) {
 
             // 使用開始
             user.startUsingItem(hand)
 
+            // MIGRATION2612_0 ----- DELETE START ----- //
             return InteractionResultHolder.consume(itemStack)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            return InteractionResult.CONSUME
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         } else {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (level.isClientSide) return InteractionResult.SUCCESS
+            // MIGRATION2612_0 +++++ ADD END +++++ */
 
             val motifSet: Set<Motif> = getCommonMotifSet(user) + user.fairyDreamContainer.getOrCreate().entries
             val chanceTable = motifSet.toChanceTable(appearanceRateBonus)
@@ -98,7 +118,12 @@ class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Proper
                 override fun getDisplayName() = itemStack.hoverName
                 override fun getScreenOpeningData(player: ServerPlayer) = chanceTable
             })
+            // MIGRATION2612_0 ----- DELETE START ----- //
             return InteractionResultHolder.consume(itemStack)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            return InteractionResult.CONSUME
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
