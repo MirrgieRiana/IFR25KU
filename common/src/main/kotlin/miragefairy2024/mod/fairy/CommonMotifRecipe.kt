@@ -4,8 +4,8 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
-import miragefairy2024.migration.registryOrThrow__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
+import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_0_DELETE
+import miragefairy2024.migration.registryOrThrow__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_0_DELETE
 import miragefairy2024.mod.materials.MIRAGE_FLOUR_TAG
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
 import miragefairy2024.mod.recipeviewer.view.Alignment
@@ -21,7 +21,7 @@ import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.mod.recipeviewer.views.tooltip
 import miragefairy2024.util.BiomeCondition
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.get__MIGRATION2612_895_ReplaceMethod // MIGRATION2612_895_RemoveImport
+import miragefairy2024.util.get__MIGRATION2612_895_ReplaceMethod // MIGRATION2612_0_DELETE
 import miragefairy2024.util.invoke
 import miragefairy2024.util.pathString
 import miragefairy2024.util.text

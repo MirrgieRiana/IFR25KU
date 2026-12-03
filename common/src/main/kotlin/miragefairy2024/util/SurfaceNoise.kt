@@ -1,6 +1,6 @@
 package miragefairy2024.util
 
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
+import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_0_DELETE
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.level.levelgen.Noises
 import net.minecraft.world.level.levelgen.synth.NormalNoise

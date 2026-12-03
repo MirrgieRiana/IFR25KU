@@ -20,7 +20,7 @@ context(_: TextScope)
 fun translate(key: String): Component = Component.translatable(key)
 
 context(_: TextScope)
-fun translate(key: String, vararg args: Any?): Component = Component.translatable(key, *args)
+fun translate(key: String, vararg args: Any): Component = Component.translatable(key, *args)
 
 context(_: TextScope)
 operator fun Component.plus(text: Component): Component = Component.empty().append(this).append(text)
