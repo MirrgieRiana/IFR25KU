@@ -8,6 +8,7 @@ import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
 import net.minecraft.core.RegistrySetBuilder
+import net.minecraft.data.BlockFamily
 import net.minecraft.data.models.BlockModelGenerators
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.resources.ResourceKey
@@ -29,6 +30,7 @@ object DataGenerationEvents {
 
     val onGenerateBlockModel = InitializationEventRegistry<(BlockModelGenerators) -> Unit>() // TODO このイベントの廃止後は `onGenerateBlockModel2` が `onGenerateBlockModel` になるのだ～🌱
     val onGenerateBlockModel2 = InitializationEventRegistry<() -> Pair<Identifier, () -> JsonElement>>()
+    val onGenerateBlockFamilyModel = InitializationEventRegistry<() -> Pair<BlockFamily, Identifier?>>()
     val onGenerateLogWithHorizontalBlockModel = InitializationEventRegistry<() -> Block>()
     val onGenerateWoodBlockModel = InitializationEventRegistry<() -> Pair<Block, Block>>()
     val onGenerateBlockState = InitializationEventRegistry<((Block, () -> JsonElement) -> Unit) -> Unit>()

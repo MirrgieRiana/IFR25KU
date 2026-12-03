@@ -10,6 +10,7 @@ import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
 import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_0_DELETE
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.get
+import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.toIdentifier
@@ -44,6 +45,8 @@ import net.minecraft.data.info.ItemListReport
 import net.minecraft.data.models.BlockModelGenerators // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.BlockModelGenerators
 import net.minecraft.data.models.ItemModelGenerators // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.ItemModelGenerators
 import net.minecraft.data.models.blockstates.BlockStateGenerator as BlockModelDefinitionGenerator // MIGRATION2612_868_ReplaceImport net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator
+import net.minecraft.data.models.model.TextureMapping
+import net.minecraft.data.models.model.TextureSlot
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
@@ -80,6 +83,21 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     DataGenerationEvents.onGenerateBlockModel2.fire {
                         val (identifier, creator) = it()
                         blockStateModelGenerator.modelOutput.accept(identifier) { creator() }
+                    }
+                    DataGenerationEvents.onGenerateBlockFamilyModel.fire {
+                        val (family, sideTexture) = it()
+                        val fullBlock = "block/" * family.baseBlock.getIdentifier()
+                        val textureMapping = if (sideTexture == null) {
+                            TextureMapping.cube(fullBlock)
+                        } else {
+                            TextureMapping()
+                                .put(TextureSlot.TOP, fullBlock)
+                                .put(TextureSlot.BOTTOM, fullBlock)
+                                .put(TextureSlot.SIDE, sideTexture)
+                        }
+                        val blockFamilyProvider = blockStateModelGenerator.BlockFamilyProvider(textureMapping)
+                        blockFamilyProvider.fullBlock = fullBlock
+                        blockFamilyProvider.generateFor(family)
                     }
                     DataGenerationEvents.onGenerateLogWithHorizontalBlockModel.fire {
                         val block = it()
