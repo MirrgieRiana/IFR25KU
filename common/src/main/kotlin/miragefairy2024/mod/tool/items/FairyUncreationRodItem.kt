@@ -2,7 +2,6 @@ package miragefairy2024.mod.tool.items
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModifyItemEnchantmentsHandler
-import miragefairy2024.migration.isSolidRender__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_0_DELETE
 import miragefairy2024.mod.common.BlockPosesOutline
 import miragefairy2024.mod.common.RenderBlockPosesOutlineContext
 import miragefairy2024.mod.common.RenderBlockPosesOutlineListenerItem
@@ -141,7 +140,12 @@ open class UncreationRodItem(toolMaterial: Tier, private val range: Int, setting
             val isTargetBlock = if (ignoresBlockStateProperties) wallBlockState.block === targetBlockState.block else wallBlockState == targetBlockState
             if (!isTargetBlock) return@blockVisitor false // 壁が対象ブロックでない
 
-            if (level.getBlockState(airBlockPos).isSolidRender__MIGRATION2612_886_ReplaceMethod(level, airBlockPos)) return@blockVisitor false // 壁の手前が塞がっている
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            if (level.getBlockState(airBlockPos).isSolidRender(level, airBlockPos)) return@blockVisitor false // 壁の手前が塞がっている
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (level.getBlockState(airBlockPos).isSolidRender()) return@blockVisitor false // 壁の手前が塞がっている
+            // MIGRATION2612_0 +++++ ADD END +++++ */
 
             true
         }.map { it.second.relative(wallDirection) }
