@@ -18,6 +18,9 @@ import miragefairy2024.util.durability
 import miragefairy2024.util.get
 import miragefairy2024.util.getLevel
 import miragefairy2024.util.getSameItemStackCountInMainInventoryAndOffhand
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.interactionResultOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isServer
 import miragefairy2024.util.notEmptyOrNull
@@ -238,11 +241,7 @@ open class BuildersRodItem(toolMaterial: Tier, private val range: Int, settings:
         return if (count > 0) InteractionResultHolder.success(toolItemStack) else InteractionResultHolder.fail(toolItemStack)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        return if (count > 0) {
-            if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.SUCCESS_SERVER
-        } else {
-            InteractionResult.FAIL
-        }
+        return if (count > 0) interactionResultOf(level.isClientSide) else InteractionResult.FAIL
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
