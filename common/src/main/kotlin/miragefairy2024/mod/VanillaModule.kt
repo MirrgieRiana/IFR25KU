@@ -130,7 +130,7 @@ fun initVanillaModule() {
         val tags = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.BIOME).tagNames.toList()
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val tags = level.registryAccess().lookupOrThrow(Registries.BIOME).listTagIds().toList()
+        val tags = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.BIOME).listTagIds().toList()
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val sb = StringBuilder()
         tags.sortedBy { it.location() }.forEach { tag ->
