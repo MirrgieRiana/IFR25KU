@@ -47,17 +47,34 @@ exampleValue__MIGRATION2612_123_FooBar
 
 #### 削除マーカー
 
-`MIGRATION2612_0_DELETE` を含む行は、マイグレーション時に、丸ごと削除されます。
+以下の文字列を含む行は、マイグレーション時に、丸ごと削除されます。
 
-ブロックコメントの開始と終了に対して付けることで、マイグレーション時にコードが出現するような表現も可能です。
+- `// MIGRATION2612_0 ----- DELETE START ----- //` - マイグレーション時に削除されるコードの開始を指定します。
+- `// MIGRATION2612_0 ----- DELETE END ----- //` - マイグレーション時に削除されるコードの終了を指定します。
+- `/* MIGRATION2612_0 +++++ ADD START +++++ //` - マイグレーション時に現れるコードの開始を指定します。
+- `// MIGRATION2612_0 +++++ ADD END +++++ */` - マイグレーション時に現れるコードの終了を指定します。
+
+任意のインデントを付けてかまいませんが、うしろには何も付けないでください。
+
+また、`// MIGRATION2612_0 ----- DELETE START ----- //` と `// MIGRATION2612_0 ----- DELETE END ----- //` で囲われた行も丸ごと削除されます。
+
+---
+
+削除マーカーを使うことで、マイグレーション時のコードの増減を指定できます。
+
+行の変更を示したい場合は、削除→追加の順で記述してください。
 
 ```kotlin
-import a.b.C // MIGRATION2612_0_DELETE
+// MIGRATION2612_0 ----- DELETE START ----- //
+import a.b.C
+// MIGRATION2612_0 ----- DELETE END ----- //
 
-/* MIGRATION2612_0_DELETE
+// MIGRATION2612_0 ----- DELETE START ----- //
 val a = 1
-MIGRATION2612_0_DELETE */
-val a = 2 // MIGRATION2612_0_DELETE
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val a = 2
+// MIGRATION2612_0 +++++ ADD END +++++ */
 ```
 
 ---
@@ -67,22 +84,28 @@ val a = 2 // MIGRATION2612_0_DELETE
 
 ```kotlin
 fun f(a: Int, s: String) = "result"
-fun f(a: Int, b: Int) = "result" // MIGRATION2612_0_DELETE
+// MIGRATION2612_0 ----- DELETE START ----- //
+fun f(a: Int, b: Int) = "result"
+// MIGRATION2612_0 ----- DELETE END ----- //
 
 // 悪い例
 val a = sum(
     1,
-    /* MIGRATION2612_0_DELETE
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     "abc"
-    MIGRATION2612_0_DELETE */
-    2 // MIGRATION2612_0_DELETE
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    2
+    // MIGRATION2612_0 ----- DELETE END ----- //
 )
 
 // 改善例
-val a = sum(1, 2) // MIGRATION2612_0_DELETE
-/* MIGRATION2612_0_DELETE
+// MIGRATION2612_0 ----- DELETE START ----- //
+val a = sum(1, 2)
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 val a = sum(1, "abc")
-MIGRATION2612_0_DELETE */
+// MIGRATION2612_0 +++++ ADD END +++++ */
 ```
 
 ### PR 個別マーカー（旧フォーマット）
