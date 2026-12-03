@@ -64,6 +64,7 @@ import net.minecraft.data.info.ItemListReport
 import net.minecraft.data.models.BlockModelGenerators
 import net.minecraft.data.models.ItemModelGenerators
 import net.minecraft.data.models.blockstates.BlockStateGenerator as BlockModelDefinitionGenerator
+import net.minecraft.data.models.model.ModelTemplates
 import net.minecraft.data.models.model.TextureMapping
 import net.minecraft.data.models.model.TextureSlot
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -71,6 +72,7 @@ import net.minecraft.data.models.model.TextureSlot
 import net.minecraft.client.data.models.BlockModelGenerators
 import net.minecraft.client.data.models.ItemModelGenerators
 import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator
+import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.client.data.models.model.TextureMapping
 import net.minecraft.client.data.models.model.TextureSlot
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -149,7 +151,12 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     }
                 }
 
-                override fun generateItemModels(itemModelGenerator: ItemModelGenerators) = Unit
+                override fun generateItemModels(itemModelGenerator: ItemModelGenerators) {
+                    DataGenerationEvents.onGenerateFlatItemModel.fire {
+                        val (item, texture) = it()
+                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping.layer0(texture), itemModelGenerator.output)
+                    }
+                }
             }
         }
 
