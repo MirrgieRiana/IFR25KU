@@ -2,8 +2,13 @@ package miragefairy2024.util
 
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_0_DELETE
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider as FabricBlockLootSubProvider // MIGRATION2612_868_ReplaceImport net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider as FabricBlockLootSubProvider
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey

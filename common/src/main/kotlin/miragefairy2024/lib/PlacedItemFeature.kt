@@ -1,7 +1,9 @@
 package miragefairy2024.lib
 
 import com.mojang.serialization.Codec
-import miragefairy2024.migration.isSolidRender__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_0_DELETE
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.isSolidRender__MIGRATION2612_886_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.placeditem.PlacedItemBlockEntity
 import miragefairy2024.mod.placeditem.PlacedItemCard
 import net.minecraft.core.BlockPos

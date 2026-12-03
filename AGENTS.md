@@ -134,16 +134,6 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 マーカーの PR 番号は、対応する移行項目を導入した PR の番号です。既存のヘルパーを使うときは、その定義と同じ PR 番号を使います。
 たとえば `MIGRATION2612_886_ReplaceMethod` と `MIGRATION2612_886_ReplaceImport` は、いずれも PR #886 の移行項目を示します。
 
-#### キー割り当てのコンストラクター
-
-Minecraft 1.21.1 のバニラには `KeyMapping.Category` が存在しないため、先行移行ではカテゴリを `String` のまま扱います。
-
-26.1.2 への移行時は、キー登録の `KeyMapping.CATEGORY_GAMEPLAY` を `"key.categories.gameplay"` に、`KeyMapping.CATEGORY_INVENTORY` を `"key.categories.inventory"` に置き換えます。
-`KeyMapping__MIGRATION2612_920_ReplaceConstructor` 内にコメントアウトした `when` を `KeyMappingCard.init()` へ移してコンストラクターに `KeyMapping.Category` を渡し、移行用関数を削除します。
-
-移行後は、`KeyMappingCard` の `category` 引数を `KeyMapping.Category` に変更し、キー登録 4 箇所からバニラの `GAMEPLAY` または `INVENTORY` を直接渡すようにリファクタリングします。
-この変更で、`init()` の `when` を削除し、受け取ったカテゴリをそのままコンストラクターに渡せるようにします。
-
 #### レジストリのタグ取得マーカー
 
 `Registry<T>` のタグ取得に使う拡張演算子は、26.1.2 のメンバと衝突するため、接尾辞 `__MIGRATION2612_895_ReplaceMethod` の付いた通常の拡張関数として呼び出します。

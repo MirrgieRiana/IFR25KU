@@ -3,7 +3,9 @@ package miragefairy2024.mod.passiveskill
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-import miragefairy2024.migration.FabricRegistryBuilder__MIGRATION2612_883_Static // MIGRATION2612_0_DELETE
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.FabricRegistryBuilder__MIGRATION2612_883_Static
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.passiveskill.conditions.ItemFoodIngredientPassiveSkillCondition
 import miragefairy2024.mod.passiveskill.conditions.SimplePassiveSkillConditionCard
 import miragefairy2024.mod.passiveskill.effects.CollectionPassiveSkillEffect

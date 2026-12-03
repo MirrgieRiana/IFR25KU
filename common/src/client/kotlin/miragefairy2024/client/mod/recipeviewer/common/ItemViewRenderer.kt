@@ -1,14 +1,21 @@
 package miragefairy2024.client.mod.recipeviewer.common
 
-import miragefairy2024.client.migration.renderFakeItem__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_0_DELETE
-import miragefairy2024.client.migration.renderItemDecorations__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_0_DELETE
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.client.migration.renderFakeItem__MIGRATION2612_886_ReplaceMethod
+import miragefairy2024.client.migration.renderItemDecorations__MIGRATION2612_886_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.client.mod.recipeviewer.RenderOverflow
 import miragefairy2024.client.mod.recipeviewer.ViewRenderer
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.ItemView
 import mirrg.kotlin.helium.Slot
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612_868_ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 object ItemViewRenderer : ViewRenderer<ItemView, Unit> {
     override fun createState(view: ItemView) = Unit
