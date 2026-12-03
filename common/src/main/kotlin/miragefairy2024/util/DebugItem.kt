@@ -24,7 +24,12 @@ import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.InteractionResultHolder
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.InteractionResult
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
@@ -47,9 +52,19 @@ fun registerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTextureSo
     val item = Registration(BuiltInRegistries.ITEM, MirageFairy2024.identifier(path)) {
         object : Item(Properties()) {
             override fun getName(stack: ItemStack) = text { path.toUpperCamelCase(afterDelimiter = " ")() }
+            // MIGRATION2612_0 ----- DELETE START ----- //
             override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 action(level, user, hand, user.getItemInHand(hand))
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 return InteractionResultHolder.sidedSuccess(user.getItemInHand(hand), level.isClientSide)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.CONSUME
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }
