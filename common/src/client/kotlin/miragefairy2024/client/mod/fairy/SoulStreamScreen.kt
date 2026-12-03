@@ -79,10 +79,12 @@ fun initSoulStreamClientModule() {
             }.also {
                 it.tooltip = Tooltip.create(text { OPEN_SOUL_STREAM_KEY_TRANSLATION() + "("() + soulStreamKeyMappingCard() + ")"() })
             }
-            Screens.getButtons(screen).add(button) // MIGRATION2612_0_DELETE
-            /* MIGRATION2612_0_DELETE
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            Screens.getButtons(screen).add(button)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             Screens.getWidgets(screen).add(button)
-            MIGRATION2612_0_DELETE */
+            // MIGRATION2612_0 +++++ ADD END +++++ */
 
             fun updatePosition() {
                 val offsetX = if (screen.recipeBookComponent.isVisible) 130 else 53
