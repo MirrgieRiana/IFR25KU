@@ -1,6 +1,6 @@
 package miragefairy2024.util
 
-import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
+import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_0_DELETE
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
 import net.minecraft.world.entity.EntityType

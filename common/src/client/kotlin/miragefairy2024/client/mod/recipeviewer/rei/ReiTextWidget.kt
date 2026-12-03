@@ -2,7 +2,7 @@ package miragefairy2024.client.mod.recipeviewer.rei
 
 import me.shedaniel.rei.api.client.REIRuntime
 import me.shedaniel.rei.api.client.gui.widgets.WidgetWithBounds
-import miragefairy2024.client.migration.drawString__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
+import miragefairy2024.client.migration.drawString__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_0_DELETE
 import miragefairy2024.client.util.drawScrollingString
 import miragefairy2024.mod.recipeviewer.view.Alignment
 import miragefairy2024.mod.recipeviewer.view.IntPoint
