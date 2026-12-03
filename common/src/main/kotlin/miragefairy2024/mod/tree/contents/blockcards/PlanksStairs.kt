@@ -16,7 +16,7 @@ class TreePlanksStairsBlockCard(configuration: TreeBlockConfiguration, private v
     override fun init() {
         super.init()
 
-        registerBlockFamily(baseBlock()) { it.stairs(block()) }
+        registerBlockFamily(baseBlock(), false) { it.stairs(block()) }
         block.registerDefaultLootTableGeneration()
 
         // 性質

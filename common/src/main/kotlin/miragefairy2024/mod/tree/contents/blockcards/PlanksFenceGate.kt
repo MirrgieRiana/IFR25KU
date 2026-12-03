@@ -16,7 +16,7 @@ class TreePlanksFenceGateBlockCard(configuration: TreeBlockConfiguration, privat
     override fun init() {
         super.init()
 
-        registerBlockFamily(parent) { it.fenceGate(block()) }
+        registerBlockFamily(parent, false) { it.fenceGate(block()) }
         block.registerDefaultLootTableGeneration()
 
         // 性質

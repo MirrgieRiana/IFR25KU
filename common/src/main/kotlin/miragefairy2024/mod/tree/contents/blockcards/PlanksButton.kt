@@ -20,7 +20,7 @@ class TreePlanksButtonBlockCard(configuration: TreeBlockConfiguration, private v
     override fun init() {
         super.init()
 
-        registerBlockFamily(parent) { it.button(block()) }
+        registerBlockFamily(parent, false) { it.button(block()) }
         block.registerDefaultLootTableGeneration()
 
     }

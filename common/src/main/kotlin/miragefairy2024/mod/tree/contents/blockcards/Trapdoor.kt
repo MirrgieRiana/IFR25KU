@@ -20,7 +20,7 @@ class TreeTrapdoorBlockCard(configuration: TreeBlockConfiguration, private val p
     override fun init() {
         super.init()
 
-        registerBlockFamily(parent) { it.trapdoor(block()) }
+        registerBlockFamily(parent, false) { it.trapdoor(block()) }
         block.registerDefaultLootTableGeneration()
 
         // レンダリング

@@ -21,7 +21,7 @@ class TreePlanksPressurePlateBlockCard(configuration: TreeBlockConfiguration, pr
     override fun init() {
         super.init()
 
-        registerBlockFamily(parent) { it.pressurePlate(block()) }
+        registerBlockFamily(parent, false) { it.pressurePlate(block()) }
         block.registerDefaultLootTableGeneration()
 
     }

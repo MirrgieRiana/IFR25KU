@@ -85,15 +85,15 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         blockStateModelGenerator.modelOutput.accept(identifier) { creator() }
                     }
                     DataGenerationEvents.onGenerateBlockFamilyBlockModel.fire {
-                        val (family, sideTexture) = it()
+                        val (family, hasSeparateSideTexture) = it()
                         val fullBlock = "block/" * family.baseBlock.getIdentifier()
-                        val textureMapping = if (sideTexture == null) {
-                            TextureMapping.cube(fullBlock)
-                        } else {
+                        val textureMapping = if (hasSeparateSideTexture) {
                             TextureMapping()
                                 .put(TextureSlot.TOP, fullBlock)
                                 .put(TextureSlot.BOTTOM, fullBlock)
-                                .put(TextureSlot.SIDE, sideTexture)
+                                .put(TextureSlot.SIDE, fullBlock * "_side")
+                        } else {
+                            TextureMapping.cube(fullBlock)
                         }
                         val blockFamilyProvider = blockStateModelGenerator.BlockFamilyProvider(textureMapping)
                         blockFamilyProvider.fullBlock = fullBlock

@@ -24,7 +24,7 @@ class TreeDoorBlockCard(configuration: TreeBlockConfiguration, private val paren
     override fun init() {
         super.init()
 
-        registerBlockFamily(parent) { it.door(block()) }
+        registerBlockFamily(parent, false) { it.door(block()) }
         block.registerLootTableGeneration { it, _ -> it.createDoorTable(block()) }
 
         // レンダリング
