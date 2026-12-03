@@ -10,7 +10,10 @@ import net.minecraft.client.KeyMapping
 val tooltipViewerKeyMappingCard = KeyMappingCard(
     OPEN_TOOLTIP_VIEWER_KEY_TRANSLATION.keyGetter(),
     InputConstants.UNKNOWN.value,
-    KeyMapping.CATEGORY_INVENTORY,
+    KeyMapping.CATEGORY_INVENTORY, // MIGRATION2612_0_DELETE
+    /* MIGRATION2612_0_DELETE
+    KeyMapping.Category.INVENTORY,
+    MIGRATION2612_0_DELETE */
 ) {
     openTooltipViewerScreen()
 }

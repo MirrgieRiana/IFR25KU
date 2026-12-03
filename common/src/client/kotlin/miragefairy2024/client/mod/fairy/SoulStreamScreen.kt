@@ -44,7 +44,10 @@ import kotlin.math.sin
 val soulStreamKeyMappingCard = KeyMappingCard(
     OPEN_SOUL_STREAM_KEY_TRANSLATION.keyGetter(),
     GLFW.GLFW_KEY_K,
-    KeyMapping.CATEGORY_INVENTORY,
+    KeyMapping.CATEGORY_INVENTORY, // MIGRATION2612_0_DELETE
+    /* MIGRATION2612_0_DELETE
+    KeyMapping.Category.INVENTORY,
+    MIGRATION2612_0_DELETE */
 ) {
     lastMousePositionInInventory = null
     OpenSoulStreamChannel.sendToServer(Unit)
