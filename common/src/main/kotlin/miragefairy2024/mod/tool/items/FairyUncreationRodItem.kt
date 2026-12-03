@@ -215,7 +215,7 @@ open class UncreationRodItem(toolMaterial: Tier, private val range: Int, setting
         return if (count > 0) InteractionResultHolder.success(toolItemStack) else InteractionResultHolder.fail(toolItemStack)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        return if (count > 0) InteractionResult.SUCCESS else InteractionResult.FAIL
+        return if (count > 0) InteractionResult.SUCCESS_SERVER else InteractionResult.FAIL
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 

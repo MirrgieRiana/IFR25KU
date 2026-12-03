@@ -184,7 +184,7 @@ open class ScytheItem(material: Tier, attackDamage: Float, attackSpeed: Float, p
             if (effective) return InteractionResultHolder.success(itemStack)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            if (effective) return InteractionResult.SUCCESS
+            if (effective) return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.SUCCESS_SERVER
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 

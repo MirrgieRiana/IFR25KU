@@ -236,7 +236,7 @@ open class BuildersRodItem(toolMaterial: Tier, private val range: Int, settings:
         return if (count > 0) InteractionResultHolder.success(toolItemStack) else InteractionResultHolder.fail(toolItemStack)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        return if (count > 0) InteractionResult.SUCCESS else InteractionResult.FAIL
+        return if (count <= 0) InteractionResult.FAIL else if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.SUCCESS_SERVER
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
