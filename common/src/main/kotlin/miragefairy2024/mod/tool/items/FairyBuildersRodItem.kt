@@ -23,6 +23,9 @@ import miragefairy2024.util.isServer
 import miragefairy2024.util.notEmptyOrNull
 import miragefairy2024.util.opposite
 import miragefairy2024.util.removeItemStackFromMainInventoryAndOffhand
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.successInteractionResultOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.text
 import miragefairy2024.util.withBlockPosAndLocation
 import miragefairy2024.util.yellow
@@ -238,11 +241,7 @@ open class BuildersRodItem(toolMaterial: Tier, private val range: Int, settings:
         return if (count > 0) InteractionResultHolder.success(toolItemStack) else InteractionResultHolder.fail(toolItemStack)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        return if (count > 0) {
-            if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.SUCCESS_SERVER
-        } else {
-            InteractionResult.FAIL
-        }
+        return if (count > 0) successInteractionResultOf(level.isClientSide) else InteractionResult.FAIL
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
