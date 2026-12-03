@@ -3,7 +3,7 @@ package miragefairy2024.mod.passiveskill
 import com.mojang.serialization.Codec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
+import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_0_DELETE
 import miragefairy2024.mod.fairy.SoulStream
 import miragefairy2024.mod.fairy.contains
 import miragefairy2024.mod.fairy.soulStream

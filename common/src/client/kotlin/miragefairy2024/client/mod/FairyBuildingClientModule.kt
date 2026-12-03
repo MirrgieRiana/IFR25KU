@@ -3,8 +3,8 @@ package miragefairy2024.client.mod
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.client.lib.MachineScreen
-import miragefairy2024.client.migration.blit__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
-import miragefairy2024.client.migration.renderTooltip__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
+import miragefairy2024.client.migration.blit__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_0_DELETE
+import miragefairy2024.client.migration.renderTooltip__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_0_DELETE
 import miragefairy2024.client.util.registerHandledScreen
 import miragefairy2024.mod.fairybuilding.FOLIA_TRANSLATION
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard

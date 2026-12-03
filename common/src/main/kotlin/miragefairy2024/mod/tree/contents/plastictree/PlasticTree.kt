@@ -2,7 +2,7 @@ package miragefairy2024.mod.tree.contents.plastictree
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.dirt__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
+import miragefairy2024.migration.dirt__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_0_DELETE
 import miragefairy2024.mod.common.rootAdvancement
 import miragefairy2024.mod.materials.BlockMaterialCard
 import miragefairy2024.mod.tree.TreeBlockCard

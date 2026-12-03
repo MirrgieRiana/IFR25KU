@@ -2,7 +2,7 @@ package miragefairy2024.client.mod
 
 import miragefairy2024.ModContext
 import miragefairy2024.client.lib.MachineScreen
-import miragefairy2024.client.migration.drawString__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
+import miragefairy2024.client.migration.drawString__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_0_DELETE
 import miragefairy2024.client.util.registerHandledScreen
 import miragefairy2024.mod.fairylogistics.FairyActiveConsumerCard
 import miragefairy2024.mod.fairylogistics.FairyActiveConsumerScreenHandler
