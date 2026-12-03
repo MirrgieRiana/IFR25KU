@@ -27,7 +27,12 @@ import net.minecraft.world.item.enchantment.ItemEnchantments
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
-import net.minecraft.world.level.block.FarmBlock as FarmlandBlock // MIGRATION2612_868_ReplaceImport net.minecraft.world.level.block.FarmlandBlock
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.world.level.block.FarmBlock as FarmlandBlock
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.block.FarmlandBlock
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.gameevent.GameEvent
 import java.util.function.Consumer

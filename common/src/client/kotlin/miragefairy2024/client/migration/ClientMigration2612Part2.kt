@@ -1,9 +1,19 @@
 package miragefairy2024.client.migration
 
 import net.minecraft.client.gui.Font
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612_886_ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_886_ReplaceImport net.minecraft.resources.Identifier
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.inventory.tooltip.TooltipComponent
 import net.minecraft.world.item.ItemStack

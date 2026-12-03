@@ -5,7 +5,9 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
-import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.Registration

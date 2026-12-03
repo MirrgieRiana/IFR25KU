@@ -1,9 +1,16 @@
 package miragefairy2024.client.lib
 
-import miragefairy2024.client.migration.renderTooltip__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.client.migration.renderTooltip__MIGRATION2612_886_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.lib.MachineCard
 import miragefairy2024.lib.MachineScreenHandler
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612_868_ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Inventory

@@ -56,7 +56,12 @@ private fun getTwinkleFactor(ticks: Float, minRate: Float): Float {
 }
 
 fun createSparkleParticleFactory() = { spriteProvider: SpriteSet ->
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    ParticleProvider<SimpleParticleType> { _, level, x, y, z, _, _, _ ->
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     ParticleProvider<SimpleParticleType> { _, level, x, y, z, _, _, _, _ ->
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         object : SingleQuadParticle(level, x, y, z, spriteProvider.first()) {
 
             /** 描いている最中のレイヤーの、表示サイズの倍率なのだ～🌱 */

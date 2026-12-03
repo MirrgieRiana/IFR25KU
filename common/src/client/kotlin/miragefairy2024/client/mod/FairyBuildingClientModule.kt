@@ -3,8 +3,10 @@ package miragefairy2024.client.mod
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.client.lib.MachineScreen
-import miragefairy2024.client.migration.blit__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
-import miragefairy2024.client.migration.renderTooltip__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.client.migration.blit__MIGRATION2612_886_ReplaceMethod
+import miragefairy2024.client.migration.renderTooltip__MIGRATION2612_886_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.client.util.registerHandledScreen
 import miragefairy2024.mod.fairybuilding.FOLIA_TRANSLATION
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
@@ -19,7 +21,12 @@ import miragefairy2024.mod.fairybuilding.FairyHouseScreenHandler
 import miragefairy2024.util.invoke
 import miragefairy2024.util.text
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612_868_ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import java.util.Optional
 import kotlin.math.roundToInt
 

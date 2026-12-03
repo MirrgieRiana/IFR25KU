@@ -20,6 +20,7 @@ fun Ingredient.toEntryIngredient(): EntryIngredient = EntryIngredients.ofIngredi
 fun EntryStack<*>.toEntryIngredient(): EntryIngredient = EntryIngredient.of(this)
 fun ItemStack.toEntryIngredient(): EntryIngredient = this.toEntryStack().toEntryIngredient()
 fun Iterable<EntryStack<*>>.toEntryIngredient(): EntryIngredient = EntryIngredient.of(this)
+fun Collection<ItemStack>.toEntryIngredient(): EntryIngredient = EntryIngredients.ofItemStacks(this)
 
 fun IngredientStack.toEntryIngredient(): EntryIngredient {
     if (ingredient.isEmpty) return EntryIngredient.empty()

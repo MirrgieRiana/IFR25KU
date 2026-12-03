@@ -33,7 +33,9 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.InteractionResultHolder
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
@@ -106,16 +108,31 @@ class CreativeGeneAmpouleItem(settings: Properties) : Item(settings) {
         return InteractionResult.CONSUME
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStack = user.getItemInHand(hand)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (level.isClientSide) return InteractionResult.SUCCESS
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val traitStacks = itemStack.getTraitStacks() ?: TraitStacks.EMPTY
         if (!user.isShiftKeyDown) {
             itemStack.setTraitStacks(TraitStacks.of(traitStacks.traitStackMap.mapValues { (it.value shl 1).let { level -> if (level <= 0) 1 else level } }))
         } else {
             itemStack.setTraitStacks(TraitStacks.of(traitStacks.traitStackMap.mapValues { (it.value shr 1).let { level -> if (level <= 0) 1 else level } }))
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        return InteractionResultHolder.consume(itemStack)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return InteractionResult.CONSUME
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
 

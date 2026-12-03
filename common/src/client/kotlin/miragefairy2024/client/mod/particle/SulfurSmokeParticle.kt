@@ -15,7 +15,12 @@ private const val WIND_CYCLE_TICKS = 20F * 60F
 private const val WIND_HORIZONTAL_ACCELERATION = 0.002
 
 fun createSulfurSmokeParticleFactory() = { spriteProvider: SpriteSet ->
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    ParticleProvider<SimpleParticleType> { _, level, x, y, z, xSpeed, ySpeed, zSpeed ->
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     ParticleProvider<SimpleParticleType> { _, level, x, y, z, xSpeed, ySpeed, zSpeed, _ ->
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         /**
          * バニラの白い煙が、灰色の煙の色だけを差し替えたものなので、それに倣ったのだぁ✨
          *

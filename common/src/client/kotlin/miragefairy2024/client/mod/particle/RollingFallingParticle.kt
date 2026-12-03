@@ -10,7 +10,12 @@ import net.minecraft.core.particles.SimpleParticleType
 import net.minecraft.util.Mth
 
 fun createRollingFallingParticleFactory(velocityAngleFactor: Float) = { spriteProvider: SpriteSet ->
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    ParticleProvider<SimpleParticleType> { _, level, x, y, z, _, _, _ ->
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     ParticleProvider<SimpleParticleType> { _, level, x, y, z, _, _, _, _ ->
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         object : SingleQuadParticle(level, x, y, z, spriteProvider.first()) {
 
             private var velocityAngle = 0F

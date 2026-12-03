@@ -31,15 +31,12 @@ val Level.isDaytime get() = this.lightProxy.getSkyDarken() < 4
 fun Level.getEnvironmentalWeatherAt(blockPos: BlockPos): Biome.Precipitation {
     if (!this.isRaining) return Biome.Precipitation.NONE
     val biome = this.getBiome(blockPos).value()
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    return biome.getPrecipitationAt(blockPos)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     return biome.getPrecipitationAt(blockPos, this.seaLevel)
-}
-
-fun Level.getWeatherAt(blockPos: BlockPos): Biome.Precipitation {
-    if (!this.isRaining) return Biome.Precipitation.NONE
-    if (!this.canSeeSky(blockPos)) return Biome.Precipitation.NONE
-    if (this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos).y > blockPos.y) return Biome.Precipitation.NONE
-    val biome = this.getBiome(blockPos).value()
-    return biome.getPrecipitationAt(blockPos, this.seaLevel)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 fun BlockHitResult.withBlockPosAndLocation(blockPos: BlockPos): BlockHitResult {

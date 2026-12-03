@@ -1,8 +1,10 @@
 package miragefairy2024.client.mod.magicplant
 
 import miragefairy2024.ModContext
-import miragefairy2024.client.migration.blit__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
-import miragefairy2024.client.migration.drawString__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.client.migration.blit__MIGRATION2612_886_ReplaceMethod
+import miragefairy2024.client.migration.drawString__MIGRATION2612_886_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.client.mixins.api.RenderingEvent
 import miragefairy2024.client.util.stack
 import miragefairy2024.mod.magicplant.CreativeGeneAmpouleItem

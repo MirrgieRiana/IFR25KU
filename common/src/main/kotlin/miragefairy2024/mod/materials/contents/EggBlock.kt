@@ -1,7 +1,9 @@
 package miragefairy2024.mod.materials.contents
 
 import com.mojang.serialization.MapCodec
-import miragefairy2024.migration.moveTo__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.moveTo__MIGRATION2612_879_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.get
 import miragefairy2024.util.getLevel
 import miragefairy2024.util.randomBoolean
