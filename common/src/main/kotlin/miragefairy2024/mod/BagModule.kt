@@ -65,8 +65,10 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.Container
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.InteractionResult
 import net.minecraft.world.InteractionResultHolder // MIGRATION2612_0_DELETE
+/* MIGRATION2612_0_DELETE
+import net.minecraft.world.InteractionResult
+MIGRATION2612_0_DELETE */
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.SlotAccess
 import net.minecraft.world.entity.item.ItemEntity
@@ -241,29 +243,32 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
     MIGRATION2612_0_DELETE */
         val itemStack = user.getItemInHand(hand)
-        val result = run {
-            if (level.isClientSide) return@run InteractionResult.SUCCESS
-            val slotIndex = if (hand == InteractionHand.MAIN_HAND) {
-                val selectedSlot = user.inventory.selected
-                if (!Inventory.isHotbarSlot(selectedSlot)) return@run InteractionResult.FAIL
-                selectedSlot
-            } else {
-                -1
-            }
-            user.openMenu(object : ExtendedMenuProvider<Int> {
-                override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
-                    return createBagScreenHandler(syncId, playerInventory, slotIndex)
-                }
-
-                override fun getDisplayName() = itemStack.hoverName
-
-                override fun getScreenOpeningData(player: ServerPlayer) = slotIndex
-            })
-            InteractionResult.CONSUME
-        }
-        return InteractionResultHolder(result, itemStack) // MIGRATION2612_0_DELETE
+        if (level.isClientSide) return InteractionResultHolder.success(itemStack) // MIGRATION2612_0_DELETE
         /* MIGRATION2612_0_DELETE
-        return result
+        if (level.isClientSide) return InteractionResult.SUCCESS
+        MIGRATION2612_0_DELETE */
+        val slotIndex = if (hand == InteractionHand.MAIN_HAND) {
+            val selectedSlot = user.inventory.selected
+            if (!Inventory.isHotbarSlot(selectedSlot)) return InteractionResultHolder.fail(itemStack) // MIGRATION2612_0_DELETE
+            /* MIGRATION2612_0_DELETE
+            if (!Inventory.isHotbarSlot(selectedSlot)) return InteractionResult.FAIL
+            MIGRATION2612_0_DELETE */
+            selectedSlot
+        } else {
+            -1
+        }
+        user.openMenu(object : ExtendedMenuProvider<Int> {
+            override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
+                return createBagScreenHandler(syncId, playerInventory, slotIndex)
+            }
+
+            override fun getDisplayName() = itemStack.hoverName
+
+            override fun getScreenOpeningData(player: ServerPlayer) = slotIndex
+        })
+        return InteractionResultHolder.consume(itemStack) // MIGRATION2612_0_DELETE
+        /* MIGRATION2612_0_DELETE
+        return InteractionResult.CONSUME
         MIGRATION2612_0_DELETE */
     }
 

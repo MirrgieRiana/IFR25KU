@@ -111,19 +111,19 @@ class CreativeGeneAmpouleItem(settings: Properties) : Item(settings) {
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
     MIGRATION2612_0_DELETE */
         val itemStack = user.getItemInHand(hand)
-        val result = run {
-            if (level.isClientSide) return@run InteractionResult.SUCCESS
-            val traitStacks = itemStack.getTraitStacks() ?: TraitStacks.EMPTY
-            if (!user.isShiftKeyDown) {
-                itemStack.setTraitStacks(TraitStacks.of(traitStacks.traitStackMap.mapValues { (it.value shl 1).let { level -> if (level <= 0) 1 else level } }))
-            } else {
-                itemStack.setTraitStacks(TraitStacks.of(traitStacks.traitStackMap.mapValues { (it.value shr 1).let { level -> if (level <= 0) 1 else level } }))
-            }
-            InteractionResult.CONSUME
-        }
-        return InteractionResultHolder(result, itemStack) // MIGRATION2612_0_DELETE
+        if (level.isClientSide) return InteractionResultHolder.success(itemStack) // MIGRATION2612_0_DELETE
         /* MIGRATION2612_0_DELETE
-        return result
+        if (level.isClientSide) return InteractionResult.SUCCESS
+        MIGRATION2612_0_DELETE */
+        val traitStacks = itemStack.getTraitStacks() ?: TraitStacks.EMPTY
+        if (!user.isShiftKeyDown) {
+            itemStack.setTraitStacks(TraitStacks.of(traitStacks.traitStackMap.mapValues { (it.value shl 1).let { level -> if (level <= 0) 1 else level } }))
+        } else {
+            itemStack.setTraitStacks(TraitStacks.of(traitStacks.traitStackMap.mapValues { (it.value shr 1).let { level -> if (level <= 0) 1 else level } }))
+        }
+        return InteractionResultHolder.consume(itemStack) // MIGRATION2612_0_DELETE
+        /* MIGRATION2612_0_DELETE
+        return InteractionResult.CONSUME
         MIGRATION2612_0_DELETE */
     }
 }
