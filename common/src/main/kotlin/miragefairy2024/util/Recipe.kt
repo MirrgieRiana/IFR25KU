@@ -13,7 +13,10 @@ import mirrg.kotlin.gson.hydrogen.jsonObject
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents
 import net.fabricmc.fabric.api.registry.FuelRegistry
 import net.minecraft.advancements.critereon.EnchantmentPredicate // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.EnchantmentPredicate
-import net.minecraft.advancements.critereon.InventoryChangeTrigger // MIGRATION2612_926_ReplaceImport net.minecraft.advancements.criterion.InventoryChangeTrigger
+import net.minecraft.advancements.critereon.InventoryChangeTrigger // MIGRATION2612_0_DELETE
+/* MIGRATION2612_0_DELETE
+import net.minecraft.advancements.criterion.InventoryChangeTrigger
+MIGRATION2612_0_DELETE */
 import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate as EnchantmentsPredicate // MIGRATION2612_868_ReplaceImport net.minecraft.core.component.predicates.EnchantmentsPredicate
 import net.minecraft.advancements.critereon.ItemPredicate // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.ItemPredicate
 import net.minecraft.advancements.critereon.ItemSubPredicates
