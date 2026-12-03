@@ -17,7 +17,7 @@ import net.minecraft.advancements.critereon.InventoryChangeTrigger // MIGRATION2
 /* MIGRATION2612_0_DELETE
 import net.minecraft.advancements.criterion.InventoryChangeTrigger
 MIGRATION2612_0_DELETE */
-import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate as EnchantmentsPredicate // MIGRATION2612_868_ReplaceImport net.minecraft.core.component.predicates.EnchantmentsPredicate
+import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate as EnchantmentsPredicate // MIGRATION2612_0_DELETE
 import net.minecraft.advancements.critereon.ItemPredicate // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.ItemPredicate
 import net.minecraft.advancements.critereon.ItemSubPredicates
 import net.minecraft.advancements.critereon.LocationPredicate // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.LocationPredicate
@@ -25,6 +25,9 @@ import net.minecraft.advancements.critereon.MinMaxBounds // MIGRATION2612_903_Re
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.HolderSet
 import net.minecraft.core.NonNullList
+/* MIGRATION2612_0_DELETE
+import net.minecraft.core.component.predicates.EnchantmentsPredicate
+MIGRATION2612_0_DELETE */
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.recipes.RecipeBuilder
