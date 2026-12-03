@@ -28,7 +28,10 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.SectionPos
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.world.entity.projectile.Arrow // MIGRATION2612_905_ReplaceImport net.minecraft.world.entity.projectile.arrow.Arrow
+import net.minecraft.world.entity.projectile.Arrow // MIGRATION2612_0_DELETE
+/* MIGRATION2612_0_DELETE
+import net.minecraft.world.entity.projectile.arrow.Arrow
+MIGRATION2612_0_DELETE */
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.BlockGetter
