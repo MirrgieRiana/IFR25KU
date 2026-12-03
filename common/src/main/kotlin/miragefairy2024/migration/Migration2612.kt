@@ -11,7 +11,6 @@ import net.minecraft.resources.ResourceLocation as Identifier
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
-import net.minecraft.world.entity.Entity
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
@@ -30,5 +29,3 @@ fun <T : Any> RegistryAccess.registryOrThrow__MIGRATION2612_879_ReplaceMethod(ke
 fun BlockBehaviour.Properties.noCollission__MIGRATION2612_879_ReplaceMethod(): BlockBehaviour.Properties = /* MIGRATION2612_879_ReplaceMethod this.noCollision() */ this.noCollission()
 
 fun TreeConfiguration.TreeConfigurationBuilder.dirt__MIGRATION2612_879_ReplaceMethod(provider: BlockStateProvider): TreeConfiguration.TreeConfigurationBuilder = /* MIGRATION2612_879_ReplaceMethod this.belowTrunkProvider(provider) */ this.dirt(provider)
-
-fun Entity.moveTo__MIGRATION2612_879_ReplaceMethod(x: Double, y: Double, z: Double, yaw: Float, pitch: Float) = /* MIGRATION2612_879_ReplaceMethod this.snapTo(x, y, z, yaw, pitch) */ this.moveTo(x, y, z, yaw, pitch)
