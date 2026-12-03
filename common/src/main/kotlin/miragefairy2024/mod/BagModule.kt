@@ -65,10 +65,12 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.Container
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.InteractionResultHolder // MIGRATION2612_0_DELETE
-/* MIGRATION2612_0_DELETE
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.world.InteractionResultHolder
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.InteractionResult
-MIGRATION2612_0_DELETE */
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.SlotAccess
 import net.minecraft.world.entity.item.ItemEntity
@@ -238,21 +240,27 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
         return if (count >= card.inventorySize) 0xFF0000 else 0x00FF00
     }
 
-    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> { // MIGRATION2612_0_DELETE
-    /* MIGRATION2612_0_DELETE
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
-    MIGRATION2612_0_DELETE */
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStack = user.getItemInHand(hand)
-        if (level.isClientSide) return InteractionResultHolder.success(itemStack) // MIGRATION2612_0_DELETE
-        /* MIGRATION2612_0_DELETE
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (level.isClientSide) return InteractionResult.SUCCESS
-        MIGRATION2612_0_DELETE */
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val slotIndex = if (hand == InteractionHand.MAIN_HAND) {
             val selectedSlot = user.inventory.selected
-            if (!Inventory.isHotbarSlot(selectedSlot)) return InteractionResultHolder.fail(itemStack) // MIGRATION2612_0_DELETE
-            /* MIGRATION2612_0_DELETE
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            if (!Inventory.isHotbarSlot(selectedSlot)) return InteractionResultHolder.fail(itemStack)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (!Inventory.isHotbarSlot(selectedSlot)) return InteractionResult.FAIL
-            MIGRATION2612_0_DELETE */
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             selectedSlot
         } else {
             -1
@@ -266,10 +274,12 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
 
             override fun getScreenOpeningData(player: ServerPlayer) = slotIndex
         })
-        return InteractionResultHolder.consume(itemStack) // MIGRATION2612_0_DELETE
-        /* MIGRATION2612_0_DELETE
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        return InteractionResultHolder.consume(itemStack)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return InteractionResult.CONSUME
-        MIGRATION2612_0_DELETE */
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     // カバンを持って種子のスロットを右クリックした場合の処理

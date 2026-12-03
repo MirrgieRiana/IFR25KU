@@ -34,10 +34,12 @@ import net.minecraft.sounds.SoundSource
 import net.minecraft.stats.Stats
 import net.minecraft.tags.ItemTags
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.InteractionResultHolder // MIGRATION2612_0_DELETE
-/* MIGRATION2612_0_DELETE
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.world.InteractionResultHolder
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.InteractionResult
-MIGRATION2612_0_DELETE */
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
@@ -107,15 +109,19 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
         tooltipComponents += text { DESCRIPTION_TRANSLATION().yellow }
     }
 
-    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> { // MIGRATION2612_0_DELETE
-    /* MIGRATION2612_0_DELETE
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
-    MIGRATION2612_0_DELETE */
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStack = user.getItemInHand(hand)
-        if (level.isClientSide) return InteractionResultHolder.success(itemStack) // MIGRATION2612_0_DELETE
-        /* MIGRATION2612_0_DELETE
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (level.isClientSide) return InteractionResult.SUCCESS
-        MIGRATION2612_0_DELETE */
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         val damage = basePower + 0.5F * level.registryAccess()[Registries.ENCHANTMENT, EnchantmentCard.MAGIC_POWER.key].getLevel(itemStack).toFloat()
         val maxDistance = baseMaxDistance + 3F * level.registryAccess()[Registries.ENCHANTMENT, EnchantmentCard.MAGIC_REACH.key].getLevel(itemStack)
@@ -126,10 +132,12 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
         if (!user.isCreative) {
             if (user.totalExperience < experienceCost) {
                 user.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { NOT_ENOUGH_EXPERIENCE_TRANSLATION() }, true)
-                return InteractionResultHolder.consume(itemStack) // MIGRATION2612_0_DELETE
-                /* MIGRATION2612_0_DELETE
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                return InteractionResultHolder.consume(itemStack)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 return InteractionResult.CONSUME
-                MIGRATION2612_0_DELETE */
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
 
@@ -154,10 +162,12 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
         // エフェクト
         level.playSound(null, user.x, user.y, user.z, SoundEventCard.MAGIC2.soundEvent, SoundSource.PLAYERS, 0.6F, 0.90F + (level.random.nextFloat() - 0.5F) * 0.3F)
 
-        return InteractionResultHolder.consume(itemStack) // MIGRATION2612_0_DELETE
-        /* MIGRATION2612_0_DELETE
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        return InteractionResultHolder.consume(itemStack)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return InteractionResult.CONSUME
-        MIGRATION2612_0_DELETE */
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
