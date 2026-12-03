@@ -8,8 +8,14 @@ import miragefairy2024.mod.recipeviewer.views.InventoryScrollbarView
 import miragefairy2024.mod.recipeviewer.views.XInventoryScrollbarView
 import miragefairy2024.mod.recipeviewer.views.YInventoryScrollbarView
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612_868_ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.lwjgl.glfw.GLFW

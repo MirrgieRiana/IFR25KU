@@ -9,7 +9,12 @@ import mirrg.kotlin.helium.max
 import mirrg.kotlin.hydrogen.blueOfRgb
 import mirrg.kotlin.hydrogen.greenOfRgb
 import mirrg.kotlin.hydrogen.redOfRgb
-import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteProvider as FabricSpriteSet // MIGRATION2612_868_ReplaceImport net.fabricmc.fabric.api.client.particle.v1.FabricSpriteSet
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteProvider as FabricSpriteSet
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteSet
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel

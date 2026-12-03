@@ -2,7 +2,9 @@ package miragefairy2024.mod.materials
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_0_DELETE
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.biome.RETROSPECTIVE_CITY_BUILDING_BLOCK_TAG
 import miragefairy2024.mod.biome.RETROSPECTIVE_CITY_FLOOR_BLOCK_TAG
@@ -84,9 +86,19 @@ import mirrg.kotlin.gson.hydrogen.jsonObject
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
-import net.minecraft.data.models.model.ModelTemplates // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.ModelTemplates
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.data.models.model.ModelTemplates
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.data.models.model.ModelTemplates
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.models.model.TextureSlot
-import net.minecraft.data.models.model.TexturedModel // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.TexturedModel
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.data.models.model.TexturedModel
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.data.models.model.TexturedModel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeCategory
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.ItemTags
