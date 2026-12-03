@@ -48,7 +48,6 @@ import miragefairy2024.util.register
 import miragefairy2024.util.registerAndInitialize
 import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.text
-import miragefairy2024.util.toIngredientStack
 import mirrg.kotlin.helium.join
 import net.minecraft.core.RegistryAccess
 import net.minecraft.network.chat.Component
@@ -235,7 +234,7 @@ object IfrEncyclopediaRecipeViewerCategoryCard : RecipeViewerCategoryCard<IfrEnc
         { it.identifier },
     )
 
-    override fun getInputs(recipeEntry: RecipeEntry<IfrEncyclopediaEntryCard>) = listOf(Input(recipeEntry.recipe.itemStacksGetter().toIngredientStack(), true))
+    override fun getInputs(recipeEntry: RecipeEntry<IfrEncyclopediaEntryCard>) = listOf(Input(recipeEntry.recipe.itemStacksGetter(), true))
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<IfrEncyclopediaEntryCard>> {
         return IfrEncyclopediaEntryCard.entries.map { card ->
@@ -270,7 +269,7 @@ object IfrEncyclopediaRecipeViewerCategoryCard : RecipeViewerCategoryCard<IfrEnc
                 view += YSpaceView(5)
 
                 // 掲げられたスロットなのだ～🌱
-                view += CatalystSlotView(recipeEntry.recipe.itemStacksGetter().toIngredientStack()).configure {
+                view += CatalystSlotView(recipeEntry.recipe.itemStacksGetter()).configure {
                     position.alignmentX = Alignment.CENTER
                 }
 

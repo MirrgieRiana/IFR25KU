@@ -116,8 +116,13 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
 
     override val recipeType = AthanorRecipeCard.type
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     @Suppress("UNUSED_PARAMETER")
     fun getFuelValue(itemStack: ItemStack, level: Level) = FuelRegistry.get(itemStack)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    fun getFuelValue(itemStack: ItemStack, level: Level) = FuelRegistry.get(itemStack, null, level.fuelValues())
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     override fun createAdvancement() = AdvancementCard(
         identifier = identifier,

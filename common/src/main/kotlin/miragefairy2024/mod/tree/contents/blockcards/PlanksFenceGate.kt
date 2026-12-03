@@ -6,12 +6,6 @@ import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.util.registerBlockFamily
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerFlammable
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.TexturedModel
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.TexturedModel
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockBehaviour
 
@@ -22,7 +16,7 @@ class TreePlanksFenceGateBlockCard(configuration: TreeBlockConfiguration, privat
     override fun init() {
         super.init()
 
-        registerBlockFamily(TexturedModel.CUBE, parent) { it.fenceGate(block()) }
+        registerBlockFamily(parent, false) { it.fenceGate(block()) }
         block.registerDefaultLootTableGeneration()
 
         // 性質

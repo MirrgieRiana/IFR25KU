@@ -55,7 +55,12 @@ import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.InteractionResultHolder
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.InteractionResult
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -138,10 +143,25 @@ class FairyQuestCardItem(settings: Properties) : Item(settings) {
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStack = user.getItemInHand(hand)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val recipe = itemStack.getFairyQuestRecipe() ?: return InteractionResultHolder.fail(itemStack)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val recipe = itemStack.getFairyQuestRecipe() ?: return InteractionResult.FAIL
+        // MIGRATION2612_0 +++++ ADD END +++++ */
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (level.isClientSide) return InteractionResult.SUCCESS
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         user.openMenu(object : ExtendedMenuProvider<Identifier> {
             override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
                 return FairyQuestCardScreenHandler(syncId, playerInventory, recipe, ContainerLevelAccess.create(level, player.blockPosition()))
@@ -151,7 +171,12 @@ class FairyQuestCardItem(settings: Properties) : Item(settings) {
 
             override fun getScreenOpeningData(player: ServerPlayer) = fairyQuestRecipeRegistry.getKey(recipe)!!
         })
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return InteractionResultHolder.consume(itemStack)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return InteractionResult.CONSUME
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
 

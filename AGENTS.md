@@ -42,8 +42,8 @@ exampleValue__MIGRATION2612_123_FooBar
 - マイグレーション本体
   - 以下の削除マーカーによる行削除のみによって行います。
 - マイグレーション後リファクタリング
-  - マイグレーション後に行うすべてのリファクタリングです。
-  - これは実際にはマイグレーションの過程には含めません。
+  - マイグレーション後に行う、マイグレーションだけのために退避させた部分を戻すリファクタリングです。
+  - ソースコード上に残っている MIGRATION2612 マーカー付きの識別子を探し、あるべき状態にします。
 
 #### 削除マーカー
 
@@ -145,19 +145,15 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 `FairyDreamTable` と `FairyDreamRecipeRecipeViewerCategoryCard` には、26.1.2 の非 null 型境界に合わせて `T : Any` を先行適用しています。
 比較元のソースを復元するときは、PR #901 のヘルパーと、それを import する行を除き、呼び出し名とプロパティ名の接尾辞を取り除きます。この 2 クラスの `<T : Any>` は `<T>` に戻します。
 
-#### 静的フィールド変更マーカー
+#### `MobEffects` の旧識別子
 
 `MobEffects` の静的フィールド参照は、接尾辞 `__MIGRATION2612_893_Static` のオブジェクトにある、接尾辞 `__MIGRATION2612_893_ReplaceField` の読み取り専用プロパティを経由します。
-ゲッターの `/* MIGRATION2612_893_ReplaceField <移行先の式> */` に 26.1.2 のフィールド参照を記録しています。
+ゲッターの参照先は、共通の削除・追加マーカーで切り替えます。
 比較元のソースは、このヘルパーファイルと、そのオブジェクトを import する行を除き、オブジェクト名とプロパティ名の接尾辞を取り除くと復元できます。
 
 #### 文字描画のアルファ
 
 26.1.2 の `GuiGraphicsExtractor.text` はアルファ 0 の文字を描画しないため、妖精物流の処理能力表示と魔法植物の差分数字では、先行して不透明アルファ `FF` を明示しています。
-
-#### アタノールの燃料判定
-
-26.1.2 では `AthanorCard.getFuelValue` で `level.fuelValues()` を使います。1.21.1 では従来どおり `FuelRegistry.get(itemStack)` を使います。
 
 ## ソースコードの入手
 

@@ -6,7 +6,6 @@ import miragefairy2024.ModContext
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.view.View
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.IngredientStack
 import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
 import miragefairy2024.util.invoke
@@ -50,7 +49,7 @@ abstract class RecipeViewerCategoryCard<R> {
     abstract fun getRecipeCodec(registryAccess: RegistryAccess): Codec<R>
     fun getRecipeEntryCodec(registryAccess: RegistryAccess): Codec<RecipeEntry<R>> = RecipeEntry.getCodec(registryAccess, getRecipeCodec(registryAccess))
 
-    class Input(val ingredientStack: IngredientStack, val isCatalyst: Boolean)
+    class Input(val itemStacks: List<ItemStack>, val isCatalyst: Boolean)
 
     open fun getInputs(recipeEntry: RecipeEntry<R>): List<Input> = listOf()
     open fun getOutputs(recipeEntry: RecipeEntry<R>): List<ItemStack> = listOf()

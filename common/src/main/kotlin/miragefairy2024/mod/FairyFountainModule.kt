@@ -42,6 +42,9 @@ import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.successInteractionResultOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.text
 import miragefairy2024.util.times
 import miragefairy2024.util.weightedRandom
@@ -230,7 +233,7 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
         return ItemInteractionResult.SUCCESS
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.SUCCESS_SERVER
+        return successInteractionResultOf(level.isClientSide)
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 

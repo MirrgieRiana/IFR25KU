@@ -2,9 +2,6 @@ package miragefairy2024.mod.tool.items
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModifyItemEnchantmentsHandler
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.isSolidRender__MIGRATION2612_886_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.common.BlockPosesOutline
 import miragefairy2024.mod.common.RenderBlockPosesOutlineContext
 import miragefairy2024.mod.common.RenderBlockPosesOutlineListenerItem
@@ -30,7 +27,12 @@ import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.stats.Stats
 import net.minecraft.world.InteractionHand
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.InteractionResultHolder
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.InteractionResult
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
@@ -143,7 +145,12 @@ open class UncreationRodItem(toolMaterial: Tier, private val range: Int, setting
             val isTargetBlock = if (ignoresBlockStateProperties) wallBlockState.block === targetBlockState.block else wallBlockState == targetBlockState
             if (!isTargetBlock) return@blockVisitor false // 壁が対象ブロックでない
 
-            if (level.getBlockState(airBlockPos).isSolidRender__MIGRATION2612_886_ReplaceMethod(level, airBlockPos)) return@blockVisitor false // 壁の手前が塞がっている
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            if (level.getBlockState(airBlockPos).isSolidRender(level, airBlockPos)) return@blockVisitor false // 壁の手前が塞がっている
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (level.getBlockState(airBlockPos).isSolidRender()) return@blockVisitor false // 壁の手前が塞がっている
+            // MIGRATION2612_0 +++++ ADD END +++++ */
 
             true
         }.map { it.second.relative(wallDirection) }
@@ -165,15 +172,30 @@ open class UncreationRodItem(toolMaterial: Tier, private val range: Int, setting
         )
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun use(level: Level, player: Player, usedHand: InteractionHand): InteractionResultHolder<ItemStack> {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun use(level: Level, player: Player, usedHand: InteractionHand): InteractionResult {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val toolItemStack = player.getItemInHand(usedHand)
 
         val blockHitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (blockHitResult.type != HitResult.Type.BLOCK) return InteractionResultHolder.fail(toolItemStack) // ブロックをタゲっていない
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (blockHitResult.type != HitResult.Type.BLOCK) return InteractionResult.FAIL // ブロックをタゲっていない
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         val sequence = getDestinationBlockPoses(level, player, toolItemStack, blockHitResult)
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (player !is ServerPlayer) return InteractionResultHolder.success(toolItemStack) // 破壊はサーバー側でのみ行う
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (player !is ServerPlayer) return InteractionResult.SUCCESS // 破壊はサーバー側でのみ行う
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         var count = 0
         run finish@{
@@ -193,7 +215,12 @@ open class UncreationRodItem(toolMaterial: Tier, private val range: Int, setting
             }
         }
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return if (count > 0) InteractionResultHolder.success(toolItemStack) else InteractionResultHolder.fail(toolItemStack)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return if (count > 0) InteractionResult.SUCCESS_SERVER else InteractionResult.FAIL
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {

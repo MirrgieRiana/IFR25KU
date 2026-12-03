@@ -77,7 +77,6 @@ import miragefairy2024.util.string
 import miragefairy2024.util.text
 import miragefairy2024.util.times
 import miragefairy2024.util.toHolderSetCodec
-import miragefairy2024.util.toIngredientStack
 import miragefairy2024.util.yellow
 import mirrg.kotlin.hydrogen.argbOf
 import mirrg.kotlin.hydrogen.formatAs
@@ -474,7 +473,7 @@ object FairyFamilyRecipeViewerCategoryCard : RecipeViewerCategoryCard<FairyFamil
     override fun getName() = EnJa("Fairy Family", "妖精系統")
     override fun getIcon() = MotifCard.IRON.createFairyItemStack()
     override fun getRecipeCodec(registryAccess: RegistryAccess) = FairyFamilyNotation.CODEC
-    override fun getInputs(recipeEntry: RecipeEntry<FairyFamilyNotation>) = listOf(Input(recipeEntry.recipe.motif.createFairyItemStack().toIngredientStack(), true))
+    override fun getInputs(recipeEntry: RecipeEntry<FairyFamilyNotation>) = listOf(Input(listOf(recipeEntry.recipe.motif.createFairyItemStack()), true))
     override fun getOutputs(recipeEntry: RecipeEntry<FairyFamilyNotation>) = (recipeEntry.recipe.parents + recipeEntry.recipe.children).map { it.createFairyItemStack() }
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<FairyFamilyNotation>> {
@@ -524,7 +523,7 @@ object FairyFamilyRecipeViewerCategoryCard : RecipeViewerCategoryCard<FairyFamil
                 val texture = ViewTexture(MirageFairy2024.identifier("textures/gui/sprites/fairy_family_arrow.png"), IntPoint(16, 34))
                 view += ImageView(texture).configure { }.margin(1, -8)
 
-                view += CatalystSlotView(recipeEntry.recipe.motif.createFairyItemStack().toIngredientStack()).noBackground()
+                view += CatalystSlotView(listOf(recipeEntry.recipe.motif.createFairyItemStack())).noBackground()
 
             }
 
