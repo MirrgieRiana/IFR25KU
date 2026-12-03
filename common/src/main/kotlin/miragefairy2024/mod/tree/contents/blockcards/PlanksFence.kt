@@ -1,7 +1,7 @@
 package miragefairy2024.mod.tree.contents.blockcards
 
-import miragefairy2024.isModelDataGeneration
 import miragefairy2024.ModContext
+import miragefairy2024.isModelDataGeneration
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.util.registerBlockFamily
@@ -17,7 +17,7 @@ class TreePlanksFenceBlockCard(configuration: TreeBlockConfiguration, private va
     override fun init() {
         super.init()
 
-        if (isModelDataGeneration) registerBlockFamily(TexturedModel.CUBE, parent) { it.fence(block()) }
+        registerBlockFamily(parent, false) { it.fence(block()) }
         block.registerDefaultLootTableGeneration()
 
         // 性質

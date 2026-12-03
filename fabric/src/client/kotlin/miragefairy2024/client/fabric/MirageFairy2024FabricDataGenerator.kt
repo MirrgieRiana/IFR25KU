@@ -1,19 +1,19 @@
 package miragefairy2024.client.fabric
 
-import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.mojang.serialization.JsonOps
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.DataGenerationEvents
-import miragefairy2024.ModRecipeProvider
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
+import miragefairy2024.ModRecipeProvider
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
 import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
+import miragefairy2024.fabric.mixins.mixin.BlockFamilyProviderAccessor
 import miragefairy2024.util.TagGenerator
+import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.toIdentifier
@@ -33,6 +33,14 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider
 import net.minecraft.advancements.AdvancementHolder
+import net.minecraft.client.data.models.BlockModelGenerators
+import net.minecraft.client.data.models.ItemModelGenerators
+import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator
+import net.minecraft.client.data.models.model.TextureMapping
+import net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher
+import net.minecraft.client.renderer.block.dispatch.Variant
+import net.minecraft.client.resources.model.sprite.Material
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
 import net.minecraft.core.RegistrySetBuilder
@@ -45,12 +53,10 @@ import net.minecraft.data.PackOutput
 import net.minecraft.data.advancements.AdvancementProvider
 import net.minecraft.data.advancements.AdvancementSubProvider
 import net.minecraft.data.info.BlockListReport
-import net.minecraft.client.data.models.BlockModelGenerators
-import net.minecraft.client.data.models.ItemModelGenerators
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.data.registries.VanillaRegistries
-import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceKey
 import net.minecraft.world.level.biome.FeatureSorter
 import net.minecraft.world.level.storage.loot.LootTable
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets
@@ -80,6 +86,26 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 override fun generateBlockStateModels(blockStateModelGenerator: BlockModelGenerators) {
                     DataGenerationEvents.onGenerateBlockModel.fire {
                         it(blockStateModelGenerator)
+                    }
+                    DataGenerationEvents.onGenerateBlockModel2.fire {
+                        val (identifier, creator) = it()
+                        blockStateModelGenerator.modelOutput.accept(identifier) { creator() }
+                    }
+                    DataGenerationEvents.onGenerateBlockFamilyBlockModel.fire {
+                        val (family, hasSeparateSideTexture) = it()
+                        val fullBlock = "block/" * family.baseBlock.getIdentifier()
+                        val fullBlockMaterial = Material(fullBlock)
+                        val textureMapping = if (hasSeparateSideTexture) {
+                            TextureMapping()
+                                .put(TextureSlot.TOP, fullBlockMaterial)
+                                .put(TextureSlot.BOTTOM, fullBlockMaterial)
+                                .put(TextureSlot.SIDE, Material(fullBlock * "_side"))
+                        } else {
+                            TextureMapping.cube(fullBlockMaterial)
+                        }
+                        val blockFamilyProvider = blockStateModelGenerator.BlockFamilyProvider(textureMapping)
+                        (blockFamilyProvider as BlockFamilyProviderAccessor).`miragefairy2024$setFullBlock`(Variant(fullBlock))
+                        blockFamilyProvider.generateFor(family)
                     }
                     DataGenerationEvents.onGenerateLogWithHorizontalBlockModel.fire {
                         val block = it()

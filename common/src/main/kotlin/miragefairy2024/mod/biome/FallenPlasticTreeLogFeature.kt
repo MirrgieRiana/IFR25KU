@@ -53,7 +53,7 @@ class FallenPlasticTreeLogFeature(codec: Codec<NoneFeatureConfiguration>) : Feat
         // 丸太が宙に浮かないように、直下が完全な立方体であることを確かめるのだ～🌱
         fun isSupported(blockPos: BlockPos): Boolean {
             val belowBlockPos = blockPos.below()
-            return level.getBlockState(belowBlockPos).isSolidRender
+            return level.getBlockState(belowBlockPos).isSolidRender()
         }
 
         val stumpHeight = random.nextIntBetweenInclusive(1, 2)

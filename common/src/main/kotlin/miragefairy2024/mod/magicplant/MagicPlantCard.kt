@@ -1,9 +1,9 @@
 package miragefairy2024.mod.magicplant
 
-import miragefairy2024.isModelDataGeneration
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.isModelDataGeneration
 import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.mod.HarvestNotation
 import miragefairy2024.mod.PoemList
@@ -15,8 +15,6 @@ import miragefairy2024.mod.recipeviewer.registerIdentificationDataComponentTypes
 import miragefairy2024.mod.registerHarvestNotation
 import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
-import miragefairy2024.util.itemProperties
-import miragefairy2024.util.withId
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EnJa
@@ -25,12 +23,14 @@ import miragefairy2024.util.Registration
 import miragefairy2024.util.TemperatureCategory
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
+import miragefairy2024.util.itemProperties
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerComposterInput
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
+import miragefairy2024.util.withId
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.Identifier

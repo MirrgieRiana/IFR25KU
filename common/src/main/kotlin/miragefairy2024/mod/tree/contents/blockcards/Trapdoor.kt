@@ -1,7 +1,7 @@
 package miragefairy2024.mod.tree.contents.blockcards
 
-import miragefairy2024.isModelDataGeneration
 import miragefairy2024.ModContext
+import miragefairy2024.isModelDataGeneration
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.util.registerBlockFamily
@@ -22,7 +22,7 @@ class TreeTrapdoorBlockCard(configuration: TreeBlockConfiguration, private val p
     override fun init() {
         super.init()
 
-        if (isModelDataGeneration) registerBlockFamily(TexturedModel.CUBE, parent) { it.trapdoor(block()) }
+        registerBlockFamily(parent, false) { it.trapdoor(block()) }
         block.registerDefaultLootTableGeneration()
 
         // レンダリング

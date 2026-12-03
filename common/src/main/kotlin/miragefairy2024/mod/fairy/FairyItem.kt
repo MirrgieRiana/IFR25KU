@@ -1,14 +1,12 @@
 package miragefairy2024.mod.fairy
 
-import miragefairy2024.isModelDataGeneration
-import java.util.function.Consumer
-import net.minecraft.world.item.component.TooltipDisplay
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.clientProxy
+import miragefairy2024.isModelDataGeneration
 import miragefairy2024.mod.Emoji
 import miragefairy2024.mod.invoke
 import miragefairy2024.mod.magicplant.contents.magicplants.MirageFlowerCard
@@ -42,18 +40,17 @@ import miragefairy2024.mod.recipeviewer.views.configure
 import miragefairy2024.mod.recipeviewer.views.margin
 import miragefairy2024.mod.recipeviewer.views.noBackground
 import miragefairy2024.mod.recipeviewer.views.plusAssign
-import miragefairy2024.util.itemProperties
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.BIG_INTEGER_CODEC
 import miragefairy2024.util.BIG_INTEGER_STREAM_CODEC
 import miragefairy2024.util.EnJa
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.ItemGroupCard
 import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.Identifier
 import miragefairy2024.util.Translation
 import miragefairy2024.util.aqua
 import miragefairy2024.util.createItemStack
@@ -68,6 +65,7 @@ import miragefairy2024.util.gray
 import miragefairy2024.util.green
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
+import miragefairy2024.util.itemProperties
 import miragefairy2024.util.join
 import miragefairy2024.util.plus
 import miragefairy2024.util.red
@@ -81,15 +79,14 @@ import miragefairy2024.util.string
 import miragefairy2024.util.text
 import miragefairy2024.util.times
 import miragefairy2024.util.toHolderSetCodec
-import miragefairy2024.util.toIngredientStack
 import miragefairy2024.util.yellow
 import mirrg.kotlin.hydrogen.argbOf
 import mirrg.kotlin.hydrogen.formatAs
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
+import net.minecraft.advancements.criterion.DataComponentMatchers
 import net.minecraft.advancements.criterion.InventoryChangeTrigger
 import net.minecraft.advancements.criterion.ItemPredicate
-import net.minecraft.advancements.criterion.DataComponentMatchers
 import net.minecraft.advancements.criterion.MinMaxBounds
 import net.minecraft.advancements.criterion.SingleComponentItemPredicate
 import net.minecraft.core.Holder
@@ -105,11 +102,13 @@ import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemStackTemplate
-import net.minecraft.world.item.crafting.display.SlotDisplay
-import java.util.stream.Stream
 import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.item.component.TooltipDisplay
+import net.minecraft.world.item.crafting.display.SlotDisplay
 import net.minecraft.world.level.Level
 import java.math.BigInteger
+import java.util.function.Consumer
+import java.util.stream.Stream
 import kotlin.math.log
 import kotlin.math.roundToInt
 
@@ -480,7 +479,7 @@ object FairyFamilyRecipeViewerCategoryCard : RecipeViewerCategoryCard<FairyFamil
     override fun getName() = EnJa("Fairy Family", "妖精系統")
     override fun getIcon() = MotifCard.IRON.createFairyItemStack()
     override fun getRecipeCodec(registryAccess: RegistryAccess) = FairyFamilyNotation.CODEC
-    override fun getInputs(recipeEntry: RecipeEntry<FairyFamilyNotation>) = listOf(Input(recipeEntry.recipe.motif.createFairyItemStack().toIngredientStack(), true))
+    override fun getInputs(recipeEntry: RecipeEntry<FairyFamilyNotation>) = listOf(Input(listOf(recipeEntry.recipe.motif.createFairyItemStack()), true))
     override fun getOutputs(recipeEntry: RecipeEntry<FairyFamilyNotation>) = (recipeEntry.recipe.parents + recipeEntry.recipe.children).map { it.createFairyItemStack() }
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<FairyFamilyNotation>> {
@@ -530,7 +529,7 @@ object FairyFamilyRecipeViewerCategoryCard : RecipeViewerCategoryCard<FairyFamil
                 val texture = ViewTexture(MirageFairy2024.identifier("textures/gui/sprites/fairy_family_arrow.png"), IntPoint(16, 34))
                 view += ImageView(texture).configure { }.margin(1, -8)
 
-                view += CatalystSlotView(recipeEntry.recipe.motif.createFairyItemStack().toIngredientStack()).noBackground()
+                view += CatalystSlotView(listOf(recipeEntry.recipe.motif.createFairyItemStack())).noBackground()
 
             }
 

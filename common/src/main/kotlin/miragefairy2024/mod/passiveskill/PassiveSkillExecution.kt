@@ -10,6 +10,7 @@ import miragefairy2024.mod.fairy.soulStream
 import miragefairy2024.mod.passiveskill.effects.ManaBoostPassiveSkillEffect
 import miragefairy2024.util.PLAYER_ARMOR_SLOTS
 import miragefairy2024.util.Translation
+import miragefairy2024.util.armorStacks
 import miragefairy2024.util.enJa
 import miragefairy2024.util.eyeBlockPos
 import miragefairy2024.util.get
@@ -18,7 +19,6 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.isValid
 import miragefairy2024.util.register
 import miragefairy2024.util.set
-import miragefairy2024.util.armorStacks
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.Slot
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry

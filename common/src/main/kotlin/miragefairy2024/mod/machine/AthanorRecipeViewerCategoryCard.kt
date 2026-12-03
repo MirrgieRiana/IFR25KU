@@ -26,17 +26,16 @@ import miragefairy2024.mod.recipeviewer.views.noBackground
 import miragefairy2024.mod.recipeviewer.views.noMargin
 import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.IngredientStack
-import miragefairy2024.util.toIngredientStack
 import net.minecraft.core.registries.Registries
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 
 object AthanorRecipeViewerCategoryCard : SimpleMachineRecipeViewerCategoryCard<AthanorRecipe>() {
     override fun getId() = MirageFairy2024.identifier("athanor")
     override fun getName() = EnJa("Athanor", "アタノール")
-    private fun getFuelIngredientStack(level: Level): IngredientStack {
+    private fun getFuelItemStacks(level: Level): List<ItemStack> {
         val items = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.ITEM)
-        return items.filter { AthanorCard.getFuelValue(it.defaultInstance, level) != 0 }.toIngredientStack()
+        return items.mapNotNull { it.defaultInstance.takeIf { itemStack -> AthanorCard.getFuelValue(itemStack, level) != 0 } }
     }
     override fun getRecipeCard() = AthanorRecipeCard
     override fun getMachineCard() = AthanorCard
@@ -54,7 +53,7 @@ object AthanorRecipeViewerCategoryCard : SimpleMachineRecipeViewerCategoryCard<A
             view += createInputSlot(recipeEntry, 1, IntPoint(18, 39) - p)
             view += createInputSlot(recipeEntry, 2, IntPoint(62, 39) - p)
             view += createInputSlot(recipeEntry, 3, IntPoint(40, 61) - p)
-            view += CatalystSlotView(getFuelIngredientStack(level)).noBackground().noMargin().configure {
+            view += CatalystSlotView(getFuelItemStacks(level)).noBackground().noMargin().configure {
                 position = AbsoluteView.Offset(IntPoint(40, 39) - p)
             }
             view += FuelView().configure {

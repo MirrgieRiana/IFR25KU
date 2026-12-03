@@ -34,7 +34,9 @@ internal val isModelDataGeneration get() = System.getProperty("fabric-api.datage
 object DataGenerationEvents {
     val onInitializeDataGenerator = InitializationEventRegistry<() -> Unit>()
 
-    val onGenerateBlockModel = InitializationEventRegistry<(BlockModelGenerators) -> Unit>()
+    val onGenerateBlockModel = InitializationEventRegistry<(BlockModelGenerators) -> Unit>() // TODO このイベントの廃止後は `onGenerateBlockModel2` が `onGenerateBlockModel` になるのだ～🌱
+    val onGenerateBlockModel2 = InitializationEventRegistry<() -> Pair<Identifier, () -> JsonElement>>()
+    val onGenerateBlockFamilyBlockModel = InitializationEventRegistry<() -> Pair<BlockFamily, Boolean>>()
     val onGenerateLogWithHorizontalBlockModel = InitializationEventRegistry<() -> Block>()
     val onGenerateWoodBlockModel = InitializationEventRegistry<() -> Pair<Block, Block>>()
     val onGenerateBlockState = InitializationEventRegistry<((Block, () -> JsonElement) -> Unit) -> Unit>()

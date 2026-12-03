@@ -13,7 +13,6 @@ var platformProxy: PlatformProxy? = null
 interface PlatformProxy {
     fun registerModifyItemEnchantmentsHandler(handler: ModifyItemEnchantmentsHandler)
     fun registerComposterInput(item: Item, chance: Float)
-    fun setFullBlock(blockFamilyProvider: Any, block: Identifier)
 }
 
 fun interface ModifyItemEnchantmentsHandler {

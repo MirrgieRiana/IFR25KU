@@ -116,8 +116,7 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
 
     override val recipeType = AthanorRecipeCard.type
 
-    @Suppress("UNUSED_PARAMETER")
-    fun getFuelValue(itemStack: ItemStack, level: Level) = level.fuelValues().burnDuration(itemStack)
+    fun getFuelValue(itemStack: ItemStack, level: Level) = FuelRegistry.get(itemStack, null, level.fuelValues())
 
     override fun createAdvancement() = AdvancementCard(
         identifier = identifier,

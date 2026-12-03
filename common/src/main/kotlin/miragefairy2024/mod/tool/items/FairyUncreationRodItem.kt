@@ -1,10 +1,7 @@
 package miragefairy2024.mod.tool.items
 
-import java.util.function.Consumer
-import net.minecraft.world.item.component.TooltipDisplay
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModifyItemEnchantmentsHandler
-import miragefairy2024.migration.isSolidRender__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.mod.common.BlockPosesOutline
 import miragefairy2024.mod.common.RenderBlockPosesOutlineContext
 import miragefairy2024.mod.common.RenderBlockPosesOutlineListenerItem
@@ -12,6 +9,7 @@ import miragefairy2024.mod.enchantment.EnchantmentCard
 import miragefairy2024.mod.enchantment.UNCREATION_ROD_ITEM_TAG
 import miragefairy2024.mod.tool.ToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
+import miragefairy2024.mod.tool.applyToolMaterialProperties
 import miragefairy2024.util.Translation
 import miragefairy2024.util.blockVisitor
 import miragefairy2024.util.breakBlockByMagic
@@ -27,6 +25,7 @@ import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.stats.Stats
 import net.minecraft.world.InteractionHand
@@ -39,16 +38,16 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ToolMaterial
-import miragefairy2024.mod.tool.applyToolMaterialProperties
 import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.item.component.TooltipDisplay
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
 import net.minecraft.world.level.ClipContext
-import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
+import java.util.function.Consumer
 
 open class FairyUncreationRodConfiguration(
     override val toolMaterialCard: ToolMaterialCard,
@@ -144,7 +143,7 @@ open class UncreationRodItem(toolMaterial: ToolMaterial, private val range: Int,
             val isTargetBlock = if (ignoresBlockStateProperties) wallBlockState.block === targetBlockState.block else wallBlockState == targetBlockState
             if (!isTargetBlock) return@blockVisitor false // 壁が対象ブロックでない
 
-            if (level.getBlockState(airBlockPos).isSolidRender__MIGRATION2612_886_ReplaceMethod(level, airBlockPos)) return@blockVisitor false // 壁の手前が塞がっている
+            if (level.getBlockState(airBlockPos).isSolidRender()) return@blockVisitor false // 壁の手前が塞がっている
 
             true
         }.map { it.second.relative(wallDirection) }
@@ -194,8 +193,9 @@ open class UncreationRodItem(toolMaterial: ToolMaterial, private val range: Int,
             }
         }
 
-        return if (count > 0) InteractionResult.SUCCESS else InteractionResult.FAIL
+        return if (count > 0) InteractionResult.SUCCESS_SERVER else InteractionResult.FAIL
     }
+
 
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         stack.hurtAndBreak(2, attacker, EquipmentSlot.MAINHAND)

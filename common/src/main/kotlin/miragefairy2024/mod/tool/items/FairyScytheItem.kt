@@ -1,7 +1,5 @@
 package miragefairy2024.mod.tool.items
 
-import java.util.function.Consumer
-import net.minecraft.world.item.component.TooltipDisplay
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModifyItemEnchantmentsHandler
 import miragefairy2024.mod.common.BlockPosesOutline
@@ -19,6 +17,7 @@ import miragefairy2024.mod.tool.effects.enchantment
 import miragefairy2024.util.Translation
 import miragefairy2024.util.invoke
 import miragefairy2024.util.spaceVisitor
+import miragefairy2024.util.successInteractionResultOf
 import miragefairy2024.util.text
 import miragefairy2024.util.toBox
 import miragefairy2024.util.toRomanText
@@ -28,6 +27,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
@@ -40,16 +40,17 @@ import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ToolMaterial
 import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.item.component.TooltipDisplay
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
 import net.minecraft.world.level.ClipContext
-import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.CaveVines
 import net.minecraft.world.level.block.SweetBerryBushBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
+import java.util.function.Consumer
 
 open class FairyScytheConfiguration(
     override val toolMaterialCard: ToolMaterialCard,
@@ -173,7 +174,7 @@ open class ScytheItem(material: ToolMaterial, attackDamage: Float, attackSpeed: 
                     }
                 }
             }
-            if (effective) return InteractionResult.SUCCESS
+            if (effective) return successInteractionResultOf(level.isClientSide)
         }
 
         return super.use(level, user, hand)

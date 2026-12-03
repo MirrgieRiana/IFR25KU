@@ -1,19 +1,19 @@
 package miragefairy2024.mod.magicplant
 
 import miragefairy2024.MirageFairy2024
-import miragefairy2024.migration.FabricRegistryBuilder__MIGRATION2612_883_Static // MIGRATION2612_883_RemoveImport
 import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
+import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder
 import net.fabricmc.fabric.api.event.registry.RegistryAttribute
 import net.minecraft.core.Registry
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
-import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceKey
 
 // api
 
 val traitEffectKeyRegistryKey: ResourceKey<Registry<TraitEffectKey<*>>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("trait_effect_key"))
-val traitEffectKeyRegistry: Registry<TraitEffectKey<*>> = FabricRegistryBuilder__MIGRATION2612_883_Static.createSimple__MIGRATION2612_883_ReplaceMethod(traitEffectKeyRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+val traitEffectKeyRegistry: Registry<TraitEffectKey<*>> = FabricRegistryBuilder.create(traitEffectKeyRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
 
 abstract class TraitEffectKey<T : Any> {
 

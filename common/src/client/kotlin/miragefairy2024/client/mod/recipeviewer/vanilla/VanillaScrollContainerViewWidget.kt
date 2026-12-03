@@ -35,12 +35,12 @@ import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.screens.Screen
-import org.lwjgl.glfw.GLFW
-import java.util.Optional
-import kotlin.math.roundToInt
 import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
+import org.lwjgl.glfw.GLFW
+import java.util.Optional
+import kotlin.math.roundToInt
 
 /** 子 Widget の描画・入力・フォーカス・読み上げを中継するスクロール領域なのだ～🌱 */
 abstract class VanillaScrollContainerViewWidget(

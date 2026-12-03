@@ -1,7 +1,7 @@
 package miragefairy2024.mod.tree.contents.blockcards
 
-import miragefairy2024.isModelDataGeneration
 import miragefairy2024.ModContext
+import miragefairy2024.isModelDataGeneration
 import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
@@ -23,7 +23,7 @@ class TreePlanksPressurePlateBlockCard(configuration: TreeBlockConfiguration, pr
     override fun init() {
         super.init()
 
-        if (isModelDataGeneration) registerBlockFamily(TexturedModel.CUBE, parent) { it.pressurePlate(block()) }
+        registerBlockFamily(parent, false) { it.pressurePlate(block()) }
         block.registerDefaultLootTableGeneration()
 
     }

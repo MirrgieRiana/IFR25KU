@@ -39,7 +39,7 @@ fun initReiViewPlacers() {
             .backgroundEnabled(view.drawBackground)
     }
     REI_VIEW_PLACER_REGISTRY.register { widgets, view: CatalystSlotView, bounds ->
-        val entryIngredient = (view.ingredientStack?.toEntryIngredient() ?: EntryIngredient.empty())
+        val entryIngredient = view.itemStacks.toEntryIngredient()
             .let {
                 if (view.additionalTooltip.isNotEmpty()) {
                     EntryIngredient.of(it.map { entryStack -> entryStack.tooltip(view.additionalTooltip) })

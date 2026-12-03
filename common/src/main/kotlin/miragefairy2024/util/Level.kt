@@ -34,14 +34,6 @@ fun Level.getEnvironmentalWeatherAt(blockPos: BlockPos): Biome.Precipitation {
     return biome.getPrecipitationAt(blockPos, this.seaLevel)
 }
 
-fun Level.getWeatherAt(blockPos: BlockPos): Biome.Precipitation {
-    if (!this.isRaining) return Biome.Precipitation.NONE
-    if (!this.canSeeSky(blockPos)) return Biome.Precipitation.NONE
-    if (this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos).y > blockPos.y) return Biome.Precipitation.NONE
-    val biome = this.getBiome(blockPos).value()
-    return biome.getPrecipitationAt(blockPos, this.seaLevel)
-}
-
 fun BlockHitResult.withBlockPosAndLocation(blockPos: BlockPos): BlockHitResult {
     val location = Vec3(
         this.location.x + blockPos.x - this.blockPos.x,

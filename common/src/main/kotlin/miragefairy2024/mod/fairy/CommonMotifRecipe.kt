@@ -21,15 +21,15 @@ import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.mod.recipeviewer.views.tooltip
 import miragefairy2024.util.BiomeCondition
 import miragefairy2024.util.EnJa
+import miragefairy2024.util.createItemStack
 import miragefairy2024.util.get__MIGRATION2612_895_ReplaceMethod // MIGRATION2612_895_RemoveImport
 import miragefairy2024.util.invoke
 import miragefairy2024.util.pathString
 import miragefairy2024.util.text
 import miragefairy2024.util.times
-import miragefairy2024.util.createItemStack
-import net.minecraft.core.registries.BuiltInRegistries
 import miragefairy2024.util.translate
 import net.minecraft.core.RegistryAccess
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
 import net.minecraft.world.level.Level

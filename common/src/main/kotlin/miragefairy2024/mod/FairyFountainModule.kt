@@ -15,8 +15,6 @@ import miragefairy2024.mod.fairy.setFairyMotif
 import miragefairy2024.mod.fairyquest.FairyQuestCardCard
 import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.mod.particle.ParticleTypeCard
-import miragefairy2024.util.itemProperties
-import miragefairy2024.util.withId
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.Chance
@@ -32,6 +30,7 @@ import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.isServer
+import miragefairy2024.util.itemProperties
 import miragefairy2024.util.normal
 import miragefairy2024.util.obtain
 import miragefairy2024.util.on
@@ -43,10 +42,11 @@ import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.text
-import miragefairy2024.util.translate
 import miragefairy2024.util.times
+import miragefairy2024.util.translate
 import miragefairy2024.util.weightedRandom
 import miragefairy2024.util.withHorizontalRotation
+import miragefairy2024.util.withId
 import mirrg.kotlin.helium.Single
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
 import net.minecraft.core.BlockPos

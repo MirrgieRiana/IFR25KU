@@ -17,6 +17,4 @@ class NeoForgePlatformProxy : PlatformProxy {
     override fun registerComposterInput(item: Item, chance: Float) {
         // nop
     }
-
-    override fun setFullBlock(blockFamilyProvider: Any, block: Identifier) = throw UnsupportedOperationException()
 }

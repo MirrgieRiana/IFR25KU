@@ -16,10 +16,10 @@ import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.narration.NarratedElementType
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
-import org.lwjgl.glfw.GLFW
-import kotlin.math.roundToInt
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
+import org.lwjgl.glfw.GLFW
+import kotlin.math.roundToInt
 
 abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
     protected val view: V,

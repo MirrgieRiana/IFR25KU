@@ -3,7 +3,6 @@ package miragefairy2024.client.mod.fairy
 import com.mojang.blaze3d.platform.InputConstants
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.client.migration.Screens__MIGRATION2612_883_Static // MIGRATION2612_883_RemoveImport
 import miragefairy2024.client.mixins.api.RenderingEvent
 import miragefairy2024.client.mixins.mixin.AbstractRecipeBookScreenAccessor
 import miragefairy2024.client.mod.recipeviewer.vanilla.ViewContainerScreen
@@ -28,6 +27,8 @@ import miragefairy2024.util.plus
 import miragefairy2024.util.text
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
+import net.fabricmc.fabric.api.client.screen.v1.Screens
+import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.ImageButton
@@ -46,7 +47,7 @@ import kotlin.math.sin
 val soulStreamKeyMappingCard = KeyMappingCard(
     OPEN_SOUL_STREAM_KEY_TRANSLATION.keyGetter(),
     GLFW.GLFW_KEY_K,
-    "key.categories.inventory",
+    KeyMapping.Category.INVENTORY,
 ) {
     lastMousePositionInInventory = null
     OpenSoulStreamChannel.sendToServer(Unit)
@@ -81,7 +82,7 @@ fun initSoulStreamClientModule() {
             }.also {
                 it.setTooltip(Tooltip.create(text { OPEN_SOUL_STREAM_KEY_TRANSLATION() + "("() + soulStreamKeyMappingCard() + ")"() }))
             }
-            Screens__MIGRATION2612_883_Static.getButtons__MIGRATION2612_883_ReplaceMethod(screen).add(button)
+            Screens.getWidgets(screen).add(button)
 
             fun updatePosition() {
                 val offsetX = if ((screen as AbstractRecipeBookScreenAccessor).`mirageFairy2024$getRecipeBookComponent`().isVisible) 130 else 53

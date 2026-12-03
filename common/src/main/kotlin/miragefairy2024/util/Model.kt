@@ -1,9 +1,9 @@
 package miragefairy2024.util
 
-import miragefairy2024.isModelDataGeneration
 import com.google.gson.JsonElement
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
+import miragefairy2024.isModelDataGeneration
 import mirrg.kotlin.gson.hydrogen.jsonArray
 import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
@@ -208,4 +208,6 @@ fun (() -> Block).registerModelGeneration(texturedModelFactory: TexturedModel.Pr
 
 context(_: ModContext)
 @JvmName("registerBlockModelDataModelGeneration")
-fun (() -> Block).registerModelDataModelGeneration(modelDataCreator: () -> ModelData) = this.registerModelGeneration { Model { modelDataCreator() }.with() }
+fun (() -> Block).registerModelDataModelGeneration(modelDataCreator: () -> ModelData) = DataGenerationEvents.onGenerateBlockModel2 {
+    Pair("block/" * this().getIdentifier(), { modelDataCreator().toJsonElement() })
+}

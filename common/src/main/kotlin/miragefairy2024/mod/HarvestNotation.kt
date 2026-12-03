@@ -19,7 +19,6 @@ import miragefairy2024.util.EnJa
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.lightPurple
-import miragefairy2024.util.toIngredientStack
 import mirrg.kotlin.java.hydrogen.orNull
 import mirrg.kotlin.java.hydrogen.toOptional
 import net.minecraft.core.RegistryAccess
@@ -86,7 +85,7 @@ object HarvestNotationRecipeViewerCategoryCard : RecipeViewerCategoryCard<Harves
     override fun getName() = EnJa("Harvest", "収穫")
     override fun getIcon() = MaterialCard.VEROPEDA_BERRIES.item().createItemStack()
     override fun getRecipeCodec(registryAccess: RegistryAccess) = HarvestNotation.CODEC
-    override fun getInputs(recipeEntry: RecipeEntry<HarvestNotation>) = listOf(Input(recipeEntry.recipe.seed.toIngredientStack(), true))
+    override fun getInputs(recipeEntry: RecipeEntry<HarvestNotation>) = listOf(Input(listOf(recipeEntry.recipe.seed), true))
     override fun getOutputs(recipeEntry: RecipeEntry<HarvestNotation>) = recipeEntry.recipe.crops.map { it.itemStack }
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<HarvestNotation>> {
@@ -97,7 +96,7 @@ object HarvestNotationRecipeViewerCategoryCard : RecipeViewerCategoryCard<Harves
 
     override fun createView(recipeEntry: RecipeEntry<HarvestNotation>, level: Level) = View {
         view += XListView().configure {
-            view += CatalystSlotView(recipeEntry.recipe.seed.toIngredientStack())
+            view += CatalystSlotView(listOf(recipeEntry.recipe.seed))
             view += XSpaceView(2)
             view += ArrowView()
             view += XSpaceView(2)
