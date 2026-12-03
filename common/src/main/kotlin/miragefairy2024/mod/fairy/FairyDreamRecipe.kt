@@ -4,7 +4,9 @@ import com.mojang.serialization.Codec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.clientProxy
-import miragefairy2024.migration.getTag__MIGRATION2612_901_ReplaceMethod // MIGRATION2612_0_DELETE
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.getTag__MIGRATION2612_901_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.materials.MIRAGE_FLOUR_TAG
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
 import miragefairy2024.mod.recipeviewer.view.Alignment
