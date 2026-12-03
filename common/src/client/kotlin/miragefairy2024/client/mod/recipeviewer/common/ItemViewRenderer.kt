@@ -1,7 +1,7 @@
 package miragefairy2024.client.mod.recipeviewer.common
 
-import miragefairy2024.client.migration.renderFakeItem__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
-import miragefairy2024.client.migration.renderItemDecorations__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
+import miragefairy2024.client.migration.renderFakeItem__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_0_DELETE
+import miragefairy2024.client.migration.renderItemDecorations__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_0_DELETE
 import miragefairy2024.client.mod.recipeviewer.RenderOverflow
 import miragefairy2024.client.mod.recipeviewer.ViewRenderer
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
