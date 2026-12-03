@@ -9,7 +9,6 @@ import me.shedaniel.rei.api.common.display.basic.BasicDisplay
 import me.shedaniel.rei.api.common.entry.comparison.EntryComparator
 import me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry
 import me.shedaniel.rei.api.common.plugins.REIPlugin
-import me.shedaniel.rei.api.common.util.EntryIngredients
 import miragefairy2024.ModContext
 import miragefairy2024.ReusableInitializationEventRegistry
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
@@ -100,7 +99,7 @@ class ReiSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {
 }
 
 class SupportedDisplay<R>(val support: ReiSupport<R>, val recipeEntry: RecipeViewerCategoryCard.RecipeEntry<R>) : Display {
-    override fun getInputEntries() = support.card.getInputs(recipeEntry).map { input -> EntryIngredients.ofItemStacks(input.itemStacks) }
+    override fun getInputEntries() = support.card.getInputs(recipeEntry).map { input -> input.itemStacks.toEntryIngredient() }
     override fun getOutputEntries() = support.card.getOutputs(recipeEntry).map { it.toEntryIngredient() }
     override fun getCategoryIdentifier() = support.categoryIdentifier.first
     override fun getDisplayLocation() = recipeEntry.takeIf { !it.isSynthetic }?.id.toOptional()
