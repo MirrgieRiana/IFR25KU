@@ -33,7 +33,7 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
-import net.minecraft.world.InteractionResultHolder
+import net.minecraft.world.InteractionResultHolder // MIGRATION2612_0_DELETE
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
@@ -106,7 +106,10 @@ class CreativeGeneAmpouleItem(settings: Properties) : Item(settings) {
         return InteractionResult.CONSUME
     }
 
-    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> { // MIGRATION2612_0_DELETE
+    /* MIGRATION2612_0_DELETE
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
+    MIGRATION2612_0_DELETE */
         val itemStack = user.getItemInHand(hand)
         val result = run {
             if (level.isClientSide) return@run InteractionResult.SUCCESS
@@ -118,7 +121,10 @@ class CreativeGeneAmpouleItem(settings: Properties) : Item(settings) {
             }
             InteractionResult.CONSUME
         }
-        return InteractionResultHolder(result, itemStack)
+        return InteractionResultHolder(result, itemStack) // MIGRATION2612_0_DELETE
+        /* MIGRATION2612_0_DELETE
+        return result
+        MIGRATION2612_0_DELETE */
     }
 }
 
