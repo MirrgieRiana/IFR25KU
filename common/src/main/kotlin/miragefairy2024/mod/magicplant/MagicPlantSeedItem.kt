@@ -21,7 +21,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
-import net.minecraft.world.InteractionResultHolder
+import net.minecraft.world.InteractionResultHolder // MIGRATION2612_0_DELETE
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -152,10 +152,16 @@ class MagicPlantSeedItem(block: Block, settings: Properties) : ItemNameBlockItem
 
     override fun isFoil(stack: ItemStack) = stack.isRare() || super.isFoil(stack)
 
-    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> { // MIGRATION2612_0_DELETE
+    /* MIGRATION2612_0_DELETE
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
+    MIGRATION2612_0_DELETE */
         if (user.isShiftKeyDown) {
             val itemStack = user.getItemInHand(hand)
-            if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+            if (level.isClientSide) return InteractionResultHolder.success(itemStack) // MIGRATION2612_0_DELETE
+            /* MIGRATION2612_0_DELETE
+            if (level.isClientSide) return InteractionResult.SUCCESS
+            MIGRATION2612_0_DELETE */
             val traitStacks = itemStack.getTraitStacks() ?: TraitStacks.EMPTY
             user.openMenu(object : ExtendedMenuProvider<Pair<TraitStacks, BlockPos>> {
                 override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
@@ -166,7 +172,10 @@ class MagicPlantSeedItem(block: Block, settings: Properties) : ItemNameBlockItem
 
                 override fun getScreenOpeningData(player: ServerPlayer) = Pair(traitStacks, player.position().add(0.0, 0.5, 0.0).toBlockPos())
             })
-            return InteractionResultHolder.consume(itemStack)
+            return InteractionResultHolder.consume(itemStack) // MIGRATION2612_0_DELETE
+            /* MIGRATION2612_0_DELETE
+            return InteractionResult.CONSUME
+            MIGRATION2612_0_DELETE */
         }
         return super.use(level, user, hand)
     }

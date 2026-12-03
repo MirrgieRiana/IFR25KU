@@ -28,7 +28,10 @@ import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.InteractionResultHolder
+import net.minecraft.world.InteractionResultHolder // MIGRATION2612_0_DELETE
+/* MIGRATION2612_0_DELETE
+import net.minecraft.world.InteractionResult
+MIGRATION2612_0_DELETE */
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
@@ -152,7 +155,10 @@ open class ScytheItem(material: Tier, attackDamage: Float, attackSpeed: Float, p
         )
     }
 
-    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> { // MIGRATION2612_0_DELETE
+    /* MIGRATION2612_0_DELETE
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
+    MIGRATION2612_0_DELETE */
 
         if (!user.isShiftKeyDown) {
             val itemStack = user.getItemInHand(hand)
@@ -170,7 +176,10 @@ open class ScytheItem(material: Tier, attackDamage: Float, attackSpeed: Float, p
                     }
                 }
             }
-            if (effective) return InteractionResultHolder.success(itemStack)
+            if (effective) return InteractionResultHolder.success(itemStack) // MIGRATION2612_0_DELETE
+            /* MIGRATION2612_0_DELETE
+            if (effective) return InteractionResult.SUCCESS
+            MIGRATION2612_0_DELETE */
         }
 
         return super.use(level, user, hand)

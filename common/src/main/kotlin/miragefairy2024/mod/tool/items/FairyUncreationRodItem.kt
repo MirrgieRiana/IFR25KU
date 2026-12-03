@@ -28,7 +28,10 @@ import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.stats.Stats
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.InteractionResultHolder
+import net.minecraft.world.InteractionResultHolder // MIGRATION2612_0_DELETE
+/* MIGRATION2612_0_DELETE
+import net.minecraft.world.InteractionResult
+MIGRATION2612_0_DELETE */
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
@@ -163,15 +166,24 @@ open class UncreationRodItem(toolMaterial: Tier, private val range: Int, setting
         )
     }
 
-    override fun use(level: Level, player: Player, usedHand: InteractionHand): InteractionResultHolder<ItemStack> {
+    override fun use(level: Level, player: Player, usedHand: InteractionHand): InteractionResultHolder<ItemStack> { // MIGRATION2612_0_DELETE
+    /* MIGRATION2612_0_DELETE
+    override fun use(level: Level, player: Player, usedHand: InteractionHand): InteractionResult {
+    MIGRATION2612_0_DELETE */
         val toolItemStack = player.getItemInHand(usedHand)
 
         val blockHitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE)
-        if (blockHitResult.type != HitResult.Type.BLOCK) return InteractionResultHolder.fail(toolItemStack) // ブロックをタゲっていない
+        if (blockHitResult.type != HitResult.Type.BLOCK) return InteractionResultHolder.fail(toolItemStack) // ブロックをタゲっていない // MIGRATION2612_0_DELETE
+        /* MIGRATION2612_0_DELETE
+        if (blockHitResult.type != HitResult.Type.BLOCK) return InteractionResult.FAIL // ブロックをタゲっていない
+        MIGRATION2612_0_DELETE */
 
         val sequence = getDestinationBlockPoses(level, player, toolItemStack, blockHitResult)
 
-        if (player !is ServerPlayer) return InteractionResultHolder.success(toolItemStack) // 破壊はサーバー側でのみ行う
+        if (player !is ServerPlayer) return InteractionResultHolder.success(toolItemStack) // 破壊はサーバー側でのみ行う // MIGRATION2612_0_DELETE
+        /* MIGRATION2612_0_DELETE
+        if (player !is ServerPlayer) return InteractionResult.SUCCESS // 破壊はサーバー側でのみ行う
+        MIGRATION2612_0_DELETE */
 
         var count = 0
         run finish@{
@@ -191,7 +203,10 @@ open class UncreationRodItem(toolMaterial: Tier, private val range: Int, setting
             }
         }
 
-        return if (count > 0) InteractionResultHolder.success(toolItemStack) else InteractionResultHolder.fail(toolItemStack)
+        return if (count > 0) InteractionResultHolder.success(toolItemStack) else InteractionResultHolder.fail(toolItemStack) // MIGRATION2612_0_DELETE
+        /* MIGRATION2612_0_DELETE
+        return if (count > 0) InteractionResult.SUCCESS else InteractionResult.FAIL
+        MIGRATION2612_0_DELETE */
     }
 
     override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
