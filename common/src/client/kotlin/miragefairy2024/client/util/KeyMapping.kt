@@ -12,41 +12,37 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.minecraft.client.KeyMapping
 import net.minecraft.network.chat.Component
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 /** @param category この文字列は識別と翻訳キーの両方に使われます。 */
+// MIGRATION2612_0 ----- DELETE END ----- //
 class KeyMappingCard(
     val nameTranslationKey: String,
     private val defaultKeyCode: Int,
+    // MIGRATION2612_0 ----- DELETE START ----- //
     private val category: String,
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    private val category: KeyMapping.Category,
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     private val listener: () -> Unit,
 ) {
     lateinit var keyMapping: KeyMapping
 
     context(_: ModContext)
     fun init() {
-        keyMapping = KeyMapping__MIGRATION2612_920_ReplaceConstructor(nameTranslationKey, defaultKeyCode, category)
+        keyMapping = KeyMapping(nameTranslationKey, defaultKeyCode, category)
         inputEventsHandlers += {
             while (keyMapping.consumeClick()) {
                 listener()
             }
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         KeyMappingHelper.registerKeyBinding(keyMapping)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        KeyMappingHelper.registerKeyMapping(keyMapping)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
-}
-
-private fun KeyMapping__MIGRATION2612_920_ReplaceConstructor(
-    nameTranslationKey: String,
-    defaultKeyCode: Int,
-    category: String,
-): KeyMapping {
-    /* MIGRATION2612_920_ReplaceConstructor
-    val mappedCategory = when (category) {
-        "key.categories.gameplay" -> KeyMapping.Category.GAMEPLAY
-        "key.categories.inventory" -> KeyMapping.Category.INVENTORY
-        else -> error("Unknown key mapping category: $category")
-    }
-    return KeyMapping(nameTranslationKey, defaultKeyCode, mappedCategory)
-    */
-    return KeyMapping(nameTranslationKey, defaultKeyCode, category)
 }
 
 context(_: TextScope)
