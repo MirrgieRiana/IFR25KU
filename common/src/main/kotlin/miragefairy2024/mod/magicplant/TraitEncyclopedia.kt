@@ -52,7 +52,6 @@ import miragefairy2024.util.registerAndInitialize
 import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.style
 import miragefairy2024.util.text
-import miragefairy2024.util.toIngredientStack
 import mirrg.kotlin.hydrogen.formatAs
 import net.minecraft.core.RegistryAccess
 import net.minecraft.world.item.ItemStack
@@ -77,7 +76,7 @@ object TraitEncyclopediaRecipeViewerCategoryCard : RecipeViewerCategoryCard<Trai
     override fun getName() = EnJa("Trait Encyclopedia", "特性図鑑")
     override fun getIcon() = MirageFlowerCard.iconItem().createItemStack()
     override fun getRecipeCodec(registryAccess: RegistryAccess): Codec<Trait> = traitRegistry.byNameCodec()
-    override fun getInputs(recipeEntry: RecipeEntry<Trait>) = getProducerMagicPlantSeedItemStacks(recipeEntry.recipe).map { Input(it.toIngredientStack(), true) }
+    override fun getInputs(recipeEntry: RecipeEntry<Trait>) = getProducerMagicPlantSeedItemStacks(recipeEntry.recipe).map { Input(listOf(it), true) }
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<Trait>> {
         return traitRegistry.sortedEntrySet.map { (id, trait) ->
@@ -183,7 +182,6 @@ object TraitEncyclopediaRecipeViewerCategoryCard : RecipeViewerCategoryCard<Trai
                             .mapNotNull { card -> card.defaultTraitBits[recipeEntry.recipe]?.let { Pair(card, it) } }
                         val defaultTraitProducers = defaultTraitProducerMagicPlants
                             .map { pair -> pair.first.item().createItemStack().also { it.setTraitStacks(TraitStacks.of(TraitStack(recipeEntry.recipe, 1))) } }
-                            .toIngredientStack()
 
                         // デフォルト特性所持種子
                         view += CatalystSlotView(defaultTraitProducers).configure {
@@ -262,7 +260,6 @@ object TraitEncyclopediaRecipeViewerCategoryCard : RecipeViewerCategoryCard<Trai
                             .mapNotNull { card -> card.randomTraitChances[recipeEntry.recipe]?.let { Pair(card, it) } }
                         val randomTraitProducers = randomTraitProducerMagicPlants
                             .map { pair -> pair.first.item().createItemStack().also { it.setTraitStacks(TraitStacks.of(TraitStack(recipeEntry.recipe, 1))) } }
-                            .toIngredientStack()
 
                         // ランダム特性ラベル
                         view += TextView(Emoji.MUTATION().style(TraitEffectKeyCard.MUTATION.traitEffectKey.style)).configure {
