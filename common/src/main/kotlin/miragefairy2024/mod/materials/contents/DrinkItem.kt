@@ -21,7 +21,12 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemUtils
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.TooltipFlag
-import net.minecraft.world.item.UseAnim as ItemUseAnimation // MIGRATION2612_868_ReplaceImport net.minecraft.world.item.ItemUseAnimation
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.world.item.UseAnim as ItemUseAnimation
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemUseAnimation
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.gameevent.GameEvent
 

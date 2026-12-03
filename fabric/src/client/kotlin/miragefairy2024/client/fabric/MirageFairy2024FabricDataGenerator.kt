@@ -7,7 +7,9 @@ import miragefairy2024.DataGenerationEvents
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_0_DELETE
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.get
 import miragefairy2024.util.string
@@ -22,13 +24,29 @@ import mirrg.kotlin.gson.hydrogen.toJsonElement
 import mirrg.kotlin.gson.hydrogen.toJsonWrapper
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput as FabricPackOutput // MIGRATION2612_868_ReplaceImport net.fabricmc.fabric.api.datagen.v1.FabricPackOutput
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider as FabricBlockLootSubProvider // MIGRATION2612_868_ReplaceImport net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput as FabricPackOutput
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider as FabricBlockLootSubProvider
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricDynamicRegistryProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider // MIGRATION2612_905_ReplaceImport net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider
-import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider as SimpleFabricLootTableSubProvider // MIGRATION2612_868_ReplaceImport net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider as SimpleFabricLootTableSubProvider
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
@@ -41,12 +59,24 @@ import net.minecraft.data.advancements.AdvancementProvider
 import net.minecraft.data.advancements.AdvancementSubProvider
 import net.minecraft.data.info.BlockListReport
 import net.minecraft.data.info.ItemListReport
-import net.minecraft.data.models.BlockModelGenerators // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.BlockModelGenerators
-import net.minecraft.data.models.ItemModelGenerators // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.ItemModelGenerators
-import net.minecraft.data.models.blockstates.BlockStateGenerator as BlockModelDefinitionGenerator // MIGRATION2612_868_ReplaceImport net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.data.models.BlockModelGenerators
+import net.minecraft.data.models.ItemModelGenerators
+import net.minecraft.data.models.blockstates.BlockStateGenerator as BlockModelDefinitionGenerator
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.data.models.BlockModelGenerators
+import net.minecraft.client.data.models.ItemModelGenerators
+import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.biome.FeatureSorter
 import net.minecraft.world.level.storage.loot.LootTable
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets

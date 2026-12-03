@@ -2,7 +2,12 @@ package miragefairy2024.client.mod.particle
 
 import miragefairy2024.ModContext
 import miragefairy2024.mod.particle.ParticleTypeCard
-import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry as ParticleProviderRegistry // MIGRATION2612_868_ReplaceImport net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry as ParticleProviderRegistry
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.particle.EndRodParticle
 import net.minecraft.client.particle.FlyTowardsPositionParticle
 import net.minecraft.client.particle.ParticleProvider

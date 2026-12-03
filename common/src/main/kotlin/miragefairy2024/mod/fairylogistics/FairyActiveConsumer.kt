@@ -28,10 +28,12 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.SectionPos
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.world.entity.projectile.Arrow // MIGRATION2612_0_DELETE
-/* MIGRATION2612_0_DELETE
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.world.entity.projectile.Arrow
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.entity.projectile.arrow.Arrow
-MIGRATION2612_0_DELETE */
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.BlockGetter

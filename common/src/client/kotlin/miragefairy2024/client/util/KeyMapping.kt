@@ -3,7 +3,12 @@ package miragefairy2024.client.util
 import miragefairy2024.ModContext
 import miragefairy2024.mixin.client.api.inputEventsHandlers
 import miragefairy2024.util.TextScope
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper as KeyMappingHelper // MIGRATION2612_868_ReplaceImport net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper as KeyMappingHelper
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.KeyMapping
 import net.minecraft.network.chat.Component
 

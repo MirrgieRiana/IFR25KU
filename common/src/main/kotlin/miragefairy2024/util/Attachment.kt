@@ -3,7 +3,12 @@ package miragefairy2024.util
 import miragefairy2024.ModContext
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents as ServerEntityLevelChangeEvents // MIGRATION2612_868_ReplaceImport net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents as ServerEntityLevelChangeEvents
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 
 operator fun <T> AttachmentTarget.get(type: AttachmentType<T>) = AttachmentDelegate(this, type)
