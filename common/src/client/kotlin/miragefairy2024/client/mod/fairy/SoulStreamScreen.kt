@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants
 import com.mojang.blaze3d.systems.RenderSystem
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.client.migration.Screens__MIGRATION2612_883_Static // MIGRATION2612_883_RemoveImport
+import miragefairy2024.client.migration.Screens__MIGRATION2612_883_Static // MIGRATION2612_0_DELETE
 import miragefairy2024.client.mixins.api.RenderingEvent
 import miragefairy2024.client.mod.recipeviewer.vanilla.ViewContainerScreen
 import miragefairy2024.client.util.KeyMappingCard
