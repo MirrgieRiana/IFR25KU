@@ -38,15 +38,6 @@ fun Identifier.toBiomeTag(): TagKey<Biome> = this.toTag(Registries.BIOME)
 fun Identifier.toDamageTypeTag(): TagKey<DamageType> = this.toTag(Registries.DAMAGE_TYPE)
 fun Identifier.toStructureTag(): TagKey<Structure> = this.toTag(Registries.STRUCTURE)
 
-val TagKey<Block>.generator @JvmName("getBlockGenerator") get() = Pair(this, TagGenerator.BLOCK)
-val TagKey<Item>.generator @JvmName("getItemGenerator") get() = Pair(this, TagGenerator.ITEM)
-val TagKey<Biome>.generator @JvmName("getBiomeGenerator") get() = Pair(this, TagGenerator.BIOME)
-val TagKey<DimensionType>.generator @JvmName("getDimensionTypeGenerator") get() = Pair(this, TagGenerator.DIMENSION_TYPE)
-val TagKey<Structure>.generator @JvmName("getStructureGenerator") get() = Pair(this, TagGenerator.STRUCTURE)
-val TagKey<EntityType<*>>.generator @JvmName("getEntityTypeGenerator") get() = Pair(this, TagGenerator.ENTITY_TYPE)
-val TagKey<DamageType>.generator @JvmName("getDamageTypeGenerator") get() = Pair(this, TagGenerator.DAMAGE_TYPE)
-val TagKey<Enchantment>.generator @JvmName("getEnchantmentGenerator") get() = Pair(this, TagGenerator.ENCHANTMENT)
-
 private val TagKey<Block>.itemTag get() = this.location().toItemTag()
 
 context(_: ModContext)
@@ -60,6 +51,15 @@ fun TagKey<Block>.registerBlockAndItem(tag: TagKey<Block>) {
     this.generator.registerChild(tag)
     this.itemTag.generator.registerChild(tag.itemTag)
 }
+
+val TagKey<Block>.generator @JvmName("getBlockGenerator") get() = Pair(this, TagGenerator.BLOCK)
+val TagKey<Item>.generator @JvmName("getItemGenerator") get() = Pair(this, TagGenerator.ITEM)
+val TagKey<Biome>.generator @JvmName("getBiomeGenerator") get() = Pair(this, TagGenerator.BIOME)
+val TagKey<DimensionType>.generator @JvmName("getDimensionTypeGenerator") get() = Pair(this, TagGenerator.DIMENSION_TYPE)
+val TagKey<Structure>.generator @JvmName("getStructureGenerator") get() = Pair(this, TagGenerator.STRUCTURE)
+val TagKey<EntityType<*>>.generator @JvmName("getEntityTypeGenerator") get() = Pair(this, TagGenerator.ENTITY_TYPE)
+val TagKey<DamageType>.generator @JvmName("getDamageTypeGenerator") get() = Pair(this, TagGenerator.DAMAGE_TYPE)
+val TagKey<Enchantment>.generator @JvmName("getEnchantmentGenerator") get() = Pair(this, TagGenerator.ENCHANTMENT)
 
 class TagGenerator<T>(
     private val registryKey: ResourceKey<out Registry<T>>,
