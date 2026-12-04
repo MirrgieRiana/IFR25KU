@@ -90,15 +90,15 @@ class ViewToast(rootView: View) : Toast {
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun getWantedVisibility() = visibility
 
-    override fun update(toastManager: ToastManager, timeSinceLastVisible: Long) {
-        visibility = if (timeSinceLastVisible >= 5000.0 * toastManager.notificationDisplayTimeMultiplier) Toast.Visibility.HIDE else Toast.Visibility.SHOW
+    override fun update(manager: ToastManager, fullyVisibleForMs: Long) {
+        visibility = if (fullyVisibleForMs >= 5000.0 * manager.notificationDisplayTimeMultiplier) Toast.Visibility.HIDE else Toast.Visibility.SHOW
     }
 
-    override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, font: Font, timeSinceLastVisible: Long) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor, font: Font, fullyVisibleForMs: Long) {
         viewAdapter.beforeRender()
         val partialTick = Minecraft.getInstance().deltaTracker.getGameTimeDeltaPartialTick(true)
         widgetSlots.forEach {
-            it.widget.extractRenderState(guiGraphics, -1000, -1000, partialTick)
+            it.widget.extractRenderState(graphics, -1000, -1000, partialTick)
         }
     }
     // MIGRATION2612_0 +++++ ADD END +++++ */
