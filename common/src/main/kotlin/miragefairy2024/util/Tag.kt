@@ -122,13 +122,13 @@ fun <T> Pair<TagKey<T>, TagGenerator<T>>.registerChild(tag: TagKey<T>) {
 }
 
 context(_: ModContext)
-fun TagKey<Block>.registerBlockAndItemGeneration(block: () -> Block, item: () -> Item) {
+fun TagKey<Block>.registerBlockAndItemTagGeneration(block: () -> Block, item: () -> Item) {
     this.generator.registerChild(block)
     this.location().toItemTag().generator.registerChild(item)
 }
 
 context(_: ModContext)
-fun TagKey<Block>.registerBlockAndItemGeneration(tag: TagKey<Block>) {
+fun TagKey<Block>.registerBlockAndItemTagGeneration(tag: TagKey<Block>) {
     this.generator.registerChild(tag)
     this.location().toItemTag().generator.registerChild(tag.location().toItemTag())
 }

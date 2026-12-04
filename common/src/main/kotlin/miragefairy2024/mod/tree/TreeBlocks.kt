@@ -47,7 +47,7 @@ import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
 import miragefairy2024.util.register
-import miragefairy2024.util.registerBlockAndItemGeneration
+import miragefairy2024.util.registerBlockAndItemTagGeneration
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.string
@@ -300,7 +300,7 @@ abstract class TreeBlockCard(val configuration: TreeBlockConfiguration) {
 
         // タグ
         configuration.blockAndItemTags.forEach { tag ->
-            tag.registerBlockAndItemGeneration(block, item)
+            tag.registerBlockAndItemTagGeneration(block, item)
         }
         configuration.blockTags.forEach { tag ->
             tag.generator.registerChild(block)
