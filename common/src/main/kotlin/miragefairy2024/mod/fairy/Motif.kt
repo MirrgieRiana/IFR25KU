@@ -4,9 +4,7 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import miragefairy2024.migration.MobEffects__MIGRATION2612_893_Static
-// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.Emoji
 import miragefairy2024.mod.FairyStatueFountainBlock
 import miragefairy2024.mod.FoodIngredientCategoryCard
