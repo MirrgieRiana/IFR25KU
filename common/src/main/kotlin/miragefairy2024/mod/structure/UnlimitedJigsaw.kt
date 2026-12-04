@@ -100,7 +100,12 @@ class UnlimitedJigsawStructure(
             blockPos,
             useExpansionHack,
             projectStartToHeightmap,
+            // MIGRATION2612_0 ----- DELETE START ----- //
             maxDistanceFromCenter,
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            JigsawStructure.MaxDistance(maxDistanceFromCenter),
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             PoolAliasLookup.create(poolAliases, blockPos, context.seed()),
             dimensionPadding,
             liquidSettings,
