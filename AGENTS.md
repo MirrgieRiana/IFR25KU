@@ -27,6 +27,8 @@
 
 ### マイグレーション後リファクタリング
 
+- `TextureMapping.put__MIGRATION2612_989_ReplaceMethod(slot, texture)` を `put(slot, Material(texture))` に置き換え、ヘルパーを削除します。
+
 ### 削除マーカー
 
 以下の文字列を含む行は、マイグレーション時に、丸ごと削除されます。
