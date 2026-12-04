@@ -7,6 +7,7 @@ import miragefairy2024.DataGenerationEvents
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
+import miragefairy2024.client.migration.put__MIGRATION2612_989_ReplaceMethod
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -75,7 +76,6 @@ import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerato
 import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.client.data.models.model.TextureMapping
 import net.minecraft.client.data.models.model.TextureSlot
-import net.minecraft.client.resources.model.sprite.Material
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.resources.ResourceKey
@@ -124,11 +124,11 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         val fullBlock = "block/" * family.baseBlock.getIdentifier()
                         val textureMapping = if (hasSeparateSideTexture) {
                             TextureMapping()
-                                .put(TextureSlot.TOP, fullBlock)
-                                .put(TextureSlot.BOTTOM, fullBlock)
-                                .put(TextureSlot.SIDE, fullBlock * "_side")
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, fullBlock)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.BOTTOM, fullBlock)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, fullBlock * "_side")
                         } else {
-                            TextureMapping.cube(fullBlock)
+                            TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.ALL, fullBlock)
                         }
                         val blockFamilyProvider = blockStateModelGenerator.BlockFamilyProvider(textureMapping)
                         blockFamilyProvider.fullBlock = fullBlock
@@ -156,10 +156,10 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     DataGenerationEvents.onGenerateFlatItemModel.fire {
                         val (item, texture) = it()
                         // MIGRATION2612_0 ----- DELETE START ----- //
-                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping.layer0(texture), itemModelGenerator.output)
+                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.LAYER0, texture), itemModelGenerator.output)
                         // MIGRATION2612_0 ----- DELETE END ----- //
                         /* MIGRATION2612_0 +++++ ADD START +++++ //
-                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping.layer0(Material(texture)), itemModelGenerator.modelOutput)
+                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.LAYER0, texture), itemModelGenerator.modelOutput)
                         // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
                 }
