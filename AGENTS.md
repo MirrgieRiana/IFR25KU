@@ -134,16 +134,9 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 マーカーの PR 番号は、対応する移行項目を導入した PR の番号です。既存のヘルパーを使うときは、その定義と同じ PR 番号を使います。
 たとえば `MIGRATION2612_886_ReplaceMethod` と `MIGRATION2612_886_ReplaceImport` は、いずれも PR #886 の移行項目を示します。
 
-#### レジストリのタグ取得マーカー
+#### 妖精の夢のレジストリ型境界
 
-`Registry<T>` のタグ取得に使う拡張演算子は、26.1.2 のメンバと衝突するため、接尾辞 `__MIGRATION2612_895_ReplaceMethod` の付いた通常の拡張関数として呼び出します。
-`MIGRATION2612_895_ReplaceMethod` が付いたタグ取得の呼び出しは、26.1.2 への移行時に `getTagOrEmpty(tag)` に置き換え、ヘルパーの定義を除きます。
-比較元のソースは、呼び出しを添字構文に戻し、拡張関数の定義を `operator fun get` に戻して移行先の式を示すコメントを取り除き、元の `import miragefairy2024.util.get` を復元すると一致します。
-
-`Registry<T>.getTag(tag)` の呼び出しと `Registry<T>.tagNames` の参照は、接尾辞 `__MIGRATION2612_901_ReplaceMethod` が付いた拡張関数と拡張プロパティをそれぞれ経由します。
-`MIGRATION2612_901_ReplaceMethod` には 26.1.2 の `get(tag)` と `listTagIds()` を移行先として記録します。
 `FairyDreamTable` と `FairyDreamRecipeRecipeViewerCategoryCard` には、26.1.2 の非 null 型境界に合わせて `T : Any` を先行適用しています。
-比較元のソースを復元するときは、PR #901 のヘルパーと、それを import する行を除き、呼び出し名とプロパティ名の接尾辞を取り除きます。この 2 クラスの `<T : Any>` は `<T>` に戻します。
 
 #### `MobEffects` の旧識別子
 
