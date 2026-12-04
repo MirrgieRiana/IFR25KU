@@ -16,9 +16,7 @@ import miragefairy2024.mod.tool.effects.areaMining
 import miragefairy2024.mod.tool.effects.enchantment
 import miragefairy2024.util.Translation
 import miragefairy2024.util.invoke
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.lazySuccessInteractionResultOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.spaceVisitor
 import miragefairy2024.util.text
 import miragefairy2024.util.toBox
@@ -184,7 +182,7 @@ open class ScytheItem(material: Tier, attackDamage: Float, attackSpeed: Float, p
                 }
             }
             // MIGRATION2612_0 ----- DELETE START ----- //
-            if (effective) return InteractionResultHolder.success(itemStack)
+            if (effective) return InteractionResultHolder(lazySuccessInteractionResultOf(level.isClientSide), itemStack)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (effective) return lazySuccessInteractionResultOf(level.isClientSide)

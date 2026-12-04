@@ -20,9 +20,7 @@ import miragefairy2024.util.getLevel
 import miragefairy2024.util.getSameItemStackCountInMainInventoryAndOffhand
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isServer
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.lazySuccessInteractionResultOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.notEmptyOrNull
 import miragefairy2024.util.opposite
 import miragefairy2024.util.removeItemStackFromMainInventoryAndOffhand
@@ -238,7 +236,7 @@ open class BuildersRodItem(toolMaterial: Tier, private val range: Int, settings:
         }
 
         // MIGRATION2612_0 ----- DELETE START ----- //
-        return if (count > 0) InteractionResultHolder.success(toolItemStack) else InteractionResultHolder.fail(toolItemStack)
+        return if (count > 0) InteractionResultHolder(lazySuccessInteractionResultOf(level.isClientSide), toolItemStack) else InteractionResultHolder.fail(toolItemStack)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         return if (count > 0) lazySuccessInteractionResultOf(level.isClientSide) else InteractionResult.FAIL
