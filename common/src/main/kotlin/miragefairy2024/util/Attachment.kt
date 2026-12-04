@@ -62,8 +62,15 @@ fun AttachmentType<*>.register() {
                 AttachmentDelegate(handler.player, this).sync()
             }
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register { player, _, _ ->
             AttachmentDelegate(player, this).sync()
         }
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register { player, _, _ ->
+            AttachmentDelegate(player, this).sync()
+        }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
