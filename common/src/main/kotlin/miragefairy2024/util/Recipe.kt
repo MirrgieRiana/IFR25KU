@@ -46,6 +46,9 @@ import net.minecraft.data.recipes.ShapelessRecipeBuilder
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder
 import net.minecraft.data.recipes.SingleItemRecipeBuilder
 import net.minecraft.data.recipes.SpecialRecipeBuilder
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.network.codec.StreamCodec
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -256,7 +259,11 @@ fun registerSpecialRecipe(
                 CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter { it.category() },
             ).apply(instance, ::SpecialCraftingRecipeImpl)
         },
-        CraftingBookCategory.STREAM_CODEC.map(::SpecialCraftingRecipeImpl) { it.category() }.cast(),
+        StreamCodec.composite(
+            CraftingBookCategory.STREAM_CODEC,
+            { it.category() },
+            ::SpecialCraftingRecipeImpl,
+        ),
     )
     // MIGRATION2612_0 +++++ ADD END +++++ */
     Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
