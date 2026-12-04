@@ -66,7 +66,12 @@ class XarperiaObeliskFeature(codec: Codec<NoneFeatureConfiguration>) : Feature<N
         }
 
         val schedules = mutableListOf<() -> Unit>()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val maxHeight = random.nextIntBetweenInclusive(BottomPlacer.height + TopPlacer.height, 32) atMost level.maxBuildHeight - originBlockPos.y
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val maxHeight = random.nextIntBetweenInclusive(BottomPlacer.height + TopPlacer.height, 32) atMost level.maxY + 1 - originBlockPos.y
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         var currentHeight = 0
 
         fun add(placer: Placer) {

@@ -29,6 +29,7 @@ import miragefairy2024.util.overworld
 import miragefairy2024.util.plus
 import miragefairy2024.util.randomIntCount
 import miragefairy2024.util.register
+import miragefairy2024.util.registerBlockAndItemTagGeneration
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.registerCutoutRenderLayer
@@ -40,7 +41,6 @@ import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.registerSingletonBlockStateGeneration
 import miragefairy2024.util.string
 import miragefairy2024.util.times
-import miragefairy2024.util.toItemTag
 import miragefairy2024.util.unaryPlus
 import miragefairy2024.util.uniformOre
 import miragefairy2024.util.with
@@ -48,9 +48,16 @@ import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.TextureSlot // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.TextureSlot
-import net.minecraft.data.models.model.TexturedModel // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.TexturedModel
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.data.models.model.TextureSlot
+import net.minecraft.data.models.model.TexturedModel
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.client.data.models.model.TexturedModel
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.TagKey
 import net.minecraft.util.valueproviders.UniformInt
@@ -295,13 +302,10 @@ fun initOresModule() {
 
         card.baseStoneType.mineableTag.generator.registerChild(card.block)
         card.baseStoneType.needsToolTag?.generator?.registerChild(card.block)
-        card.baseStoneType.oresInGroundTag?.generator?.registerChild(card.block)
-        card.baseStoneType.oresInGroundTag?.location()?.toItemTag()?.generator?.registerChild(card.item)
+        card.baseStoneType.oresInGroundTag?.registerBlockAndItemTagGeneration(card.block, card.item)
 
-        card.ore.tag.generator.registerChild(card.item)
-        card.ore.shape.tag.generator.registerChild(card.ore.tag)
-        card.ore.blockTag.generator.registerChild(card.block)
-        card.ore.shape.blockTag.generator.registerChild(card.ore.blockTag)
+        card.ore.blockTag.registerBlockAndItemTagGeneration(card.block, card.item)
+        card.ore.shape.blockTag.registerBlockAndItemTagGeneration(card.ore.blockTag)
 
         card.tags.forEach {
             it.generator.registerChild(card.block)

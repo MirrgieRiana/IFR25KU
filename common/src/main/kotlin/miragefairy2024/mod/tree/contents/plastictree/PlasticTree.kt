@@ -2,7 +2,6 @@ package miragefairy2024.mod.tree.contents.plastictree
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.dirt__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.mod.common.rootAdvancement
 import miragefairy2024.mod.materials.BlockMaterialCard
 import miragefairy2024.mod.tree.TreeBlockCard
@@ -16,7 +15,7 @@ import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
 import miragefairy2024.util.register
-import miragefairy2024.util.registerChild
+import miragefairy2024.util.registerBlockAndItemTagGeneration
 import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.toItemTag
@@ -24,7 +23,6 @@ import miragefairy2024.util.with
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.tags.BlockTags
-import net.minecraft.tags.ItemTags
 import net.minecraft.util.valueproviders.ConstantInt
 import net.minecraft.world.level.levelgen.feature.Feature
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration
@@ -36,7 +34,6 @@ val PLASTIC_TREE_CARD = object : TreeCard {
     override fun getWoodMapColor() = MapColor.COLOR_YELLOW
     override fun getPlankMapColor() = MapColor.SAND
     override fun getBlockTag() = PLASTIC_TREE_LOGS_BLOCK_TAG
-    override fun getItemTag() = PLASTIC_TREE_LOGS_ITEM_TAG
     override fun getBlockSetType() = TODO() // TODO プラノキの板材がまだ無いから、ハイメヴィスカのものをプレースホルダーとして置いてあるのだ～🌱
     override fun getWoodType() = TODO() // TODO プラノキの板材がまだ無いから、ハイメヴィスカのものをプレースホルダーとして置いてあるのだ～🌱
     override fun getTreeGrowerName() = MirageFairy2024.identifier("plastic_tree")
@@ -81,8 +78,7 @@ fun initPlasticTree() {
     // タグ
     PLASTIC_TREE_LOGS_BLOCK_TAG.enJa(EnJa("Plastic Tree Logs", "プラノキの原木"))
     PLASTIC_TREE_LOGS_ITEM_TAG.enJa(EnJa("Plastic Tree Logs", "プラノキの原木"))
-    BlockTags.LOGS_THAT_BURN.generator.registerChild(PLASTIC_TREE_LOGS_BLOCK_TAG)
-    ItemTags.LOGS_THAT_BURN.generator.registerChild(PLASTIC_TREE_LOGS_ITEM_TAG)
+    BlockTags.LOGS_THAT_BURN.registerBlockAndItemTagGeneration(PLASTIC_TREE_LOGS_BLOCK_TAG)
 
 
     // 地形生成
@@ -101,7 +97,12 @@ fun initPlasticTree() {
                 BlockStateProvider.simple(TreeBlockCard.PLASTIC_TREE_LEAVES.block()),
                 SmallPlasticTreeFoliagePlacer(ConstantInt.of(1), ConstantInt.of(0), 0),
                 TwoLayersFeatureSize(1, 0, 1),
-            ).dirt__MIGRATION2612_879_ReplaceMethod(BlockStateProvider.simple(BlockMaterialCard.RESIN_CEMENT.block())).ignoreVines().decorators(listOf(createTreeDecorator())).build()
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            ).dirt(BlockStateProvider.simple(BlockMaterialCard.RESIN_CEMENT.block())).ignoreVines().decorators(listOf(createTreeDecorator())).build()
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            ).belowTrunkProvider(BlockStateProvider.simple(BlockMaterialCard.RESIN_CEMENT.block())).ignoreVines().decorators(listOf(createTreeDecorator())).build()
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
     Feature.TREE.generator(MirageFairy2024.identifier("giant_plastic_tree")) {
@@ -112,7 +113,12 @@ fun initPlasticTree() {
                 BlockStateProvider.simple(TreeBlockCard.PLASTIC_TREE_LEAVES.block()),
                 GiantPlasticTreeFoliagePlacer,
                 TwoLayersFeatureSize(1, 1, 2),
-            ).dirt__MIGRATION2612_879_ReplaceMethod(BlockStateProvider.simple(BlockMaterialCard.RESIN_CEMENT.block())).ignoreVines().decorators(listOf(createTreeDecorator())).build()
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            ).dirt(BlockStateProvider.simple(BlockMaterialCard.RESIN_CEMENT.block())).ignoreVines().decorators(listOf(createTreeDecorator())).build()
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            ).belowTrunkProvider(BlockStateProvider.simple(BlockMaterialCard.RESIN_CEMENT.block())).ignoreVines().decorators(listOf(createTreeDecorator())).build()
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

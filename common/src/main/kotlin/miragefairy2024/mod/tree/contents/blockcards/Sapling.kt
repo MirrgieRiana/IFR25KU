@@ -1,7 +1,6 @@
 package miragefairy2024.mod.tree.contents.blockcards
 
 import miragefairy2024.ModContext
-import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.util.getIdentifier
@@ -13,8 +12,14 @@ import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
 import miragefairy2024.util.times
 import miragefairy2024.util.with
-import net.minecraft.data.models.model.ModelTemplates // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.ModelTemplates
-import net.minecraft.data.models.model.TextureSlot // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.TextureSlot
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.data.models.model.ModelTemplates
+import net.minecraft.data.models.model.TextureSlot
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.client.data.models.model.TextureSlot
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.material.MapColor
@@ -23,7 +28,12 @@ import net.minecraft.world.level.material.PushReaction
 class TreeSaplingBlockCard(configuration: TreeBlockConfiguration) : TreeBlockCard(configuration) {
     override fun createSettings(): BlockBehaviour.Properties = super.createSettings()
         .mapColor(MapColor.PLANT)
-        .noCollission__MIGRATION2612_879_ReplaceMethod()
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        .noCollission()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        .noCollision()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         .randomTicks()
         .instabreak()
         .sound(SoundType.GRASS)

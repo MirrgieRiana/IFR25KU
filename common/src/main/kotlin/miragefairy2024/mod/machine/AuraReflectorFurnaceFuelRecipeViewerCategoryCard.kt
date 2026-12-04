@@ -1,7 +1,9 @@
 package miragefairy2024.mod.machine
 
 import miragefairy2024.MirageFairy2024
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
 import miragefairy2024.mod.recipeviewer.toSecondsTextAsTicks
@@ -30,7 +32,7 @@ object AuraReflectorFurnaceFuelRecipeViewerCategoryCard : RecipeViewerCategoryCa
     override fun getIcon() = MaterialCard.PROMINITE.item().createItemStack()
     override fun getWorkstations() = listOf(AuraReflectorFurnaceCard.item().createItemStack())
     override fun getRecipeCodec(registryAccess: RegistryAccess) = AuraReflectorFurnaceFuel.CODEC
-    override fun getInputs(recipeEntry: RecipeEntry<AuraReflectorFurnaceFuel>) = listOf(Input(recipeEntry.registryAccess[Registries.ITEM, recipeEntry.recipe.fuel].value().toIngredientStack(), false))
+    override fun getInputs(recipeEntry: RecipeEntry<AuraReflectorFurnaceFuel>) = listOf(Input(listOf(recipeEntry.registryAccess[Registries.ITEM, recipeEntry.recipe.fuel].value().createItemStack()), false))
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<AuraReflectorFurnaceFuel>> {
         return AuraReflectorFurnaceRecipe.FUELS.map { (_, recipe) ->

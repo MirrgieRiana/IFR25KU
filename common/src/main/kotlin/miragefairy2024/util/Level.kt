@@ -31,15 +31,12 @@ val Level.isDaytime get() = this.lightProxy.getSkyDarken() < 4
 fun Level.getEnvironmentalWeatherAt(blockPos: BlockPos): Biome.Precipitation {
     if (!this.isRaining) return Biome.Precipitation.NONE
     val biome = this.getBiome(blockPos).value()
+    // MIGRATION2612_0 ----- DELETE START ----- //
     return biome.getPrecipitationAt(blockPos)
-}
-
-fun Level.getWeatherAt(blockPos: BlockPos): Biome.Precipitation {
-    if (!this.isRaining) return Biome.Precipitation.NONE
-    if (!this.canSeeSky(blockPos)) return Biome.Precipitation.NONE
-    if (this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos).y > blockPos.y) return Biome.Precipitation.NONE
-    val biome = this.getBiome(blockPos).value()
-    return biome.getPrecipitationAt(blockPos)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    return biome.getPrecipitationAt(blockPos, this.seaLevel)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 fun BlockHitResult.withBlockPosAndLocation(blockPos: BlockPos): BlockHitResult {
@@ -177,7 +174,12 @@ fun spaceVisitor(
  */
 fun breakBlock(itemStack: ItemStack, level: Level, blockPos: BlockPos, player: ServerPlayer): Boolean {
     val blockState = level.getBlockState(blockPos)
+    // MIGRATION2612_0 ----- DELETE START ----- //
     if (!itemStack.item.canAttackBlock(blockState, level, blockPos, player)) return false // このツールは採掘そのものができない
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    if (!itemStack.canDestroyBlock(blockState, level, blockPos, player)) return false // このツールは採掘そのものができない
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val blockEntity = level.getBlockEntity(blockPos)
     val block = blockState.block
 

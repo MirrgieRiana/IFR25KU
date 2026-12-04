@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants
 import com.mojang.blaze3d.systems.RenderSystem
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.client.migration.Screens__MIGRATION2612_883_Static // MIGRATION2612_883_RemoveImport
 import miragefairy2024.client.mixins.api.RenderingEvent
 import miragefairy2024.client.mod.recipeviewer.vanilla.ViewContainerScreen
 import miragefairy2024.client.util.KeyMappingCard
@@ -31,13 +30,23 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.fabricmc.fabric.api.client.screen.v1.Screens
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612_868_ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.ImageButton
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Inventory
 import org.lwjgl.glfw.GLFW
 import kotlin.math.sin
@@ -45,7 +54,12 @@ import kotlin.math.sin
 val soulStreamKeyMappingCard = KeyMappingCard(
     OPEN_SOUL_STREAM_KEY_TRANSLATION.keyGetter(),
     GLFW.GLFW_KEY_K,
+    // MIGRATION2612_0 ----- DELETE START ----- //
     KeyMapping.CATEGORY_INVENTORY,
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    KeyMapping.Category.INVENTORY,
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 ) {
     lastMousePositionInInventory = null
     OpenSoulStreamChannel.sendToServer(Unit)
@@ -80,7 +94,12 @@ fun initSoulStreamClientModule() {
             }.also {
                 it.tooltip = Tooltip.create(text { OPEN_SOUL_STREAM_KEY_TRANSLATION() + "("() + soulStreamKeyMappingCard() + ")"() })
             }
-            Screens__MIGRATION2612_883_Static.getButtons__MIGRATION2612_883_ReplaceMethod(screen).add(button)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            Screens.getButtons(screen).add(button)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Screens.getWidgets(screen).add(button)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
 
             fun updatePosition() {
                 val offsetX = if (screen.recipeBookComponent.isVisible) 130 else 53

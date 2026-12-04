@@ -16,6 +16,7 @@ import miragefairy2024.mod.tool.effects.areaMining
 import miragefairy2024.mod.tool.effects.enchantment
 import miragefairy2024.util.Translation
 import miragefairy2024.util.invoke
+import miragefairy2024.util.lazySuccessInteractionResultOf
 import miragefairy2024.util.spaceVisitor
 import miragefairy2024.util.text
 import miragefairy2024.util.toBox
@@ -28,7 +29,12 @@ import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.InteractionHand
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.InteractionResultHolder
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.InteractionResult
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
@@ -152,7 +158,12 @@ open class ScytheItem(material: Tier, attackDamage: Float, attackSpeed: Float, p
         )
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
         if (!user.isShiftKeyDown) {
             val itemStack = user.getItemInHand(hand)
@@ -170,7 +181,12 @@ open class ScytheItem(material: Tier, attackDamage: Float, attackSpeed: Float, p
                     }
                 }
             }
-            if (effective) return InteractionResultHolder.success(itemStack)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            if (effective) return InteractionResultHolder(lazySuccessInteractionResultOf(level.isClientSide), itemStack)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (effective) return lazySuccessInteractionResultOf(level.isClientSide)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
         return super.use(level, user, hand)

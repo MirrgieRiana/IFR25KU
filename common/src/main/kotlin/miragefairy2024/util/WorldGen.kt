@@ -17,7 +17,12 @@ import net.minecraft.core.registries.Registries
 import net.minecraft.data.worldgen.BootstrapContext
 import net.minecraft.data.worldgen.placement.PlacementUtils
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BiomeTags
 import net.minecraft.tags.TagKey
 import net.minecraft.util.random.SimpleWeightedRandomList
@@ -61,12 +66,12 @@ infix fun Holder<ConfiguredFeature<*, *>>.with(placementModifiers: List<Placemen
 // Init
 
 context(context: BootstrapContext<*>)
-operator fun <T> ResourceKey<Registry<T>>.get(key: ResourceKey<T>): Holder<T> {
+operator fun <T : Any> ResourceKey<Registry<T>>.get(key: ResourceKey<T>): Holder<T> {
     return context.lookup(this).getOrThrow(key)
 }
 
 context(context: BootstrapContext<*>)
-operator fun <T> ResourceKey<Registry<T>>.get(key: TagKey<T>): HolderSet.Named<T> {
+operator fun <T : Any> ResourceKey<Registry<T>>.get(key: TagKey<T>): HolderSet.Named<T> {
     return context.lookup(this).getOrThrow(key)
 }
 

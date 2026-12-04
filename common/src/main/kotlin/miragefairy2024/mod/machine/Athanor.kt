@@ -23,6 +23,7 @@ import miragefairy2024.util.createItemStack
 import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
+import miragefairy2024.util.immediateSuccessInteractionResultOf
 import miragefairy2024.util.int
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
@@ -44,7 +45,12 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.data.models.model.TextureSlot // MIGRATION2612_905_ReplaceImport net.minecraft.client.data.models.model.TextureSlot
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.data.models.model.TextureSlot
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.data.models.model.TextureSlot
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.InteractionResult
@@ -111,8 +117,13 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
 
     override val recipeType = AthanorRecipeCard.type
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     @Suppress("UNUSED_PARAMETER")
     fun getFuelValue(itemStack: ItemStack, level: Level) = FuelRegistry.get(itemStack)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    fun getFuelValue(itemStack: ItemStack, level: Level) = FuelRegistry.get(itemStack, null, level.fuelValues())
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     override fun createAdvancement() = AdvancementCard(
         identifier = identifier,
@@ -281,7 +292,7 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
             DoubleBlockHalf.LOWER -> pos
         }
         openMenu(level, actualPos, player)
-        return InteractionResult.sidedSuccess(level.isClientSide)
+        return immediateSuccessInteractionResultOf(level.isClientSide)
     }
 
 
