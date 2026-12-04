@@ -2,7 +2,6 @@ package miragefairy2024.mod.tool.items
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModifyItemEnchantmentsHandler
-import miragefairy2024.migration.displayClientMessage__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.mod.common.BlockPosesOutline
 import miragefairy2024.mod.common.RenderBlockPosesOutlineContext
 import miragefairy2024.mod.common.RenderBlockPosesOutlineListenerItem
@@ -19,10 +18,10 @@ import miragefairy2024.util.getLevel
 import miragefairy2024.util.getSameItemStackCountInMainInventoryAndOffhand
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isServer
+import miragefairy2024.util.lazySuccessInteractionResultOf
 import miragefairy2024.util.notEmptyOrNull
 import miragefairy2024.util.opposite
 import miragefairy2024.util.removeItemStackFromMainInventoryAndOffhand
-import miragefairy2024.util.successInteractionResultOf
 import miragefairy2024.util.text
 import miragefairy2024.util.withBlockPosAndLocation
 import miragefairy2024.util.yellow
@@ -174,7 +173,7 @@ open class BuildersRodItem(toolMaterial: ToolMaterial, private val range: Int, s
         val toolItemStack = player.getItemInHand(usedHand)
 
         fun failByNoPlaceableBlock(): InteractionResult {
-            if (level.isServer) player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { NO_PLACEABLE_BLOCK_TRANSLATION() }, true)
+            if (level.isServer) player.sendOverlayMessage(text { NO_PLACEABLE_BLOCK_TRANSLATION() })
             return InteractionResult.FAIL
         }
 
@@ -213,7 +212,7 @@ open class BuildersRodItem(toolMaterial: ToolMaterial, private val range: Int, s
             }
         }
 
-        return if (count > 0) successInteractionResultOf(level.isClientSide) else InteractionResult.FAIL
+        return if (count > 0) lazySuccessInteractionResultOf(level.isClientSide) else InteractionResult.FAIL
     }
 
 

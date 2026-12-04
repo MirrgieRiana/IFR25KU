@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.SimpleHorizontalFacingBlock
-import miragefairy2024.migration.displayClientMessage__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.fairy.CondensedMotifChance
 import miragefairy2024.mod.fairy.FairyStatueCard
@@ -31,6 +30,7 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.isServer
 import miragefairy2024.util.itemProperties
+import miragefairy2024.util.lazySuccessInteractionResultOf
 import miragefairy2024.util.normal
 import miragefairy2024.util.obtain
 import miragefairy2024.util.on
@@ -162,11 +162,11 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
 
         // 入力判定
         if (stack isNotIn MaterialCard.JEWEL_100.item()) { // 持っているアイテムが違う
-            if (level.isServer) player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { USAGE_TRANSLATION(translate(MaterialCard.JEWEL_100.item().descriptionId)) }, true)
+            if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(translate(MaterialCard.JEWEL_100.item().descriptionId)) })
             return InteractionResult.TRY_WITH_EMPTY_HAND // なぜかFAILにすると後続のイベントがキャンセルされない
         }
         if (stack.count < 1) { // 個数が足りない
-            if (level.isServer) player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { USAGE_TRANSLATION(translate(MaterialCard.JEWEL_100.item().descriptionId)) }, true)
+            if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(translate(MaterialCard.JEWEL_100.item().descriptionId)) })
             return InteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
         }
 
@@ -204,7 +204,7 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
             }
         }
 
-        return InteractionResult.SUCCESS
+        return lazySuccessInteractionResultOf(level.isClientSide)
     }
 
     @Suppress("OVERRIDE_DEPRECATION")
@@ -234,7 +234,7 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
 
             return InteractionResult.CONSUME
         } else {
-            if (level.isServer) player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { USAGE_TRANSLATION(translate(MaterialCard.JEWEL_100.item().descriptionId)) }, true)
+            if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(translate(MaterialCard.JEWEL_100.item().descriptionId)) })
             return InteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
         }
     }

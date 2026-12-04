@@ -1,6 +1,5 @@
 package miragefairy2024.util
 
-import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
@@ -35,7 +34,6 @@ import net.minecraft.data.recipes.ShapelessRecipeBuilder
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder
 import net.minecraft.data.recipes.SingleItemRecipeBuilder
 import net.minecraft.data.recipes.SpecialRecipeBuilder
-import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.resources.Identifier
 import net.minecraft.resources.ResourceKey
@@ -231,10 +229,15 @@ fun registerSpecialRecipe(
 
     serializer = RecipeSerializer(
         RecordCodecBuilder.mapCodec { instance ->
-            instance.group(CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter { it.category() })
-                .apply(instance, ::SpecialCraftingRecipeImpl)
+            instance.group(
+                CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter { it.category() },
+            ).apply(instance, ::SpecialCraftingRecipeImpl)
         },
-        CraftingBookCategory.STREAM_CODEC.map(::SpecialCraftingRecipeImpl) { it.category() }.cast(),
+        StreamCodec.composite(
+            CraftingBookCategory.STREAM_CODEC,
+            { it.category() },
+            ::SpecialCraftingRecipeImpl,
+        ),
     )
     Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
     DataGenerationEvents.onGenerateRecipe {

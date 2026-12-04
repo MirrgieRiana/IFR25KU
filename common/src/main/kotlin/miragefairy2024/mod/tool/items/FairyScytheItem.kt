@@ -16,8 +16,8 @@ import miragefairy2024.mod.tool.effects.areaMining
 import miragefairy2024.mod.tool.effects.enchantment
 import miragefairy2024.util.Translation
 import miragefairy2024.util.invoke
+import miragefairy2024.util.lazySuccessInteractionResultOf
 import miragefairy2024.util.spaceVisitor
-import miragefairy2024.util.successInteractionResultOf
 import miragefairy2024.util.text
 import miragefairy2024.util.toBox
 import miragefairy2024.util.toRomanText
@@ -174,7 +174,7 @@ open class ScytheItem(material: ToolMaterial, attackDamage: Float, attackSpeed: 
                     }
                 }
             }
-            if (effective) return successInteractionResultOf(level.isClientSide)
+            if (effective) return lazySuccessInteractionResultOf(level.isClientSide)
         }
 
         return super.use(level, user, hand)

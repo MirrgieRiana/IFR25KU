@@ -10,20 +10,7 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent
 import net.minecraft.world.item.ItemStack
 import java.util.Optional
 
-fun GuiGraphicsExtractor.drawString__MIGRATION2612_886_ReplaceMethod(font: Font, text: String?, x: Int, y: Int, color: Int, shadow: Boolean) {
-    if (text == null) return
-    this.text(font, text, x, y, color, shadow)
-}
-
-fun GuiGraphicsExtractor.drawString__MIGRATION2612_886_ReplaceMethod(font: Font, text: FormattedCharSequence, x: Int, y: Int, color: Int) = this.text(font, text, x, y, color)
-
-fun GuiGraphicsExtractor.drawString__MIGRATION2612_886_ReplaceMethod(font: Font, text: FormattedCharSequence, x: Int, y: Int, color: Int, shadow: Boolean) = this.text(font, text, x, y, color, shadow)
-
-fun GuiGraphicsExtractor.drawString__MIGRATION2612_886_ReplaceMethod(font: Font, text: Component, x: Int, y: Int, color: Int, shadow: Boolean) = this.text(font, text, x, y, color, shadow)
-
 fun GuiGraphicsExtractor.drawCenteredString__MIGRATION2612_886_ReplaceMethod(font: Font, text: FormattedCharSequence, x: Int, y: Int, color: Int) = this.centeredText(font, text, x, y, color)
-
-fun GuiGraphicsExtractor.renderOutline__MIGRATION2612_886_ReplaceMethod(x: Int, y: Int, width: Int, height: Int, color: Int) = this.outline(x, y, width, height, color)
 
 fun GuiGraphicsExtractor.renderFakeItem__MIGRATION2612_886_ReplaceMethod(stack: ItemStack, x: Int, y: Int) = this.fakeItem(stack, x, y)
 

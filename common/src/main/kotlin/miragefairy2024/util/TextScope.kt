@@ -27,6 +27,6 @@ operator fun Component.plus(text: Component): Component = Component.empty().appe
 
 context(_: TextScope)
 operator fun File.invoke() = Component.literal(name).withStyle {
-    it.withHoverEvent(HoverEvent.ShowText(text { absoluteFile.canonicalPath() }))
-    it.withClickEvent(ClickEvent.OpenFile(absoluteFile.canonicalPath))
+    it.withHoverEvent(HoverEvent.ShowText(text { this@invoke.absoluteFile.canonicalPath() }))
+    it.withClickEvent(ClickEvent.OpenFile(this.absoluteFile.canonicalPath))
 }.underline

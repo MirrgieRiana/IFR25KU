@@ -4,7 +4,6 @@ import com.mojang.datafixers.util.Pair
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-import miragefairy2024.migration.displayClientMessage__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.SURFACE_NOISE_STANDARD_DEVIATIONS
@@ -126,7 +125,7 @@ fun initBiomeModule() {
                     "constant=$constantStandardDeviation",
                     "ratio=${(standardDeviation / constantStandardDeviation) formatAs "%.4f"}",
                 ).join(", ")
-                player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { body() }, false)
+                player.sendSystemMessage(text { body() })
             }
             run {
                 val body = listOf(

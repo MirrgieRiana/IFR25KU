@@ -3,6 +3,7 @@ package miragefairy2024.mod.materials.contents
 import com.mojang.math.Axis
 import com.mojang.serialization.MapCodec
 import miragefairy2024.util.get
+import miragefairy2024.util.immediateSuccessInteractionResultOf
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.with
@@ -126,11 +127,11 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
     override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): InteractionResult {
         if (stack isNotIn asItem()) return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
 
-        val parts = validate(level, pos) ?: return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.CONSUME
+        val parts = validate(level, pos) ?: return immediateSuccessInteractionResultOf(level.isClientSide)
         val newPoleBlockPos = parts.headBlockPos
         val newHeadBlockPos = parts.headBlockPos.above()
-        if (newHeadBlockPos.y > level.maxY) return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.CONSUME
-        if (!level.getBlockState(newHeadBlockPos).canBeReplaced()) return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.CONSUME
+        if (newHeadBlockPos.y > level.maxY) return immediateSuccessInteractionResultOf(level.isClientSide)
+        if (!level.getBlockState(newHeadBlockPos).canBeReplaced()) return immediateSuccessInteractionResultOf(level.isClientSide)
 
         if (level.isClientSide) return InteractionResult.SUCCESS
 

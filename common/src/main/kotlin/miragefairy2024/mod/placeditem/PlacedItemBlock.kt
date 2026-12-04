@@ -7,7 +7,6 @@ import miragefairy2024.ModContext
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.withId
-import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.Registration
@@ -18,7 +17,7 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
-import miragefairy2024.util.registerModelGeneration
+import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.registerRenderingProxyBlockEntityRendererFactory
 import miragefairy2024.util.registerSingletonBlockStateGeneration
 import mirrg.kotlin.helium.atLeast
@@ -55,7 +54,7 @@ import net.minecraft.world.phys.shapes.VoxelShape
 
 object PlacedItemCard {
     val identifier = MirageFairy2024.identifier("placed_item")
-    val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(BlockBehaviour.Properties.of().withId(identifier).noCollission__MIGRATION2612_879_ReplaceMethod().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
+    val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(BlockBehaviour.Properties.of().withId(identifier).noCollision().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType(::PlacedItemBlockEntity, setOf(block.await())) }
 }
 
@@ -68,7 +67,7 @@ fun initPlacedItemBlock() {
         card.blockEntityType.register()
 
         card.block.registerSingletonBlockStateGeneration()
-        if (isModelDataGeneration) card.block.registerModelGeneration { createEmptyModel(Identifier("block/glass")) }
+        if (isModelDataGeneration) card.block.registerModelDataModelGeneration { createEmptyModel(Identifier("block/glass")) }
         card.blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
 
         BlockTags.MINEABLE_WITH_HOE.generator.registerChild(card.block)
@@ -100,7 +99,7 @@ class PlacedItemBlock(settings: Properties) : Block(settings), EntityBlock {
     }
 
     // 格納されているアイテムをドロップする
-    override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState, includeData: Boolean) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack ?: EMPTY_ITEM_STACK
+    override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState, includeData: Boolean) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack?.copy() ?: EMPTY_ITEM_STACK
 }
 
 // TODO 右クリックで立てたりする

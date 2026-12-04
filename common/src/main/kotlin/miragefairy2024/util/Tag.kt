@@ -102,3 +102,15 @@ fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(tag: TagKey<T>) {
         tagBuilder(this.first).addOptionalTag(tag)
     }
 }
+
+context(_: ModContext)
+fun TagKey<Block>.registerBlockAndItemTagGeneration(block: () -> Block, item: () -> Item) {
+    this.generator.registerChild(block)
+    this.location().toItemTag().generator.registerChild(item)
+}
+
+context(_: ModContext)
+fun TagKey<Block>.registerBlockAndItemTagGeneration(tag: TagKey<Block>) {
+    this.generator.registerChild(tag)
+    this.location().toItemTag().generator.registerChild(tag.location().toItemTag())
+}

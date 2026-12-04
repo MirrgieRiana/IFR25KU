@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.clientProxy
-import miragefairy2024.migration.getTag__MIGRATION2612_901_ReplaceMethod // MIGRATION2612_901_RemoveImport
 import miragefairy2024.mod.materials.MIRAGE_FLOUR_TAG
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
 import miragefairy2024.mod.recipeviewer.view.Alignment
@@ -45,7 +44,6 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
-import kotlin.jvm.optionals.getOrElse
 
 interface FairyDreamProviderItem {
     fun getFairyDreamMotifs(itemStack: ItemStack): List<Motif>
@@ -80,7 +78,7 @@ class FairyDreamTable<T : Any>(val registry: Registry<T>) {
             reverseMap.getOrPut(motif) { mutableSetOf() } += key
         }
         tagEntries.forEach { (tag, motif) ->
-            registry.getTag__MIGRATION2612_901_ReplaceMethod(tag).getOrElse { return@forEach }.map { it.value() }.forEach { key ->
+            registry.getTagOrEmpty(tag).map { it.value() }.forEach { key ->
                 map.getOrPut(key) { mutableSetOf() } += motif
                 reverseMap.getOrPut(motif) { mutableSetOf() } += key
             }

@@ -528,7 +528,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
     override fun getRecipeCodec(registryAccess: RegistryAccess): Codec<FairyQuestRecipe> = fairyQuestRecipeRegistry.byNameCodec()
     override fun getInputs(recipeEntry: RecipeEntry<FairyQuestRecipe>): List<Input> {
         return listOf(
-            Input(FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(recipeEntry.recipe) }.toIngredientStack().toItemStacks(), true),
+            Input(listOf(FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(recipeEntry.recipe) }), true),
             *recipeEntry.recipe.inputs.map { input -> Input(input().toItemStacks(), false) }.toTypedArray<Input>(),
         )
     }
@@ -548,7 +548,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
             // クエスト名行
             view += XListView().configure {
                 view.sizingX = Sizing.FILL
-                view += CatalystSlotView(FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(recipeEntry.recipe) }.toIngredientStack().toItemStacks()).noBackground()
+                view += CatalystSlotView(listOf(FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(recipeEntry.recipe) })).noBackground()
                 view += XSpaceView(4)
                 view += TextView(recipeEntry.recipe.title).configure {
                     position.alignmentY = Alignment.CENTER

@@ -6,7 +6,6 @@ import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.isModelDataGeneration
-import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.mod.particle.ParticleTypeCard
@@ -96,7 +95,7 @@ object DepositedSulfurCard {
             BlockBehaviour.Properties.of().withId(identifier)
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
-                .noCollission__MIGRATION2612_879_ReplaceMethod()
+                .noCollision()
                 .requiresCorrectToolForDrops()
                 .strength(0.2F)
                 .sound(SoundType.STONE)
@@ -113,7 +112,7 @@ object SolfataraCard {
             BlockBehaviour.Properties.of().withId(identifier)
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
-                .noCollission__MIGRATION2612_879_ReplaceMethod()
+                .noCollision()
                 .noOcclusion()
                 .requiresCorrectToolForDrops()
                 .strength(0.2F)
@@ -221,7 +220,7 @@ fun initDepositedSulfurModule() {
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
 
         card.block.registerSingletonBlockStateGeneration()
-        if (isModelDataGeneration) card.block.registerModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
+        if (isModelDataGeneration) card.block.registerModelDataModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
         if (isModelDataGeneration) card.item.registerModelGeneration(ModelTemplates.FLAT_ITEM) { TextureMapping(TextureSlot.LAYER0 to "block/" * DepositedSulfurCard.identifier) }
         card.item.registerColorProvider { _, _ -> 0xFFFFA500.toInt() }
 

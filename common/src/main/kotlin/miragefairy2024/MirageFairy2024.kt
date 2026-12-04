@@ -18,6 +18,7 @@ import net.minecraft.resources.Identifier
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.flag.FeatureFlagSet
+import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.storage.loot.LootTable
 import java.util.function.Consumer
@@ -40,6 +41,7 @@ object DataGenerationEvents {
     val onGenerateLogWithHorizontalBlockModel = InitializationEventRegistry<() -> Block>()
     val onGenerateWoodBlockModel = InitializationEventRegistry<() -> Pair<Block, Block>>()
     val onGenerateBlockState = InitializationEventRegistry<((Block, () -> JsonElement) -> Unit) -> Unit>()
+    val onGenerateFlatItemModel = InitializationEventRegistry<() -> Pair<Item, Identifier>>()
     val onGenerateItemModel = InitializationEventRegistry<(ItemModelGenerators) -> Unit>()
     val onGenerateBlockLootTable = InitializationEventRegistry<(FabricBlockLootSubProvider, HolderLookup.Provider) -> Unit>()
     val onGenerateChestLootTable = InitializationEventRegistry<((ResourceKey<LootTable>, LootTable.Builder) -> Unit, HolderLookup.Provider) -> Unit>()

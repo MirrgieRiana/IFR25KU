@@ -73,7 +73,6 @@ import net.minecraft.world.InteractionResult
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.SlotAccess
 import net.minecraft.world.entity.item.ItemEntity
-import net.minecraft.world.entity.ContainerUser
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -378,8 +377,6 @@ fun createBagScreenHandler(syncId: Int, playerInventory: Inventory, slotIndex: I
         }
 
         override fun stillValid(player: Player) = bagInventory.stillValid(player)
-        override fun startOpen(player: ContainerUser) = bagInventory.startOpen(player)
-        override fun stopOpen(player: ContainerUser) = bagInventory.stopOpen(player)
         override fun canPlaceItem(slot: Int, stack: ItemStack) = bagInventory.canPlaceItem(slot, stack)
         override fun canTakeItem(hopperInventory: Container, slot: Int, stack: ItemStack) = bagInventory.canTakeItem(hopperInventory, slot, stack)
     }

@@ -5,7 +5,6 @@ import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.migration.registryOrThrow__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
-import miragefairy2024.migration.tagNames__MIGRATION2612_901_ReplaceMethod // MIGRATION2612_901_RemoveImport
 import miragefairy2024.mod.common.CustomizedRemainderRegistry
 import miragefairy2024.mod.materials.Material
 import miragefairy2024.mod.materials.Shape
@@ -16,7 +15,6 @@ import miragefairy2024.util.Identifier
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
-import miragefairy2024.util.get__MIGRATION2612_895_ReplaceMethod // MIGRATION2612_895_RemoveImport
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerClientDebugItem
 import miragefairy2024.util.string
@@ -121,11 +119,11 @@ fun initVanillaModule() {
 
 
     registerClientDebugItem("dump_biome_tags", Items.STRING.toTextureSource(), 0xFF00FF00.toInt()) { level, player, _, _ ->
-        val tags = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.BIOME).tagNames__MIGRATION2612_901_ReplaceMethod.toList()
+        val tags = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.BIOME).listTagIds().toList()
         val sb = StringBuilder()
         tags.sortedBy { it.location() }.forEach { tag ->
             sb.append("${tag.location()}\n")
-            val biomes = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.BIOME).get__MIGRATION2612_895_ReplaceMethod(tag).toList()
+            val biomes = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.BIOME).getTagOrEmpty(tag).toList()
             biomes.sortedBy { it.unwrapKey().get().location__MIGRATION2612_879_ReplaceMethod() }.forEach { biome ->
                 sb.append("  ${biome.unwrapKey().get().location__MIGRATION2612_879_ReplaceMethod().string}\n")
             }

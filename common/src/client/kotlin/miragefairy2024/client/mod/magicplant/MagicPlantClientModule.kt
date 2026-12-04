@@ -2,7 +2,6 @@ package miragefairy2024.client.mod.magicplant
 
 import miragefairy2024.ModContext
 import miragefairy2024.client.migration.blit__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
-import miragefairy2024.client.migration.drawString__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.client.mixins.api.RenderingEvent
 import miragefairy2024.client.util.stack
 import miragefairy2024.mod.magicplant.CreativeGeneAmpouleItem
@@ -46,7 +45,7 @@ fun initMagicPlantClientModule() {
         val minusBitCount = (otherTraitStacks - traitStacks).positiveBitCount + (traitStacks - otherTraitStacks).negativeBitCount
 
         graphics.fill(x, y, x + 16, y + 8, 0x888B8B8B.toInt())
-        if (plusBitCount > 0) graphics.drawString__MIGRATION2612_886_ReplaceMethod(font, "$plusBitCount", x, y, argbOf(0xFF, ChatFormatting.GREEN.color!!), false)
-        if (minusBitCount > 0) graphics.drawString__MIGRATION2612_886_ReplaceMethod(font, "$minusBitCount", x + 19 - 2 - font.width("$minusBitCount"), y, argbOf(0xFF, ChatFormatting.DARK_RED.color!!), false)
+        if (plusBitCount > 0) graphics.text(font, "$plusBitCount", x, y, argbOf(0xFF, ChatFormatting.GREEN.color!!), false)
+        if (minusBitCount > 0) graphics.text(font, "$minusBitCount", x + 19 - 2 - font.width("$minusBitCount"), y, argbOf(0xFF, ChatFormatting.DARK_RED.color!!), false)
     }
 }

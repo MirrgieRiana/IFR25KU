@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.displayClientMessage__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.mod.common.CommandEvents
 import miragefairy2024.mod.common.deadPlayerCommandExceptionType
@@ -55,7 +54,7 @@ fun initFairyDreamContainer() {
 
     registerServerDebugItem("debug_clear_fairy_dream", Items.STRING.toTextureSource(), 0xFF0000DD.toInt()) { level, player, _, _ ->
         player.fairyDreamContainer.mutate { it.clear() }
-        player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { "Cleared fairy dream"() }, true)
+        player.sendOverlayMessage(text { "Cleared fairy dream"() })
     }
     registerServerDebugItem("debug_gain_fairy_dream", Items.STRING.toTextureSource(), 0xFF0000BB.toInt()) { level, player, hand, _ ->
         val fairyItemStack = player.getItemInHand(hand.opposite)
@@ -209,7 +208,7 @@ class FairyDreamContainer {
             set(motif, true)
             if (motif.rare <= 9) {
                 player.obtain(motif.createFairyItemStack())
-                player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { GAIN_FAIRY_TRANSLATION(motif.displayName) }, true)
+                player.sendOverlayMessage(text { GAIN_FAIRY_TRANSLATION(motif.displayName) })
             }
             GainFairyDreamChannel.sendToClient(player, motif)
         }

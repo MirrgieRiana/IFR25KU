@@ -10,7 +10,6 @@ import mirrg.kotlin.gson.hydrogen.jsonObject
 import mirrg.kotlin.gson.hydrogen.jsonObjectNotNull
 import net.minecraft.client.data.models.model.ModelInstance
 import net.minecraft.client.data.models.model.ModelTemplate
-import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.client.data.models.model.TextureMapping
 import net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.client.data.models.model.TexturedModel
@@ -162,16 +161,12 @@ val TextureSlot.string get() = this.toString()
 infix fun ModelTemplate.with(textureMapping: TextureMapping): TexturedModel = TexturedModel.createDefault({ textureMapping }, this).get(Blocks.AIR)
 fun ModelTemplate.with(vararg textureEntries: Pair<TextureSlot, Identifier>) = this with TextureMapping(*textureEntries)
 
-fun createEmptyModel(particleTexture: Identifier): TexturedModel {
-    return Model { textureMapping ->
-        ModelData(
-            parent = Identifier("block/block"),
-            textures = ModelTexturesData(
-                TextureSlot.PARTICLE.id to textureMapping.get(TextureSlot.PARTICLE).sprite().string,
-            ),
-            elements = ModelElementsData(),
-        )
-    }.with(TextureSlot.PARTICLE to particleTexture)
+fun createEmptyModel(particleTexture: Identifier): ModelData {
+    return ModelData(
+        parent = Identifier("block/block"),
+        textures = ModelTexturesData("particle" to particleTexture.string),
+        elements = ModelElementsData(),
+    )
 }
 
 
@@ -196,18 +191,26 @@ fun (() -> Item).registerModelGeneration(model: ModelTemplate, textureMappingCre
 
 context(_: ModContext)
 @JvmName("registerItemGeneratedModelGeneration")
-fun (() -> Item).registerGeneratedModelGeneration() = this.registerModelGeneration(ModelTemplates.FLAT_ITEM)
+fun (() -> Item).registerGeneratedModelGeneration() = DataGenerationEvents.onGenerateFlatItemModel {
+    val item = this()
+    Pair(item, "item/" * item.getIdentifier())
+}
 
 context(_: ModContext)
 @JvmName("registerItemBlockGeneratedModelGeneration")
-fun (() -> Item).registerBlockGeneratedModelGeneration(block: () -> Block) = this.registerModelGeneration(ModelTemplates.FLAT_ITEM) { TextureMapping.layer0(block()) }
+fun (() -> Item).registerBlockGeneratedModelGeneration(block: () -> Block) = DataGenerationEvents.onGenerateFlatItemModel {
+    Pair(this(), "block/" * block().getIdentifier())
+}
 
 context(_: ModContext)
 @JvmName("registerBlockModelGeneration")
 fun (() -> Block).registerModelGeneration(texturedModelFactory: TexturedModel.Provider) = registerModelGeneration({ "block/" * this().getIdentifier() }) { texturedModelFactory.get(this()) }
 
 context(_: ModContext)
-@JvmName("registerBlockModelDataModelGeneration")
-fun (() -> Block).registerModelDataModelGeneration(modelDataCreator: () -> ModelData) = DataGenerationEvents.onGenerateBlockModel2 {
-    Pair("block/" * this().getIdentifier(), { modelDataCreator().toJsonElement() })
+fun registerModelDataModelGeneration(identifierGetter: () -> Identifier, modelDataCreator: () -> ModelData) = DataGenerationEvents.onGenerateBlockModel2 {
+    Pair(identifierGetter(), { modelDataCreator().toJsonElement() })
 }
+
+context(_: ModContext)
+@JvmName("registerBlockModelDataModelGeneration")
+fun (() -> Block).registerModelDataModelGeneration(modelDataCreator: () -> ModelData) = registerModelDataModelGeneration({ "block/" * this().getIdentifier() }, modelDataCreator)

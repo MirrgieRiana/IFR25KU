@@ -895,15 +895,16 @@ class VanillaViewPlacersTest {
             mock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
             val toast = ViewToast(view)
 
+            val font = Mockito.mock(Font::class.java)
             toast.update(toastComponent, 4999L)
             Assertions.assertEquals(Toast.Visibility.SHOW, toast.wantedVisibility)
-            toast.extractRenderState(graphics, Mockito.mock(Font::class.java), 4999L)
+            toast.extractRenderState(graphics, font, 4999L)
             toast.update(toastComponent, 5000L)
             Assertions.assertEquals(Toast.Visibility.HIDE, toast.wantedVisibility)
-            toast.extractRenderState(graphics, Mockito.mock(Font::class.java), 5000L)
+            toast.extractRenderState(graphics, font, 5000L)
             toast.update(toastComponent, 5001L)
             Assertions.assertEquals(Toast.Visibility.HIDE, toast.wantedVisibility)
-            toast.extractRenderState(graphics, Mockito.mock(Font::class.java), 5001L)
+            toast.extractRenderState(graphics, font, 5001L)
         }
 
         Assertions.assertEquals(3, view.renders)

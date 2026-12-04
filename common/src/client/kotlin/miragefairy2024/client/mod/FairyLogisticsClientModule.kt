@@ -2,7 +2,6 @@ package miragefairy2024.client.mod
 
 import miragefairy2024.ModContext
 import miragefairy2024.client.lib.MachineScreen
-import miragefairy2024.client.migration.drawString__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.client.util.registerHandledScreen
 import miragefairy2024.mod.fairylogistics.FairyActiveConsumerCard
 import miragefairy2024.mod.fairylogistics.FairyActiveConsumerScreenHandler
@@ -32,7 +31,7 @@ class FairyPassiveSupplierScreen(private val card: FairyPassiveSupplierCard, arg
 
     override fun extractLabels(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
         super.extractLabels(context, mouseX, mouseY)
-        context.drawString__MIGRATION2612_886_ReplaceMethod(font, text { "${getLogisticsPower()}/min"() }, 102, 23, 0xFF373737.toInt(), false) // TODO 表示を改善
+        context.text(font, text { "${getLogisticsPower()}/min"() }, 102, 23, 0xFF373737.toInt(), false) // TODO 表示を改善
     }
 }
 

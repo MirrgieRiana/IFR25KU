@@ -8,6 +8,7 @@ import miragefairy2024.util.Translation
 import miragefairy2024.util.empty
 import miragefairy2024.util.enJa
 import miragefairy2024.util.invoke
+import miragefairy2024.util.isIn
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.atLeast
 import net.minecraft.world.level.block.Blocks
@@ -17,7 +18,7 @@ object IgnitionPassiveSkillEffect : AbstractBooleanPassiveSkillEffect("ignition"
     override fun getText(value: Boolean) = text { if (value) translation() else empty() }
     override fun update(context: PassiveSkillContext, oldValue: Boolean, newValue: Boolean) {
         if (!newValue) return
-        if (context.player.isInWaterOrRain || context.player.inBlockState.`is`(Blocks.BUBBLE_COLUMN) || context.player.isInPowderSnow || context.player.wasInPowderSnow) return
+        if (context.player.isInWaterOrRain || context.player.inBlockState isIn Blocks.BUBBLE_COLUMN || context.player.isInPowderSnow || context.player.wasInPowderSnow) return
         context.player.remainingFireTicks = 30 atLeast context.player.remainingFireTicks
     }
 
