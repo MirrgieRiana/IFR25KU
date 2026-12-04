@@ -24,7 +24,12 @@ import net.minecraft.world.item.ItemStack
 
 context(_: ModContext)
 fun (() -> Item).registerItemGroup(itemGroup: ResourceKey<CreativeModeTab>) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     CreativeModeTabEvents.modifyEntriesEvent(itemGroup).register {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    CreativeModeTabEvents.modifyOutputEvent(itemGroup).register {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         it.accept(this())
     }
 }
@@ -32,7 +37,12 @@ fun (() -> Item).registerItemGroup(itemGroup: ResourceKey<CreativeModeTab>) {
 context(_: ModContext)
 @Suppress("UnusedReceiverParameter")
 fun (() -> Item).registerItemGroup(itemGroup: ResourceKey<CreativeModeTab>, supplier: () -> List<ItemStack>) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     CreativeModeTabEvents.modifyEntriesEvent(itemGroup).register {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    CreativeModeTabEvents.modifyOutputEvent(itemGroup).register {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         supplier().forEach { itemStack ->
             it.accept(itemStack)
         }
