@@ -19,14 +19,6 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent
 import net.minecraft.world.item.ItemStack
 import java.util.Optional
 
-fun GuiGraphicsExtractor.drawString__MIGRATION2612_886_ReplaceMethod(font: Font, text: String?, x: Int, y: Int, color: Int, shadow: Boolean): Int = /* MIGRATION2612_886_ReplaceMethod this.text(font, text, x, y, color, shadow) */ this.drawString(font, text, x, y, color, shadow)
-
-fun GuiGraphicsExtractor.drawString__MIGRATION2612_886_ReplaceMethod(font: Font, text: FormattedCharSequence, x: Int, y: Int, color: Int): Int = /* MIGRATION2612_886_ReplaceMethod this.text(font, text, x, y, color) */ this.drawString(font, text, x, y, color)
-
-fun GuiGraphicsExtractor.drawString__MIGRATION2612_886_ReplaceMethod(font: Font, text: FormattedCharSequence, x: Int, y: Int, color: Int, shadow: Boolean): Int = /* MIGRATION2612_886_ReplaceMethod this.text(font, text, x, y, color, shadow) */ this.drawString(font, text, x, y, color, shadow)
-
-fun GuiGraphicsExtractor.drawString__MIGRATION2612_886_ReplaceMethod(font: Font, text: Component, x: Int, y: Int, color: Int, shadow: Boolean): Int = /* MIGRATION2612_886_ReplaceMethod this.text(font, text, x, y, color, shadow) */ this.drawString(font, text, x, y, color, shadow)
-
 fun GuiGraphicsExtractor.drawCenteredString__MIGRATION2612_886_ReplaceMethod(font: Font, text: FormattedCharSequence, x: Int, y: Int, color: Int) = /* MIGRATION2612_886_ReplaceMethod this.centeredText(font, text, x, y, color) */ this.drawCenteredString(font, text, x, y, color)
 
 fun GuiGraphicsExtractor.renderFakeItem__MIGRATION2612_886_ReplaceMethod(stack: ItemStack, x: Int, y: Int) = /* MIGRATION2612_886_ReplaceMethod this.fakeItem(stack, x, y) */ this.renderFakeItem(stack, x, y)
