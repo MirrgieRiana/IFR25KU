@@ -138,6 +138,10 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 
 `FairyDreamTable` と `FairyDreamRecipeRecipeViewerCategoryCard` には、26.1.2 の非 null 型境界に合わせて `T : Any` を先行適用しています。
 
+#### レジストリ内の値とホルダーの取得
+
+`Registry` と `DefaultedRegistry` での識別子による値取得と、`Registry` でのキーによるホルダー取得は、移行用拡張関数の定義を共通の削除・追加マーカーで切り替えます。両バージョンで同じ拡張関数を呼び出します。
+
 #### `MobEffects` の旧識別子
 
 `MobEffects` の静的フィールド参照は、接尾辞 `__MIGRATION2612_893_Static` のオブジェクトにある、接尾辞 `__MIGRATION2612_893_ReplaceField` の読み取り専用プロパティを経由します。
