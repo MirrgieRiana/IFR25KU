@@ -295,11 +295,8 @@ fun initOresModule() {
 
         card.baseStoneType.mineableTag.generator.registerChild(card.block)
         card.baseStoneType.needsToolTag?.generator?.registerChild(card.block)
-        val oresInGroundTag = card.baseStoneType.oresInGroundTag
-        if (oresInGroundTag != null) {
-            oresInGroundTag.generator.registerChild(card.block)
-            oresInGroundTag.location().toItemTag().generator.registerChild(card.item)
-        }
+        card.baseStoneType.oresInGroundTag?.generator?.registerChild(card.block)
+        card.baseStoneType.oresInGroundTag?.location()?.toItemTag()?.generator?.registerChild(card.item)
 
         card.ore.tag.generator.registerChild(card.item)
         card.ore.shape.tag.generator.registerChild(card.ore.tag)
