@@ -1196,8 +1196,10 @@ private fun <T : BlockMaterialCard> T.tag(vararg tags: TagKey<Item>) = this.init
     }
 }
 
-private fun <T : BlockMaterialCard> T.blockAndItemTag(tag: TagKey<Block>) = this.init {
-    tag.registerBlockAndItemTagGeneration(block, item)
+private fun <T : BlockMaterialCard> T.blockAndItemTag(vararg tags: TagKey<Block>) = this.init {
+    tags.forEach {
+        it.registerBlockAndItemTagGeneration(block, item)
+    }
 }
 
 enum class ToolType(val tag: TagKey<Block>) {
