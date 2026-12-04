@@ -3,6 +3,9 @@ package miragefairy2024.mod.materials.contents
 import com.mojang.math.Axis
 import com.mojang.serialization.MapCodec
 import miragefairy2024.util.get
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.immediateSuccessInteractionResultOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.with
@@ -139,7 +142,7 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
         val parts = validate(level, pos) ?: return ItemInteractionResult.sidedSuccess(level.isClientSide)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val parts = validate(level, pos) ?: return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.CONSUME
+        val parts = validate(level, pos) ?: return immediateSuccessInteractionResultOf(level.isClientSide)
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val newPoleBlockPos = parts.headBlockPos
         val newHeadBlockPos = parts.headBlockPos.above()
@@ -147,13 +150,13 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
         if (newHeadBlockPos.y >= level.maxBuildHeight) return ItemInteractionResult.sidedSuccess(level.isClientSide)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        if (newHeadBlockPos.y >= level.maxBuildHeight) return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.CONSUME
+        if (newHeadBlockPos.y >= level.maxBuildHeight) return immediateSuccessInteractionResultOf(level.isClientSide)
         // MIGRATION2612_0 +++++ ADD END +++++ */
         // MIGRATION2612_0 ----- DELETE START ----- //
         if (!level.getBlockState(newHeadBlockPos).canBeReplaced()) return ItemInteractionResult.sidedSuccess(level.isClientSide)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        if (!level.getBlockState(newHeadBlockPos).canBeReplaced()) return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.CONSUME
+        if (!level.getBlockState(newHeadBlockPos).canBeReplaced()) return immediateSuccessInteractionResultOf(level.isClientSide)
         // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // MIGRATION2612_0 ----- DELETE START ----- //
