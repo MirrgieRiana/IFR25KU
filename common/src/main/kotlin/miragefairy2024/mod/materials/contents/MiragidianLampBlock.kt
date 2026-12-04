@@ -150,7 +150,7 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
         if (newHeadBlockPos.y >= level.maxBuildHeight) return ItemInteractionResult.sidedSuccess(level.isClientSide)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        if (newHeadBlockPos.y >= level.maxBuildHeight) return immediateSuccessInteractionResultOf(level.isClientSide)
+        if (newHeadBlockPos.y > level.maxY) return immediateSuccessInteractionResultOf(level.isClientSide)
         // MIGRATION2612_0 +++++ ADD END +++++ */
         // MIGRATION2612_0 ----- DELETE START ----- //
         if (!level.getBlockState(newHeadBlockPos).canBeReplaced()) return ItemInteractionResult.sidedSuccess(level.isClientSide)
