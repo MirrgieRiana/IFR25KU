@@ -1,5 +1,6 @@
 package miragefairy2024.mod.materials
 
+import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -44,7 +45,6 @@ import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
 import miragefairy2024.util.ResourceLocation
-import miragefairy2024.util.TextureMapping
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.from
@@ -61,6 +61,7 @@ import miragefairy2024.util.registerBlockStateGeneration
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerComposterInput
 import miragefairy2024.util.registerCompressionRecipeGeneration
+import miragefairy2024.util.registerCrossBlockModelGeneration
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerFlammable
@@ -86,12 +87,6 @@ import mirrg.kotlin.gson.hydrogen.jsonObject
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.ModelTemplates
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.ModelTemplates
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.models.model.TextureSlot
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.data.models.model.TexturedModel
@@ -194,15 +189,14 @@ open class BlockMaterialCard(
             "aura_resistant_ceramic", EnJa("Protective Aura-Resistant Ceramic", "守護の耐霊石"),
             PoemList(2).poem(EnJa("The eternally glorious city of Xarperia", "恒久の栄華を讃える紅天市街――")),
             MapColor.COLOR_ORANGE, 30.0F, 30.0F, tags = listOf(RETROSPECTIVE_CITY_BUILDING_BLOCK_TAG),
-            texturedModelProvider = {
-                ModelTemplates.CUBE_BOTTOM_TOP.with(
-                    TextureSlot.TOP to "block/" * it.getIdentifier(),
-                    TextureSlot.BOTTOM to "block/" * it.getIdentifier(),
-                    TextureSlot.SIDE to "block/" * it.getIdentifier() * "_side",
-                )
-            },
         ) {
-            context(_: ModContext) override fun initModelGeneration() = block.registerModelGeneration { texturedModelProvider!![block()] }
+            context(_: ModContext)
+            override fun initModelGeneration() {
+                DataGenerationEvents.onGenerateCubeBottomTopBlockModel {
+                    val modelIdentifier = "block/" * block().getIdentifier()
+                    it(modelIdentifier, modelIdentifier, modelIdentifier, modelIdentifier * "_side")
+                }
+            }
         }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(AURA_RESISTANT_CERAMICS_TAG).init {
             // TODO 分解することで液体燃料が取れる
             registerShapedRecipeGeneration(item, count = 2) {
@@ -259,10 +253,10 @@ open class BlockMaterialCard(
             MapColor.COLOR_ORANGE, 30.0F, 30.0F, tags = listOf(RETROSPECTIVE_CITY_BUILDING_BLOCK_TAG),
         ) {
             context(_: ModContext)
-            override fun initModelGeneration() = block.registerModelGeneration {
-                ModelTemplates.CUBE_ALL.with(
-                    TextureSlot.ALL to "block/" * AURA_RESISTANT_CERAMIC.identifier,
-                )
+            override fun initModelGeneration() {
+                DataGenerationEvents.onGenerateCubeAllBlockModel {
+                    Pair("block/" * block().getIdentifier(), "block/" * AURA_RESISTANT_CERAMIC.identifier)
+                }
             }
         }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(AURA_RESISTANT_CERAMICS_TAG).init {
             registerSmeltingRecipeGeneration(COBBLED_AURA_RESISTANT_CERAMIC.item, item) on item
@@ -351,14 +345,14 @@ open class BlockMaterialCard(
             context(_: ModContext) override fun initModelGeneration() = Unit
         }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(AURA_RESISTANT_CERAMICS_TAG).init {
             run {
-                val textureMapping by lazy {
-                    TextureMapping(
-                        TextureSlot.SIDE to "block/" * identifier,
-                        TextureSlot.END to "block/" * AURA_RESISTANT_CERAMIC.identifier,
-                    )
+                DataGenerationEvents.onGenerateCubeColumnBlockModel {
+                    val modelIdentifier = "block/" * identifier
+                    Triple(modelIdentifier, modelIdentifier, "block/" * AURA_RESISTANT_CERAMIC.identifier)
                 }
-                registerModelGeneration({ "block/" * identifier }) { ModelTemplates.CUBE_COLUMN with textureMapping }
-                registerModelGeneration({ "block/" * identifier * "_horizontal" }) { ModelTemplates.CUBE_COLUMN_HORIZONTAL with textureMapping }
+                DataGenerationEvents.onGenerateCubeColumnHorizontalBlockModel {
+                    val modelIdentifier = "block/" * identifier
+                    Triple(modelIdentifier * "_horizontal", modelIdentifier, "block/" * AURA_RESISTANT_CERAMIC.identifier)
+                }
                 block.registerVariantsBlockStateGeneration {
                     listOf(
                         propertiesOf(BlockStateProperties.AXIS with Direction.Axis.Y) with BlockStateVariant(model = "block/" * identifier),
@@ -917,11 +911,7 @@ open class BlockMaterialCard(
 
             context(_: ModContext)
             override fun initModelGeneration() {
-                block.registerModelGeneration {
-                    ModelTemplates.CROSS.with(
-                        TextureSlot.CROSS to "block/" * block().getIdentifier(),
-                    )
-                }
+                block.registerCrossBlockModelGeneration()
             }
 
             context(_: ModContext)
@@ -961,11 +951,7 @@ open class BlockMaterialCard(
 
             context(_: ModContext)
             override fun initModelGeneration() {
-                block.registerModelGeneration {
-                    ModelTemplates.CROSS.with(
-                        TextureSlot.CROSS to "block/" * block().getIdentifier(),
-                    )
-                }
+                block.registerCrossBlockModelGeneration()
             }
 
             context(_: ModContext)
@@ -995,11 +981,7 @@ open class BlockMaterialCard(
 
             context(_: ModContext)
             override fun initModelGeneration() {
-                block.registerModelGeneration {
-                    ModelTemplates.CROSS.with(
-                        TextureSlot.CROSS to "block/" * block().getIdentifier(),
-                    )
-                }
+                block.registerCrossBlockModelGeneration()
             }
 
             context(_: ModContext)

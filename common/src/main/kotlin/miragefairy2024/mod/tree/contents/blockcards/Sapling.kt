@@ -6,23 +6,12 @@ import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod
 // MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
-import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.registerBlockGeneratedModelGeneration
 import miragefairy2024.util.registerComposterInput
+import miragefairy2024.util.registerCrossBlockModelGeneration
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerDefaultLootTableGeneration
-import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
-import miragefairy2024.util.times
-import miragefairy2024.util.with
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.ModelTemplates
-import net.minecraft.data.models.model.TextureSlot
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.ModelTemplates
-import net.minecraft.client.data.models.model.TextureSlot
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.material.MapColor
@@ -43,11 +32,7 @@ class TreeSaplingBlockCard(configuration: TreeBlockConfiguration) : TreeBlockCar
 
         // レンダリング
         block.registerSingletonBlockStateGeneration()
-        block.registerModelGeneration {
-            ModelTemplates.CROSS.with(
-                TextureSlot.CROSS to "block/" * it.getIdentifier(),
-            )
-        }
+        block.registerCrossBlockModelGeneration()
         item.registerBlockGeneratedModelGeneration(block)
         block.registerCutoutRenderLayer()
 

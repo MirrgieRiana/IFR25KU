@@ -215,3 +215,11 @@ context(_: ModContext)
 fun (() -> Block).registerModelDataModelGeneration(modelDataCreator: () -> ModelData) = DataGenerationEvents.onGenerateBlockModel2 {
     Pair("block/" * this().getIdentifier(), { modelDataCreator().toJsonElement() })
 }
+
+context(_: ModContext)
+fun (() -> Block).registerCrossBlockModelGeneration() {
+    DataGenerationEvents.onGenerateCrossBlockModel {
+        val identifier = "block/" * this().getIdentifier()
+        Pair(identifier, identifier)
+    }
+}

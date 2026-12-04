@@ -119,6 +119,46 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         val (identifier, creator) = it()
                         blockStateModelGenerator.modelOutput.accept(identifier) { creator() }
                     }
+                    DataGenerationEvents.onGenerateCrossBlockModel.fire {
+                        val (identifier, texture) = it()
+                        ModelTemplates.CROSS.create(identifier, TextureMapping().putModelTexture(TextureSlot.CROSS, texture), blockStateModelGenerator.modelOutput)
+                    }
+                    DataGenerationEvents.onGenerateCubeAllBlockModel.fire {
+                        val (identifier, texture) = it()
+                        ModelTemplates.CUBE_ALL.create(identifier, TextureMapping().putModelTexture(TextureSlot.ALL, texture), blockStateModelGenerator.modelOutput)
+                    }
+                    DataGenerationEvents.onGenerateCubeBottomTopBlockModel.fire {
+                        it { identifier, top, bottom, side ->
+                            val textureMapping = TextureMapping()
+                                .putModelTexture(TextureSlot.TOP, top)
+                                .putModelTexture(TextureSlot.BOTTOM, bottom)
+                                .putModelTexture(TextureSlot.SIDE, side)
+                            ModelTemplates.CUBE_BOTTOM_TOP.create(identifier, textureMapping, blockStateModelGenerator.modelOutput)
+                        }
+                    }
+                    DataGenerationEvents.onGenerateCubeColumnBlockModel.fire {
+                        val (identifier, side, end) = it()
+                        val textureMapping = TextureMapping()
+                            .putModelTexture(TextureSlot.SIDE, side)
+                            .putModelTexture(TextureSlot.END, end)
+                        ModelTemplates.CUBE_COLUMN.create(identifier, textureMapping, blockStateModelGenerator.modelOutput)
+                    }
+                    DataGenerationEvents.onGenerateCubeColumnHorizontalBlockModel.fire {
+                        val (identifier, side, end) = it()
+                        val textureMapping = TextureMapping()
+                            .putModelTexture(TextureSlot.SIDE, side)
+                            .putModelTexture(TextureSlot.END, end)
+                        ModelTemplates.CUBE_COLUMN_HORIZONTAL.create(identifier, textureMapping, blockStateModelGenerator.modelOutput)
+                    }
+                    DataGenerationEvents.onGenerateCubeOrientableBlockModel.fire {
+                        it { identifier, top, side, front ->
+                            val textureMapping = TextureMapping()
+                                .putModelTexture(TextureSlot.TOP, top)
+                                .putModelTexture(TextureSlot.SIDE, side)
+                                .putModelTexture(TextureSlot.FRONT, front)
+                            ModelTemplates.CUBE_ORIENTABLE.create(identifier, textureMapping, blockStateModelGenerator.modelOutput)
+                        }
+                    }
                     DataGenerationEvents.onGenerateBlockFamilyBlockModel.fire {
                         val (family, hasSeparateSideTexture) = it()
                         val fullBlock = "block/" * family.baseBlock.getIdentifier()
@@ -424,6 +464,15 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 }
             }
         }
+    }
+
+    private fun TextureMapping.putModelTexture(slot: TextureSlot, texture: Identifier): TextureMapping {
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        return this.put(slot, texture)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return this.put(slot, Material(texture))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun buildRegistry(registryBuilder: RegistrySetBuilder) {
