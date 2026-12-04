@@ -75,6 +75,7 @@ import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerato
 import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.client.data.models.model.TextureMapping
 import net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.client.resources.model.sprite.Material
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.resources.ResourceKey
@@ -154,7 +155,12 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 override fun generateItemModels(itemModelGenerator: ItemModelGenerators) {
                     DataGenerationEvents.onGenerateFlatItemModel.fire {
                         val (item, texture) = it()
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping.layer0(texture), itemModelGenerator.output)
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping.layer0(Material(texture)), itemModelGenerator.modelOutput)
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
                 }
             }
