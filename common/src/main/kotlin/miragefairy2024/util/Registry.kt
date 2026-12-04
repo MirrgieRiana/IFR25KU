@@ -20,7 +20,6 @@ import net.minecraft.resources.ResourceLocation as Identifier
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.TagKey
-import kotlin.jvm.optionals.getOrElse
 
 object RegistryEvents {
     val registrations = mutableListOf<Registration<*, *>>()
@@ -65,8 +64,6 @@ fun <T : Any> Registry<T>.getHolderOrNull(key: ResourceKey<T>): Holder.Reference
 fun <T : Any> Registry<T>.getHolderOfOrNull(value: T) = this.getResourceKeyOrNull(value).or { return null }.let { this.getHolderOrNull(it) }
 
 fun <T : Any> Registry<T>.isIn(value: T, tag: TagKey<T>) = this.getHolderOfOrNull(value).or { return false } isIn tag
-
-fun <T> Registry<T>.get__MIGRATION2612_895_ReplaceMethod(tag: TagKey<T>): Iterable<Holder<T>> = /* MIGRATION2612_895_ReplaceMethod this.getTagOrEmpty(tag) */ this.getTag(tag).getOrElse { emptyList() }
 
 
 operator fun <T> HolderLookup.Provider.get(registry: ResourceKey<Registry<T>>): HolderLookup.RegistryLookup<T> = this.lookupOrThrow(registry)
