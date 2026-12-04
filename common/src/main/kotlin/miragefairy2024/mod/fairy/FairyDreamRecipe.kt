@@ -42,7 +42,6 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
-import kotlin.jvm.optionals.getOrElse
 
 interface FairyDreamProviderItem {
     fun getFairyDreamMotifs(itemStack: ItemStack): List<Motif>
@@ -77,12 +76,7 @@ class FairyDreamTable<T : Any>(val registry: Registry<T>) {
             reverseMap.getOrPut(motif) { mutableSetOf() } += key
         }
         tagEntries.forEach { (tag, motif) ->
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            registry.getTag(tag).getOrElse { return@forEach }.map { it.value() }.forEach { key ->
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            registry.get(tag).getOrElse { return@forEach }.map { it.value() }.forEach { key ->
-            // MIGRATION2612_0 +++++ ADD END +++++ */
+            registry.getTagOrEmpty(tag).map { it.value() }.forEach { key ->
                 map.getOrPut(key) { mutableSetOf() } += motif
                 reverseMap.getOrPut(motif) { mutableSetOf() } += key
             }
