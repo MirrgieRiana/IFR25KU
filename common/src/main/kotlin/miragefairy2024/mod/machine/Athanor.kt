@@ -33,6 +33,7 @@ import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerLootTableGeneration
+import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
@@ -143,8 +144,8 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
 
         val main = TextureSlot.create("main")
         registerModelGeneration({ "block/" * identifier * "_lit" }) { Model("block/" * identifier, main) with TextureMapping(main to "block/" * identifier * "_lit") }
-        registerModelGeneration({ "block/" * identifier * "_top" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
-        registerModelGeneration({ "block/" * identifier * "_top_lit" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
+        registerModelDataModelGeneration({ "block/" * identifier * "_top" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
+        registerModelDataModelGeneration({ "block/" * identifier * "_top_lit" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
 
         block.registerCutoutRenderLayer()
 

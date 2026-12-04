@@ -3,9 +3,6 @@ package miragefairy2024.mod.materials
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.biome.RETROSPECTIVE_CITY_BUILDING_BLOCK_TAG
 import miragefairy2024.mod.biome.RETROSPECTIVE_CITY_FLOOR_BLOCK_TAG
@@ -55,6 +52,7 @@ import miragefairy2024.util.modId
 import miragefairy2024.util.on
 import miragefairy2024.util.propertiesOf
 import miragefairy2024.util.register
+import miragefairy2024.util.registerBlockAndItemTagGeneration
 import miragefairy2024.util.registerBlockFamily
 import miragefairy2024.util.registerBlockGeneratedModelGeneration
 import miragefairy2024.util.registerBlockStateGeneration
@@ -96,7 +94,6 @@ import net.minecraft.client.data.models.model.TexturedModel
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeCategory
 import net.minecraft.tags.BlockTags
-import net.minecraft.tags.ItemTags
 import net.minecraft.tags.TagKey
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
@@ -214,7 +211,7 @@ open class BlockMaterialCard(
             context(_: ModContext) override fun initBlockStateGeneration() = Unit
             context(_: ModContext) override fun initModelGeneration() = Unit
             context(_: ModContext) override fun initLootTableGeneration() = block.registerLootTableGeneration { it, _ -> it.createSlabItemTable(block()) }
-        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(BlockTags.SLABS).tag(ItemTags.SLABS).tag(AURA_RESISTANT_CERAMIC_SLABS_TAG).init {
+        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).blockAndItemTag(BlockTags.SLABS).tag(AURA_RESISTANT_CERAMIC_SLABS_TAG).init {
             registerBlockFamily(AURA_RESISTANT_CERAMIC.block, true) { it.slab(block()) }
             registerStonecutterRecipeGeneration(SMOOTH_AURA_RESISTANT_CERAMIC.item, item)
             registerStonecutterRecipeGeneration(AURA_RESISTANT_CERAMIC.item, item, 2)
@@ -227,7 +224,7 @@ open class BlockMaterialCard(
             override suspend fun createBlock(properties: BlockBehaviour.Properties) = StairBlock(AURA_RESISTANT_CERAMIC.block.await().defaultBlockState(), properties)
             context(_: ModContext) override fun initBlockStateGeneration() = Unit
             context(_: ModContext) override fun initModelGeneration() = Unit
-        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(BlockTags.STAIRS).tag(ItemTags.STAIRS).tag(AURA_RESISTANT_CERAMIC_STAIRS_TAG).init {
+        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).blockAndItemTag(BlockTags.STAIRS).tag(AURA_RESISTANT_CERAMIC_STAIRS_TAG).init {
             registerBlockFamily(AURA_RESISTANT_CERAMIC.block, true) { it.stairs(block()) }
             registerStonecutterRecipeGeneration(SMOOTH_AURA_RESISTANT_CERAMIC.item, item)
             registerStonecutterRecipeGeneration(AURA_RESISTANT_CERAMIC.item, item)
@@ -295,7 +292,7 @@ open class BlockMaterialCard(
             context(_: ModContext) override fun initBlockStateGeneration() = Unit
             context(_: ModContext) override fun initModelGeneration() = Unit
             context(_: ModContext) override fun initLootTableGeneration() = block.registerLootTableGeneration { it, _ -> it.createSlabItemTable(block()) }
-        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(BlockTags.SLABS).tag(ItemTags.SLABS).tag(AURA_RESISTANT_CERAMIC_SLABS_TAG).init {
+        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).blockAndItemTag(BlockTags.SLABS).tag(AURA_RESISTANT_CERAMIC_SLABS_TAG).init {
             registerBlockFamily(AURA_RESISTANT_CERAMIC_BRICKS.block, false) { it.slab(block()) }
             registerStonecutterRecipeGeneration(SMOOTH_AURA_RESISTANT_CERAMIC.item, item)
             registerStonecutterRecipeGeneration(POLISHED_AURA_RESISTANT_CERAMIC.item, item)
@@ -309,7 +306,7 @@ open class BlockMaterialCard(
             override suspend fun createBlock(properties: BlockBehaviour.Properties) = StairBlock(AURA_RESISTANT_CERAMIC.block.await().defaultBlockState(), properties)
             context(_: ModContext) override fun initBlockStateGeneration() = Unit
             context(_: ModContext) override fun initModelGeneration() = Unit
-        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(BlockTags.STAIRS).tag(ItemTags.STAIRS).tag(AURA_RESISTANT_CERAMIC_STAIRS_TAG).init {
+        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).blockAndItemTag(BlockTags.STAIRS).tag(AURA_RESISTANT_CERAMIC_STAIRS_TAG).init {
             registerBlockFamily(AURA_RESISTANT_CERAMIC_BRICKS.block, false) { it.stairs(block()) }
             registerStonecutterRecipeGeneration(SMOOTH_AURA_RESISTANT_CERAMIC.item, item)
             registerStonecutterRecipeGeneration(POLISHED_AURA_RESISTANT_CERAMIC.item, item)
@@ -397,7 +394,7 @@ open class BlockMaterialCard(
             context(_: ModContext) override fun initBlockStateGeneration() = Unit
             context(_: ModContext) override fun initModelGeneration() = Unit
             context(_: ModContext) override fun initLootTableGeneration() = block.registerLootTableGeneration { it, _ -> it.createSlabItemTable(block()) }
-        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(BlockTags.SLABS).tag(ItemTags.SLABS).tag(LOCAL_VACUUM_DECAY_RESISTANT_BLOCK_TAG).init {
+        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).blockAndItemTag(BlockTags.SLABS).tag(LOCAL_VACUUM_DECAY_RESISTANT_BLOCK_TAG).init {
             registerBlockFamily(MIRANAGITE_TILES.block, false) { it.slab(block()) }
             registerStonecutterRecipeGeneration(MIRANAGITE_TILES.item, item, 2)
         }
@@ -409,7 +406,7 @@ open class BlockMaterialCard(
             override suspend fun createBlock(properties: BlockBehaviour.Properties) = StairBlock(MIRANAGITE_TILES.block.await().defaultBlockState(), properties)
             context(_: ModContext) override fun initBlockStateGeneration() = Unit
             context(_: ModContext) override fun initModelGeneration() = Unit
-        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(BlockTags.STAIRS).tag(ItemTags.STAIRS).tag(LOCAL_VACUUM_DECAY_RESISTANT_BLOCK_TAG).init {
+        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).blockAndItemTag(BlockTags.STAIRS).tag(LOCAL_VACUUM_DECAY_RESISTANT_BLOCK_TAG).init {
             registerBlockFamily(MIRANAGITE_TILES.block, false) { it.stairs(block()) }
             registerStonecutterRecipeGeneration(MIRANAGITE_TILES.item, item)
         }
@@ -422,7 +419,7 @@ open class BlockMaterialCard(
             override suspend fun createBlock(properties: BlockBehaviour.Properties) = WallBlock(properties)
             context(_: ModContext) override fun initBlockStateGeneration() = Unit
             context(_: ModContext) override fun initModelGeneration() = Unit
-        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(BlockTags.WALLS).tag(ItemTags.WALLS).tag(LOCAL_VACUUM_DECAY_RESISTANT_BLOCK_TAG).init {
+        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).blockAndItemTag(BlockTags.WALLS).tag(LOCAL_VACUUM_DECAY_RESISTANT_BLOCK_TAG).init {
             registerBlockFamily(MIRANAGITE_TILES.block, false) { it.wall(block()) }
             registerStonecutterRecipeGeneration(MIRANAGITE_TILES.item, item, category = RecipeCategory.DECORATIONS)
         }
@@ -534,7 +531,7 @@ open class BlockMaterialCard(
             context(_: ModContext) override fun initBlockStateGeneration() = Unit
             context(_: ModContext) override fun initModelGeneration() = Unit
             context(_: ModContext) override fun initLootTableGeneration() = block.registerLootTableGeneration { it, _ -> it.createSlabItemTable(block()) }
-        }.tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE).tag(BlockTags.SLABS).tag(ItemTags.SLABS).init {
+        }.tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE).blockAndItemTag(BlockTags.SLABS).init {
             registerBlockFamily(DRYWALL.block, false) { it.slab(block()) }
             registerStonecutterRecipeGeneration(DRYWALL.item, item, 2)
         }
@@ -546,7 +543,7 @@ open class BlockMaterialCard(
             override suspend fun createBlock(properties: BlockBehaviour.Properties) = StairBlock(DRYWALL.block.await().defaultBlockState(), properties)
             context(_: ModContext) override fun initBlockStateGeneration() = Unit
             context(_: ModContext) override fun initModelGeneration() = Unit
-        }.tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE).tag(BlockTags.STAIRS).tag(ItemTags.STAIRS).init {
+        }.tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE).blockAndItemTag(BlockTags.STAIRS).init {
             registerBlockFamily(DRYWALL.block, false) { it.stairs(block()) }
             registerStonecutterRecipeGeneration(DRYWALL.item, item)
         }
@@ -660,7 +657,7 @@ open class BlockMaterialCard(
             context(_: ModContext) override fun initBlockStateGeneration() = Unit
             context(_: ModContext) override fun initModelGeneration() = Unit
             context(_: ModContext) override fun initLootTableGeneration() = block.registerLootTableGeneration { it, _ -> it.createSlabItemTable(block()) }
-        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(BlockTags.SLABS).tag(ItemTags.SLABS).init {
+        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).blockAndItemTag(BlockTags.SLABS).init {
             registerBlockFamily(FAIRY_CERAMIC_BRICKS.block, false) { it.slab(block()) }
             registerStonecutterRecipeGeneration(FAIRY_CERAMIC.item, item)
             registerStonecutterRecipeGeneration(FAIRY_CERAMIC_BRICKS.item, item, 2)
@@ -673,7 +670,7 @@ open class BlockMaterialCard(
             override suspend fun createBlock(properties: BlockBehaviour.Properties) = StairBlock(FAIRY_CERAMIC_BRICKS.block.await().defaultBlockState(), properties)
             context(_: ModContext) override fun initBlockStateGeneration() = Unit
             context(_: ModContext) override fun initModelGeneration() = Unit
-        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(BlockTags.STAIRS).tag(ItemTags.STAIRS).init {
+        }.needTool(ToolType.PICKAXE, ToolLevel.STONE).blockAndItemTag(BlockTags.STAIRS).init {
             registerBlockFamily(FAIRY_CERAMIC_BRICKS.block, false) { it.stairs(block()) }
             registerStonecutterRecipeGeneration(FAIRY_CERAMIC.item, item)
             registerStonecutterRecipeGeneration(FAIRY_CERAMIC_BRICKS.item, item)
@@ -861,7 +858,7 @@ open class BlockMaterialCard(
             context(_: ModContext) override fun initBlockStateGeneration() = Unit
             context(_: ModContext) override fun initModelGeneration() = Unit
             context(_: ModContext) override fun initLootTableGeneration() = block.registerLootTableGeneration { it, _ -> it.createSlabItemTable(block()) }
-        }.sound(SoundType.TUFF_BRICKS).needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(BlockTags.SLABS).tag(ItemTags.SLABS).init {
+        }.sound(SoundType.TUFF_BRICKS).needTool(ToolType.PICKAXE, ToolLevel.STONE).blockAndItemTag(BlockTags.SLABS).init {
             registerBlockFamily(RESIN_CEMENT_BRICKS.block, false) { it.slab(block()) }
             registerStonecutterRecipeGeneration(RESIN_CEMENT.item, item)
             registerStonecutterRecipeGeneration(RESIN_CEMENT_BRICKS.item, item, 2)
@@ -874,7 +871,7 @@ open class BlockMaterialCard(
             override suspend fun createBlock(properties: BlockBehaviour.Properties) = StairBlock(RESIN_CEMENT_BRICKS.block.await().defaultBlockState(), properties)
             context(_: ModContext) override fun initBlockStateGeneration() = Unit
             context(_: ModContext) override fun initModelGeneration() = Unit
-        }.sound(SoundType.TUFF_BRICKS).needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(BlockTags.STAIRS).tag(ItemTags.STAIRS).init {
+        }.sound(SoundType.TUFF_BRICKS).needTool(ToolType.PICKAXE, ToolLevel.STONE).blockAndItemTag(BlockTags.STAIRS).init {
             registerBlockFamily(RESIN_CEMENT_BRICKS.block, false) { it.stairs(block()) }
             registerStonecutterRecipeGeneration(RESIN_CEMENT.item, item)
             registerStonecutterRecipeGeneration(RESIN_CEMENT_BRICKS.item, item)
@@ -900,7 +897,12 @@ open class BlockMaterialCard(
         ) {
             override fun createBlockProperties(): BlockBehaviour.Properties = super.createBlockProperties()
                 .replaceable()
-                .noCollission__MIGRATION2612_879_ReplaceMethod()
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                .noCollission()
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                .noCollision()
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 .offsetType(BlockBehaviour.OffsetType.XZ)
                 .ignitedByLava()
                 .pushReaction(PushReaction.DESTROY)
@@ -942,7 +944,12 @@ open class BlockMaterialCard(
         ) {
             override fun createBlockProperties(): BlockBehaviour.Properties = super.createBlockProperties()
                 .replaceable()
-                .noCollission__MIGRATION2612_879_ReplaceMethod()
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                .noCollission()
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                .noCollision()
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 .offsetType(BlockBehaviour.OffsetType.XZ)
                 .ignitedByLava()
                 .pushReaction(PushReaction.DESTROY)
@@ -972,7 +979,12 @@ open class BlockMaterialCard(
         ) {
             override fun createBlockProperties(): BlockBehaviour.Properties = super.createBlockProperties()
                 .replaceable()
-                .noCollission__MIGRATION2612_879_ReplaceMethod()
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                .noCollission()
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                .noCollision()
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 .offsetType(BlockBehaviour.OffsetType.XZ)
                 .ignitedByLava()
                 .pushReaction(PushReaction.DESTROY)
@@ -1050,10 +1062,8 @@ open class BlockMaterialCard(
         initLootTableGeneration()
 
         if (ore != null) {
-            ore.tag.generator.registerChild(item)
-            ore.shape.tag.generator.registerChild(ore.tag)
-            ore.blockTag.generator.registerChild(block)
-            ore.shape.blockTag.generator.registerChild(ore.blockTag)
+            ore.blockTag.registerBlockAndItemTagGeneration(block, item)
+            ore.shape.blockTag.registerBlockAndItemTagGeneration(ore.blockTag)
         }
 
         if (tags != null) {
@@ -1177,6 +1187,12 @@ private fun <T : BlockMaterialCard> T.tag(vararg tags: TagKey<Block>) = this.ini
 private fun <T : BlockMaterialCard> T.tag(vararg tags: TagKey<Item>) = this.init {
     tags.forEach {
         it.generator.registerChild(item)
+    }
+}
+
+private fun <T : BlockMaterialCard> T.blockAndItemTag(vararg tags: TagKey<Block>) = this.init {
+    tags.forEach {
+        it.registerBlockAndItemTagGeneration(block, item)
     }
 }
 

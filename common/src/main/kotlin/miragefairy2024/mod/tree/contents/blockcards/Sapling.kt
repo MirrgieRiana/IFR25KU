@@ -1,9 +1,6 @@
 package miragefairy2024.mod.tree.contents.blockcards
 
 import miragefairy2024.ModContext
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.noCollission__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.util.registerBlockGeneratedModelGeneration
@@ -20,7 +17,12 @@ import net.minecraft.world.level.material.PushReaction
 class TreeSaplingBlockCard(configuration: TreeBlockConfiguration) : TreeBlockCard(configuration) {
     override fun createSettings(): BlockBehaviour.Properties = super.createSettings()
         .mapColor(MapColor.PLANT)
-        .noCollission__MIGRATION2612_879_ReplaceMethod()
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        .noCollission()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        .noCollision()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         .randomTicks()
         .instabreak()
         .sound(SoundType.GRASS)

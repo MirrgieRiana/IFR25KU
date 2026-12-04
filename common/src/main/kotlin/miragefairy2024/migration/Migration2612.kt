@@ -11,7 +11,6 @@ import net.minecraft.resources.ResourceLocation as Identifier
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
-import net.minecraft.world.level.block.state.BlockBehaviour
 import java.util.Optional
 
 fun ResourceKey<*>.location__MIGRATION2612_879_ReplaceMethod(): Identifier = /* MIGRATION2612_879_ReplaceMethod this.identifier() */ this.location()
@@ -23,5 +22,3 @@ fun <T : Any> DefaultedRegistry<T>.get__MIGRATION2612_879_ReplaceMethod(identifi
 fun <T : Any> Registry<T>.getHolder__MIGRATION2612_879_ReplaceMethod(key: ResourceKey<T>): Optional<Holder.Reference<T>> = /* MIGRATION2612_879_ReplaceMethod this.get(key) */ this.getHolder(key)
 
 fun <T : Any> RegistryAccess.registryOrThrow__MIGRATION2612_879_ReplaceMethod(key: ResourceKey<out Registry<out T>>): Registry<T> = /* MIGRATION2612_879_ReplaceMethod this.lookupOrThrow(key) */ this.registryOrThrow(key)
-
-fun BlockBehaviour.Properties.noCollission__MIGRATION2612_879_ReplaceMethod(): BlockBehaviour.Properties = /* MIGRATION2612_879_ReplaceMethod this.noCollision() */ this.noCollission()
