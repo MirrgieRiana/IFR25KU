@@ -7,6 +7,7 @@ import miragefairy2024.DataGenerationEvents
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
+import miragefairy2024.client.migration.put__MIGRATION2612_989_ReplaceMethod
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -75,7 +76,6 @@ import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerato
 import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.client.data.models.model.TextureMapping
 import net.minecraft.client.data.models.model.TextureSlot
-import net.minecraft.client.resources.model.sprite.Material
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.resources.ResourceKey
@@ -121,41 +121,41 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     }
                     DataGenerationEvents.onGenerateCrossBlockModel.fire {
                         val (identifier, texture) = it()
-                        ModelTemplates.CROSS.create(identifier, TextureMapping().putModelTexture(TextureSlot.CROSS, texture), blockStateModelGenerator.modelOutput)
+                        ModelTemplates.CROSS.create(identifier, TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.CROSS, texture), blockStateModelGenerator.modelOutput)
                     }
                     DataGenerationEvents.onGenerateCubeAllBlockModel.fire {
                         val (identifier, texture) = it()
-                        ModelTemplates.CUBE_ALL.create(identifier, TextureMapping().putModelTexture(TextureSlot.ALL, texture), blockStateModelGenerator.modelOutput)
+                        ModelTemplates.CUBE_ALL.create(identifier, TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.ALL, texture), blockStateModelGenerator.modelOutput)
                     }
                     DataGenerationEvents.onGenerateCubeBottomTopBlockModel.fire {
                         it { identifier, top, bottom, side ->
                             val textureMapping = TextureMapping()
-                                .putModelTexture(TextureSlot.TOP, top)
-                                .putModelTexture(TextureSlot.BOTTOM, bottom)
-                                .putModelTexture(TextureSlot.SIDE, side)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, top)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.BOTTOM, bottom)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side)
                             ModelTemplates.CUBE_BOTTOM_TOP.create(identifier, textureMapping, blockStateModelGenerator.modelOutput)
                         }
                     }
                     DataGenerationEvents.onGenerateCubeColumnBlockModel.fire {
                         val (identifier, side, end) = it()
                         val textureMapping = TextureMapping()
-                            .putModelTexture(TextureSlot.SIDE, side)
-                            .putModelTexture(TextureSlot.END, end)
+                            .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side)
+                            .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.END, end)
                         ModelTemplates.CUBE_COLUMN.create(identifier, textureMapping, blockStateModelGenerator.modelOutput)
                     }
                     DataGenerationEvents.onGenerateCubeColumnHorizontalBlockModel.fire {
                         val (identifier, side, end) = it()
                         val textureMapping = TextureMapping()
-                            .putModelTexture(TextureSlot.SIDE, side)
-                            .putModelTexture(TextureSlot.END, end)
+                            .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side)
+                            .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.END, end)
                         ModelTemplates.CUBE_COLUMN_HORIZONTAL.create(identifier, textureMapping, blockStateModelGenerator.modelOutput)
                     }
                     DataGenerationEvents.onGenerateCubeOrientableBlockModel.fire {
                         it { identifier, top, side, front ->
                             val textureMapping = TextureMapping()
-                                .putModelTexture(TextureSlot.TOP, top)
-                                .putModelTexture(TextureSlot.SIDE, side)
-                                .putModelTexture(TextureSlot.FRONT, front)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, top)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.FRONT, front)
                             ModelTemplates.CUBE_ORIENTABLE.create(identifier, textureMapping, blockStateModelGenerator.modelOutput)
                         }
                     }
@@ -164,11 +164,11 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         val fullBlock = "block/" * family.baseBlock.getIdentifier()
                         val textureMapping = if (hasSeparateSideTexture) {
                             TextureMapping()
-                                .put(TextureSlot.TOP, fullBlock)
-                                .put(TextureSlot.BOTTOM, fullBlock)
-                                .put(TextureSlot.SIDE, fullBlock * "_side")
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, fullBlock)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.BOTTOM, fullBlock)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, fullBlock * "_side")
                         } else {
-                            TextureMapping.cube(fullBlock)
+                            TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.ALL, fullBlock)
                         }
                         val blockFamilyProvider = blockStateModelGenerator.BlockFamilyProvider(textureMapping)
                         blockFamilyProvider.fullBlock = fullBlock
@@ -196,10 +196,10 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     DataGenerationEvents.onGenerateFlatItemModel.fire {
                         val (item, texture) = it()
                         // MIGRATION2612_0 ----- DELETE START ----- //
-                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping.layer0(texture), itemModelGenerator.output)
+                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.LAYER0, texture), itemModelGenerator.output)
                         // MIGRATION2612_0 ----- DELETE END ----- //
                         /* MIGRATION2612_0 +++++ ADD START +++++ //
-                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping.layer0(Material(texture)), itemModelGenerator.modelOutput)
+                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.LAYER0, texture), itemModelGenerator.modelOutput)
                         // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
                 }
@@ -464,15 +464,6 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 }
             }
         }
-    }
-
-    private fun TextureMapping.putModelTexture(slot: TextureSlot, texture: Identifier): TextureMapping {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        return this.put(slot, texture)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        return this.put(slot, Material(texture))
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun buildRegistry(registryBuilder: RegistrySetBuilder) {

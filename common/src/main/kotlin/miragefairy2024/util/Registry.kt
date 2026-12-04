@@ -3,8 +3,8 @@ package miragefairy2024.util
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import miragefairy2024.ModContext
-// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.migration.getHolder__MIGRATION2612_879_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
 // MIGRATION2612_0 ----- DELETE END ----- //
 import mirrg.kotlin.helium.or

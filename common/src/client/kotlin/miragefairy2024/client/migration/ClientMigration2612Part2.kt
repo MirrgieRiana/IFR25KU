@@ -29,8 +29,6 @@ fun GuiGraphicsExtractor.drawString__MIGRATION2612_886_ReplaceMethod(font: Font,
 
 fun GuiGraphicsExtractor.drawCenteredString__MIGRATION2612_886_ReplaceMethod(font: Font, text: FormattedCharSequence, x: Int, y: Int, color: Int) = /* MIGRATION2612_886_ReplaceMethod this.centeredText(font, text, x, y, color) */ this.drawCenteredString(font, text, x, y, color)
 
-fun GuiGraphicsExtractor.renderOutline__MIGRATION2612_886_ReplaceMethod(x: Int, y: Int, width: Int, height: Int, color: Int) = /* MIGRATION2612_886_ReplaceMethod this.outline(x, y, width, height, color) */ this.renderOutline(x, y, width, height, color)
-
 fun GuiGraphicsExtractor.renderFakeItem__MIGRATION2612_886_ReplaceMethod(stack: ItemStack, x: Int, y: Int) = /* MIGRATION2612_886_ReplaceMethod this.fakeItem(stack, x, y) */ this.renderFakeItem(stack, x, y)
 
 fun GuiGraphicsExtractor.renderItemDecorations__MIGRATION2612_886_ReplaceMethod(font: Font?, stack: ItemStack, x: Int, y: Int) = /* MIGRATION2612_886_ReplaceMethod this.itemDecorations(font, stack, x, y) */ this.renderItemDecorations(font, stack, x, y)
