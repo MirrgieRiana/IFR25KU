@@ -239,7 +239,12 @@ class FairyStatueBlock(private val card: FairyStatueCard, settings: Properties) 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) = SHAPE
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState): ItemStack {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState, includeData: Boolean): ItemStack {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         return asItem().createItemStack().also { itemStack -> itemStack.setFairyMotif(level.getBlockEntity(pos).castOrNull<FairyStatueBlockEntity>()?.getMotif()) }
     }
 

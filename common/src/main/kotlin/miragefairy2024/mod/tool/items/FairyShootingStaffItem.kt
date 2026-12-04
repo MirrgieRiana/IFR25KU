@@ -2,9 +2,6 @@ package miragefairy2024.mod.tool.items
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModifyItemEnchantmentsHandler
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.displayClientMessage__MIGRATION2612_886_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.SoundEventCard
 import miragefairy2024.mod.enchantment.EnchantmentCard
 import miragefairy2024.mod.enchantment.MAGIC_WEAPON_ITEM_TAG
@@ -132,7 +129,12 @@ open class ShootingStaffItem(toolMaterial: ToolMaterial, private val basePower: 
 
         if (!user.isCreative) {
             if (user.totalExperience < experienceCost) {
-                user.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { NOT_ENOUGH_EXPERIENCE_TRANSLATION() }, true)
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                user.displayClientMessage(text { NOT_ENOUGH_EXPERIENCE_TRANSLATION() }, true)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                user.sendOverlayMessage(text { NOT_ENOUGH_EXPERIENCE_TRANSLATION() })
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 return InteractionResultHolder.consume(itemStack)
                 // MIGRATION2612_0 ----- DELETE END ----- //

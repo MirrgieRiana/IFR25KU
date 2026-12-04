@@ -174,7 +174,12 @@ fun spaceVisitor(
  */
 fun breakBlock(itemStack: ItemStack, level: Level, blockPos: BlockPos, player: ServerPlayer): Boolean {
     val blockState = level.getBlockState(blockPos)
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    if (!itemStack.item.canAttackBlock(blockState, level, blockPos, player)) return false // このツールは採掘そのものができない
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     if (!itemStack.canDestroyBlock(blockState, level, blockPos, player)) return false // このツールは採掘そのものができない
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val blockEntity = level.getBlockEntity(blockPos)
     val block = blockState.block
 

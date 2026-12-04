@@ -40,7 +40,12 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.RandomSource
 import net.minecraft.world.InteractionHand
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.ItemInteractionResult
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.InteractionResult
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
@@ -127,11 +132,21 @@ class ProminariaBlock(settings: Properties) : SimpleMagicPlantBlock(ProminariaCa
 
     override fun getAgeProperty(): IntegerProperty = BlockStateProperties.AGE_3
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): ItemInteractionResult {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): InteractionResult {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val blockEntity = level.getBlockEntity(pos)
         if (blockEntity !is MagicPlantBlockEntity) return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
         if (stack isNotIn tagOf(Shape.INGOT, Material.GOLD)) return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (level.isClientSide) return InteractionResult.SUCCESS
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         val age = state.getOr(BlockStateProperties.AGE_3) { 0 }
         val traitStacks = blockEntity.getTraitStacks()
@@ -149,6 +164,11 @@ class ProminariaBlock(settings: Properties) : SimpleMagicPlantBlock(ProminariaCa
 
         level.playSound(null, pos, SoundEvents.PUMPKIN_CARVE, SoundSource.BLOCKS, 1.0F, 1.0F) // TODO 音を変更
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        return ItemInteractionResult.CONSUME
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return InteractionResult.CONSUME
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }

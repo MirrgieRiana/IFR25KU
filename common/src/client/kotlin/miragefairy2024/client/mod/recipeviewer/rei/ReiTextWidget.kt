@@ -2,9 +2,6 @@ package miragefairy2024.client.mod.recipeviewer.rei
 
 import me.shedaniel.rei.api.client.REIRuntime
 import me.shedaniel.rei.api.client.gui.widgets.WidgetWithBounds
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.client.migration.drawString__MIGRATION2612_886_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.client.util.drawScrollingString
 import miragefairy2024.mod.recipeviewer.view.Alignment
 import miragefairy2024.mod.recipeviewer.view.IntPoint
@@ -50,7 +47,8 @@ class ReiTextWidget(private val offset: IntPoint, private val view: TextView) : 
                 Alignment.CENTER -> offset.x + view.evaluateActualSizeX() / 2 - font.width(view.text.value) / 2
                 Alignment.END -> offset.x + view.evaluateActualSizeX() - font.width(view.text.value)
             }
-            guiGraphics.drawString__MIGRATION2612_886_ReplaceMethod(
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            guiGraphics.drawString(
                 font,
                 view.text.value,
                 x,
@@ -58,6 +56,17 @@ class ReiTextWidget(private val offset: IntPoint, private val view: TextView) : 
                 color,
                 view.shadow,
             )
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            guiGraphics.text(
+                font,
+                view.text.value,
+                x,
+                offset.y,
+                color,
+                view.shadow,
+            )
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

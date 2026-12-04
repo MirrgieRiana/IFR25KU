@@ -1,9 +1,6 @@
 package miragefairy2024.mod.materials.contents
 
 import com.mojang.serialization.MapCodec
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.moveTo__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.get
 import miragefairy2024.util.getLevel
 import miragefairy2024.util.randomBoolean
@@ -45,7 +42,12 @@ class EggBlock(settings: Properties) : FallingBlock(settings) {
         repeat(count) {
             val chicken = EntityType.CHICKEN.create(level, EntitySpawnReason.TRIGGERED) ?: return@repeat
             chicken.setAge(-24000)
-            chicken.moveTo__MIGRATION2612_879_ReplaceMethod(x, y, z, level.random.nextFloat() * 360.0F, 0.0F)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            chicken.moveTo(x, y, z, level.random.nextFloat() * 360.0F, 0.0F)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            chicken.snapTo(x, y, z, level.random.nextFloat() * 360.0F, 0.0F)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             if (!chicken.fudgePositionAfterSizeChange(ZERO_SIZED_DIMENSIONS)) return@repeat
             level.addFreshEntity(chicken)
         }

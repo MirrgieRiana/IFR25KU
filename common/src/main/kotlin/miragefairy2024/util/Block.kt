@@ -3,9 +3,7 @@ package miragefairy2024.util
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.data.BlockFamily

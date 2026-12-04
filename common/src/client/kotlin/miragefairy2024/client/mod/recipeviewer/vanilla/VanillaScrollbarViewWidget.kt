@@ -1,8 +1,5 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.client.migration.renderOutline__MIGRATION2612_886_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.recipeviewer.SCROLL_AREA_TRANSLATION
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.ScrollbarView
@@ -85,7 +82,12 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
         if (isActive && isFocused && !view.isAttachment && width > 0 && height > 0) {
             val range = evaluateScrollRange()
             if (range.start < range.endInclusive) {
-                guiGraphics.renderOutline__MIGRATION2612_886_ReplaceMethod(x, y, width, height, 0xFFFFFFFF.toInt())
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                guiGraphics.renderOutline(x, y, width, height, 0xFFFFFFFF.toInt())
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                guiGraphics.outline(x, y, width, height, 0xFFFFFFFF.toInt())
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }

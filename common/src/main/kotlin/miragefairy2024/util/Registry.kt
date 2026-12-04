@@ -3,8 +3,8 @@ package miragefairy2024.util
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import miragefairy2024.ModContext
-// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.migration.getHolder__MIGRATION2612_879_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
 // MIGRATION2612_0 ----- DELETE END ----- //
 import mirrg.kotlin.helium.or
@@ -20,7 +20,6 @@ import net.minecraft.resources.ResourceLocation as Identifier
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.TagKey
-import kotlin.jvm.optionals.getOrElse
 
 object RegistryEvents {
     val registrations = mutableListOf<Registration<*, *>>()
@@ -66,7 +65,6 @@ fun <T : Any> Registry<T>.getHolderOfOrNull(value: T) = this.getResourceKeyOrNul
 
 fun <T : Any> Registry<T>.isIn(value: T, tag: TagKey<T>) = this.getHolderOfOrNull(value).or { return false } isIn tag
 
-fun <T : Any> Registry<T>.get__MIGRATION2612_895_ReplaceMethod(tag: TagKey<T>): Iterable<Holder<T>> = this.getTagOrEmpty(tag)
 
 
 operator fun <T : Any> HolderLookup.Provider.get(registry: ResourceKey<Registry<T>>): HolderLookup.RegistryLookup<T> = this.lookupOrThrow(registry)

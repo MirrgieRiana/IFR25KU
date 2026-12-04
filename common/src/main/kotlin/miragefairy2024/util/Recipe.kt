@@ -1,7 +1,8 @@
 package miragefairy2024.util
 
-import com.mojang.serialization.MapCodec
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import com.mojang.serialization.codecs.RecordCodecBuilder
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -45,8 +46,9 @@ import net.minecraft.data.recipes.ShapelessRecipeBuilder
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder
 import net.minecraft.data.recipes.SingleItemRecipeBuilder
 import net.minecraft.data.recipes.SpecialRecipeBuilder
-import net.minecraft.network.RegistryFriendlyByteBuf
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.network.codec.StreamCodec
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -67,6 +69,9 @@ import net.minecraft.world.item.crafting.Recipe
 import net.minecraft.world.item.crafting.RecipeInput
 import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.item.crafting.RecipeType
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.enchantment.Enchantments
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.biome.Biome
@@ -244,13 +249,23 @@ fun registerSpecialRecipe(
         override fun getSerializer() = serializer
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    serializer = SimpleCraftingRecipeSerializer(::SpecialCraftingRecipeImpl)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     serializer = RecipeSerializer(
         RecordCodecBuilder.mapCodec { instance ->
-            instance.group(CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter { it.category() })
-                .apply(instance, ::SpecialCraftingRecipeImpl)
+            instance.group(
+                CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter { it.category() },
+            ).apply(instance, ::SpecialCraftingRecipeImpl)
         },
-        CraftingBookCategory.STREAM_CODEC.map(::SpecialCraftingRecipeImpl) { it.category() }.cast(),
+        StreamCodec.composite(
+            CraftingBookCategory.STREAM_CODEC,
+            { it.category() },
+            ::SpecialCraftingRecipeImpl,
+        ),
     )
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
     DataGenerationEvents.onGenerateRecipe {
         SpecialRecipeBuilder.special { SpecialCraftingRecipeImpl(CraftingBookCategory.MISC) }.save(it.recipeOutput, ResourceKey.create(Registries.RECIPE, identifier))

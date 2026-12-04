@@ -4,10 +4,15 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.util.Registration
 import miragefairy2024.util.en
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.isServer
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.ja
 import miragefairy2024.util.register
 import net.minecraft.core.registries.BuiltInRegistries
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.server.level.ServerLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.effect.MobEffect
@@ -45,9 +50,17 @@ class ExperienceStatusEffect : MobEffect(MobEffectCategory.BENEFICIAL, 0x2FFF00)
 
     override fun shouldApplyEffectTickThisTick(duration: Int, amplifier: Int) = getExperienceAmount(duration, amplifier) > 0
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun applyEffectTick(entity: LivingEntity, amplifier: Int): Boolean {
+        super.applyEffectTick(entity, amplifier)
+        val level = entity.level()
+        if (level.isServer && entity is Player) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun applyEffectTick(level: ServerLevel, entity: LivingEntity, amplifier: Int): Boolean {
         super.applyEffectTick(level, entity, amplifier)
         if (entity is Player) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
             // MobEffectInstance は残り効果時間を減らす前にここを呼ぶから、shouldApplyEffectTickThisTick に渡されたものと同じ時刻がここで読めるのだ～🌱
             // 無限の効果ではそちらへ残り効果時間の代わりにエンティティの経過 tick が渡されるので、ここもそれに合わせるのだ～🌱
             val mobEffectInstance = entity.getEffect(experienceStatusEffect.getHolder())!!

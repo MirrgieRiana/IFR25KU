@@ -49,7 +49,12 @@ class ElevatedSpawnerFeature(codec: Codec<NoneFeatureConfiguration>) : Feature<N
         val pillarHeight = random.nextIntBetweenInclusive(4, 10)
         val totalHeight = pillarHeight + 1 + 3 + 1 + 1 + 1
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        if (originBlockPos.y + totalHeight - 1 > level.maxBuildHeight - 1) return false
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (originBlockPos.y + totalHeight - 1 > level.maxY) return false
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 検証
         // MIGRATION2612_0 ----- DELETE START ----- //

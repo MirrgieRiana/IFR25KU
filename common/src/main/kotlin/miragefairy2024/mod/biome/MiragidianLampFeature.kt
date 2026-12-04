@@ -45,7 +45,12 @@ class MiragidianLampFeature(codec: Codec<NoneFeatureConfiguration>) : Feature<No
 
         repeat(height) { i ->
             val targetBlockPos = blockPos.above(i)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            if (targetBlockPos.y >= level.maxBuildHeight) return false
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (targetBlockPos.y > level.maxY) return false
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             if (!level.isEmptyBlock(targetBlockPos)) return false
         }
         // MIGRATION2612_0 ----- DELETE START ----- //

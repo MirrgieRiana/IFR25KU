@@ -7,6 +7,7 @@ import miragefairy2024.mod.tool.DamageTypeCard
 import miragefairy2024.mod.tool.SpineDamageTypeCard
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.createItemStack
+import miragefairy2024.util.immediateSuccessInteractionResultOf
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.isServer
@@ -311,11 +312,16 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
             }
         }
         if (!tryPick(level, pos, player, player.mainHandItem, true, true)) return InteractionResult.PASS
-        return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.CONSUME
+        return immediateSuccessInteractionResultOf(level.isClientSide)
     }
 
     /** 中央クリックをした際は、この植物の本来の種子を返す。 */
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    final override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState): ItemStack {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     final override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState, includeData: Boolean): ItemStack {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val blockEntity = level.getMagicPlantBlockEntity(pos) ?: return EMPTY_ITEM_STACK
         val traitStacks = blockEntity.getTraitStacks() ?: return EMPTY_ITEM_STACK
         return createSeed(traitStacks, isRare = blockEntity.isRare())
