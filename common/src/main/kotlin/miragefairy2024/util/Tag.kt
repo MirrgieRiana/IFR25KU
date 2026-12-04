@@ -38,21 +38,6 @@ fun Identifier.toBiomeTag(): TagKey<Biome> = this.toTag(Registries.BIOME)
 fun Identifier.toDamageTypeTag(): TagKey<DamageType> = this.toTag(Registries.DAMAGE_TYPE)
 fun Identifier.toStructureTag(): TagKey<Structure> = this.toTag(Registries.STRUCTURE)
 
-private val TagKey<Block>.itemTag get() = this.location().toItemTag()
-
-context(_: ModContext)
-fun TagKey<Block>.registerBlockAndItem(block: () -> Block, item: () -> Item) {
-    this.generator.registerChild(block)
-    this.itemTag.generator.registerChild(item)
-}
-
-context(_: ModContext)
-fun TagKey<Block>.registerBlockAndItem(tag: TagKey<Block>) {
-    this.generator.registerChild(tag)
-    this.itemTag.generator.registerChild(tag.itemTag)
-}
-
-
 val TagKey<Block>.generator @JvmName("getBlockGenerator") get() = Pair(this, TagGenerator.BLOCK)
 val TagKey<Item>.generator @JvmName("getItemGenerator") get() = Pair(this, TagGenerator.ITEM)
 val TagKey<Biome>.generator @JvmName("getBiomeGenerator") get() = Pair(this, TagGenerator.BIOME)
