@@ -1,6 +1,8 @@
 package miragefairy2024.client.mod.recipeviewer.common
 
-import miragefairy2024.client.migration.renderOutline__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.client.migration.renderOutline__MIGRATION2612_886_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.client.mod.recipeviewer.ViewRenderer
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.view.x1
@@ -12,7 +14,12 @@ import miragefairy2024.util.fire
 import mirrg.kotlin.helium.Slot
 import mirrg.kotlin.hydrogen.alphaOfArgb
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612_868_ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.navigation.CommonInputs
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
