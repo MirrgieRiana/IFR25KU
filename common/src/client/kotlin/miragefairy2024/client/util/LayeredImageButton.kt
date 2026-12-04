@@ -2,7 +2,12 @@ package miragefairy2024.client.util
 
 import miragefairy2024.util.EventRegistry
 import miragefairy2024.util.fire
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.network.chat.Component

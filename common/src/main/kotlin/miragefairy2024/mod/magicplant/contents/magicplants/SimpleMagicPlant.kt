@@ -23,8 +23,14 @@ import mirrg.kotlin.helium.atMost
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
-import net.minecraft.data.models.model.ModelTemplates // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.ModelTemplates
-import net.minecraft.data.models.model.TextureSlot // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TextureSlot
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.data.models.model.ModelTemplates
+import net.minecraft.data.models.model.TextureSlot
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.client.data.models.model.TextureSlot
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.RandomSource
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.player.Player

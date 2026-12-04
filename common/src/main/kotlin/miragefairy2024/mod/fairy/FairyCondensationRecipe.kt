@@ -16,7 +16,6 @@ import miragefairy2024.util.isNotIn
 import miragefairy2024.util.plusAssign
 import miragefairy2024.util.registerSpecialRecipe
 import miragefairy2024.util.text
-import miragefairy2024.util.toIngredient
 import mirrg.kotlin.helium.join
 import net.minecraft.core.NonNullList
 import net.minecraft.world.item.ItemStack
@@ -70,7 +69,7 @@ fun initFairyCondensationRecipe() {
     FAIRY_DECONDENSATION_RECIPE_TITLE_TRANSLATION.enJa()
     FAIRY_DECONDENSATION_RECIPE_DESCRIPTION_TRANSLATION.enJa()
     RecipeViewerEvents.informationEntries += InformationEntry(
-        { motifRegistry.map { it.createFairyItemStack() }.toIngredient() },
+        { motifRegistry.map { it.createFairyItemStack() } },
         text { FAIRY_DECONDENSATION_RECIPE_TITLE_TRANSLATION() },
         listOf(text { FAIRY_DECONDENSATION_RECIPE_DESCRIPTION_TRANSLATION() }),
         MirageFairy2024.identifier("/fairy_decondensation"),

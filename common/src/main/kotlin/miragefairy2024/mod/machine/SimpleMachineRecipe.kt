@@ -22,7 +22,12 @@ import mirrg.kotlin.helium.min
 import net.minecraft.advancements.AdvancementRequirements
 import net.minecraft.advancements.AdvancementRewards
 import net.minecraft.advancements.Criterion
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.RecipeUnlockedTrigger
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.advancements.critereon.RecipeUnlockedTrigger
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.NonNullList
 import net.minecraft.core.registries.BuiltInRegistries
@@ -32,7 +37,12 @@ import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.RandomSource
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack

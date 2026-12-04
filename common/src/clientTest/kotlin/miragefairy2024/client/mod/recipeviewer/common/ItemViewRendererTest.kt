@@ -5,7 +5,12 @@ import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.ItemView
 import mirrg.kotlin.helium.Slot
 import net.minecraft.SharedConstants
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.server.Bootstrap
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items

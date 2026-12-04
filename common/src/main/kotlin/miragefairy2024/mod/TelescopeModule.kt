@@ -7,7 +7,9 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.clientProxy
 import miragefairy2024.lib.SimpleHorizontalFacingBlock
-import miragefairy2024.migration.displayClientMessage__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.displayClientMessage__MIGRATION2612_886_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.materials.Material
 import miragefairy2024.mod.materials.MaterialCard
@@ -168,7 +170,7 @@ fun initTelescopeModule() {
 
     registerServerDebugItem("reset_telescope_mission", Items.STRING.toTextureSource(), 0xFFDDC442.toInt()) { level, player, _, _ ->
         player.telescopeMission.set(null)
-        player.displayClientMessage__MIGRATION2612_ReplaceMethod2(text { "The last time the telescope was used has been reset"() }, true)
+        player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { "The last time the telescope was used has been reset"() }, true)
     }
 
 }

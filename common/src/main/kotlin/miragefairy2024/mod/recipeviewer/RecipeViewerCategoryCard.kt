@@ -6,7 +6,6 @@ import miragefairy2024.ModContext
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.view.View
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.IngredientStack
 import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
 import miragefairy2024.util.invoke
@@ -14,7 +13,12 @@ import miragefairy2024.util.plusAssign
 import miragefairy2024.util.text
 import net.minecraft.core.RegistryAccess
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
@@ -45,7 +49,7 @@ abstract class RecipeViewerCategoryCard<R> {
     abstract fun getRecipeCodec(registryAccess: RegistryAccess): Codec<R>
     fun getRecipeEntryCodec(registryAccess: RegistryAccess): Codec<RecipeEntry<R>> = RecipeEntry.getCodec(registryAccess, getRecipeCodec(registryAccess))
 
-    class Input(val ingredientStack: IngredientStack, val isCatalyst: Boolean)
+    class Input(val itemStacks: List<ItemStack>, val isCatalyst: Boolean)
 
     open fun getInputs(recipeEntry: RecipeEntry<R>): List<Input> = listOf()
     open fun getOutputs(recipeEntry: RecipeEntry<R>): List<ItemStack> = listOf()

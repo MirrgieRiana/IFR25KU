@@ -4,7 +4,9 @@ import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.SimpleHorizontalFacingBlock
-import miragefairy2024.migration.displayClientMessage__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.displayClientMessage__MIGRATION2612_886_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.fairy.CondensedMotifChance
 import miragefairy2024.mod.fairy.FairyStatueCard
@@ -30,6 +32,9 @@ import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.isServer
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.lazySuccessInteractionResultOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.normal
 import miragefairy2024.util.obtain
 import miragefairy2024.util.on
@@ -45,7 +50,12 @@ import miragefairy2024.util.times
 import miragefairy2024.util.weightedRandom
 import miragefairy2024.util.withHorizontalRotation
 import mirrg.kotlin.helium.Single
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.server.level.ServerPlayer
@@ -54,7 +64,9 @@ import net.minecraft.sounds.SoundSource
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.ItemInteractionResult
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.BlockItem
@@ -156,16 +168,31 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
     @Suppress("OVERRIDE_DEPRECATION")
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) = SHAPE
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): ItemInteractionResult {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): InteractionResult {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 入力判定
         if (stack isNotIn MaterialCard.JEWEL_100.item()) { // 持っているアイテムが違う
-            if (level.isServer) player.displayClientMessage__MIGRATION2612_ReplaceMethod2(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
+            if (level.isServer) player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION // なぜかFAILにすると後続のイベントがキャンセルされない
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            return InteractionResult.TRY_WITH_EMPTY_HAND // なぜかFAILにすると後続のイベントがキャンセルされない
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         if (stack.count < 1) { // 個数が足りない
-            if (level.isServer) player.displayClientMessage__MIGRATION2612_ReplaceMethod2(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
+            if (level.isServer) player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             return ItemInteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            return InteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
         // 成立
@@ -202,7 +229,12 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
             }
         }
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return ItemInteractionResult.SUCCESS
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return lazySuccessInteractionResultOf(level.isClientSide)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     @Suppress("OVERRIDE_DEPRECATION")
@@ -232,7 +264,7 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
 
             return InteractionResult.CONSUME
         } else {
-            if (level.isServer) player.displayClientMessage__MIGRATION2612_ReplaceMethod2(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
+            if (level.isServer) player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
             return InteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
         }
     }

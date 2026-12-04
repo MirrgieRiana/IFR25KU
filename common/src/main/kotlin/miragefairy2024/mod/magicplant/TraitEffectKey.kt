@@ -1,20 +1,31 @@
 package miragefairy2024.mod.magicplant
 
 import miragefairy2024.MirageFairy2024
-import miragefairy2024.migration.FabricRegistryBuilder__MIGRATION2612_Static // MIGRATION2612 RemoveImport
-import miragefairy2024.migration.get__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder
 import net.fabricmc.fabric.api.event.registry.RegistryAttribute
 import net.minecraft.core.Registry
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 // api
 
 val traitEffectKeyRegistryKey: ResourceKey<Registry<TraitEffectKey<*>>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("trait_effect_key"))
-val traitEffectKeyRegistry: Registry<TraitEffectKey<*>> = FabricRegistryBuilder__MIGRATION2612_Static.createSimple__MIGRATION2612_ReplaceMethod(traitEffectKeyRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+// MIGRATION2612_0 ----- DELETE START ----- //
+val traitEffectKeyRegistry: Registry<TraitEffectKey<*>> = FabricRegistryBuilder.createSimple(traitEffectKeyRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val traitEffectKeyRegistry: Registry<TraitEffectKey<*>> = FabricRegistryBuilder.create(traitEffectKeyRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 abstract class TraitEffectKey<T : Any> {
 
@@ -41,5 +52,5 @@ abstract class TraitEffectKey<T : Any> {
 // util
 
 fun TraitEffectKey<*>.getIdentifier() = traitEffectKeyRegistry.getKey(this)!!
-fun Identifier.toTraitEffectKey() = traitEffectKeyRegistry.get__MIGRATION2612_ReplaceMethod(this)
+fun Identifier.toTraitEffectKey() = traitEffectKeyRegistry.get__MIGRATION2612_879_ReplaceMethod(this)
 val TraitEffectKey<*>.style: Style get() = Style.EMPTY.withColor(this.color)

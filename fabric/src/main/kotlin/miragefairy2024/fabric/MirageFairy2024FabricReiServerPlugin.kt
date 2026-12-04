@@ -2,7 +2,12 @@ package miragefairy2024.fabric
 
 import me.shedaniel.rei.api.common.display.DisplaySerializerRegistry
 import me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry
-import me.shedaniel.rei.api.common.plugins.REIServerPlugin as REICommonPlugin // MIGRATION2612 ReplaceImport me.shedaniel.rei.api.common.plugins.REICommonPlugin
+// MIGRATION2612_0 ----- DELETE START ----- //
+import me.shedaniel.rei.api.common.plugins.REIServerPlugin as REICommonPlugin
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import me.shedaniel.rei.api.common.plugins.REICommonPlugin
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.recipeviewer.rei.ReiEvents
 
 @Suppress("unused")

@@ -1,6 +1,8 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
-import miragefairy2024.client.migration.renderOutline__MIGRATION2612_ReplaceMethod2 // MIGRATION2612 RemoveImport2
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.client.migration.renderOutline__MIGRATION2612_886_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.client.util.getActualFocused
 import miragefairy2024.mod.recipeviewer.SCROLL_AREA_TRANSLATION
 import miragefairy2024.mod.recipeviewer.view.IntPoint
@@ -26,7 +28,12 @@ import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.max
 import mirrg.kotlin.helium.min
 import net.minecraft.client.gui.ComponentPath
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.AbstractContainerWidget
 import net.minecraft.client.gui.components.events.GuiEventListener
 import net.minecraft.client.gui.narration.NarratableEntry
@@ -220,7 +227,7 @@ abstract class VanillaScrollContainerViewWidget(
         }
 
         if (isActive && isFocused && focused == null && width > 0 && height > 0) {
-            guiGraphics.renderOutline__MIGRATION2612_ReplaceMethod2(x, y, width, height, 0xFFFFFFFF.toInt())
+            guiGraphics.renderOutline__MIGRATION2612_886_ReplaceMethod(x, y, width, height, 0xFFFFFFFF.toInt())
         }
 
     }

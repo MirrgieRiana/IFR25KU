@@ -3,7 +3,6 @@ package miragefairy2024.mod.magicplant
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.noCollission__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
 import miragefairy2024.mod.HarvestNotation
 import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
@@ -31,7 +30,12 @@ import miragefairy2024.util.registerItemGroup
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.state.BlockBehaviour
@@ -42,7 +46,12 @@ import net.minecraft.world.level.material.PushReaction
 @Suppress("LeakingThis") // ブートストラップ問題のため解決不可能なので妥協する
 abstract class MagicPlantCard<B : MagicPlantBlock> {
     companion object {
-        fun createCommonSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().noCollission__MIGRATION2612_ReplaceMethod().randomTicks().pushReaction(PushReaction.DESTROY)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        fun createCommonSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().noCollission().randomTicks().pushReaction(PushReaction.DESTROY)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        fun createCommonSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().noCollision().randomTicks().pushReaction(PushReaction.DESTROY)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     abstract fun getBlockPath(): String

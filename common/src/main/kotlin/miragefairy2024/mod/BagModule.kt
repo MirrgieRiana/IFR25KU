@@ -54,8 +54,14 @@ import miragefairy2024.util.set
 import miragefairy2024.util.text
 import miragefairy2024.util.toItemTag
 import mirrg.kotlin.helium.castOrNull
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType as ExtendedMenuType // MIGRATION2612 ReplaceImport net.fabricmc.fabric.api.menu.v1.ExtendedMenuType
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType as ExtendedMenuType
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
@@ -65,7 +71,12 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.Container
 import net.minecraft.world.InteractionHand
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.InteractionResultHolder
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.InteractionResult
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.SlotAccess
 import net.minecraft.world.entity.item.ItemEntity
@@ -235,12 +246,27 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
         return if (count >= card.inventorySize) 0xFF0000 else 0x00FF00
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStack = user.getItemInHand(hand)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (level.isClientSide) return InteractionResult.SUCCESS
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val slotIndex = if (hand == InteractionHand.MAIN_HAND) {
             val selectedSlot = user.inventory.selected
+            // MIGRATION2612_0 ----- DELETE START ----- //
             if (!Inventory.isHotbarSlot(selectedSlot)) return InteractionResultHolder.fail(itemStack)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (!Inventory.isHotbarSlot(selectedSlot)) return InteractionResult.FAIL
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             selectedSlot
         } else {
             -1
@@ -254,7 +280,12 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
 
             override fun getScreenOpeningData(player: ServerPlayer) = slotIndex
         })
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return InteractionResultHolder.consume(itemStack)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return InteractionResult.CONSUME
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     // カバンを持って種子のスロットを右クリックした場合の処理
@@ -373,8 +404,6 @@ fun createBagScreenHandler(syncId: Int, playerInventory: Inventory, slotIndex: I
         }
 
         override fun stillValid(player: Player) = bagInventory.stillValid(player)
-        override fun startOpen(player: Player) = bagInventory.startOpen(player)
-        override fun stopOpen(player: Player) = bagInventory.stopOpen(player)
         override fun canPlaceItem(slot: Int, stack: ItemStack) = bagInventory.canPlaceItem(slot, stack)
         override fun canTakeItem(hopperInventory: Container, slot: Int, stack: ItemStack) = bagInventory.canTakeItem(hopperInventory, slot, stack)
     }

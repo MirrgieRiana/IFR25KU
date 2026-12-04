@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.clientProxy
-import miragefairy2024.migration.getTag__MIGRATION2612_ReplaceMethod5 // MIGRATION2612 RemoveImport5
 import miragefairy2024.mod.materials.MIRAGE_FLOUR_TAG
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
 import miragefairy2024.mod.recipeviewer.view.Alignment
@@ -30,6 +29,7 @@ import miragefairy2024.util.plus
 import miragefairy2024.util.text
 import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toIngredientStack
+import miragefairy2024.util.toItemStacks
 import mirrg.kotlin.helium.or
 import mirrg.kotlin.helium.unit
 import net.minecraft.core.BlockPos
@@ -43,7 +43,6 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
-import kotlin.jvm.optionals.getOrElse
 
 interface FairyDreamProviderItem {
     fun getFairyDreamMotifs(itemStack: ItemStack): List<Motif>
@@ -78,7 +77,7 @@ class FairyDreamTable<T : Any>(val registry: Registry<T>) {
             reverseMap.getOrPut(motif) { mutableSetOf() } += key
         }
         tagEntries.forEach { (tag, motif) ->
-            registry.getTag__MIGRATION2612_ReplaceMethod5(tag).getOrElse { return@forEach }.map { it.value() }.forEach { key ->
+            registry.getTagOrEmpty(tag).map { it.value() }.forEach { key ->
                 map.getOrPut(key) { mutableSetOf() } += motif
                 reverseMap.getOrPut(motif) { mutableSetOf() } += key
             }
@@ -104,7 +103,7 @@ abstract class FairyDreamRecipeRecipeViewerCategoryCard<T : Any> : RecipeViewerC
     abstract fun getTypeCodec(): Codec<T>
     override fun getRecipeCodec(registryAccess: RegistryAccess) = pairCodecOf(motifRegistry.byNameCodec(), getTypeCodec().listOf())
     abstract fun getIngredientStack(keys: List<T>): IngredientStack?
-    override fun getInputs(recipeEntry: RecipeEntry<Pair<Motif, List<T>>>) = getIngredientStack(recipeEntry.recipe.second)?.let { listOf(Input(it, true)) } ?: listOf()
+    override fun getInputs(recipeEntry: RecipeEntry<Pair<Motif, List<T>>>) = getIngredientStack(recipeEntry.recipe.second)?.let { listOf(Input(it.toItemStacks(), true)) } ?: listOf()
     override fun getOutputs(recipeEntry: RecipeEntry<Pair<Motif, List<T>>>) = listOf(recipeEntry.recipe.first.createFairyItemStack())
 
     abstract fun getFairyDreamTable(): FairyDreamTable<T>
@@ -126,7 +125,7 @@ abstract class FairyDreamRecipeRecipeViewerCategoryCard<T : Any> : RecipeViewerC
                 .let { if (!gained) it.darkRed else it }
             val ingredientStack = getIngredientStack(recipeEntry.recipe.second)
             if (ingredientStack != null) {
-                view += CatalystSlotView(ingredientStack).noBackground()
+                view += CatalystSlotView(ingredientStack.toItemStacks()).noBackground()
                 view += XSpaceView(2)
             }
             view += TextView(text).configure {

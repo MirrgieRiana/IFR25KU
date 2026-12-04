@@ -7,7 +7,6 @@ import miragefairy2024.util.Registration
 import miragefairy2024.util.registerBlockFamily
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerFlammable
-import net.minecraft.data.models.model.TexturedModel // MIGRATION2612 ReplaceImport7 net.minecraft.client.data.models.model.TexturedModel
 import net.minecraft.world.level.block.Block
 
 class TreePlanksStairsBlockCard(configuration: TreeBlockConfiguration, private val baseBlock: () -> Registration<*, out Block>) : TreeBlockCard(configuration) {
@@ -17,7 +16,7 @@ class TreePlanksStairsBlockCard(configuration: TreeBlockConfiguration, private v
     override fun init() {
         super.init()
 
-        registerBlockFamily(TexturedModel.CUBE, baseBlock()) { it.stairs(block()) }
+        registerBlockFamily(baseBlock(), false) { it.stairs(block()) }
         block.registerDefaultLootTableGeneration()
 
         // 性質

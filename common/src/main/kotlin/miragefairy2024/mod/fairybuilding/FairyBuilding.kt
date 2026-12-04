@@ -151,7 +151,12 @@ abstract class FairyBuildingBlock(private val card: FairyBuildingCard<*, *, *>) 
     }
 
     @Suppress("OVERRIDE_DEPRECATION")
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getLightBlock(state: BlockState, level: BlockGetter, pos: BlockPos) = 6
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getLightDampening(state: BlockState) = 6
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun hasAnalogOutputSignal(state: BlockState) = true

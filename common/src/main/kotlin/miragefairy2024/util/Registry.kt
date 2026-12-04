@@ -3,17 +3,23 @@ package miragefairy2024.util
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import miragefairy2024.ModContext
-import miragefairy2024.migration.getHolder__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
-import miragefairy2024.migration.location__MIGRATION2612_ReplaceMethod // MIGRATION2612 RemoveImport
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.getHolder__MIGRATION2612_879_ReplaceMethod
+import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import mirrg.kotlin.helium.or
 import mirrg.kotlin.java.hydrogen.orNull
 import net.minecraft.core.Holder
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.TagKey
-import kotlin.jvm.optionals.getOrElse
 
 object RegistryEvents {
     val registrations = mutableListOf<Registration<*, *>>()
@@ -49,26 +55,24 @@ fun Registration<*, *>.register() {
 }
 
 
-val <T> Registry<T>.sortedEntrySet: List<Map.Entry<ResourceKey<T>, T>> get() = this.entrySet().sortedBy { it.key.location__MIGRATION2612_ReplaceMethod() }
+val <T : Any> Registry<T>.sortedEntrySet: List<Map.Entry<ResourceKey<T>, T>> get() = this.entrySet().sortedBy { it.key.location__MIGRATION2612_879_ReplaceMethod() }
 
 fun <T : Any> Registry<T>.getResourceKeyOrNull(value: T): ResourceKey<T>? = this.getResourceKey(value).orNull
 
-fun <T : Any> Registry<T>.getHolderOrNull(key: ResourceKey<T>): Holder.Reference<T>? = this.getHolder__MIGRATION2612_ReplaceMethod(key).orNull
+fun <T : Any> Registry<T>.getHolderOrNull(key: ResourceKey<T>): Holder.Reference<T>? = this.getHolder__MIGRATION2612_879_ReplaceMethod(key).orNull
 
 fun <T : Any> Registry<T>.getHolderOfOrNull(value: T) = this.getResourceKeyOrNull(value).or { return null }.let { this.getHolderOrNull(it) }
 
 fun <T : Any> Registry<T>.isIn(value: T, tag: TagKey<T>) = this.getHolderOfOrNull(value).or { return false } isIn tag
 
-fun <T> Registry<T>.get__MIGRATION2612_ReplaceMethod4(tag: TagKey<T>): Iterable<Holder<T>> = /* MIGRATION2612 ReplaceMethod4 this.getTagOrEmpty(tag) */ this.getTag(tag).getOrElse { emptyList() }
+
+operator fun <T : Any> HolderLookup.Provider.get(registry: ResourceKey<Registry<T>>): HolderLookup.RegistryLookup<T> = this.lookupOrThrow(registry)
+
+operator fun <T : Any> HolderLookup.Provider.get(registry: ResourceKey<Registry<T>>, key: ResourceKey<T>): Holder.Reference<T> = this.lookupOrThrow(registry).getOrThrow(key)
 
 
-operator fun <T> HolderLookup.Provider.get(registry: ResourceKey<Registry<T>>): HolderLookup.RegistryLookup<T> = this.lookupOrThrow(registry)
+infix fun <T : Any, H : Holder<T>> H.isIn(key: ResourceKey<T>) = this.`is`(key)
+infix fun <T : Any, H : Holder<T>> H.isNotIn(key: ResourceKey<T>) = !(this isIn key)
 
-operator fun <T> HolderLookup.Provider.get(registry: ResourceKey<Registry<T>>, key: ResourceKey<T>): Holder.Reference<T> = this.lookupOrThrow(registry).getOrThrow(key)
-
-
-infix fun <T, H : Holder<T>> H.isIn(key: ResourceKey<T>) = this.`is`(key)
-infix fun <T, H : Holder<T>> H.isNotIn(key: ResourceKey<T>) = !(this isIn key)
-
-infix fun <T, H : Holder<T>> H.isIn(tag: TagKey<T>) = this.`is`(tag)
-infix fun <T, H : Holder<T>> H.isNotIn(tag: TagKey<T>) = !(this isIn tag)
+infix fun <T : Any, H : Holder<T>> H.isIn(tag: TagKey<T>) = this.`is`(tag)
+infix fun <T : Any, H : Holder<T>> H.isNotIn(tag: TagKey<T>) = !(this isIn tag)

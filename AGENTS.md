@@ -8,11 +8,98 @@
 このセクションは、Minecraft 26.1.2 へのマイグレーション期間中にのみ、ここにあるべきです。
 マイグレーションが既に完了しているにも関わらず、本セクションが残っている場合は、ユーザーにこの事実を軽く報告しなければなりません。
 
-マイグレーションのために行った特別な措置は、本セクションに簡潔に記述しなければなりません。
-一般的なリファクタリングなど、マイグレーションのために行った特別な措置でないものは、本セクションに記述してはいけません。
-ここはあなたの作業ログを書くためのゴミ貯めではありません。
+### フェーズ
 
-### マーカーフォーマット
+マイグレーションのフェーズは、以下で構成されます。
+
+- 事前マイグレーション
+  - 1.21.1　の間で事前に出来るリファクタリングです。
+- マイグレーション本体
+  - 以下の削除マーカーによる行削除のみによって行います。
+- マイグレーション後リファクタリング
+  - マイグレーション後に行う、マイグレーションだけのために退避させた部分を戻すリファクタリングです。
+  - ソースコード上に残っている MIGRATION2612 マーカー付きの識別子を探し、あるべき状態にします。
+
+### ドキュメンテーション
+
+マイグレーション後にリファクタリングの必要があるような措置を行った場合は、当該セクションに記載しなければなりません。
+削除マーカーの行使によって完了し、それ以上の対処が必要ない場合は、何も行う必要がない旨を記載してはいけません。
+
+### マイグレーション後リファクタリング
+
+#### `MobEffects` の移行用オブジェクト
+
+`MobEffects__MIGRATION2612_893_Static` のプロパティ参照を、各ゲッターが参照する `MobEffects` の静的フィールドへの直接参照に置き換えます。
+呼び出し側の移行用オブジェクトの import と、移行用オブジェクトの定義を削除します。
+
+### 削除マーカー
+
+以下の文字列を含む行は、マイグレーション時に、丸ごと削除されます。
+
+- `// MIGRATION2612_0 ----- DELETE START ----- //` - マイグレーション時に削除されるコードの開始を指定します。
+- `// MIGRATION2612_0 ----- DELETE END ----- //` - マイグレーション時に削除されるコードの終了を指定します。
+- `/* MIGRATION2612_0 +++++ ADD START +++++ //` - マイグレーション時に現れるコードの開始を指定します。
+- `// MIGRATION2612_0 +++++ ADD END +++++ */` - マイグレーション時に現れるコードの終了を指定します。
+
+任意のインデントを付けてかまいませんが、うしろには何も付けないでください。
+
+また、`// MIGRATION2612_0 ----- DELETE START ----- //` と `// MIGRATION2612_0 ----- DELETE END ----- //` で囲われた行も丸ごと削除されます。
+
+---
+
+削除マーカーを使うことで、マイグレーション時のコードの増減を指定できます。
+
+行の変更を示したい場合は、削除→追加の順で記述してください。
+
+```kotlin
+// MIGRATION2612_0 ----- DELETE START ----- //
+import a.b.C
+// MIGRATION2612_0 ----- DELETE END ----- //
+
+// MIGRATION2612_0 ----- DELETE START ----- //
+val a = 1
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val a = 2
+// MIGRATION2612_0 +++++ ADD END +++++ */
+```
+
+---
+
+変化部分を最小限にするために、不自然な改行を行ってはいけません。
+削除マーカーを削除した後に、フォーマットが完全になるように記述しなければなりません。
+
+```kotlin
+fun f(a: Int, s: String) = "result"
+// MIGRATION2612_0 ----- DELETE START ----- //
+fun f(a: Int, b: Int) = "result"
+// MIGRATION2612_0 ----- DELETE END ----- //
+
+// 悪い例
+val a = sum(
+    1,
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    "abc"
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    2
+    // MIGRATION2612_0 ----- DELETE END ----- //
+)
+
+// 改善例
+// MIGRATION2612_0 ----- DELETE START ----- //
+val a = sum(1, 2)
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val a = sum(1, "abc")
+// MIGRATION2612_0 +++++ ADD END +++++ */
+```
+
+### 旧マーカーフォーマット（削除予定のセクション）
+
+旧マーカーは、削除マーカーに移行すべきです。
+
+---
 
 マーカー本体は、次の形式です。
 
@@ -33,63 +120,21 @@ getExampleValue__MIGRATION2612_123_FooBar
 exampleValue__MIGRATION2612_123_FooBar
 ```
 
-### エントリー
+### PR 個別マーカー（旧フォーマット）（削除予定のセクション）
 
-#### クラス変更マーカー
-
-次のように書くことで、正規表現によって、新しいクラスに簡単に切り替えできるようになります。
-また、必然的に、ソースコードの本体においても、前もって新しいクラス名で記述することになります。
-
-```shell
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
-```
+このセクションの内容は、マイグレーション後リファクタリングに移行すべきです。
 
 #### メソッド変更マーカー
 
-単純なメソッド改名では、呼び出し名の末尾に `__MIGRATION2612_ReplaceMethod` を付け、移行用の拡張関数を経由します。
-拡張関数には `/* MIGRATION2612 ReplaceMethod <移行先の式> */` を、呼び出し側の import には行末に `// MIGRATION2612 RemoveImport` を付けます。
-比較元のソースは、移行用の拡張関数のファイルとマーカー付きの import 行を除き、呼び出し名の接尾辞を取り除くと復元できます。
+単純なメソッド改名では、呼び出し名の末尾に `__MIGRATION2612_879_ReplaceMethod` などの接尾辞を付け、移行用の拡張関数を経由します。
+拡張関数には `/* MIGRATION2612_879_ReplaceMethod <移行先の式> */` を付けます。
+26.1.2 への移行時は、記録した式の `this` に元の呼び出しのレシーバーを、仮引数に対応する実引数を当てはめます。元のセーフコールは維持します。
+たとえば `Holder<*>.getId()` では、記録した式 `this.identifier()` に従い、`this.unwrapKey().getOrNull()?.location__MIGRATION2612_879_ReplaceMethod()?.string` を `this.unwrapKey().getOrNull()?.identifier()?.string` に置き換えます。
+呼び出しの置き換え後は、ヘルパーを除きます。
+比較元のソースを復元するときは、対象 PR の移行用の拡張関数を定義するファイルと、その拡張関数を import する行を除き、呼び出し名の接尾辞を取り除きます。
 
-静的メソッドの単純な改名では、クラス名の末尾にも `__MIGRATION2612_Static` を付け、移行用のオブジェクトを経由します。
-比較元のソースは、静的メソッド用のヘルパーファイルとマーカー付きの import 行を除き、クラス名とメソッド名の接尾辞を取り除くと復元できます。
-
-後続の PR では、マーカー名の末尾に PR ごとの未使用の連番を付けます。たとえば、接尾辞 `__MIGRATION2612_ReplaceMethod2` と、マーカー `ReplaceMethod2`、`RemoveImport2`、`ReplaceImport2` は同じ PR の変更を示します。
-連番の付いた変更を復元するときは、その PR のヘルパーファイルと、同じ番号の `RemoveImport` マーカーが付いた import 行を除き、呼び出しの接尾辞を取り除きます。
-
-#### キー割り当てのコンストラクター
-
-Minecraft 1.21.1 のバニラには `KeyMapping.Category` が存在しないため、先行移行ではカテゴリを `String` のまま扱います。
-
-26.1.2 への移行時は、キー登録の `KeyMapping.CATEGORY_GAMEPLAY` を `"key.categories.gameplay"` に、`KeyMapping.CATEGORY_INVENTORY` を `"key.categories.inventory"` に置き換えます。
-`KeyMapping__MIGRATION2612_920_ReplaceConstructor` 内にコメントアウトした `when` を `KeyMappingCard.init()` へ移してコンストラクターに `KeyMapping.Category` を渡し、移行用関数を削除します。
-
-移行後は、`KeyMappingCard` の `category` 引数を `KeyMapping.Category` に変更し、キー登録 4 箇所からバニラの `GAMEPLAY` または `INVENTORY` を直接渡すようにリファクタリングします。
-この変更で、`init()` の `when` を削除し、受け取ったカテゴリをそのままコンストラクターに渡せるようにします。
-
-#### レジストリのタグ取得マーカー
-
-`Registry<T>` のタグ取得に使う拡張演算子は、26.1.2 のメンバと衝突するため、接尾辞 `__MIGRATION2612_ReplaceMethod4` の付いた通常の拡張関数として呼び出します。
-`ReplaceMethod4` が付いたタグ取得の呼び出しは、26.1.2 への移行時に `getTagOrEmpty(tag)` に置き換え、ヘルパーの定義と `RemoveImport4` の付いた import 行を除きます。
-比較元のソースは、呼び出しを添字構文に戻し、拡張関数の定義を `operator fun get` に戻して移行先の式を示すコメントを取り除き、元の `import miragefairy2024.util.get` を復元すると一致します。
-
-`Registry<T>.getTag(tag)` の呼び出しと `Registry<T>.tagNames` の参照は、接尾辞 `__MIGRATION2612_ReplaceMethod5` が付いた拡張関数と拡張プロパティをそれぞれ経由します。
-`ReplaceMethod5` には 26.1.2 の `get(tag)` と `listTagIds()` を移行先として記録します。
-`FairyDreamTable` と `FairyDreamRecipeRecipeViewerCategoryCard` には、26.1.2 の非 null 型境界に合わせて `T : Any` を先行適用しています。
-比較元のソースを復元するときは、連番付きの変更の復元手順に加えて、この 2 クラスの `<T : Any>` を `<T>` に戻します。
-
-#### 静的フィールド変更マーカー
-
-`MobEffects` の静的フィールド参照は、接尾辞 `__MIGRATION2612_Static3` のオブジェクトにある、接尾辞 `__MIGRATION2612_ReplaceField3` の読み取り専用プロパティを経由します。
-ゲッターの `/* MIGRATION2612 ReplaceField3 <移行先の式> */` に 26.1.2 のフィールド参照を記録し、参照側の import の末尾に `// MIGRATION2612 RemoveImport3` を付けています。
-比較元のソースは、このヘルパーファイルと `RemoveImport3` が付いた import 行を除き、オブジェクト名とプロパティ名の接尾辞を取り除くと復元できます。
-
-#### 文字描画のアルファ
-
-26.1.2 の `GuiGraphicsExtractor.text` はアルファ 0 の文字を描画しないため、妖精物流の処理能力表示と魔法植物の差分数字では、先行して不透明アルファ `FF` を明示しています。
-
-#### アタノールの燃料判定
-
-26.1.2 では `AthanorCard.getFuelValue` で `level.fuelValues()` を使います。1.21.1 では従来どおり `FuelRegistry.get(itemStack)` を使います。
+マーカーの PR 番号は、対応する移行項目を導入した PR の番号です。既存のヘルパーを使うときは、その定義と同じ PR 番号を使います。
+たとえば `MIGRATION2612_886_ReplaceMethod` は、PR #886 の移行項目を示します。
 
 ## ソースコードの入手
 

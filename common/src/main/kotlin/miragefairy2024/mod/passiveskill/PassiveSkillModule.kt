@@ -3,7 +3,6 @@ package miragefairy2024.mod.passiveskill
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-import miragefairy2024.migration.FabricRegistryBuilder__MIGRATION2612_Static // MIGRATION2612 RemoveImport
 import miragefairy2024.mod.passiveskill.conditions.ItemFoodIngredientPassiveSkillCondition
 import miragefairy2024.mod.passiveskill.conditions.SimplePassiveSkillConditionCard
 import miragefairy2024.mod.passiveskill.effects.CollectionPassiveSkillEffect
@@ -27,7 +26,12 @@ import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.ai.attributes.Attributes
 
 val passiveSkillEffectRegistryKey: ResourceKey<Registry<PassiveSkillEffect<*>>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("passive_skill_effect"))
-val passiveSkillEffectRegistry: Registry<PassiveSkillEffect<*>> = FabricRegistryBuilder__MIGRATION2612_Static.createSimple__MIGRATION2612_ReplaceMethod(passiveSkillEffectRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+// MIGRATION2612_0 ----- DELETE START ----- //
+val passiveSkillEffectRegistry: Registry<PassiveSkillEffect<*>> = FabricRegistryBuilder.createSimple(passiveSkillEffectRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val passiveSkillEffectRegistry: Registry<PassiveSkillEffect<*>> = FabricRegistryBuilder.create(passiveSkillEffectRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 val PER_SECOND_TRANSLATION = Translation({ "${MirageFairy2024.MOD_ID}.passive_skill.per_second" }, "%s/s", "%s/秒")
 

@@ -10,10 +10,23 @@ import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.view.View
 import miragefairy2024.util.Remover
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612 ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.Font
+// MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.GuiGraphicsExtractor
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.toasts.Toast
-import net.minecraft.client.gui.components.toasts.ToastComponent as ToastManager // MIGRATION2612 ReplaceImport net.minecraft.client.gui.components.toasts.ToastManager
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.gui.components.toasts.ToastComponent as ToastManager
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.components.toasts.ToastManager
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 /** View を Screen なしで表示するトーストなのだ～🌱 */
 class ViewToast(rootView: View) : Toast {
@@ -22,6 +35,9 @@ class ViewToast(rootView: View) : Toast {
 
     private val widgetSlots = mutableListOf<WidgetSlot>()
     private var size = IntPoint.ZERO
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    private var visibility = Toast.Visibility.SHOW
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     private val viewAdapter = ViewAdapter(object : ViewAdapterHost {
 
@@ -61,6 +77,7 @@ class ViewToast(rootView: View) : Toast {
     override fun width() = size.x
     override fun height() = size.y
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun render(guiGraphics: GuiGraphicsExtractor, toastComponent: ToastManager, timeSinceLastVisible: Long): Toast.Visibility {
         viewAdapter.beforeRender()
         val partialTick = Minecraft.getInstance().timer.getGameTimeDeltaPartialTick(true)
@@ -69,5 +86,21 @@ class ViewToast(rootView: View) : Toast {
         }
         return if (timeSinceLastVisible >= 5000.0 * toastComponent.notificationDisplayTimeMultiplier) Toast.Visibility.HIDE else Toast.Visibility.SHOW
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getWantedVisibility() = visibility
+
+    override fun update(manager: ToastManager, fullyVisibleForMs: Long) {
+        visibility = if (fullyVisibleForMs >= 5000.0 * manager.notificationDisplayTimeMultiplier) Toast.Visibility.HIDE else Toast.Visibility.SHOW
+    }
+
+    override fun extractRenderState(graphics: GuiGraphicsExtractor, font: Font, fullyVisibleForMs: Long) {
+        viewAdapter.beforeRender()
+        val partialTick = Minecraft.getInstance().deltaTracker.getGameTimeDeltaPartialTick(true)
+        widgetSlots.forEach {
+            it.widget.extractRenderState(graphics, -1000, -1000, partialTick)
+        }
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
 }

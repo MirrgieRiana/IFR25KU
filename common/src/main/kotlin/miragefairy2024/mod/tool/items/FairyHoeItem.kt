@@ -3,6 +3,7 @@ package miragefairy2024.mod.tool.items
 import miragefairy2024.ModifyItemEnchantmentsHandler
 import miragefairy2024.mod.tool.FairyMiningToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
+import miragefairy2024.util.immediateSuccessInteractionResultOf
 import miragefairy2024.util.with
 import mirrg.kotlin.helium.atMost
 import net.minecraft.core.BlockPos
@@ -27,7 +28,12 @@ import net.minecraft.world.item.enchantment.ItemEnchantments
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
-import net.minecraft.world.level.block.FarmBlock as FarmlandBlock // MIGRATION2612 ReplaceImport net.minecraft.world.level.block.FarmlandBlock
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.world.level.block.FarmBlock as FarmlandBlock
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.block.FarmlandBlock
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.gameevent.GameEvent
 import java.util.function.Consumer
@@ -118,13 +124,13 @@ open class AdvancedHoeItem(toolMaterial: Tier, private val tillingRecipe: Tillin
 
             override fun useOnEntity(stack: ItemStack, player: Player, interactionTarget: LivingEntity, usedHand: InteractionHand): InteractionResult {
                 val level = interactionTarget.level()
-                if (level.isClientSide()) return InteractionResult.sidedSuccess(level.isClientSide)
+                if (level.isClientSide()) return immediateSuccessInteractionResultOf(level.isClientSide)
                 val blockPos = interactionTarget.blockPosition()
                 level.setBlock(blockPos, target, 11)
                 level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, target))
                 interactionTarget.discard()
                 level.playSound(null, blockPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F)
-                return InteractionResult.sidedSuccess(level.isClientSide)
+                return immediateSuccessInteractionResultOf(level.isClientSide)
             }
         }
     }
@@ -136,10 +142,10 @@ open class AdvancedHoeItem(toolMaterial: Tier, private val tillingRecipe: Tillin
         val blockPos = context.clickedPos
         val result = tillingRecipe.test(context, level.getBlockState(blockPos)) ?: return InteractionResult.PASS
         level.playSound(player, blockPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F)
-        if (level.isClientSide) return InteractionResult.sidedSuccess(level.isClientSide)
+        if (level.isClientSide) return immediateSuccessInteractionResultOf(level.isClientSide)
         result.accept(context)
         if (player != null) context.itemInHand.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.hand))
-        return InteractionResult.sidedSuccess(level.isClientSide)
+        return immediateSuccessInteractionResultOf(level.isClientSide)
     }
 
     override fun interactLivingEntity(stack: ItemStack, player: Player, interactionTarget: LivingEntity, usedHand: InteractionHand): InteractionResult {

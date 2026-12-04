@@ -1,7 +1,8 @@
 package miragefairy2024.util
 
-import com.mojang.serialization.MapCodec
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import com.mojang.serialization.codecs.RecordCodecBuilder
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -12,13 +13,27 @@ import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents
 import net.fabricmc.fabric.api.registry.FuelRegistry
-import net.minecraft.advancements.critereon.EnchantmentPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.EnchantmentPredicate
-import net.minecraft.advancements.critereon.InventoryChangeTrigger // MIGRATION2612 ReplaceImport8 net.minecraft.advancements.criterion.InventoryChangeTrigger
-import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate as EnchantmentsPredicate // MIGRATION2612 ReplaceImport net.minecraft.core.component.predicates.EnchantmentsPredicate
-import net.minecraft.advancements.critereon.ItemPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.ItemPredicate
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.advancements.critereon.EnchantmentPredicate
+import net.minecraft.advancements.critereon.InventoryChangeTrigger
+import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate as EnchantmentsPredicate
+import net.minecraft.advancements.critereon.ItemPredicate
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.advancements.criterion.EnchantmentPredicate
+import net.minecraft.advancements.criterion.InventoryChangeTrigger
+import net.minecraft.core.component.predicates.EnchantmentsPredicate
+import net.minecraft.advancements.criterion.ItemPredicate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.advancements.critereon.ItemSubPredicates
-import net.minecraft.advancements.critereon.LocationPredicate // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.LocationPredicate
-import net.minecraft.advancements.critereon.MinMaxBounds // MIGRATION2612 ReplaceImport6 net.minecraft.advancements.criterion.MinMaxBounds
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.advancements.critereon.LocationPredicate
+import net.minecraft.advancements.critereon.MinMaxBounds
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.advancements.criterion.LocationPredicate
+import net.minecraft.advancements.criterion.MinMaxBounds
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.HolderSet
 import net.minecraft.core.NonNullList
@@ -31,10 +46,16 @@ import net.minecraft.data.recipes.ShapelessRecipeBuilder
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder
 import net.minecraft.data.recipes.SingleItemRecipeBuilder
 import net.minecraft.data.recipes.SpecialRecipeBuilder
-import net.minecraft.network.RegistryFriendlyByteBuf
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.network.codec.StreamCodec
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612 ReplaceImport net.minecraft.resources.Identifier
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.Item
@@ -48,6 +69,9 @@ import net.minecraft.world.item.crafting.Recipe
 import net.minecraft.world.item.crafting.RecipeInput
 import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.item.crafting.RecipeType
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.enchantment.Enchantments
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.biome.Biome
@@ -225,21 +249,23 @@ fun registerSpecialRecipe(
         override fun getSerializer() = serializer
     }
 
-    serializer = object : RecipeSerializer<SpecialCraftingRecipeImpl> {
-        private val codec: MapCodec<SpecialCraftingRecipeImpl> = RecordCodecBuilder.mapCodec { instance ->
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    serializer = SimpleCraftingRecipeSerializer(::SpecialCraftingRecipeImpl)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    serializer = RecipeSerializer(
+        RecordCodecBuilder.mapCodec { instance ->
             instance.group(
                 CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter { it.category() },
             ).apply(instance, ::SpecialCraftingRecipeImpl)
-        }
-        private val streamCodec: StreamCodec<RegistryFriendlyByteBuf, SpecialCraftingRecipeImpl> = StreamCodec.composite(
+        },
+        StreamCodec.composite(
             CraftingBookCategory.STREAM_CODEC,
             { it.category() },
             ::SpecialCraftingRecipeImpl,
-        )
-
-        override fun codec() = codec
-        override fun streamCodec() = streamCodec
-    }
+        ),
+    )
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
     DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
         SpecialRecipeBuilder.special(::SpecialCraftingRecipeImpl).save(recipeOutput, identifier.string)
