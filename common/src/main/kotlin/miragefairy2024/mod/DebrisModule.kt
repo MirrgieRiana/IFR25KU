@@ -58,6 +58,9 @@ import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BiomeTags
 import net.minecraft.util.valueproviders.IntProvider
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.valueproviders.IntProviders
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.valueproviders.UniformInt
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -133,7 +136,12 @@ class DebrisFeature(codec: Codec<Config>) : PlacedItemFeature<DebrisFeature.Conf
         companion object {
             val CODEC: Codec<Config> = RecordCodecBuilder.create { instance ->
                 instance.group(
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     IntProvider.codec(1, 256).fieldOf("count").forGetter { it.count },
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    IntProviders.codec(1, 256).fieldOf("count").forGetter { it.count },
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     ItemStack.CODEC.fieldOf("item").forGetter { it.itemStack },
                 ).apply(instance, ::Config)
             }
