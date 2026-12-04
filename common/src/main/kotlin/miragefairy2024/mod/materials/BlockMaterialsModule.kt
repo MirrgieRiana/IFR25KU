@@ -55,7 +55,7 @@ import miragefairy2024.util.modId
 import miragefairy2024.util.on
 import miragefairy2024.util.propertiesOf
 import miragefairy2024.util.register
-import miragefairy2024.util.registerBlockAndItem
+import miragefairy2024.util.registerBlockAndItemGeneration
 import miragefairy2024.util.registerBlockFamily
 import miragefairy2024.util.registerBlockGeneratedModelGeneration
 import miragefairy2024.util.registerBlockStateGeneration
@@ -1068,8 +1068,8 @@ open class BlockMaterialCard(
         initLootTableGeneration()
 
         if (ore != null) {
-            ore.blockTag.registerBlockAndItem(block, item)
-            ore.shape.blockTag.registerBlockAndItem(ore.blockTag)
+            ore.blockTag.registerBlockAndItemGeneration(block, item)
+            ore.shape.blockTag.registerBlockAndItemGeneration(ore.blockTag)
         }
 
         if (tags != null) {
@@ -1197,7 +1197,7 @@ private fun <T : BlockMaterialCard> T.tag(vararg tags: TagKey<Item>) = this.init
 }
 
 private fun <T : BlockMaterialCard> T.blockAndItemTag(tag: TagKey<Block>) = this.init {
-    tag.registerBlockAndItem(block, item)
+    tag.registerBlockAndItemGeneration(block, item)
 }
 
 enum class ToolType(val tag: TagKey<Block>) {

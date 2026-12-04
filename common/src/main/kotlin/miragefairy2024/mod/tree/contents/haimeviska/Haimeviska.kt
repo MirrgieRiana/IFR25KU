@@ -18,7 +18,7 @@ import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
 import miragefairy2024.util.plus
 import miragefairy2024.util.register
-import miragefairy2024.util.registerBlockAndItem
+import miragefairy2024.util.registerBlockAndItemGeneration
 import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.toBlockTag
@@ -104,7 +104,7 @@ fun initHaimeviska() {
     // タグ
     HAIMEVISKA_LOGS_BLOCK_TAG.enJa(EnJa("Haimeviska Logs", "ハイメヴィスカの原木"))
     HAIMEVISKA_LOGS_ITEM_TAG.enJa(EnJa("Haimeviska Logs", "ハイメヴィスカの原木"))
-    BlockTags.LOGS_THAT_BURN.registerBlockAndItem(HAIMEVISKA_LOGS_BLOCK_TAG)
+    BlockTags.LOGS_THAT_BURN.registerBlockAndItemGeneration(HAIMEVISKA_LOGS_BLOCK_TAG)
 
 
     // 地形生成

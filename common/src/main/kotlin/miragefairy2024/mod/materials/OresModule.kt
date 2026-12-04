@@ -29,7 +29,7 @@ import miragefairy2024.util.overworld
 import miragefairy2024.util.plus
 import miragefairy2024.util.randomIntCount
 import miragefairy2024.util.register
-import miragefairy2024.util.registerBlockAndItem
+import miragefairy2024.util.registerBlockAndItemGeneration
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.registerCutoutRenderLayer
@@ -304,8 +304,8 @@ fun initOresModule() {
         card.baseStoneType.needsToolTag?.generator?.registerChild(card.block)
         card.baseStoneType.oresInGroundTag?.generator?.registerChild(card.block)
 
-        card.ore.blockTag.registerBlockAndItem(card.block, card.item)
-        card.ore.shape.blockTag.registerBlockAndItem(card.ore.blockTag)
+        card.ore.blockTag.registerBlockAndItemGeneration(card.block, card.item)
+        card.ore.shape.blockTag.registerBlockAndItemGeneration(card.ore.blockTag)
 
         card.tags.forEach {
             it.generator.registerChild(card.block)

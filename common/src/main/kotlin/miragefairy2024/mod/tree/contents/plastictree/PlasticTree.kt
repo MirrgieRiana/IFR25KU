@@ -15,7 +15,7 @@ import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
 import miragefairy2024.util.register
-import miragefairy2024.util.registerBlockAndItem
+import miragefairy2024.util.registerBlockAndItemGeneration
 import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.toItemTag
@@ -78,7 +78,7 @@ fun initPlasticTree() {
     // タグ
     PLASTIC_TREE_LOGS_BLOCK_TAG.enJa(EnJa("Plastic Tree Logs", "プラノキの原木"))
     PLASTIC_TREE_LOGS_ITEM_TAG.enJa(EnJa("Plastic Tree Logs", "プラノキの原木"))
-    BlockTags.LOGS_THAT_BURN.registerBlockAndItem(PLASTIC_TREE_LOGS_BLOCK_TAG)
+    BlockTags.LOGS_THAT_BURN.registerBlockAndItemGeneration(PLASTIC_TREE_LOGS_BLOCK_TAG)
 
 
     // 地形生成
