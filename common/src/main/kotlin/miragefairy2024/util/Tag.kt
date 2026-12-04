@@ -31,7 +31,7 @@ import net.minecraft.world.level.dimension.DimensionType
 import net.minecraft.world.level.levelgen.structure.Structure
 import java.util.concurrent.CompletableFuture
 
-fun <T> Identifier.toTag(registry: ResourceKey<Registry<T>>): TagKey<T> = TagKey.create(registry, this)
+fun <T : Any> Identifier.toTag(registry: ResourceKey<Registry<T>>): TagKey<T> = TagKey.create(registry, this)
 fun Identifier.toItemTag(): TagKey<Item> = this.toTag(Registries.ITEM)
 fun Identifier.toBlockTag(): TagKey<Block> = this.toTag(Registries.BLOCK)
 fun Identifier.toBiomeTag(): TagKey<Biome> = this.toTag(Registries.BIOME)
@@ -47,13 +47,13 @@ val TagKey<EntityType<*>>.generator @JvmName("getEntityTypeGenerator") get() = P
 val TagKey<DamageType>.generator @JvmName("getDamageTypeGenerator") get() = Pair(this, TagGenerator.DAMAGE_TYPE)
 val TagKey<Enchantment>.generator @JvmName("getEnchantmentGenerator") get() = Pair(this, TagGenerator.ENCHANTMENT)
 
-class TagGenerator<T>(
+class TagGenerator<T : Any>(
     private val registryKey: ResourceKey<out Registry<T>>,
     private val providerFactory: (TagGenerator<T>.(FabricPackOutput, CompletableFuture<HolderLookup.Provider>) -> FabricTagsProvider<T>)? = null,
 ) {
     companion object {
         val entries = mutableListOf<TagGenerator<*>>()
-        private operator fun <T> TagGenerator<T>.not() = this.also { entries.add(it) }
+        private operator fun <T : Any> TagGenerator<T>.not() = this.also { entries.add(it) }
 
         val BLOCK = !TagGenerator(Registries.BLOCK) { output, registriesFuture ->
             object : FabricTagsProvider.BlockTagProvider(output, registriesFuture) {
@@ -94,28 +94,28 @@ class TagGenerator<T>(
 
 
 context(_: ModContext)
-fun <T> Pair<TagKey<T>, TagGenerator<T>>.registerChild(elementGetter: () -> T) {
+fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(elementGetter: () -> T) {
     this.second.eventRegistry {
         it(this.first).add(elementGetter())
     }
 }
 
 context(_: ModContext)
-fun <T> Pair<TagKey<T>, TagGenerator<T>>.registerChild(resourceLocation: Identifier) {
+fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(resourceLocation: Identifier) {
     this.second.eventRegistry {
         it(this.first).add(resourceLocation)
     }
 }
 
 context(_: ModContext)
-fun <T> Pair<TagKey<T>, TagGenerator<T>>.registerChild(resourceKey: ResourceKey<T>) {
+fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(resourceKey: ResourceKey<T>) {
     this.second.eventRegistry {
         it(this.first).add(resourceKey)
     }
 }
 
 context(_: ModContext)
-fun <T> Pair<TagKey<T>, TagGenerator<T>>.registerChild(tag: TagKey<T>) {
+fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(tag: TagKey<T>) {
     this.second.eventRegistry {
         it(this.first).addOptionalTag(tag)
     }

@@ -16,9 +16,9 @@ import java.util.Optional
 
 fun ResourceKey<*>.location__MIGRATION2612_879_ReplaceMethod(): Identifier = /* MIGRATION2612_879_ReplaceMethod this.identifier() */ this.location()
 
-fun <T> Registry<T>.get__MIGRATION2612_879_ReplaceMethod(identifier: Identifier?): T? = /* MIGRATION2612_879_ReplaceMethod this.getValue(identifier) */ this.get(identifier)
+fun <T : Any> Registry<T>.get__MIGRATION2612_879_ReplaceMethod(identifier: Identifier?) = /* MIGRATION2612_879_ReplaceMethod this.getValue(identifier) */ this.get(identifier)
 
-fun <T> DefaultedRegistry<T>.get__MIGRATION2612_879_ReplaceMethod(identifier: Identifier?): T & Any = /* MIGRATION2612_879_ReplaceMethod this.getValue(identifier) */ this.get(identifier)
+fun <T : Any> DefaultedRegistry<T>.get__MIGRATION2612_879_ReplaceMethod(identifier: Identifier?): T = /* MIGRATION2612_879_ReplaceMethod this.getValue(identifier) */ this.get(identifier)
 
 fun <T : Any> Registry<T>.getHolder__MIGRATION2612_879_ReplaceMethod(key: ResourceKey<T>): Optional<Holder.Reference<T>> = /* MIGRATION2612_879_ReplaceMethod this.get(key) */ this.getHolder(key)
 

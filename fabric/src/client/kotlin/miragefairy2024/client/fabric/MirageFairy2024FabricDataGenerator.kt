@@ -402,7 +402,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     val registryMap = mutableMapOf<ResourceKey<out Registry<*>>, MutableMap<Identifier, MutableMap<Identifier, JsonElement>>>()
                     DataGenerationEvents.onGenerateDataMap.fire {
                         it(object : DataMapConsumer {
-                            override fun <T> accept(registry: ResourceKey<Registry<T>>, type: Identifier, target: ResourceKey<T>, data: JsonElement) {
+                            override fun <T : Any> accept(registry: ResourceKey<Registry<T>>, type: Identifier, target: ResourceKey<T>, data: JsonElement) {
                                 val typeMap = registryMap.getOrPut(registry) { mutableMapOf() }
                                 val targetMap = typeMap.getOrPut(type) { mutableMapOf() }
                                 if (target.location__MIGRATION2612_879_ReplaceMethod() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.location__MIGRATION2612_879_ReplaceMethod()} in registry ${registry.location__MIGRATION2612_879_ReplaceMethod()}")
