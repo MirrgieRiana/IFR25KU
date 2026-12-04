@@ -2,6 +2,7 @@ package miragefairy2024.lib
 
 import miragefairy2024.util.checkType
 import miragefairy2024.util.getOrNull
+import miragefairy2024.util.immediateSuccessInteractionResultOf
 import miragefairy2024.util.isNotIn
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
@@ -82,7 +83,7 @@ abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hitResult: BlockHitResult): InteractionResult {
         openMenu(level, pos, player)
-        return InteractionResult.sidedSuccess(level.isClientSide)
+        return immediateSuccessInteractionResultOf(level.isClientSide)
     }
 
     protected fun openMenu(level: Level, pos: BlockPos, player: Player) {
