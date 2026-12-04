@@ -2,9 +2,6 @@ package miragefairy2024.mod.tool.items
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModifyItemEnchantmentsHandler
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.displayClientMessage__MIGRATION2612_886_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.common.BlockPosesOutline
 import miragefairy2024.mod.common.RenderBlockPosesOutlineContext
 import miragefairy2024.mod.common.RenderBlockPosesOutlineListenerItem
@@ -186,7 +183,12 @@ open class BuildersRodItem(toolMaterial: Tier, private val range: Int, settings:
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         fun failByNoPlaceableBlock(): InteractionResult {
         // MIGRATION2612_0 +++++ ADD END +++++ */
-            if (level.isServer) player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { NO_PLACEABLE_BLOCK_TRANSLATION() }, true)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            if (level.isServer) player.displayClientMessage(text { NO_PLACEABLE_BLOCK_TRANSLATION() }, true)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (level.isServer) player.sendOverlayMessage(text { NO_PLACEABLE_BLOCK_TRANSLATION() })
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             // MIGRATION2612_0 ----- DELETE START ----- //
             return InteractionResultHolder.fail(toolItemStack)
             // MIGRATION2612_0 ----- DELETE END ----- //
