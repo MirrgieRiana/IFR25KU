@@ -3,8 +3,9 @@ package miragefairy2024.mod.magicplant
 import com.mojang.serialization.Codec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.FabricRegistryBuilder__MIGRATION2612_883_Static // MIGRATION2612_883_RemoveImport
-import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.en
 import miragefairy2024.util.ja
 import miragefairy2024.util.text
@@ -21,13 +22,23 @@ import net.minecraft.network.chat.Style
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 
 // api
 
 val traitRegistryKey: ResourceKey<Registry<Trait>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("trait"))
-val traitRegistry: Registry<Trait> = FabricRegistryBuilder__MIGRATION2612_883_Static.createSimple__MIGRATION2612_883_ReplaceMethod(traitRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+// MIGRATION2612_0 ----- DELETE START ----- //
+val traitRegistry: Registry<Trait> = FabricRegistryBuilder.createSimple(traitRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val traitRegistry: Registry<Trait> = FabricRegistryBuilder.create(traitRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 abstract class Trait(val style: Style, val text: Component) : Comparable<Trait> {
     companion object {

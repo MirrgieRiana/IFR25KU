@@ -51,7 +51,12 @@ class ResinCementSapFeature(codec: Codec<NoneFeatureConfiguration>) : Feature<No
         // 樹液が宙に浮かないように、直下が完全な立方体であることを確かめるのだ～🌱
         fun isSupported(blockPos: BlockPos): Boolean {
             val belowBlockPos = blockPos.below()
+            // MIGRATION2612_0 ----- DELETE START ----- //
             return level.getBlockState(belowBlockPos).isSolidRender(level, belowBlockPos)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            return level.getBlockState(belowBlockPos).isSolidRender()
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
         val blockState = BlockMaterialCard.PLASTIC_TREE_SAP_BLOCK.block().defaultBlockState()

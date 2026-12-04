@@ -4,24 +4,41 @@ import kotlinx.coroutines.CompletableDeferred
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.materials.MaterialCard
 import net.minecraft.advancements.Advancement
 import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.advancements.AdvancementRewards
 import net.minecraft.advancements.AdvancementType
 import net.minecraft.advancements.Criterion
-import net.minecraft.advancements.critereon.EntityPredicate // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.EntityPredicate
-import net.minecraft.advancements.critereon.InventoryChangeTrigger // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.InventoryChangeTrigger
-import net.minecraft.advancements.critereon.ItemPredicate // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.ItemPredicate
-import net.minecraft.advancements.critereon.KilledTrigger // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.KilledTrigger
-import net.minecraft.advancements.critereon.LocationPredicate // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.LocationPredicate
-import net.minecraft.advancements.critereon.PlayerTrigger // MIGRATION2612_903_ReplaceImport net.minecraft.advancements.criterion.PlayerTrigger
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.advancements.critereon.EntityPredicate
+import net.minecraft.advancements.critereon.InventoryChangeTrigger
+import net.minecraft.advancements.critereon.ItemPredicate
+import net.minecraft.advancements.critereon.KilledTrigger
+import net.minecraft.advancements.critereon.LocationPredicate
+import net.minecraft.advancements.critereon.PlayerTrigger
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.advancements.criterion.EntityPredicate
+import net.minecraft.advancements.criterion.InventoryChangeTrigger
+import net.minecraft.advancements.criterion.ItemPredicate
+import net.minecraft.advancements.criterion.KilledTrigger
+import net.minecraft.advancements.criterion.LocationPredicate
+import net.minecraft.advancements.criterion.PlayerTrigger
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation as Identifier // MIGRATION2612_868_ReplaceImport net.minecraft.resources.Identifier
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.Item

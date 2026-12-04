@@ -59,7 +59,7 @@ context(_: TextScope)
 operator fun Translation.invoke() = text { translate(this@invoke.keyGetter()) }
 
 context(_: TextScope)
-operator fun Translation.invoke(vararg args: Any?) = text { translate(this@invoke.keyGetter(), *args) }
+operator fun Translation.invoke(vararg args: Any) = text { translate(this@invoke.keyGetter(), *args) }
 
 context(_: ModContext)
 fun Translation.enJa() {

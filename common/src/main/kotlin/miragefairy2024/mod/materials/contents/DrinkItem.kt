@@ -14,14 +14,24 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.stats.Stats
 import net.minecraft.util.StringUtil
 import net.minecraft.world.InteractionHand
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.InteractionResultHolder
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.InteractionResult
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemUtils
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.TooltipFlag
-import net.minecraft.world.item.UseAnim as ItemUseAnimation // MIGRATION2612_868_ReplaceImport net.minecraft.world.item.ItemUseAnimation
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.world.item.UseAnim as ItemUseAnimation
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemUseAnimation
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.gameevent.GameEvent
 
@@ -54,5 +64,10 @@ class DrinkItem(settings: Properties, private val flaming: Int? = null) : FoodIt
 
     override fun getUseDuration(stack: ItemStack, entity: LivingEntity) = 32
     override fun getUseAnimation(stack: ItemStack) = ItemUseAnimation.DRINK
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> = ItemUtils.startUsingInstantly(level, user, hand)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult = ItemUtils.startUsingInstantly(level, user, hand)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
