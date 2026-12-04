@@ -299,14 +299,14 @@ abstract class TreeBlockCard(val configuration: TreeBlockConfiguration) {
         item.registerPoemGeneration(configuration.poemList)
 
         // タグ
-        configuration.blockAndItemTags.forEach { tag ->
-            tag.registerBlockAndItemTagGeneration(block, item)
-        }
         configuration.blockTags.forEach { tag ->
             tag.generator.registerChild(block)
         }
         configuration.itemTags.forEach { tag ->
             tag.generator.registerChild(item)
+        }
+        configuration.blockAndItemTags.forEach { tag ->
+            tag.registerBlockAndItemTagGeneration(block, item)
         }
 
     }
