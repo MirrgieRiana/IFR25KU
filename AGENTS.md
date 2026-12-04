@@ -27,6 +27,12 @@
 
 ### マイグレーション後リファクタリング
 
+#### レジストリ内の値とホルダーの取得
+
+`Registry` と `DefaultedRegistry` の `get__MIGRATION2612_879_ReplaceMethod(identifier)` を `getValue(identifier)` に置き換えます。
+`Registry` の `getHolder__MIGRATION2612_879_ReplaceMethod(key)` を `get(key)` に置き換えます。
+呼び出し側の拡張関数の import と、拡張関数の定義 3 つを削除します。
+
 #### `MobEffects` の移行用オブジェクト
 
 `MobEffects__MIGRATION2612_893_Static` のプロパティ参照を、各ゲッターが参照する `MobEffects` の静的フィールドへの直接参照に置き換えます。
