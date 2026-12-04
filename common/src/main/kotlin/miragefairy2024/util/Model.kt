@@ -8,12 +8,6 @@ import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
 import mirrg.kotlin.gson.hydrogen.jsonObjectNotNull
 import net.minecraft.data.models.model.ModelTemplate
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.ModelTemplates
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.ModelTemplates
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.models.model.TextureMapping
 import net.minecraft.data.models.model.TextureSlot
 import net.minecraft.data.models.model.TexturedModel
@@ -201,11 +195,16 @@ fun (() -> Item).registerModelGeneration(model: ModelTemplate, textureMappingCre
 
 context(_: ModContext)
 @JvmName("registerItemGeneratedModelGeneration")
-fun (() -> Item).registerGeneratedModelGeneration() = this.registerModelGeneration(ModelTemplates.FLAT_ITEM)
+fun (() -> Item).registerGeneratedModelGeneration() = DataGenerationEvents.onGenerateFlatItemModel {
+    val item = this()
+    Pair(item, "item/" * item.getIdentifier())
+}
 
 context(_: ModContext)
 @JvmName("registerItemBlockGeneratedModelGeneration")
-fun (() -> Item).registerBlockGeneratedModelGeneration(block: () -> Block) = this.registerModelGeneration(ModelTemplates.FLAT_ITEM) { TextureMapping.layer0(block()) }
+fun (() -> Item).registerBlockGeneratedModelGeneration(block: () -> Block) = DataGenerationEvents.onGenerateFlatItemModel {
+    Pair(this(), "block/" * block().getIdentifier())
+}
 
 context(_: ModContext)
 @JvmName("registerBlockModelGeneration")
