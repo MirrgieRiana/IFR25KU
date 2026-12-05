@@ -125,13 +125,13 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         ModelTemplates.CUBE_ALL.create(identifier, TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.ALL, texture), blockStateModelGenerator.modelOutput)
                     }
                     DataGenerationEvents.onGenerateCubeBottomTopBlockModel.fire {
-                        it { identifier, top, bottom, side ->
-                            val textureMapping = TextureMapping()
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, top)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.BOTTOM, bottom)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side)
-                            ModelTemplates.CUBE_BOTTOM_TOP.create(identifier, textureMapping, blockStateModelGenerator.modelOutput)
-                        }
+                        val (identifier, textures) = it()
+                        val (top, bottom, side) = textures
+                        val textureMapping = TextureMapping()
+                            .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, top)
+                            .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.BOTTOM, bottom)
+                            .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side)
+                        ModelTemplates.CUBE_BOTTOM_TOP.create(identifier, textureMapping, blockStateModelGenerator.modelOutput)
                     }
                     DataGenerationEvents.onGenerateCubeColumnBlockModel.fire {
                         val (identifier, side, end) = it()
@@ -148,13 +148,13 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         ModelTemplates.CUBE_COLUMN_HORIZONTAL.create(identifier, textureMapping, blockStateModelGenerator.modelOutput)
                     }
                     DataGenerationEvents.onGenerateCubeOrientableBlockModel.fire {
-                        it { identifier, top, side, front ->
-                            val textureMapping = TextureMapping()
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, top)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.FRONT, front)
-                            ModelTemplates.CUBE_ORIENTABLE.create(identifier, textureMapping, blockStateModelGenerator.modelOutput)
-                        }
+                        val (identifier, textures) = it()
+                        val (top, side, front) = textures
+                        val textureMapping = TextureMapping()
+                            .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, top)
+                            .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side)
+                            .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.FRONT, front)
+                        ModelTemplates.CUBE_ORIENTABLE.create(identifier, textureMapping, blockStateModelGenerator.modelOutput)
                     }
                     DataGenerationEvents.onGenerateBlockFamilyBlockModel.fire {
                         val (family, hasSeparateSideTexture) = it()

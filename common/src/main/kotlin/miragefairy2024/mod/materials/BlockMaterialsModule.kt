@@ -192,7 +192,7 @@ open class BlockMaterialCard(
             override fun initModelGeneration() {
                 DataGenerationEvents.onGenerateCubeBottomTopBlockModel {
                     val modelIdentifier = "block/" * block().getIdentifier()
-                    it(modelIdentifier, modelIdentifier, modelIdentifier, modelIdentifier * "_side")
+                    Pair(modelIdentifier, Triple(modelIdentifier, modelIdentifier, modelIdentifier * "_side"))
                 }
             }
         }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(AURA_RESISTANT_CERAMICS_TAG).init {

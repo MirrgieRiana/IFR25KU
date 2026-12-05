@@ -26,7 +26,7 @@ abstract class TreeHorizontalFacingLogBlockCard(configuration: TreeBlockConfigur
         DataGenerationEvents.onGenerateCubeOrientableBlockModel {
             val modelIdentifier = "block/" * block().getIdentifier()
             val logTexture = "block/" * log().block().getIdentifier()
-            it(modelIdentifier, logTexture * "_top", logTexture, modelIdentifier)
+            Pair(modelIdentifier, Triple(logTexture * "_top", logTexture, modelIdentifier))
         }
 
         // 性質
