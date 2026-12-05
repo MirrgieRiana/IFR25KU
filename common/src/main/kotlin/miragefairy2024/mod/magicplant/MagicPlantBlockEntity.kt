@@ -83,7 +83,7 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
     }
 
     private class Data {
-        var traitStacks: TraitStacks? = null
+        var traitStacks: Optional<TraitStacks> = Optional.empty()
         var isRare = false
         var isNatural = false
 
@@ -99,12 +99,12 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
 
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
-                    TRAIT_STACKS_CODEC.optionalFieldOf("TraitStacks").orElse(Optional.empty()).forGetter { it.traitStacks.toOptional() },
+                    TRAIT_STACKS_CODEC.optionalFieldOf("TraitStacks").orElse(Optional.empty()).forGetter { it.traitStacks },
                     Codec.BOOL.optionalFieldOf("Rare", false).orElse(false).forGetter { it.isRare },
                     Codec.BOOL.optionalFieldOf("Natural", false).orElse(false).forGetter { it.isNatural },
                 ).apply(instance) { traits, isRare, isNatural ->
                     val data = Data()
-                    data.traitStacks = traits.getOrNull()
+                    data.traitStacks = traits
                     data.isRare = isRare
                     data.isNatural = isNatural
                     data
@@ -116,7 +116,7 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
     public override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
         val data = Data()
-        data.traitStacks = traitStacks
+        data.traitStacks = traitStacks.toOptional()
         data.isRare = isRare
         data.isNatural = isNatural
         nbt.store(Data.CODEC, data, registries)
@@ -125,7 +125,7 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
         val data = nbt.read(Data.CODEC, registries)
-        traitStacks = data.traitStacks
+        traitStacks = data.traitStacks.getOrNull()
         isRare = data.isRare
         isNatural = data.isNatural
     }
@@ -133,7 +133,7 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
         val nbt = super.getUpdateTag(registries)
         val data = Data()
-        data.traitStacks = traitStacks
+        data.traitStacks = traitStacks.toOptional()
         data.isRare = isRare
         data.isNatural = isNatural
         nbt.store(Data.CODEC, data, registries)
