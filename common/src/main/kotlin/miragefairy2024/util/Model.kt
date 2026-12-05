@@ -191,21 +191,21 @@ fun (() -> Item).registerModelGeneration(model: ModelTemplate, textureMappingCre
 
 context(_: ModContext)
 @JvmName("registerItemGeneratedModelGeneration")
-fun (() -> Item).registerGeneratedModelGeneration() = DataGenerationEvents.onGenerateFlatItemModel {
-    val item = this()
-    Pair(item, "item/" * item.getIdentifier())
+fun (() -> Item).registerGeneratedModelGeneration() = this.registerGeneratedModelGeneration {
+    "item/" * it.getIdentifier()
 }
 
 context(_: ModContext)
 @JvmName("registerItemGeneratedModelGeneration")
-fun (() -> Item).registerGeneratedModelGeneration(textureIdentifierGetter: () -> Identifier) = DataGenerationEvents.onGenerateFlatItemModel {
-    Pair(this(), textureIdentifierGetter())
+fun (() -> Item).registerGeneratedModelGeneration(textureIdentifierGetter: (Item) -> Identifier) = DataGenerationEvents.onGenerateFlatItemModel {
+    val item = this()
+    Pair(item, textureIdentifierGetter(item))
 }
 
 context(_: ModContext)
 @JvmName("registerItemBlockGeneratedModelGeneration")
-fun (() -> Item).registerBlockGeneratedModelGeneration(block: () -> Block) = DataGenerationEvents.onGenerateFlatItemModel {
-    Pair(this(), "block/" * block().getIdentifier())
+fun (() -> Item).registerBlockGeneratedModelGeneration(block: () -> Block) = this.registerGeneratedModelGeneration {
+    "block/" * block().getIdentifier()
 }
 
 context(_: ModContext)
