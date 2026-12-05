@@ -157,7 +157,12 @@ enum class MotifCard(
         "vacuum_decay", 13, "Vacuume Decia", "真空崩壊精ヴァツーメデーツャ", 0x00003B, 0x000012, 0x000012, 0x000078,
         ParentMotifs(),
         PassiveSkillBuilder()
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.DAMAGE_BOOST(2)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.STRENGTH(2)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             + overall.attack(0.4)
             + miningSpeed(0.3)
             + MobEffects.WITHER() // TODO 真空浸蝕：死ぬまで徐々にダメージ、近接攻撃時に感染
@@ -281,8 +286,14 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + overall.defence(0.8)
             + miningSpeed(0.4)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.DAMAGE_RESISTANCE() * ToolMaterialCard.STONE()
             + MobEffects.DAMAGE_RESISTANCE(2) * ToolMaterialCard.STONE() * fairyLevel.atLeast(14.0),
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.RESISTANCE() * ToolMaterialCard.STONE()
+            + MobEffects.RESISTANCE(2) * ToolMaterialCard.STONE() * fairyLevel.atLeast(14.0),
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         MotifCardRecipes().R.overworld.block { Blocks.STONE },
     ),
     DRIPSTONE(
@@ -320,8 +331,14 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + luck(0.6)
             + overall.defence(0.6)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.DAMAGE_RESISTANCE() * ToolMaterialCard.COPPER() // TODO 魔法？電気？にちなんだステータス効果
             + MobEffects.DAMAGE_RESISTANCE(2) * ToolMaterialCard.COPPER() * fairyLevel.atLeast(10.0),
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.RESISTANCE() * ToolMaterialCard.COPPER() // TODO 魔法？電気？にちなんだステータス効果
+            + MobEffects.RESISTANCE(2) * ToolMaterialCard.COPPER() * fairyLevel.atLeast(10.0),
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         MotifCardRecipes().R.block { Blocks.COPPER_BLOCK }.item { Items.COPPER_INGOT } + BlockTags.COPPER_ORES,
     ),
     IRON(
@@ -330,8 +347,14 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + melee.attack(0.6)
             + miningSpeed(0.5)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.DAMAGE_BOOST() * ToolMaterialCard.IRON()
             + MobEffects.DAMAGE_BOOST(2) * ToolMaterialCard.IRON() * fairyLevel.atLeast(10.0),
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.STRENGTH() * ToolMaterialCard.IRON()
+            + MobEffects.STRENGTH(2) * ToolMaterialCard.IRON() * fairyLevel.atLeast(10.0),
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         MotifCardRecipes().R.block { Blocks.IRON_BLOCK }.item { Items.IRON_INGOT } + BlockTags.IRON_ORES,
     ),
     GOLD(
@@ -351,7 +374,12 @@ enum class MotifCard(
             + melee.attack(0.6)
             + luck(0.4)
             + MobEffects.FIRE_RESISTANCE() * ToolMaterialCard.NETHERITE()
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.DAMAGE_BOOST(2) * ToolMaterialCard.NETHERITE() * fairyLevel.atLeast(16.0),
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.STRENGTH(2) * ToolMaterialCard.NETHERITE() * fairyLevel.atLeast(16.0),
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         MotifCardRecipes().R.block { Blocks.NETHERITE_BLOCK }.item { Items.NETHERITE_INGOT },
     ),
 
@@ -371,8 +399,14 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + shooting.attack(0.7)
             + mana(0.4)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.DIG_SPEED() * ToolMaterialCard.XARPITE()
             + MobEffects.DIG_SPEED(2) * ToolMaterialCard.XARPITE() * fairyLevel.atLeast(16.0),
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.HASTE() * ToolMaterialCard.XARPITE()
+            + MobEffects.HASTE(2) * ToolMaterialCard.XARPITE() * fairyLevel.atLeast(16.0),
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         MotifCardRecipes().R.block(BlockMaterialCard.XARPITE_BLOCK.block).item(MaterialCard.XARPITE.item),
     ),
     MIRANAGITE(
@@ -391,8 +425,14 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + shooting.attack(0.4)
             + miningSpeed(0.8)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.DIG_SPEED() * ToolMaterialCard.CHAOS_STONE()
             + MobEffects.DIG_SPEED(2) * ToolMaterialCard.CHAOS_STONE() * fairyLevel.atLeast(16.0),
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.HASTE() * ToolMaterialCard.CHAOS_STONE()
+            + MobEffects.HASTE(2) * ToolMaterialCard.CHAOS_STONE() * fairyLevel.atLeast(16.0),
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         MotifCardRecipes().R.item(MaterialCard.CHAOS_STONE.item),
     ),
 
@@ -429,8 +469,14 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + luck(0.6)
             + miningSpeed(0.5)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.DIG_SPEED() * ToolMaterialCard.DIAMOND()
             + MobEffects.DIG_SPEED(2) * ToolMaterialCard.DIAMOND() * fairyLevel.atLeast(16.0),
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.HASTE() * ToolMaterialCard.DIAMOND()
+            + MobEffects.HASTE(2) * ToolMaterialCard.DIAMOND() * fairyLevel.atLeast(16.0),
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         MotifCardRecipes().R.block { Blocks.DIAMOND_BLOCK }.item { Items.DIAMOND } + BlockTags.DIAMOND_ORES,
     ),
     EMERALD(
@@ -504,7 +550,12 @@ enum class MotifCard(
             + luck(0.4) * food.atLeast(12)
             + luck(0.4) * food { Items.CARROT }
             + luck(0.8) * food { Items.RABBIT }
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.JUMP(2) * food { Items.CARROT } * fairyLevel.atLeast(14.0),
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.JUMP_BOOST(2) * food { Items.CARROT } * fairyLevel.atLeast(14.0),
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         MotifCardRecipes().R.overworld + EntityType.RABBIT,
         metamorphosis({ Items.RABBIT.createItemStack(1) }, { Items.DIRT.toIngredientStack(1) }, aquaVitaeCount = 4),
     ),
@@ -565,7 +616,12 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + shooting.attack(1.0) * health.atLeast(18.0)
             + MobEffects.SLOW_FALLING() * health.atLeast(18.0)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.JUMP(5) * health.atLeast(18.0),
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.JUMP_BOOST(5) * health.atLeast(18.0),
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         MotifCardRecipes().SSR,
     ),
     ENDERMAN(
@@ -605,7 +661,12 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + melee.attack(0.7) * light.atMost(5)
             + magic.attack(0.7) * light.atMost(5)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.DAMAGE_BOOST(2) * light.atMost(5),
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.STRENGTH(2) * light.atMost(5),
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         MotifCardRecipes().R.common(Biomes.DEEP_DARK) + EntityType.WARDEN,
     ),
 
@@ -662,8 +723,14 @@ enum class MotifCard(
             + shooting.defence(1.0) * food.atMost(6)
             + miningSpeed(0.5) * food.atMost(6)
             + MobEffects.SLOW_FALLING() * food.atMost(6)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.JUMP(2) * food.atMost(6) * fairyLevel.atLeast(12.0)
             + MobEffects.MOVEMENT_SLOWDOWN(3) * food.atMost(6) * fairyLevel.atMost(16.0),
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.JUMP_BOOST(2) * food.atMost(6) * fairyLevel.atLeast(12.0)
+            + MobEffects.SLOWNESS(3) * food.atMost(6) * fairyLevel.atMost(16.0),
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         MotifCardRecipes().R.nether + EntityType.WITHER,
     ),
     NETHER_STAR(
@@ -672,8 +739,14 @@ enum class MotifCard(
         PassiveSkillBuilder()
             + luck(0.6)
             + magic.attack(0.4)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.DIG_SPEED() * ToolMaterialCard.NETHER_STAR()
             + MobEffects.DIG_SPEED(2) * ToolMaterialCard.NETHER_STAR() * fairyLevel.atLeast(16.0),
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.HASTE() * ToolMaterialCard.NETHER_STAR()
+            + MobEffects.HASTE(2) * ToolMaterialCard.NETHER_STAR() * fairyLevel.atLeast(16.0),
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         MotifCardRecipes().R.item { Items.NETHER_STAR },
     ),
 
@@ -863,8 +936,14 @@ enum class MotifCard(
         ParentMotifs(),
         PassiveSkillBuilder()
             + overall.defence(1.0)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.DAMAGE_RESISTANCE() * ToolMaterialCard.LUMINITE()
             + MobEffects.DAMAGE_RESISTANCE(2) * ToolMaterialCard.LUMINITE() * fairyLevel.atLeast(10.0), // TODO 発光効果
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.RESISTANCE() * ToolMaterialCard.LUMINITE()
+            + MobEffects.RESISTANCE(2) * ToolMaterialCard.LUMINITE() * fairyLevel.atLeast(10.0), // TODO 発光効果
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         MotifCardRecipes().R.item(MaterialCard.LUMINITE.item),
     ),
     GLOW_LICHEN(
@@ -900,8 +979,14 @@ enum class MotifCard(
         ParentMotifs(),
         PassiveSkillBuilder()
             + shooting.attack(1.0)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.MOVEMENT_SPEED() * ToolMaterialCard.WOOD() // TODO 射撃攻撃力増加ステータス効果
             + MobEffects.MOVEMENT_SPEED(2) * ToolMaterialCard.WOOD() * fairyLevel.atLeast(12.0)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.SPEED() * ToolMaterialCard.WOOD() // TODO 射撃攻撃力増加ステータス効果
+            + MobEffects.SPEED(2) * ToolMaterialCard.WOOD() * fairyLevel.atLeast(12.0)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             + mending(1.0, ToolMaterialCard.WOOD.tag),
         MotifCardRecipes().SR.overworld + BlockTags.LOGS + BlockTags.PLANKS,
         metamorphosis({ Items.OAK_SAPLING.createItemStack(1) }, { Items.DIRT.toIngredientStack(1) }, aquaVitaeCount = 1),
@@ -1172,17 +1257,35 @@ enum class MotifCard(
         "beacon", 11, "Beaconia", "信標精ベアツォーニャ", 0x97FFE3, 0x6029B3, 0x2E095E, 0xD4EAE6,
         ParentMotifs(),
         PassiveSkillBuilder()
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.MOVEMENT_SPEED() * skyVisible
             + MobEffects.DAMAGE_RESISTANCE() * skyVisible
             + MobEffects.JUMP() * skyVisible
             + MobEffects.DAMAGE_BOOST() * skyVisible
             + MobEffects.DIG_SPEED() * skyVisible
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.SPEED() * skyVisible
+            + MobEffects.RESISTANCE() * skyVisible
+            + MobEffects.JUMP_BOOST() * skyVisible
+            + MobEffects.STRENGTH() * skyVisible
+            + MobEffects.HASTE() * skyVisible
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             + regeneration(0.1) * skyVisible * fairyLevel.atLeast(12.0)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.MOVEMENT_SPEED(2) * skyVisible * fairyLevel.atLeast(13.0)
             + MobEffects.DAMAGE_RESISTANCE(2) * skyVisible * fairyLevel.atLeast(14.0)
             + MobEffects.JUMP(2) * skyVisible * fairyLevel.atLeast(15.0)
             + MobEffects.DAMAGE_BOOST(2) * skyVisible * fairyLevel.atLeast(16.0)
             + MobEffects.DIG_SPEED(2) * skyVisible * fairyLevel.atLeast(17.0),
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.SPEED(2) * skyVisible * fairyLevel.atLeast(13.0)
+            + MobEffects.RESISTANCE(2) * skyVisible * fairyLevel.atLeast(14.0)
+            + MobEffects.JUMP_BOOST(2) * skyVisible * fairyLevel.atLeast(15.0)
+            + MobEffects.STRENGTH(2) * skyVisible * fairyLevel.atLeast(16.0)
+            + MobEffects.HASTE(2) * skyVisible * fairyLevel.atLeast(17.0),
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         MotifCardRecipes().R.block { Blocks.BEACON },
     ),
 
@@ -1213,7 +1316,12 @@ enum class MotifCard(
         "time", 14, "Timia", "時精ティーミャ", 0xCDFFBF, 0xD5DEBC, 0xD8DEA7, 0x8DD586,
         ParentMotifs(),
         PassiveSkillBuilder()
+            // MIGRATION2612_0 ----- DELETE START ----- //
             + MobEffects.MOVEMENT_SPEED(2)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            + MobEffects.SPEED(2)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             + speed(0.5) * fairyLevel.atLeast(16.0)
             + mana(5.0) { TIME },
         MotifCardRecipes().SR.always,
