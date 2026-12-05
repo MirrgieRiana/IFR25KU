@@ -241,7 +241,12 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
     override fun getStateForPlacement(context: BlockPlaceContext): BlockState? {
         val pos = context.clickedPos
         val level = context.level
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (pos.y + 1 >= level.maxBuildHeight) return null
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (pos.y + 1 > level.maxY) return null
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!level.getBlockState(pos.above()).canBeReplaced(context)) return null
         return super.getStateForPlacement(context)
     }
