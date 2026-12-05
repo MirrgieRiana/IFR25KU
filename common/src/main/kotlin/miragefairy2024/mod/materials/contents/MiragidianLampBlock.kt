@@ -173,8 +173,16 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
 
         level.setBlock(newPoleBlockPos, defaultBlockState().with(PART, Part.POLE), 2)
         level.setBlock(newHeadBlockPos, defaultBlockState().with(PART, Part.HEAD), 2)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         level.blockUpdated(newPoleBlockPos, this)
         level.blockUpdated(newHeadBlockPos, this)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (!level.isDebug) {
+            level.updateNeighborsAt(newPoleBlockPos, this, null)
+            level.updateNeighborsAt(newHeadBlockPos, this, null)
+        }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         level.gameEvent(player, GameEvent.BLOCK_CHANGE, newPoleBlockPos)
         level.gameEvent(player, GameEvent.BLOCK_CHANGE, newHeadBlockPos)
         // ミラジディアンのランプは無償で長さを伸長できる
