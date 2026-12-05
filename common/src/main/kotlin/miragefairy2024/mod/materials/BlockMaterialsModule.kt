@@ -616,11 +616,11 @@ open class BlockMaterialCard(
         }.cutout().sound(SoundType.GLASS).needTool(ToolType.PICKAXE, ToolLevel.STONE).soulStream().beaconBase().noSpawn().tag(BlockTags.IMPERMEABLE).init {
             // インベントリ内のモデル
             registerModelDataModelGeneration({ "block/" * identifier }) {
-                createFairyCrystalGlassBlockModel(("block/" * identifier * "_frame").string)
+                createFairyCrystalGlassBlockModel("block/" * identifier * "_frame")
             }
             // 枠パーツモデル
             registerModelDataModelGeneration({ "block/" * identifier * "_frame" }) {
-                createFairyCrystalGlassFrameBlockModel(("block/" * identifier * "_frame").string)
+                createFairyCrystalGlassFrameBlockModel("block/" * identifier * "_frame")
             }
 
             registerCompressionRecipeGeneration(MaterialCard.FAIRY_CRYSTAL.item, { MaterialCard.FAIRY_CRYSTAL.ore!!.ingredient }, item, { ore!!.ingredient })

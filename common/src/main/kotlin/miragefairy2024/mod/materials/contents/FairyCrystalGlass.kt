@@ -9,9 +9,16 @@ import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.isIn
+import miragefairy2024.util.string
 import miragefairy2024.util.with
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.block.Block
@@ -66,12 +73,12 @@ class FairyCrystalGlassBlock(properties: Properties) : TransparentBlock(properti
     }
 }
 
-fun createFairyCrystalGlassFrameBlockModel(texture: String): ModelData {
+fun createFairyCrystalGlassFrameBlockModel(texture: Identifier): ModelData {
     return ModelData(
         parent = ResourceLocation("block/block"),
         textures = ModelTexturesData(
-            "particle" to texture,
-            "texture" to texture,
+            "particle" to texture.string,
+            "texture" to texture.string,
         ),
         elements = ModelElementsData(
             ModelElementData(
@@ -88,7 +95,7 @@ fun createFairyCrystalGlassFrameBlockModel(texture: String): ModelData {
     )
 }
 
-fun createFairyCrystalGlassBlockModel(texture: String): ModelData {
+fun createFairyCrystalGlassBlockModel(texture: Identifier): ModelData {
     fun createPart(rotation: Int) = ModelElementData(
         from = listOf(0, 0, 0),
         to = listOf(16, 16, 16),
@@ -104,8 +111,8 @@ fun createFairyCrystalGlassBlockModel(texture: String): ModelData {
     return ModelData(
         parent = ResourceLocation("block/block"),
         textures = ModelTexturesData(
-            "particle" to texture,
-            "texture" to texture,
+            "particle" to texture.string,
+            "texture" to texture.string,
         ),
         elements = ModelElementsData(
             createPart(0),
