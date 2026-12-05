@@ -14,12 +14,7 @@ import net.minecraft.resources.ResourceLocation as Identifier
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.FormattedCharSequence
-import net.minecraft.world.item.ItemStack
 
 fun GuiGraphicsExtractor.drawCenteredString__MIGRATION2612_886_ReplaceMethod(font: Font, text: FormattedCharSequence, x: Int, y: Int, color: Int) = /* MIGRATION2612_886_ReplaceMethod this.centeredText(font, text, x, y, color) */ this.drawCenteredString(font, text, x, y, color)
-
-fun GuiGraphicsExtractor.renderFakeItem__MIGRATION2612_886_ReplaceMethod(stack: ItemStack, x: Int, y: Int) = /* MIGRATION2612_886_ReplaceMethod this.fakeItem(stack, x, y) */ this.renderFakeItem(stack, x, y)
-
-fun GuiGraphicsExtractor.renderItemDecorations__MIGRATION2612_886_ReplaceMethod(font: Font?, stack: ItemStack, x: Int, y: Int) = /* MIGRATION2612_886_ReplaceMethod this.itemDecorations(font, stack, x, y) */ this.renderItemDecorations(font, stack, x, y)
 
 fun GuiGraphicsExtractor.blit__MIGRATION2612_886_ReplaceMethod(texture: Identifier, x: Int, y: Int, u: Float, v: Float, width: Int, height: Int, textureWidth: Int, textureHeight: Int) = /* MIGRATION2612_886_ReplaceMethod this.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight) */ this.blit(texture, x, y, u, v, width, height, textureWidth, textureHeight)
