@@ -507,7 +507,12 @@ class FairyQuestCardFeature(codec: Codec<NoneFeatureConfiguration>) : PlacedItem
         }
         val recipeId = table.weightedRandom(context.random()) ?: return null // 有効なレシピが一つもない
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(fairyQuestRecipeRegistry.get(recipeId)!!) }
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(fairyQuestRecipeRegistry.getValue(recipeId)!!) }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
 
@@ -523,7 +528,12 @@ class SetFairyQuestRecipeLootFunction(conditions: List<LootItemCondition>, priva
     override fun getType() = SET_FAIRY_QUEST_RECIPE_LOOT_FUNCTION_TYPE
 
     override fun run(stack: ItemStack, context: LootContext): ItemStack {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         stack.setFairyQuestRecipe(fairyQuestRecipeRegistry.get(recipeId)!!)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        stack.setFairyQuestRecipe(fairyQuestRecipeRegistry.getValue(recipeId)!!)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         return stack
     }
 }

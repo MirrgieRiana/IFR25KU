@@ -98,7 +98,12 @@ val motifRegistry: Registry<Motif> = FabricRegistryBuilder.create(motifRegistryK
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
 fun Motif.getIdentifier() = motifRegistry.getKey(this)
+// MIGRATION2612_0 ----- DELETE START ----- //
 fun Identifier.toFairyMotif() = motifRegistry.get(this)
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+fun Identifier.toFairyMotif() = motifRegistry.getValue(this)
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 interface Motif {
     val displayName: Component
