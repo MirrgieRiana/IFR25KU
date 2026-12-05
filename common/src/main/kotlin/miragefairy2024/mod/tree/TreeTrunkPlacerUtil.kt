@@ -1,6 +1,12 @@
 package miragefairy2024.mod.tree
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.isNotIn
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.tags.BlockTags
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.RandomSource
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.LevelSimulatedReader
@@ -21,7 +27,12 @@ fun setGroundAt(level: LevelSimulatedReader, blockSetter: BiConsumer<BlockPos, B
 // 置換可能なブロックだけを対象にして、石化した樹脂のような地面を保持するのだ～🌱
 fun setGroundAt(level: WorldGenLevel, blockSetter: BiConsumer<BlockPos, BlockState>, random: RandomSource, pos: BlockPos, config: TreeConfiguration) {
 // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
     if (level.isStateAtPosition(pos) { it.canBeReplaced() }) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    if (level.isStateAtPosition(pos) { it.canBeReplaced() && it isNotIn BlockTags.CANNOT_REPLACE_BELOW_TREE_TRUNK }) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         // MIGRATION2612_0 ----- DELETE START ----- //
         blockSetter.accept(pos, config.dirtProvider.getState(random, pos))
         // MIGRATION2612_0 ----- DELETE END ----- //
