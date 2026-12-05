@@ -51,7 +51,12 @@ private const val OUTER_LAYER_SPIN_TICKS = -54.0F
 /** 瞬きの位相から、[minRate] 倍と 1 倍の間を正弦で往復する倍率を求めるのだ～🌱 */
 private fun getTwinkleFactor(ticks: Float, minRate: Float): Float {
     val phase = ticks / TWINKLE_PERIOD_TICKS * Mth.TWO_PI
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val rate = (Mth.sin(phase) + 1.0F) / 2.0F
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val rate = (Mth.sin(phase.toDouble()) + 1.0F) / 2.0F
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     return Mth.lerp(rate, minRate, 1.0F)
 }
 
