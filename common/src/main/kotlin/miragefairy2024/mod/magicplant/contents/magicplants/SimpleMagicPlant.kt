@@ -1,5 +1,6 @@
 package miragefairy2024.mod.magicplant.contents.magicplants
 
+import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
 import miragefairy2024.mod.magicplant.MagicPlantBlock
 import miragefairy2024.mod.magicplant.MagicPlantCard
@@ -74,8 +75,8 @@ abstract class SimpleMagicPlantCard<B : SimpleMagicPlantBlock> : MagicPlantCard<
         // 見た目
         block.registerVariantsBlockStateGeneration { normal("block/" * block().getIdentifier()) with ageProperty }
         ageProperty.possibleValues.forEach { age ->
-            registerModelGeneration({ "block/" * block().getIdentifier() * "_age$age" }) {
-                ModelTemplates.CROSS.with(TextureSlot.CROSS to "block/magic_plant/" * block().getIdentifier() * "_age$age")
+            DataGenerationEvents.onGenerateCrossBlockModel {
+                Pair("block/" * block().getIdentifier() * "_age$age", "block/magic_plant/" * block().getIdentifier() * "_age$age")
             }
         }
         iconItem.registerModelGeneration(ModelTemplates.FLAT_ITEM) {

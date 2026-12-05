@@ -116,6 +116,10 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         val (identifier, creator) = it()
                         blockStateModelGenerator.modelOutput.accept(identifier) { creator() }
                     }
+                    DataGenerationEvents.onGenerateCrossBlockModel.fire {
+                        val (identifier, texture) = it()
+                        ModelTemplates.CROSS.create(identifier, TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.CROSS, texture), blockStateModelGenerator.modelOutput)
+                    }
                     DataGenerationEvents.onGenerateBlockFamilyBlockModel.fire {
                         val (family, hasSeparateSideTexture) = it()
                         val fullBlock = "block/" * family.baseBlock.getIdentifier()
