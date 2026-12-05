@@ -24,7 +24,9 @@ object TooltipViewRenderer : ViewRenderer<TooltipView, Unit> {
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 val minecraft: Minecraft = Minecraft.getInstance()
-                if (minecraft.screen != null) graphics.setTooltipForNextFrame(minecraft.font, tooltip.map { it.visualOrderText }, DefaultTooltipPositioner.INSTANCE, mouseX, mouseY, true)
+                if (minecraft.screen != null) {
+                    graphics.setTooltipForNextFrame(minecraft.font, tooltip.map { it.visualOrderText }, DefaultTooltipPositioner.INSTANCE, mouseX, mouseY, true)
+                }
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
