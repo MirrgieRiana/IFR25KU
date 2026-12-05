@@ -70,7 +70,12 @@ class ViewAdapter(val host: ViewAdapterHost) {
 
         var clicked = false
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             clicked = true
             // true にすると、番兵がフォーカスを受け取っちゃう上に、スロット処理も飛ばされちゃうのだ～🌱
             return false
@@ -180,7 +185,32 @@ class ViewAdapter(val host: ViewAdapterHost) {
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     fun mouseClicked(mouseX: Double, mouseY: Double) {
+        updateFocusAfterMouseClick(mouseX, mouseY, mouseClickSentinel.clicked)
+    }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean, onClickOutsideChild: () -> Boolean): Boolean {
+        val screen = host.getScreen() ?: return onClickOutsideChild()
+        beforeMouseClicked()
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val child = screen.getChildAt(mouseX, mouseY).orNull
+        val consumedByChild = child != null && child.mouseClicked(event, doubleClick)
+        if (child != null && consumedByChild && child.shouldTakeFocusAfterInteraction()) {
+            screen.focused = child
+            if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) screen.isDragging = true
+        }
+        if (!consumedByChild) mouseClickSentinel.mouseClicked(event, doubleClick)
+        // 子が見つかった時点で、バニラの親画面は後続のスロット処理へ進まないのだ～🌱
+        val handled = child != null || onClickOutsideChild()
+        updateFocusAfterMouseClick(mouseX, mouseY, mouseClickSentinel.clicked)
+        return handled
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+
+    private fun updateFocusAfterMouseClick(mouseX: Double, mouseY: Double, unconsumedByChild: Boolean) {
         val screen = host.getScreen() ?: return
         val focused = screen.focused ?: return
 
@@ -191,8 +221,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
             return
         }
 
-        // 何かがフォーカスされていて、かつ番兵がクリックを受けた場合は、フォーカスを解除するのだ～🌱
-        if (mouseClickSentinel.clicked) {
+        if (unconsumedByChild) {
 
             // クリックが発生した位置が実際にフォーカスされている要素の領域内だった場合はフォーカス解除を免除するのだ～🌱
             val hoveredActualFocused = focused.getActualFocused { container ->

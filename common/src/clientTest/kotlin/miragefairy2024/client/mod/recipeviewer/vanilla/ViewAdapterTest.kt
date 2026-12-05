@@ -75,6 +75,13 @@ private val ADAPTER_RENDERING_PROXY: RenderingProxy = object : RenderingProxy {
     override fun wrapText(text: FormattedText, maxWidth: Int): List<FormattedCharSequence> = throw UnsupportedOperationException()
 }
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+private fun ViewAdapter.mouseClicked(mouseX: Double, mouseY: Double) {
+    val event = MouseButtonEvent(mouseX, mouseY, MouseButtonInfo(0, 0))
+    assertFalse(this.mouseClicked(event, false) { false })
+}
+// MIGRATION2612_0 +++++ ADD END +++++ */
+
 private class TestView(val interactive: Boolean, val beforeRender: (() -> Unit)? = null) : FixedWidgetView(IntPoint(10, 20))
 
 private class RecordingWidget(bounds: IntRectangle) : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, Component.empty()) {
@@ -83,7 +90,15 @@ private class RecordingWidget(bounds: IntRectangle) : AbstractWidget(bounds.x, b
     override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
     override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val button = event.button()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!isMouseOver(mouseX, mouseY) || button != 0) return false
         onClick()
         return true
@@ -545,8 +560,16 @@ class ViewAdapterTest {
         val fixture = AdapterFixture(TestView(true))
         fixture.widgets[0].onClick = { fixture.removers[0].remove() }
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         assertTrue(fixture.screen.mouseClicked(31.0, 41.0, 0))
         fixture.adapter.mouseClicked(31.0, 41.0)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val clickEvent = MouseButtonEvent(31.0, 41.0, MouseButtonInfo(0, 0))
+        assertTrue(fixture.adapter.mouseClicked(clickEvent, false) {
+            fixture.screen.mouseClicked(clickEvent, false)
+        })
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         assertNull(fixture.screen.focused)
         assertFalse(fixture.screen.isDragging)

@@ -159,11 +159,25 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         viewAdapter.removeWidget(listener)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         viewAdapter.beforeMouseClicked()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         clearInvalidHoveredSlot(mouseX, mouseY)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val handled = super.mouseClicked(mouseX, mouseY, button)
         viewAdapter.mouseClicked(mouseX, mouseY)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val handled = viewAdapter.mouseClicked(event, doubleClick) {
+            super.mouseClicked(event, doubleClick)
+        }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         return handled
     }
 

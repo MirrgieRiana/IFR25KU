@@ -89,10 +89,18 @@ abstract class ViewScreen(title: Component) : Screen(title) {
         viewAdapter.removeWidget(listener)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         viewAdapter.beforeMouseClicked()
         val handled = super.mouseClicked(mouseX, mouseY, button)
         viewAdapter.mouseClicked(mouseX, mouseY)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val handled = viewAdapter.mouseClicked(event, doubleClick) {
+            super.mouseClicked(event, doubleClick)
+        }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         return handled
     }
 

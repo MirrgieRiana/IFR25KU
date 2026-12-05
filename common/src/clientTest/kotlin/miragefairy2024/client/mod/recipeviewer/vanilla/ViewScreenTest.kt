@@ -14,6 +14,8 @@ import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.Screen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.MouseButtonInfo
 // MIGRATION2612_0 +++++ ADD END +++++ */
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import org.junit.jupiter.api.AfterEach
@@ -73,28 +75,54 @@ class ViewScreenTest {
     fun `未消費の欄外クリックだけで入力欄のフォーカスを外すのだ`() {
         Mockito.mockStatic(Screen::class.java).use {
             val screen = KeyboardViewScreen()
-            val editBox: EditBox = EditBox(null, 80, 80, 40, 20, text { empty() })
-            val consumingWidget: EditBox = object : EditBox(null, 140, 80, 40, 20, text { empty() }) {
+            val editBox: EditBox = EditBox(Mockito.mock(Font::class.java), 80, 80, 40, 20, text { empty() })
+            val consumingWidget: EditBox = object : EditBox(Mockito.mock(Font::class.java), 140, 80, 40, 20, text { empty() }) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int) = mouseX == 130.0 && mouseY == 90.0 && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                override fun isMouseOver(mouseX: Double, mouseY: Double) = mouseX == 130.0 && mouseY == 90.0
+                override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean) = isMouseOver(event.x(), event.y()) && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
+            val leftClickButton = Button.builder(text { empty() }) { }.bounds(140, 110, 40, 20).build()
+            fun click(mouseX: Double, mouseY: Double, button: Int) =
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                screen.mouseClicked(mouseX, mouseY, button)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                screen.mouseClicked(MouseButtonEvent(mouseX, mouseY, MouseButtonInfo(button, 0)), false)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
+
             screen.initialize()
             screen.register(editBox)
             screen.register(consumingWidget)
+            screen.register(leftClickButton)
             try {
                 screen.focused = editBox
-                Assertions.assertFalse(screen.mouseClicked(90.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT))
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                Assertions.assertFalse(click(90.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(click(90.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertSame(editBox, screen.focused)
-                Assertions.assertFalse(screen.mouseClicked(20.0, 20.0, GLFW.GLFW_MOUSE_BUTTON_LEFT))
+                Assertions.assertFalse(click(20.0, 20.0, GLFW.GLFW_MOUSE_BUTTON_LEFT))
+                Assertions.assertNull(screen.focused)
+                Assertions.assertFalse(editBox.isFocused)
+
+                screen.focused = editBox
+                click(150.0, 120.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT)
                 Assertions.assertNull(screen.focused)
                 Assertions.assertFalse(editBox.isFocused)
 
                 screen.focused = consumingWidget
-                Assertions.assertTrue(screen.mouseClicked(130.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_LEFT))
+                Assertions.assertTrue(click(130.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_LEFT))
                 Assertions.assertSame(consumingWidget, screen.focused)
             } finally {
                 screen.removed()
             }
-            Assertions.assertEquals(listOf(editBox, consumingWidget), screen.children())
+            Assertions.assertEquals(listOf(editBox, consumingWidget, leftClickButton), screen.children())
         }
     }
 
