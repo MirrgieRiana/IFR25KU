@@ -1,5 +1,6 @@
 package miragefairy2024.mod.materials
 
+import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.PoemList
@@ -23,9 +24,9 @@ import miragefairy2024.mod.materials.contents.MiragidianLampBlock
 import miragefairy2024.mod.materials.contents.MirameraBlock
 import miragefairy2024.mod.materials.contents.NectarflowerBlock
 import miragefairy2024.mod.materials.contents.SemiOpaqueTransparentBlock
+import miragefairy2024.mod.materials.contents.createFairyCrystalGlassBlockModel
+import miragefairy2024.mod.materials.contents.createFairyCrystalGlassFrameBlockModel
 import miragefairy2024.mod.materials.contents.createLocalVacuumDecayModel
-import miragefairy2024.mod.materials.contents.fairyCrystalGlassBlockModel
-import miragefairy2024.mod.materials.contents.fairyCrystalGlassFrameBlockModel
 import miragefairy2024.mod.poem
 import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
@@ -36,12 +37,10 @@ import miragefairy2024.util.BlockStateVariant
 import miragefairy2024.util.BlockStateVariantRotation
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemLootPoolEntry
-import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
 import miragefairy2024.util.ResourceLocation
-import miragefairy2024.util.TextureMapping
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.from
@@ -59,6 +58,7 @@ import miragefairy2024.util.registerBlockStateGeneration
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerComposterInput
 import miragefairy2024.util.registerCompressionRecipeGeneration
+import miragefairy2024.util.registerCrossBlockModelGeneration
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerFlammable
@@ -66,7 +66,6 @@ import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
 import miragefairy2024.util.registerModelDataModelGeneration
-import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
@@ -85,19 +84,6 @@ import mirrg.kotlin.gson.hydrogen.jsonObject
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.ModelTemplates
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.ModelTemplates
-// MIGRATION2612_0 +++++ ADD END +++++ */
-import net.minecraft.data.models.model.TextureSlot
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.TexturedModel
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.TexturedModel
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeCategory
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.TagKey
@@ -136,7 +122,6 @@ open class BlockMaterialCard(
     val ore: Ore? = null,
     val tags: List<TagKey<Block>>? = null,
     val advancementCreator: (BlockMaterialCard.() -> AdvancementCard)? = null,
-    val texturedModelProvider: TexturedModel.Provider? = null,
 ) {
     companion object {
         val entries = mutableListOf<BlockMaterialCard>()
@@ -192,15 +177,20 @@ open class BlockMaterialCard(
             "aura_resistant_ceramic", EnJa("Protective Aura-Resistant Ceramic", "守護の耐霊石"),
             PoemList(2).poem(EnJa("The eternally glorious city of Xarperia", "恒久の栄華を讃える紅天市街――")),
             MapColor.COLOR_ORANGE, 30.0F, 30.0F, tags = listOf(RETROSPECTIVE_CITY_BUILDING_BLOCK_TAG),
-            texturedModelProvider = if (isModelDataGeneration) TexturedModel.Provider {
-                ModelTemplates.CUBE_BOTTOM_TOP.with(
-                    TextureSlot.TOP to "block/" * it.getIdentifier(),
-                    TextureSlot.BOTTOM to "block/" * it.getIdentifier(),
-                    TextureSlot.SIDE to "block/" * it.getIdentifier() * "_side",
-                )
-            } else null,
         ) {
-            context(_: ModContext) override fun initModelGeneration() = block.registerModelGeneration { texturedModelProvider!![block()] }
+            context(_: ModContext)
+            override fun initModelGeneration() {
+                DataGenerationEvents.onGenerateCubeBottomTopBlockModel {
+                    Pair(
+                        "block/" * block().getIdentifier(),
+                        Triple(
+                            "block/" * block().getIdentifier(),
+                            "block/" * block().getIdentifier(),
+                            "block/" * block().getIdentifier() * "_side",
+                        ),
+                    )
+                }
+            }
         }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(AURA_RESISTANT_CERAMICS_TAG).init {
             // TODO 分解することで液体燃料が取れる
             registerShapedRecipeGeneration(item, count = 2) {
@@ -257,10 +247,8 @@ open class BlockMaterialCard(
             MapColor.COLOR_ORANGE, 30.0F, 30.0F, tags = listOf(RETROSPECTIVE_CITY_BUILDING_BLOCK_TAG),
         ) {
             context(_: ModContext)
-            override fun initModelGeneration() = block.registerModelGeneration {
-                ModelTemplates.CUBE_ALL.with(
-                    TextureSlot.ALL to "block/" * AURA_RESISTANT_CERAMIC.identifier,
-                )
+            override fun initModelGeneration() {
+                DataGenerationEvents.onGenerateCubeAllBlockModel { Pair("block/" * block().getIdentifier(), "block/" * AURA_RESISTANT_CERAMIC.identifier) }
             }
         }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(AURA_RESISTANT_CERAMICS_TAG).init {
             registerSmeltingRecipeGeneration(COBBLED_AURA_RESISTANT_CERAMIC.item, item) on item
@@ -348,15 +336,21 @@ open class BlockMaterialCard(
             context(_: ModContext) override fun initBlockStateGeneration() = Unit
             context(_: ModContext) override fun initModelGeneration() = Unit
         }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(AURA_RESISTANT_CERAMICS_TAG).init {
-            if (isModelDataGeneration) {
-                val textureMapping by lazy {
-                    TextureMapping(
-                        TextureSlot.SIDE to "block/" * identifier,
-                        TextureSlot.END to "block/" * AURA_RESISTANT_CERAMIC.identifier,
+            run {
+                DataGenerationEvents.onGenerateCubeColumnBlockModel {
+                    Triple(
+                        "block/" * identifier,
+                        "block/" * identifier,
+                        "block/" * AURA_RESISTANT_CERAMIC.identifier,
                     )
                 }
-                if (isModelDataGeneration) registerModelGeneration({ "block/" * identifier }) { ModelTemplates.CUBE_COLUMN with textureMapping }
-                if (isModelDataGeneration) registerModelGeneration({ "block/" * identifier * "_horizontal" }) { ModelTemplates.CUBE_COLUMN_HORIZONTAL with textureMapping }
+                DataGenerationEvents.onGenerateCubeColumnHorizontalBlockModel {
+                    Triple(
+                        "block/" * identifier * "_horizontal",
+                        "block/" * identifier,
+                        "block/" * AURA_RESISTANT_CERAMIC.identifier,
+                    )
+                }
                 block.registerVariantsBlockStateGeneration {
                     listOf(
                         propertiesOf(BlockStateProperties.AXIS with Direction.Axis.Y) with BlockStateVariant(model = "block/" * identifier),
@@ -615,17 +609,9 @@ open class BlockMaterialCard(
             context(_: ModContext) override fun initModelGeneration() = Unit
         }.cutout().sound(SoundType.GLASS).needTool(ToolType.PICKAXE, ToolLevel.STONE).soulStream().beaconBase().noSpawn().tag(BlockTags.IMPERMEABLE).init {
             // インベントリ内のモデル
-            if (isModelDataGeneration) {
-                registerModelGeneration({ "block/" * identifier }) {
-                    fairyCrystalGlassBlockModel.with(TextureSlot.TEXTURE to "block/" * identifier * "_frame")
-                }
-            }
+            registerModelDataModelGeneration({ "block/" * identifier }) { createFairyCrystalGlassBlockModel("block/" * identifier * "_frame") }
             // 枠パーツモデル
-            if (isModelDataGeneration) {
-                registerModelGeneration({ "block/" * identifier * "_frame" }) {
-                    fairyCrystalGlassFrameBlockModel.with(TextureSlot.TEXTURE to "block/" * identifier * "_frame")
-                }
-            }
+            registerModelDataModelGeneration({ "block/" * identifier * "_frame" }) { createFairyCrystalGlassFrameBlockModel("block/" * identifier * "_frame") }
 
             registerCompressionRecipeGeneration(MaterialCard.FAIRY_CRYSTAL.item, { MaterialCard.FAIRY_CRYSTAL.ore!!.ingredient(it) }, item, { ore!!.ingredient(it) })
         }
@@ -696,19 +682,14 @@ open class BlockMaterialCard(
 
             context(_: ModContext)
             override fun initModelGeneration() {
-                block.registerModelGeneration {
-                    Model { textureMapping ->
-                        ModelData(
-                            parent = Identifier("minecraft", "block/dragon_egg"),
-                            ambientOcclusion = false,
-                            textures = ModelTexturesData(
-                                TextureSlot.ALL.id to textureMapping.get(TextureSlot.ALL).sprite().string,
-                                TextureSlot.PARTICLE.id to textureMapping.get(TextureSlot.PARTICLE).sprite().string,
-                            ),
-                        )
-                    }.with(
-                        TextureSlot.ALL to "block/" * block().getIdentifier(),
-                        TextureSlot.PARTICLE to "block/" * block().getIdentifier(),
+                block.registerModelDataModelGeneration {
+                    ModelData(
+                        parent = Identifier("minecraft", "block/dragon_egg"),
+                        ambientOcclusion = false,
+                        textures = ModelTexturesData(
+                            "all" to ("block/" * block().getIdentifier()).string,
+                            "particle" to ("block/" * block().getIdentifier()).string,
+                        ),
                     )
                 }
             }
@@ -801,20 +782,31 @@ open class BlockMaterialCard(
                 path, name,
                 poemList,
                 mapColor, 0.0F, 0.0F,
-                texturedModelProvider = if (isModelDataGeneration) TexturedModel.Provider {
-                    // バニラのハチミツブロックのモデルは、外枠の立方体と1ピクセル内側の立方体の2重構造で、中身が沈んで見えるのだ～🌱
-                    Model(Identifier("block/honey_block"), TextureSlot.DOWN, TextureSlot.UP, TextureSlot.SIDE, TextureSlot.PARTICLE).with(
-                        TextureSlot.DOWN to "block/" * it.getIdentifier(),
-                        TextureSlot.UP to "block/" * it.getIdentifier(),
-                        TextureSlot.SIDE to "block/" * it.getIdentifier(),
-                        TextureSlot.PARTICLE to "block/" * it.getIdentifier(),
-                    )
-                } else null,
             ) {
                 override fun createBlockProperties(): BlockBehaviour.Properties = super.createBlockProperties().noOcclusion()
                 override suspend fun createBlock(properties: BlockBehaviour.Properties) = HoneyBlock(properties)
-                context(_: ModContext) override fun initModelGeneration() = block.registerModelGeneration { texturedModelProvider!![block()] }
+
+                context(_: ModContext)
+                override fun initModelGeneration() {
+                    block.registerModelDataModelGeneration {
+                        // バニラのハチミツブロックのモデルは、外枠の立方体と1ピクセル内側の立方体の2重構造で、中身が沈んで見えるのだ～🌱
+                        ModelData(
+                            parent = Identifier("block/honey_block"),
+                            textures = ModelTexturesData(
+                                "down" to ("block/" * block().getIdentifier()).string,
+                                "up" to ("block/" * block().getIdentifier()).string,
+                                "side" to ("block/" * block().getIdentifier()).string,
+                                "particle" to ("block/" * block().getIdentifier()).string,
+                            ),
+                        )
+                    }
+                }
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            }.translucent().sound(SoundType.HONEY_BLOCK).speed(0.4F).jump(0.5F).tag(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON).init {
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             }.translucent().sound(SoundType.HONEY_BLOCK).speed(0.4F).jump(0.5F).tag(BlockTags.SUPPORT_OVERRIDE_SNOW_LAYER).init {
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 registerCompressionRecipeGeneration(lower, { lower().toIngredient() }, item, { item().toIngredient() })
             }
         }
@@ -924,11 +916,7 @@ open class BlockMaterialCard(
 
             context(_: ModContext)
             override fun initModelGeneration() {
-                block.registerModelGeneration {
-                    ModelTemplates.CROSS.with(
-                        TextureSlot.CROSS to "block/" * block().getIdentifier(),
-                    )
-                }
+                block.registerCrossBlockModelGeneration()
             }
 
             context(_: ModContext)
@@ -973,11 +961,7 @@ open class BlockMaterialCard(
 
             context(_: ModContext)
             override fun initModelGeneration() {
-                block.registerModelGeneration {
-                    ModelTemplates.CROSS.with(
-                        TextureSlot.CROSS to "block/" * block().getIdentifier(),
-                    )
-                }
+                block.registerCrossBlockModelGeneration()
             }
 
             context(_: ModContext)
@@ -1012,11 +996,7 @@ open class BlockMaterialCard(
 
             context(_: ModContext)
             override fun initModelGeneration() {
-                block.registerModelGeneration {
-                    ModelTemplates.CROSS.with(
-                        TextureSlot.CROSS to "block/" * block().getIdentifier(),
-                    )
-                }
+                block.registerCrossBlockModelGeneration()
             }
 
             context(_: ModContext)
@@ -1110,7 +1090,12 @@ open class BlockMaterialCard(
 
     context(_: ModContext)
     open fun initModelGeneration() {
-        if (isModelDataGeneration) block.registerModelGeneration(TexturedModel.CUBE)
+        block.registerModelDataModelGeneration {
+            ModelData(
+                parent = Identifier("minecraft", "block/cube_all"),
+                textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),
+            )
+        }
     }
 
     context(_: ModContext)

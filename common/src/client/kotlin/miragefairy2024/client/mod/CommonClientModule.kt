@@ -19,10 +19,15 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.LevelRenderer
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.LightTexture
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.renderer.RenderStateShard
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.core.BlockPos
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.LightCoordsUtil
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import java.util.OptionalDouble
 import kotlin.math.roundToInt
 import kotlin.math.sin

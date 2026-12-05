@@ -1,5 +1,6 @@
 package miragefairy2024.mod.magicplant.contents.magicplants
 
+import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
 import miragefairy2024.mod.magicplant.MagicPlantBlock
 import miragefairy2024.mod.magicplant.MagicPlantCard
@@ -8,13 +9,12 @@ import miragefairy2024.mod.magicplant.Trait
 import miragefairy2024.mod.magicplant.TraitStacks
 import miragefairy2024.mod.magicplant.contents.TraitEffectKeyCard
 import miragefairy2024.util.Registration
-import miragefairy2024.util.TextureMapping
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.normal
 import miragefairy2024.util.randomInt
 import miragefairy2024.util.register
-import miragefairy2024.util.registerModelGeneration
+import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.times
 import miragefairy2024.util.with
@@ -23,14 +23,6 @@ import mirrg.kotlin.helium.atMost
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.ModelTemplates
-import net.minecraft.data.models.model.TextureSlot
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.ModelTemplates
-import net.minecraft.client.data.models.model.TextureSlot
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.RandomSource
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.player.Player
@@ -76,17 +68,9 @@ abstract class SimpleMagicPlantCard<B : SimpleMagicPlantBlock> : MagicPlantCard<
         // 見た目
         block.registerVariantsBlockStateGeneration { normal("block/" * block().getIdentifier()) with ageProperty }
         ageProperty.possibleValues.forEach { age ->
-            if (isModelDataGeneration) {
-                registerModelGeneration({ "block/" * block().getIdentifier() * "_age$age" }) {
-                    ModelTemplates.CROSS.with(TextureSlot.CROSS to "block/magic_plant/" * block().getIdentifier() * "_age$age")
-                }
-            }
+            DataGenerationEvents.onGenerateCrossBlockModel { Pair("block/" * block().getIdentifier() * "_age$age", "block/magic_plant/" * block().getIdentifier() * "_age$age") }
         }
-        if (isModelDataGeneration) {
-            iconItem.registerModelGeneration(ModelTemplates.FLAT_ITEM) {
-                TextureMapping(TextureSlot.LAYER0 to "block/magic_plant/" * block().getIdentifier() * "_age${ageProperty.possibleValues.max()}")
-            }
-        }
+        iconItem.registerGeneratedModelGeneration { "block/magic_plant/" * block().getIdentifier() * "_age${ageProperty.possibleValues.max()}" }
 
     }
 }

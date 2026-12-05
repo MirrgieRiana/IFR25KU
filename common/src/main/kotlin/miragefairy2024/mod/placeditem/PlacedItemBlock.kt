@@ -56,12 +56,7 @@ import net.minecraft.world.phys.shapes.VoxelShape
 
 object PlacedItemCard {
     val identifier = MirageFairy2024.identifier("placed_item")
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(BlockBehaviour.Properties.of().noCollission().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(BlockBehaviour.Properties.of().withId(identifier).noCollision().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType(::PlacedItemBlockEntity, setOf(block.await())) }
 }
 
@@ -106,12 +101,7 @@ class PlacedItemBlock(settings: Properties) : Block(settings), EntityBlock {
     }
 
     // 格納されているアイテムをドロップする
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack ?: EMPTY_ITEM_STACK
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState, includeData: Boolean) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack?.copy() ?: EMPTY_ITEM_STACK
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 // TODO 右クリックで立てたりする

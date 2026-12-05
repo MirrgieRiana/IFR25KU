@@ -9,6 +9,9 @@ import mirrg.kotlin.helium.atMost
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.server.level.ServerLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.ItemTags
 import net.minecraft.world.entity.Entity
@@ -58,8 +61,14 @@ class FairyBattleAxeItem(override val configuration: FairyBattleAxeConfiguration
         postHitImpl(stack, target, attacker)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun inventoryTick(stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) {
+        super.inventoryTick(stack, level, entity, slot, selected)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun inventoryTick(stack: ItemStack, level: ServerLevel, entity: Entity, slot: EquipmentSlot?) {
         super.inventoryTick(stack, level, entity, slot)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         inventoryTickImpl(stack, level, entity)
     }
 

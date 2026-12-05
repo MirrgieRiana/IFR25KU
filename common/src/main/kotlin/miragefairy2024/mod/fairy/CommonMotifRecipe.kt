@@ -4,10 +4,6 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
-import miragefairy2024.migration.registryOrThrow__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.materials.MIRAGE_FLOUR_TAG
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
 import miragefairy2024.mod.recipeviewer.view.Alignment
@@ -65,7 +61,12 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
             .map {
                 val prefix = when (val condition = it.biomeCondition) {
                     is BiomeCondition.Always -> "1_always"
-                    is BiomeCondition.BiomeKey -> "2_biome/" + condition.biomeKey.location__MIGRATION2612_879_ReplaceMethod().pathString
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    is BiomeCondition.BiomeKey -> "2_biome/" + condition.biomeKey.location().pathString
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    is BiomeCondition.BiomeKey -> "2_biome/" + condition.biomeKey.identifier().pathString
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     is BiomeCondition.BiomeTag -> "3_biome_tag/" + condition.biomeTag.location().pathString
                 }
                 val syntheticIdentifier = "$prefix/" * it.motif.getIdentifier()!!
@@ -90,12 +91,28 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
             }
             view += when (condition) {
                 is BiomeCondition.Always -> label
-                is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.location__MIGRATION2612_879_ReplaceMethod().toLanguageKey("biome")) })
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.location().toLanguageKey("biome")) })
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.identifier().toLanguageKey("biome")) })
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 is BiomeCondition.BiomeTag -> {
-                    val biomes = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    val biomes = level.registryAccess().registryOrThrow(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    val biomes = level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     val lines = mutableListOf<Component>()
-                    lines += biomes.sortedBy { it.unwrapKey().get().location__MIGRATION2612_879_ReplaceMethod() }.take(10).map {
-                        text { translate(it.unwrapKey().get().location__MIGRATION2612_879_ReplaceMethod().toLanguageKey("biome")) }
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    lines += biomes.sortedBy { it.unwrapKey().get().location() }.take(10).map {
+                        text { translate(it.unwrapKey().get().location().toLanguageKey("biome")) }
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    lines += biomes.sortedBy { it.unwrapKey().get().identifier() }.take(10).map {
+                        text { translate(it.unwrapKey().get().identifier().toLanguageKey("biome")) }
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
                     if (biomes.size > 10) lines += text { "..."() } // TODO 完全なリストGUI
                     label.tooltip(lines)

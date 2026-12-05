@@ -162,7 +162,12 @@ abstract class FairyBuildingBlock(private val card: FairyBuildingCard<*, *, *>) 
     override fun hasAnalogOutputSignal(state: BlockState) = true
 
     @Suppress("OVERRIDE_DEPRECATION")
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun getAnalogOutputSignal(state: BlockState, level: Level, pos: BlockPos) = card.blockEntityAccessor.castOrNull(level.getBlockEntity(pos))?.getComparatorOutput() ?: 0
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun getAnalogOutputSignal(state: BlockState, level: Level, pos: BlockPos, direction: Direction) = card.blockEntityAccessor.castOrNull(level.getBlockEntity(pos))?.getComparatorOutput() ?: 0
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun isPathfindable(state: BlockState, pathComputationType: PathComputationType) = false
@@ -289,11 +294,21 @@ class FairyAnimation(private val inventorySlotIndex: Int, private val animation:
         val cPitch = pitch + pitchSpeed * tickDelta
         val yawOffset = when (animation.motion) {
             Motion.NONE -> 0F
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            Motion.FAIRY -> Mth.sin((ticks.toFloat() + tickDelta) * 0.03F) * 3F
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             Motion.FAIRY -> Mth.sin(((ticks.toFloat() + tickDelta) * 0.03F).toDouble()) * 3F
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         val pitchOffset = when (animation.motion) {
             Motion.NONE -> 0F
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            Motion.FAIRY -> Mth.sin((ticks.toFloat() + tickDelta) * 0.08F) * 5F
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             Motion.FAIRY -> Mth.sin(((ticks.toFloat() + tickDelta) * 0.08F).toDouble()) * 5F
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
         renderingProxy.stack {

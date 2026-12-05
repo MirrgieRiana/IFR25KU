@@ -260,11 +260,12 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
         if (level.isClientSide) return InteractionResult.SUCCESS
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val slotIndex = if (hand == InteractionHand.MAIN_HAND) {
-            val selectedSlot = user.inventory.selectedSlot
             // MIGRATION2612_0 ----- DELETE START ----- //
+            val selectedSlot = user.inventory.selected
             if (!Inventory.isHotbarSlot(selectedSlot)) return InteractionResultHolder.fail(itemStack)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val selectedSlot = user.inventory.selectedSlot
             if (!Inventory.isHotbarSlot(selectedSlot)) return InteractionResult.FAIL
             // MIGRATION2612_0 +++++ ADD END +++++ */
             selectedSlot

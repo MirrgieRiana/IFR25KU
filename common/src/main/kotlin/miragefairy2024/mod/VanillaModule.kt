@@ -3,10 +3,6 @@ package miragefairy2024.mod
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
-import miragefairy2024.migration.registryOrThrow__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.common.CustomizedRemainderRegistry
 import miragefairy2024.mod.materials.Material
 import miragefairy2024.mod.materials.Shape
@@ -127,17 +123,28 @@ fun initVanillaModule() {
 
     registerClientDebugItem("dump_biome_tags", Items.STRING.toTextureSource(), 0xFF00FF00.toInt()) { level, player, _, _ ->
         // MIGRATION2612_0 ----- DELETE START ----- //
-        val tags = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.BIOME).tagNames.toList()
+        val tags = level.registryAccess().registryOrThrow(Registries.BIOME).tagNames.toList()
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val tags = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.BIOME).listTagIds().toList()
+        val tags = level.registryAccess().lookupOrThrow(Registries.BIOME).listTagIds().toList()
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val sb = StringBuilder()
         tags.sortedBy { it.location() }.forEach { tag ->
             sb.append("${tag.location()}\n")
-            val biomes = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.BIOME).getTagOrEmpty(tag).toList()
-            biomes.sortedBy { it.unwrapKey().get().location__MIGRATION2612_879_ReplaceMethod() }.forEach { biome ->
-                sb.append("  ${biome.unwrapKey().get().location__MIGRATION2612_879_ReplaceMethod().string}\n")
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            val biomes = level.registryAccess().registryOrThrow(Registries.BIOME).getTagOrEmpty(tag).toList()
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val biomes = level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(tag).toList()
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            biomes.sortedBy { it.unwrapKey().get().location() }.forEach { biome ->
+                sb.append("  ${biome.unwrapKey().get().location().string}\n")
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            biomes.sortedBy { it.unwrapKey().get().identifier() }.forEach { biome ->
+                sb.append("  ${biome.unwrapKey().get().identifier().string}\n")
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
         writeAction(player, "dump_biome_tags.txt", sb.toString())

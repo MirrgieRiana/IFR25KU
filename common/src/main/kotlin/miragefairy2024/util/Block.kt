@@ -3,7 +3,6 @@ package miragefairy2024.util
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.data.BlockFamily
@@ -25,7 +24,7 @@ import kotlin.jvm.optionals.getOrNull
 /** レジストリに登録する前に呼び出すことはできません。 */
 fun Block.getIdentifier() = BuiltInRegistries.BLOCK.getKey(this)
 
-fun Identifier.toBlock() = BuiltInRegistries.BLOCK.get__MIGRATION2612_879_ReplaceMethod(this)
+fun Identifier.toBlock(): Block = BuiltInRegistries.BLOCK.getValue(this)
 
 fun BlockBehaviour.Properties.withId(identifier: Identifier) = this.setId(Registries.BLOCK with identifier)
 
@@ -50,9 +49,7 @@ infix fun BlockState.isNotIn(tag: TagKey<Block>) = !(this isIn tag)
 context(_: ModContext)
 fun registerBlockFamily(baseBlock: () -> Block, hasSeparateSideTexture: Boolean, initializer: (BlockFamily.Builder) -> BlockFamily.Builder) {
     val family by lazy { initializer(BlockFamily.Builder(baseBlock())).family }
-    DataGenerationEvents.onGenerateBlockFamilyBlockModel {
-        Pair(family, hasSeparateSideTexture)
-    }
+    DataGenerationEvents.onGenerateBlockFamilyBlockModel { Pair(family, hasSeparateSideTexture) }
     DataGenerationEvents.onGenerateRecipe {
         it.generateBlockFamily(family, FeatureFlagSet.of(FeatureFlags.VANILLA))
     }

@@ -63,13 +63,18 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.CraftingBookCategory
 import net.minecraft.world.item.crafting.CraftingInput
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.CraftingRecipe
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.crafting.CustomRecipe
 import net.minecraft.world.item.crafting.Ingredient
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.crafting.Recipe
 import net.minecraft.world.item.crafting.RecipeInput
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.crafting.RecipeSerializer
-import net.minecraft.world.item.crafting.RecipeType
 // MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer
 // MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.enchantment.Enchantments
@@ -249,10 +254,6 @@ fun registerSpecialRecipe(
         override fun getSerializer() = serializer
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    serializer = SimpleCraftingRecipeSerializer(::SpecialCraftingRecipeImpl)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     serializer = RecipeSerializer(
         RecordCodecBuilder.mapCodec { instance ->
             instance.group(
@@ -265,7 +266,6 @@ fun registerSpecialRecipe(
             ::SpecialCraftingRecipeImpl,
         ),
     )
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
     DataGenerationEvents.onGenerateRecipe {
         SpecialRecipeBuilder.special { SpecialCraftingRecipeImpl(CraftingBookCategory.MISC) }.save(it.recipeOutput, ResourceKey.create(Registries.RECIPE, identifier))

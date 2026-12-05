@@ -22,7 +22,12 @@ import net.minecraft.client.particle.ParticleProvider
 import net.minecraft.client.particle.ParticleRenderType
 import net.minecraft.client.particle.SpriteSet
 import net.minecraft.client.particle.TextureSheetParticle
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.LightTexture
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.LightCoordsUtil
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.Mth
 import net.minecraft.world.phys.Vec3
 import org.joml.Quaternionf
@@ -46,12 +51,7 @@ fun initMagicSquareParticle() {
 }
 
 fun createMagicSquareParticleFactory() = { spriteProvider: SpriteSet ->
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    ParticleProvider<MagicSquareParticleEffect> { parameters, level, x, y, z, _, _, _ ->
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     ParticleProvider<MagicSquareParticleEffect> { parameters, level, x, y, z, _, _, _, _ ->
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         MagicSquareParticle(level, x, y, z, parameters.targetPosition, spriteProvider)
     }
 }

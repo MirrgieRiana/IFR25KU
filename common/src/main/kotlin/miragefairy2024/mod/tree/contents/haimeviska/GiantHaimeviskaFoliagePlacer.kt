@@ -4,7 +4,12 @@ import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import net.minecraft.util.RandomSource
 import net.minecraft.util.valueproviders.ConstantInt
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.LevelSimulatedReader
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.WorldGenLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType
@@ -21,7 +26,12 @@ object GiantHaimeviskaFoliagePlacer : FoliagePlacer(ConstantInt.of(3), ConstantI
     override fun type() = GiantHaimeviskaFoliagePlacerCard.type
 
     override fun createFoliage(
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        level: LevelSimulatedReader,
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         level: WorldGenLevel,
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         blockSetter: FoliageSetter,
         random: RandomSource,
         config: TreeConfiguration,

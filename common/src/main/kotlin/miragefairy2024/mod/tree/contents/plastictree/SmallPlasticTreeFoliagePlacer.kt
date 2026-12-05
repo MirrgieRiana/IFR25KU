@@ -9,7 +9,12 @@ import net.minecraft.util.valueproviders.IntProvider
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.util.valueproviders.IntProviders
 // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.LevelSimulatedReader
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.WorldGenLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType
@@ -39,7 +44,12 @@ class SmallPlasticTreeFoliagePlacer(radius: IntProvider, offset: IntProvider, va
     override fun type() = SmallPlasticTreeFoliagePlacerCard.type
 
     override fun createFoliage(
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        level: LevelSimulatedReader,
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         level: WorldGenLevel,
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         blockSetter: FoliageSetter,
         random: RandomSource,
         config: TreeConfiguration,

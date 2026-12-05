@@ -51,12 +51,7 @@ object ClickableViewRenderer : ViewRenderer<ClickableView, Unit> {
             )
         }
         if (isFocused && bounds.sizeX > 0 && bounds.sizeY > 0) {
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            graphics.renderOutline(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, 0xFFFFFFFF.toInt())
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             graphics.outline(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, 0xFFFFFFFF.toInt())
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

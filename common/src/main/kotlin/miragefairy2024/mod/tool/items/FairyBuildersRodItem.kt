@@ -30,6 +30,9 @@ import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.server.level.ServerLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.stats.Stats
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
@@ -83,8 +86,14 @@ class FairyBuildersRodItem(override val configuration: FairyBuildersRodConfigura
         postHitImpl(stack, target, attacker)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun inventoryTick(stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) {
+        super.inventoryTick(stack, level, entity, slot, selected)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun inventoryTick(stack: ItemStack, level: ServerLevel, entity: Entity, slot: EquipmentSlot?) {
         super.inventoryTick(stack, level, entity, slot)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         inventoryTickImpl(stack, level, entity)
     }
 
@@ -228,7 +237,12 @@ open class BuildersRodItem(toolMaterial: ToolMaterial, private val range: Int, s
                 count++
 
                 // ツールの使用
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                toolItemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(usedHand))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 toolItemStack.hurtAndBreak(1, player, usedHand.asEquipmentSlot())
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 player.awardStat(Stats.ITEM_USED.get(this))
 
                 if (blockItemStack.isEmpty) return@finish false // ブロックが枯渇

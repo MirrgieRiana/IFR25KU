@@ -3,7 +3,7 @@ package miragefairy2024.client.util
 import mirrg.kotlin.hydrogen.blueOfRgb
 import mirrg.kotlin.hydrogen.greenOfRgb
 import mirrg.kotlin.hydrogen.redOfRgb
-import net.minecraft.client.particle.Particle
+import net.minecraft.client.particle.SingleQuadParticle
 
 fun SingleQuadParticle.setRgb(rgb: Int) {
     this.setColor(

@@ -1,6 +1,7 @@
 package miragefairy2024.mod.passiveskill
 
 import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
 import miragefairy2024.mod.fairy.Motif
 import net.minecraft.core.BlockPos
 import net.minecraft.network.RegistryFriendlyByteBuf
