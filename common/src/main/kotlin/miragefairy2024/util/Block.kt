@@ -3,7 +3,6 @@ package miragefairy2024.util
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.data.BlockFamily
@@ -25,7 +24,7 @@ import kotlin.jvm.optionals.getOrNull
 /** レジストリに登録する前に呼び出すことはできません。 */
 fun Block.getIdentifier() = BuiltInRegistries.BLOCK.getKey(this)
 
-fun Identifier.toBlock() = BuiltInRegistries.BLOCK.get__MIGRATION2612_879_ReplaceMethod(this)
+fun Identifier.toBlock(): Block = BuiltInRegistries.BLOCK.get(this)
 
 context(_: ModContext)
 fun (() -> Block).registerFlammable(burn: Int, spread: Int) = ModEvents.onInitialize {
