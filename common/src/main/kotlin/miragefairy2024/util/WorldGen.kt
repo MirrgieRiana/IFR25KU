@@ -166,19 +166,35 @@ context(_: BiomeSelectorScope) val nether: Predicate<BiomeSelectionContext> get(
 context(_: BiomeSelectorScope) val end: Predicate<BiomeSelectionContext> get() = +BiomeTags.IS_END // 上と同じ
 context(_: BiomeSelectorScope) operator fun ResourceKey<Biome>.unaryPlus(): Predicate<BiomeSelectionContext> = BiomeSelectors.includeByKey(this)
 context(_: BiomeSelectorScope) operator fun TagKey<Biome>.unaryPlus(): Predicate<BiomeSelectionContext> = BiomeSelectors.tag(this)
+// MIGRATION2612_0 ----- DELETE START ----- //
 context(_: BiomeSelectorScope) operator fun BiomeCondition.unaryPlus(): Predicate<BiomeSelectionContext> = Predicate { this.test(it.biomeRegistryEntry) }
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+context(_: BiomeSelectorScope) operator fun BiomeCondition.unaryPlus(): Predicate<BiomeSelectionContext> = Predicate { this.test(it.biomeHolder) }
+// MIGRATION2612_0 +++++ ADD END +++++ */
 context(_: BiomeSelectorScope) operator fun Predicate<BiomeSelectionContext>.not(): Predicate<BiomeSelectionContext> = this.negate()
 context(_: BiomeSelectorScope) operator fun Predicate<BiomeSelectionContext>.times(other: Predicate<BiomeSelectionContext>): Predicate<BiomeSelectionContext> = this.and(other)
 context(_: BiomeSelectorScope) operator fun Predicate<BiomeSelectionContext>.plus(other: Predicate<BiomeSelectionContext>): Predicate<BiomeSelectionContext> = this.or(other)
+// MIGRATION2612_0 ----- DELETE START ----- //
 context(_: BiomeSelectorScope) operator fun TemperatureCategory.unaryPlus(): Predicate<BiomeSelectionContext> = Predicate { it.biomeRegistryEntry.temperatureCategory == this }
 context(_: BiomeSelectorScope) operator fun HumidityCategory.unaryPlus(): Predicate<BiomeSelectionContext> = Predicate { it.biomeRegistryEntry.humidityCategory == this }
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+context(_: BiomeSelectorScope) operator fun TemperatureCategory.unaryPlus(): Predicate<BiomeSelectionContext> = Predicate { it.biomeHolder.temperatureCategory == this }
+context(_: BiomeSelectorScope) operator fun HumidityCategory.unaryPlus(): Predicate<BiomeSelectionContext> = Predicate { it.biomeHolder.humidityCategory == this }
+// MIGRATION2612_0 +++++ ADD END +++++ */
 context(_: BiomeSelectorScope) val cold get() = +TemperatureCategory.LOW
 context(_: BiomeSelectorScope) val warm get() = +TemperatureCategory.MEDIUM
 context(_: BiomeSelectorScope) val hot get() = +TemperatureCategory.HIGH
 context(_: BiomeSelectorScope) val arid get() = +HumidityCategory.LOW
 context(_: BiomeSelectorScope) val mesic get() = +HumidityCategory.MEDIUM
 context(_: BiomeSelectorScope) val humid get() = +HumidityCategory.HIGH
+// MIGRATION2612_0 ----- DELETE START ----- //
 context(magicPlantCard: MagicPlantCard<*>, _: BiomeSelectorScope) val defaultTraits get(): Predicate<BiomeSelectionContext> = Predicate { magicPlantCard.hasEnvironmentAdaptation(false, it.biomeRegistryEntry.temperatureCategory, it.biomeRegistryEntry.humidityCategory) }
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+context(magicPlantCard: MagicPlantCard<*>, _: BiomeSelectorScope) val defaultTraits get(): Predicate<BiomeSelectionContext> = Predicate { magicPlantCard.hasEnvironmentAdaptation(false, it.biomeHolder.temperatureCategory, it.biomeHolder.humidityCategory) }
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 
 // PlacementModifier
