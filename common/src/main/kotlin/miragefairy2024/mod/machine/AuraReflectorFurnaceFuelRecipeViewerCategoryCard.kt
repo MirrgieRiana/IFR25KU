@@ -33,7 +33,12 @@ object AuraReflectorFurnaceFuelRecipeViewerCategoryCard : RecipeViewerCategoryCa
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<AuraReflectorFurnaceFuel>> {
         return AuraReflectorFurnaceRecipe.FUELS.map { (_, recipe) ->
+            // MIGRATION2612_0 ----- DELETE START ----- //
             RecipeEntry(registryAccess, recipe.fuel.location(), recipe, true)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            RecipeEntry(registryAccess, recipe.fuel.identifier(), recipe, true)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
