@@ -66,16 +66,13 @@ class ViewAdapter(val host: ViewAdapterHost) {
     private var isOpened = false
     private var viewController: ViewController? = null
 
+    private class MouseClick {
+        var consumedByChild = false
+    }
+
+    private var mouseClick: MouseClick? = null
+
     private class MouseClickSentinel : GuiEventListener, NarratableEntry {
-
-        var clicked = false
-
-        override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-            clicked = true
-            // true にすると、番兵がフォーカスを受け取っちゃう上に、スロット処理も飛ばされちゃうのだ～🌱
-            return false
-        }
-
         override fun isFocused() = false
         override fun setFocused(focused: Boolean) = Unit
         override fun isActive() = false
@@ -169,7 +166,6 @@ class ViewAdapter(val host: ViewAdapterHost) {
 
     fun beforeMouseClicked() {
         val screen = host.getScreen() ?: return
-        mouseClickSentinel.clicked = false
         if (mouseClickSentinelRemover == null) {
             mouseClickSentinelRemover = host.addWidget(mouseClickSentinel)
         } else {
@@ -180,7 +176,24 @@ class ViewAdapter(val host: ViewAdapterHost) {
         }
     }
 
-    fun mouseClicked(mouseX: Double, mouseY: Double) {
+    fun onChildMouseClickConsumed() {
+        mouseClick?.consumedByChild = true
+    }
+
+    fun mouseClicked(mouseX: Double, mouseY: Double, dispatch: () -> Boolean): Boolean {
+        val previousMouseClick = mouseClick
+        val currentMouseClick = MouseClick()
+        mouseClick = currentMouseClick
+        val handled = try {
+            dispatch()
+        } finally {
+            mouseClick = previousMouseClick
+        }
+        updateFocusAfterMouseClick(mouseX, mouseY, currentMouseClick.consumedByChild)
+        return handled
+    }
+
+    private fun updateFocusAfterMouseClick(mouseX: Double, mouseY: Double, consumedByChild: Boolean) {
         val screen = host.getScreen() ?: return
         val focused = screen.focused ?: return
 
@@ -191,8 +204,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
             return
         }
 
-        // 何かがフォーカスされていて、かつ番兵がクリックを受けた場合は、フォーカスを解除するのだ～🌱
-        if (mouseClickSentinel.clicked) {
+        if (!consumedByChild) {
 
             // クリックが発生した位置が実際にフォーカスされている要素の領域内だった場合はフォーカス解除を免除するのだ～🌱
             val hoveredActualFocused = focused.getActualFocused { container ->
