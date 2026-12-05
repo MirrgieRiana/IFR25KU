@@ -38,7 +38,7 @@ object ModEvents {
 object DataGenerationEvents {
     val onInitializeDataGenerator = InitializationEventRegistry<() -> Unit>()
 
-    val onGenerateBlockModel2 = InitializationEventRegistry<() -> Pair<Identifier, () -> JsonElement>>() // TODO このイベント名は `onGenerateBlockModel` になるのだ～🌱
+    val onGenerateBlockModel = InitializationEventRegistry<() -> Pair<Identifier, () -> JsonElement>>()
     val onGenerateCrossBlockModel = InitializationEventRegistry<() -> Pair<Identifier, Identifier>>()
     val onGenerateCubeAllBlockModel = InitializationEventRegistry<() -> Pair<Identifier, Identifier>>()
     val onGenerateCubeBottomTopBlockModel = InitializationEventRegistry<() -> Pair<Identifier, Triple<Identifier, Identifier, Identifier>>>()

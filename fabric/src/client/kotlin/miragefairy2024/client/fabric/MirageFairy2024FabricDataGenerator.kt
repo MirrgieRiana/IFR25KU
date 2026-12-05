@@ -109,7 +109,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
         pack.addProvider { output: FabricPackOutput ->
             object : FabricModelProvider(output) {
                 override fun generateBlockStateModels(blockStateModelGenerator: BlockModelGenerators) {
-                    DataGenerationEvents.onGenerateBlockModel2.fire {
+                    DataGenerationEvents.onGenerateBlockModel.fire {
                         val (identifier, creator) = it()
                         blockStateModelGenerator.modelOutput.accept(identifier) { creator() }
                     }
