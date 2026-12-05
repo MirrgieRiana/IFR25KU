@@ -166,7 +166,12 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
         level.addFreshEntity(entity)
 
         // 消費
+        // MIGRATION2612_0 ----- DELETE START ----- //
         itemStack.hurtAndBreak(1, user, LivingEntity.getSlotForHand(hand))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        itemStack.hurtAndBreak(1, user, hand.asEquipmentSlot())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!user.isCreative) user.giveExperiencePoints(-experienceCost)
 
         user.cooldowns.addCooldown(this, level.random.randomInt(10.0 / frequency))
