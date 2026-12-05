@@ -27,12 +27,6 @@
 
 ### マイグレーション後リファクタリング
 
-#### `TextureMapping.put` の移行用拡張関数
-
-`TextureMapping.put__MIGRATION2612_989_ReplaceMethod(slot, texture)` を `put(slot, Material(texture))` に置き換えます。
-呼び出し側では `net.minecraft.client.resources.model.sprite.Material` を import し、拡張関数の import を削除します。
-拡張関数の定義を削除します。
-
 #### `registerModelDataModelGeneration` の改名
 
 旧 `registerModelGeneration` の定義を削除した後、`registerModelDataModelGeneration` を `registerModelGeneration` に改名します。
