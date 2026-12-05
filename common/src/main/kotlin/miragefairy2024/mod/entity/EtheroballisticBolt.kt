@@ -17,6 +17,9 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.network.syncher.SynchedEntityData
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.server.level.ServerLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.sounds.SoundSource
 import net.minecraft.tags.EntityTypeTags
 import net.minecraft.util.Mth
@@ -91,7 +94,7 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
         maxDistance -= movingDistance
 
         // 衝突判定
-        val hitResult = ProjectileUtil.getHitResultOnMoveVector(this) { (owner == null || it.type != owner!!.type) && it.isPickable }
+        val hitResult = ProjectileUtil.getHitResultOnMoveVector(this) { (getOwner() == null || it.type != getOwner()!!.type) && it.isPickable }
         if (hitResult.type != HitResult.Type.MISS) onHit(hitResult)
         if (isRemoved) return
 
@@ -137,8 +140,14 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
 
     override fun onHitEntity(entityHitResult: EntityHitResult) {
         super.onHitEntity(entityHitResult)
-        entityHitResult.entity.hurt(level().damageSources().source(PhysicalMagicDamageTypeCard.registryKey, this, owner as? LivingEntity), damage)
+        entityHitResult.entity.hurt(level().damageSources().source(PhysicalMagicDamageTypeCard.registryKey, this, getOwner() as? LivingEntity), damage)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (level().random.nextInt(5) == 0) spawnAtLocation(MaterialCard.ETHEROBALLISTIC_BOLT_FRAGMENT.item())
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val level = level() as? ServerLevel ?: return
+        if (level.random.nextInt(5) == 0) spawnAtLocation(level, MaterialCard.ETHEROBALLISTIC_BOLT_FRAGMENT.item())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun handleEntityEvent(status: Byte) {

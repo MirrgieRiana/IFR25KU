@@ -5,7 +5,6 @@ import miragefairy2024.ModContext
 import miragefairy2024.client.lib.MachineScreen
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.client.migration.blit__MIGRATION2612_886_ReplaceMethod
-import miragefairy2024.client.migration.renderTooltip__MIGRATION2612_886_ReplaceMethod
 // MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.client.util.registerHandledScreen
 import miragefairy2024.mod.fairybuilding.FOLIA_TRANSLATION
@@ -63,7 +62,12 @@ open class FairyFactoryScreen<H : FairyFactoryScreenHandler>(private val card: F
                     text { FOLIA_TRANSLATION() },
                     text { "${menu.folia} / ${card.maxFolia}"() },
                 )
-                context.renderTooltip__MIGRATION2612_886_ReplaceMethod(font, texts, Optional.empty(), x, y)
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                context.renderTooltip(font, texts, Optional.empty(), x, y)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                context.setTooltipForNextFrame(font, texts, Optional.empty(), x, y)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }
@@ -82,10 +86,20 @@ class FairyCollectorScreen(card: FairyCollectorCard, arguments: Arguments<FairyC
         super.renderTooltip(context, x, y)
         run {
             if (x in this.leftPos + 14 until this.leftPos + 14 + 18 && y in this.topPos + 28 until this.topPos + 28 + 4) {
-                context.renderTooltip__MIGRATION2612_886_ReplaceMethod(font, listOf(text { "${menu.collectionProgress} / 10000 (+${menu.collectionSpeed * 20}/s)"() }), Optional.empty(), x, y)
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                context.renderTooltip(font, listOf(text { "${menu.collectionProgress} / 10000 (+${menu.collectionSpeed * 20}/s)"() }), Optional.empty(), x, y)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                context.setTooltipForNextFrame(font, listOf(text { "${menu.collectionProgress} / 10000 (+${menu.collectionSpeed * 20}/s)"() }), Optional.empty(), x, y)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
             if (x in this.leftPos + 80 until this.leftPos + 80 + 18 && y in this.topPos + 28 until this.topPos + 28 + 4) {
-                context.renderTooltip__MIGRATION2612_886_ReplaceMethod(font, listOf(text { "${menu.sortProgress} / 10000 (+${menu.sortSpeed * 20}/s)"() }), Optional.empty(), x, y)
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                context.renderTooltip(font, listOf(text { "${menu.sortProgress} / 10000 (+${menu.sortSpeed * 20}/s)"() }), Optional.empty(), x, y)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                context.setTooltipForNextFrame(font, listOf(text { "${menu.sortProgress} / 10000 (+${menu.sortSpeed * 20}/s)"() }), Optional.empty(), x, y)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }

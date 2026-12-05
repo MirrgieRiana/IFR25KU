@@ -147,7 +147,7 @@ class AntimatterBoltEntity(entityType: EntityType<out AntimatterBoltEntity>, lev
 
     override fun onHitEntity(entityHitResult: EntityHitResult) {
         super.onHitEntity(entityHitResult)
-        entityHitResult.entity.hurt(level().damageSources().source(MagicDamageTypeCard.registryKey, this, owner as? LivingEntity), damage)
+        entityHitResult.entity.hurt(level().damageSources().source(MagicDamageTypeCard.registryKey, this, getOwner() as? LivingEntity), damage)
     }
 
     override fun handleEntityEvent(status: Byte) {

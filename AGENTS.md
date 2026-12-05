@@ -27,6 +27,23 @@
 
 ### マイグレーション後リファクタリング
 
+#### レジストリ内の値とホルダーの取得
+
+`Registry` と `DefaultedRegistry` の `get__MIGRATION2612_879_ReplaceMethod(identifier)` を `getValue(identifier)` に置き換えます。
+`Registry` の `getHolder__MIGRATION2612_879_ReplaceMethod(key)` を `get(key)` に置き換えます。
+呼び出し側の拡張関数の import と、拡張関数の定義 3 つを削除します。
+
+#### `MobEffects` の移行用オブジェクト
+
+`MobEffects__MIGRATION2612_893_Static` のプロパティ参照を、各ゲッターが参照する `MobEffects` の静的フィールドへの直接参照に置き換えます。
+呼び出し側の移行用オブジェクトの import と、移行用オブジェクトの定義を削除します。
+
+#### `TextureMapping.put` の移行用拡張関数
+
+`TextureMapping.put__MIGRATION2612_989_ReplaceMethod(slot, texture)` を `put(slot, Material(texture))` に置き換えます。
+呼び出し側では `net.minecraft.client.resources.model.sprite.Material` を import し、拡張関数の import を削除します。
+拡張関数の定義を削除します。
+
 ### 削除マーカー
 
 以下の文字列を含む行は、マイグレーション時に、丸ごと削除されます。
@@ -45,6 +62,8 @@
 削除マーカーを使うことで、マイグレーション時のコードの増減を指定できます。
 
 行の変更を示したい場合は、削除→追加の順で記述してください。
+
+削除部分と追加部分に同様のコードがあっても、いずれ片方消えるため、これらを重複扱いしてはいけません。
 
 ```kotlin
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -119,15 +138,6 @@ exampleValue__MIGRATION2612_123_FooBar
 
 このセクションの内容は、マイグレーション後リファクタリングに移行すべきです。
 
-#### クラス変更マーカー
-
-26.1.2 への移行時は、`ReplaceImport` マーカーの後ろに記録した完全修飾名を import します。
-クラス名も変わる場合は、次の例のようにエイリアスを付け、先行移行の時点からソースコードで新しいクラス名を使います。
-
-```kotlin
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION2612_868_ReplaceImport net.minecraft.client.gui.GuiGraphicsExtractor
-```
-
 #### メソッド変更マーカー
 
 単純なメソッド改名では、呼び出し名の末尾に `__MIGRATION2612_879_ReplaceMethod` などの接尾辞を付け、移行用の拡張関数を経由します。
@@ -137,25 +147,8 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor // MIGRATION
 呼び出しの置き換え後は、ヘルパーを除きます。
 比較元のソースを復元するときは、対象 PR の移行用の拡張関数を定義するファイルと、その拡張関数を import する行を除き、呼び出し名の接尾辞を取り除きます。
 
-静的メソッドの単純な改名では、たとえば移行用のオブジェクト名に `__MIGRATION2612_883_Static`、メソッド名に `__MIGRATION2612_883_ReplaceMethod` を付け、そのオブジェクトを経由して呼び出します。
-比較元のソースを復元するときは、静的メソッド用のヘルパーファイルと、そのオブジェクトを import する行を除き、クラス名とメソッド名の接尾辞を取り除きます。
-
 マーカーの PR 番号は、対応する移行項目を導入した PR の番号です。既存のヘルパーを使うときは、その定義と同じ PR 番号を使います。
-たとえば `MIGRATION2612_886_ReplaceMethod` と `MIGRATION2612_886_ReplaceImport` は、いずれも PR #886 の移行項目を示します。
-
-#### 妖精の夢のレジストリ型境界
-
-`FairyDreamTable` と `FairyDreamRecipeRecipeViewerCategoryCard` には、26.1.2 の非 null 型境界に合わせて `T : Any` を先行適用しています。
-
-#### `MobEffects` の旧識別子
-
-`MobEffects` の静的フィールド参照は、接尾辞 `__MIGRATION2612_893_Static` のオブジェクトにある、接尾辞 `__MIGRATION2612_893_ReplaceField` の読み取り専用プロパティを経由します。
-ゲッターの参照先は、共通の削除・追加マーカーで切り替えます。
-比較元のソースは、このヘルパーファイルと、そのオブジェクトを import する行を除き、オブジェクト名とプロパティ名の接尾辞を取り除くと復元できます。
-
-#### 文字描画のアルファ
-
-26.1.2 の `GuiGraphicsExtractor.text` はアルファ 0 の文字を描画しないため、妖精物流の処理能力表示と魔法植物の差分数字では、先行して不透明アルファ `FF` を明示しています。
+たとえば `MIGRATION2612_886_ReplaceMethod` は、PR #886 の移行項目を示します。
 
 ## ソースコードの入手
 
@@ -442,8 +435,6 @@ KDoc 内での参照は、`[kotlin.Int.unaryPlus]` のように、完全修飾�
 
 1 個の関数からしか呼び出されない関数は、private 関数よりも、ローカル関数を積極的に使用してください。
 
-拡張関数および拡張プロパティでは、省略可能な箇所であっても、常に `this.` を明示してください。
-
 マジックナンバーを回避するために定数を導入する際は、類似のコードを探してください。
 類似のコードでリテラルがハードコードされている場合は、定数を導入することによって一貫性を損ねてはいけません。
 
@@ -452,6 +443,9 @@ KDoc 内での参照は、`[kotlin.Int.unaryPlus]` のように、完全修飾�
 
 関数側の規約でそのように決まっていない限り、合理的な理由なしに、名前付き引数を用いてはいけません。
 たとえ Boolean 型の引数であったとしても、それだけで正当な理由にはなりません。
+
+抽出範囲が 1 行に収まる程度であれば、変数や関数への抽出による重複の排除よりも、可読性や一貫性を重視してください。
+ただし、抽出によって、十分考慮に値するレベルで、処理時間やリソースの消費が削減される場合は、この限りではありません。
 
 #### テスト
 
@@ -502,6 +496,8 @@ import を使うとクラス名が衝突するという理由で、クラス名�
 原則として、完全修飾名の代わりに import を使用しなければなりません。
 
 入れ子クラスや静的メンバは、それ自体を import してはならず、代わりに、トップレベルのクラスを import しなければなりません。
+
+拡張関数および拡張プロパティでは、省略可能な箇所であっても、常に `this.` を明示してください。
 
 ---
 

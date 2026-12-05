@@ -302,7 +302,7 @@ fun initOresModule() {
 
         card.baseStoneType.mineableTag.generator.registerChild(card.block)
         card.baseStoneType.needsToolTag?.generator?.registerChild(card.block)
-        card.baseStoneType.oresInGroundTag?.generator?.registerChild(card.block)
+        card.baseStoneType.oresInGroundTag?.registerBlockAndItemTagGeneration(card.block, card.item)
 
         card.ore.blockTag.registerBlockAndItemTagGeneration(card.block, card.item)
         card.ore.shape.blockTag.registerBlockAndItemTagGeneration(card.ore.blockTag)
