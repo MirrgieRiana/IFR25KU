@@ -17,7 +17,6 @@ import miragefairy2024.util.ModelFaceData
 import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.TextureMapping
 import miragefairy2024.util.aboveLava
 import miragefairy2024.util.checkType
 import miragefairy2024.util.count
@@ -34,10 +33,10 @@ import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerColorProvider
 import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.registerCutoutRenderLayer
+import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
 import miragefairy2024.util.registerModelDataModelGeneration
-import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerOreLootTableGeneration
 import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.registerSingletonBlockStateGeneration
@@ -54,11 +53,9 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
 // MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.ModelTemplates
 import net.minecraft.data.models.model.TextureSlot
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.client.data.models.model.TextureSlot
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.server.level.ServerLevel
@@ -233,7 +230,9 @@ fun initDepositedSulfurModule() {
 
         card.block.registerSingletonBlockStateGeneration()
         card.block.registerModelDataModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
-        card.item.registerModelGeneration(ModelTemplates.FLAT_ITEM) { TextureMapping(TextureSlot.LAYER0 to "block/" * DepositedSulfurCard.identifier) }
+        card.item.registerGeneratedModelGeneration {
+            "block/" * DepositedSulfurCard.identifier
+        }
         card.item.registerColorProvider { _, _ -> 0xFFFFA500.toInt() }
 
         card.block.enJa(EnJa("Solfatara", "硫気孔"))

@@ -99,7 +99,12 @@ class PlacedItemBlock(settings: Properties) : Block(settings), EntityBlock {
     }
 
     // レンダリング
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getRenderShape(state: BlockState) = RenderShape.ENTITYBLOCK_ANIMATED
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getRenderShape(state: BlockState) = RenderShape.INVISIBLE
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
         val blockEntity = level.getBlockEntity(pos) as? PlacedItemBlockEntity ?: return Shapes.block()
         return blockEntity.shapeCache ?: Shapes.block()

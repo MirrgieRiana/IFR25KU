@@ -284,7 +284,21 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
 
         // レシピ
         pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
-            ModFabricRecipeProvider(output, registriesFuture)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            val registries = registriesFuture.join()
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            object : FabricRecipeProvider(output, registriesFuture) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                override fun buildRecipes(recipeOutput: RecipeOutput) = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                override fun getName() = "Recipes"
+
+                override fun createRecipeProvider(registries: HolderLookup.Provider, recipeOutput: RecipeOutput): RecipeProvider = object : RecipeProvider(registries, recipeOutput) {
+                    override fun buildRecipes() = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
+                }
+                // MIGRATION2612_0 +++++ ADD END +++++ */
+            }
         }
 
         // Dynamic系
@@ -504,19 +518,4 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
     override fun buildRegistry(registryBuilder: RegistrySetBuilder) {
         DataGenerationEvents.onBuildRegistry.fire { it(registryBuilder) }
     }
-}
-
-private class ModFabricRecipeProvider(output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider>) : FabricRecipeProvider(output, registriesFuture) {
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    private val registries = registriesFuture.join()
-
-    override fun buildRecipes(recipeOutput: RecipeOutput) = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun getName() = "Recipes"
-
-    override fun createRecipeProvider(registries: HolderLookup.Provider, recipeOutput: RecipeOutput): RecipeProvider = object : RecipeProvider(registries, recipeOutput) {
-        override fun buildRecipes() = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
-    }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
