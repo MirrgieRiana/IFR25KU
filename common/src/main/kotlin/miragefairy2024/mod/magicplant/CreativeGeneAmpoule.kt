@@ -10,7 +10,6 @@ import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemGroupCard
-import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
@@ -22,10 +21,11 @@ import miragefairy2024.util.plus
 import miragefairy2024.util.register
 import miragefairy2024.util.registerColorProvider
 import miragefairy2024.util.registerItemGroup
-import miragefairy2024.util.registerModelGeneration
+import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.string
 import miragefairy2024.util.style
+import miragefairy2024.util.times
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.or
 import mirrg.kotlin.hydrogen.argbOf
@@ -62,7 +62,9 @@ fun initCreativeGeneAmpoule() {
                 card.item().createItemStack().also { it.setTraitStacks(TraitStacks.of(TraitStack(trait, 1))) }
             }
         }
-        card.item.registerModelGeneration(createCreativeGeneAmpouleModel())
+        registerModelDataModelGeneration({ "item/" * card.identifier }) {
+            createCreativeGeneAmpouleModel()
+        }
         card.item.registerColorProvider { itemStack, tintIndex ->
             if (tintIndex == 1) {
                 argbOf(0xFF, itemStack.getTraitStacks().or { return@registerColorProvider 0xFFFFFFFF.toInt() }.traitStackList.firstOrNull().or { return@registerColorProvider 0xFFFFFFFF.toInt() }.trait.primaryEffect.color)
@@ -136,8 +138,8 @@ class CreativeGeneAmpouleItem(settings: Properties) : Item(settings) {
     }
 }
 
-private fun createCreativeGeneAmpouleModel() = Model {
-    ModelData(
+private fun createCreativeGeneAmpouleModel(): ModelData {
+    return ModelData(
         parent = ResourceLocation("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/creative_gene_ampoule_casing").string,
