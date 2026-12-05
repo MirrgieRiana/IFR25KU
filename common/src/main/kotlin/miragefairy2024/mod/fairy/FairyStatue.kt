@@ -272,25 +272,21 @@ class FairyStatueBlockEntity(card: FairyStatueCard, pos: BlockPos, state: BlockS
     }
 
 
-    private data class Data(val motif: Motif?) {
-        companion object {
-            fun read(nbt: CompoundTag) = Data(nbt.wrapper["Motif"].string.get()?.toIdentifier()?.toFairyMotif())
-        }
-
-        fun write(nbt: CompoundTag) {
-            nbt.wrapper["Motif"].string.set(motif?.getIdentifier()?.string)
-        }
+    private class Data {
+        var motif: Motif? = null
     }
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data(getMotif())
-        data.write(nbt)
+        val data = Data()
+        data.motif = getMotif()
+        nbt.wrapper["Motif"].string.set(data.motif?.getIdentifier()?.string)
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = Data.read(nbt)
+        val data = Data()
+        data.motif = nbt.wrapper["Motif"].string.get()?.toIdentifier()?.toFairyMotif()
         setMotif(data.motif)
     }
 

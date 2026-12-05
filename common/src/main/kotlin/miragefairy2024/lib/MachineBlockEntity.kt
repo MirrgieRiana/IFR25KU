@@ -253,27 +253,20 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
     private var isDataChanged = false
     private var isViewChanged = false
 
-    private data class Data(val inventory: List<ItemStack>) {
-        companion object {
-            fun read(nbt: CompoundTag, registries: HolderLookup.Provider, size: Int): Data {
-                val inventory = MutableList(size) { EMPTY_ITEM_STACK }
-                inventory.readFromNbt(nbt, registries)
-                return Data(inventory)
-            }
-        }
-
-        fun write(nbt: CompoundTag, registries: HolderLookup.Provider) {
-            inventory.writeToNbt(nbt, registries)
-        }
+    private class Data {
+        var inventory = mutableListOf<ItemStack>()
     }
 
     override fun save(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        val data = Data(inventory)
-        data.write(nbt, registries)
+        val data = Data()
+        data.inventory = inventory
+        data.inventory.writeToNbt(nbt, registries)
     }
 
     override fun load(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        val data = Data.read(nbt, registries, inventory.size)
+        val data = Data()
+        data.inventory = MutableList(inventory.size) { EMPTY_ITEM_STACK }
+        data.inventory.readFromNbt(nbt, registries)
         data.inventory.forEachIndexed { index, itemStack ->
             inventory[index] = itemStack
         }

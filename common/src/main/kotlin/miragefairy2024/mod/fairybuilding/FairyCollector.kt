@@ -127,25 +127,16 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
     override fun getThis() = this
 
 
-    private data class Data(val collectionProgress: Int, val sortProgress: Int) {
-        companion object {
-            fun read(nbt: CompoundTag): Data {
-                return Data(
-                    nbt.wrapper["CollectionProgress"].int.get() ?: 0,
-                    nbt.wrapper["SortProgress"].int.get() ?: 0,
-                )
-            }
-        }
-
-        fun write(nbt: CompoundTag) {
-            nbt.wrapper["CollectionProgress"].int.set(collectionProgress)
-            nbt.wrapper["SortProgress"].int.set(sortProgress)
-        }
+    private class Data {
+        var collectionProgress = 0
+        var sortProgress = 0
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = Data.read(nbt)
+        val data = Data()
+        data.collectionProgress = nbt.wrapper["CollectionProgress"].int.get() ?: 0
+        data.sortProgress = nbt.wrapper["SortProgress"].int.get() ?: 0
         collectionProgress = data.collectionProgress
         sortProgress = data.sortProgress
         updateCache()
@@ -153,8 +144,11 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data(collectionProgress, sortProgress)
-        data.write(nbt)
+        val data = Data()
+        data.collectionProgress = collectionProgress
+        data.sortProgress = sortProgress
+        nbt.wrapper["CollectionProgress"].int.set(data.collectionProgress)
+        nbt.wrapper["SortProgress"].int.set(data.sortProgress)
     }
 
 

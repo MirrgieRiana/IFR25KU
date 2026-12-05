@@ -96,36 +96,24 @@ abstract class SimpleMachineBlock(card: SimpleMachineCard<*, *, *, *>) : Horizon
 
 abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private val card: SimpleMachineCard<*, E, *, *>, pos: BlockPos, state: BlockState) : MachineBlockEntity<E>(card, pos, state) {
 
-    private data class Data(val craftingInventory: List<ItemStack>, val waitingInventory: List<ItemStack>, val progressMax: Int, val progress: Int) {
-        companion object {
-            fun read(nbt: CompoundTag, registries: HolderLookup.Provider, craftingInventorySize: Int, waitingInventorySize: Int): Data {
-                fun readInventory(key: String, size: Int): List<ItemStack> {
-                    val inventory = MutableList(size) { EMPTY_ITEM_STACK }
-                    val inventoryNbt = nbt.wrapper[key].compound.get()
-                    if (inventoryNbt != null) inventory.readFromNbt(inventoryNbt, registries)
-                    return inventory
-                }
-
-                return Data(
-                    readInventory("CraftingInventory", craftingInventorySize),
-                    readInventory("WaitingInventory", waitingInventorySize),
-                    nbt.wrapper["ProgressMax"].int.get() ?: 0,
-                    nbt.wrapper["Progress"].int.get() ?: 0,
-                )
-            }
-        }
-
-        fun write(nbt: CompoundTag, registries: HolderLookup.Provider) {
-            nbt.wrapper["CraftingInventory"].compound.set(craftingInventory.writeToNbt(registries))
-            nbt.wrapper["WaitingInventory"].compound.set(waitingInventory.writeToNbt(registries))
-            nbt.wrapper["ProgressMax"].int.set(progressMax)
-            nbt.wrapper["Progress"].int.set(progress)
-        }
+    private class Data {
+        var craftingInventory = mutableListOf<ItemStack>()
+        var waitingInventory = mutableListOf<ItemStack>()
+        var progressMax = 0
+        var progress = 0
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = Data.read(nbt, registries, craftingInventory.size, waitingInventory.size)
+        val data = Data()
+        data.craftingInventory = MutableList(craftingInventory.size) { EMPTY_ITEM_STACK }
+        val craftingInventoryNbt = nbt.wrapper["CraftingInventory"].compound.get()
+        if (craftingInventoryNbt != null) data.craftingInventory.readFromNbt(craftingInventoryNbt, registries)
+        data.waitingInventory = MutableList(waitingInventory.size) { EMPTY_ITEM_STACK }
+        val waitingInventoryNbt = nbt.wrapper["WaitingInventory"].compound.get()
+        if (waitingInventoryNbt != null) data.waitingInventory.readFromNbt(waitingInventoryNbt, registries)
+        data.progressMax = nbt.wrapper["ProgressMax"].int.get() ?: 0
+        data.progress = nbt.wrapper["Progress"].int.get() ?: 0
         data.craftingInventory.forEachIndexed { index, itemStack ->
             craftingInventory[index] = itemStack
         }
@@ -138,8 +126,15 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data(craftingInventory, waitingInventory, progressMax, progress)
-        data.write(nbt, registries)
+        val data = Data()
+        data.craftingInventory = craftingInventory
+        data.waitingInventory = waitingInventory
+        data.progressMax = progressMax
+        data.progress = progress
+        nbt.wrapper["CraftingInventory"].compound.set(data.craftingInventory.writeToNbt(registries))
+        nbt.wrapper["WaitingInventory"].compound.set(data.waitingInventory.writeToNbt(registries))
+        nbt.wrapper["ProgressMax"].int.set(data.progressMax)
+        nbt.wrapper["Progress"].int.set(data.progress)
     }
 
     override fun setChanged() {

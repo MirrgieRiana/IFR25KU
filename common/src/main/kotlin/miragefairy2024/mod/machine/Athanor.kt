@@ -343,33 +343,27 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
         }
     }
 
-    private data class Data(val fuelMax: Int, val fuel: Int) {
-        companion object {
-            fun read(nbt: CompoundTag): Data {
-                return Data(
-                    nbt.wrapper["FuelMax"].int.get() ?: 0,
-                    nbt.wrapper["Fuel"].int.get() ?: 0,
-                )
-            }
-        }
-
-        fun write(nbt: CompoundTag) {
-            nbt.wrapper["FuelMax"].int.set(fuelMax)
-            nbt.wrapper["Fuel"].int.set(fuel)
-        }
+    private class Data {
+        var fuelMax = 0
+        var fuel = 0
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = Data.read(nbt)
+        val data = Data()
+        data.fuelMax = nbt.wrapper["FuelMax"].int.get() ?: 0
+        data.fuel = nbt.wrapper["Fuel"].int.get() ?: 0
         fuelMax = data.fuelMax
         fuel = data.fuel
     }
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data(fuelMax, fuel)
-        data.write(nbt)
+        val data = Data()
+        data.fuelMax = fuelMax
+        data.fuel = fuel
+        nbt.wrapper["FuelMax"].int.set(data.fuelMax)
+        nbt.wrapper["Fuel"].int.set(data.fuel)
     }
 
     override fun setChanged() {
