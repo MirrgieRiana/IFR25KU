@@ -4,6 +4,9 @@ import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.views.EmptyView
 import miragefairy2024.util.empty
 import miragefairy2024.util.text
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.Minecraft
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Button
@@ -12,9 +15,18 @@ import net.minecraft.client.gui.screens.Screen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
 // MIGRATION2612_0 +++++ ADD END +++++ */
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import org.junit.jupiter.api.AfterEach
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Assertions
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import org.junit.jupiter.api.BeforeEach
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Test
 import org.lwjgl.glfw.GLFW
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import org.mockito.MockedStatic
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.mockito.Mockito
 
 private fun Screen.pressKey(keyCode: Int) =
@@ -40,6 +52,22 @@ private class KeyboardViewScreen : ViewScreen(text { empty() }) {
 }
 
 class ViewScreenTest {
+
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    private lateinit var minecraftMock: MockedStatic<Minecraft>
+
+    @BeforeEach
+    fun mockMinecraft() {
+        val minecraft: Minecraft = Mockito.mock(Minecraft::class.java)
+        minecraftMock = Mockito.mockStatic(Minecraft::class.java)
+        minecraftMock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
+    }
+
+    @AfterEach
+    fun closeMinecraftMock() {
+        minecraftMock.close()
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     @Test
     fun `未消費の欄外クリックだけで入力欄のフォーカスを外すのだ`() {
@@ -157,7 +185,7 @@ class ViewScreenTest {
         Mockito.mockStatic(Screen::class.java).use {
             val screen = KeyboardViewScreen()
             val keys = mutableListOf<Int>()
-            val editBox: EditBox = object : EditBox(null, 80, 80, 40, 20, text { empty() }) {
+            val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 80, 80, 40, 20, text { empty() }) {
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
                     keys += keyCode
