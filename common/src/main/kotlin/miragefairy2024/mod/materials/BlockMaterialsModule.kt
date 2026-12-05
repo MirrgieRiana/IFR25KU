@@ -814,9 +814,9 @@ open class BlockMaterialCard(
                             parent = ResourceLocation("block/honey_block"),
                             textures = ModelTexturesData(
                                 "down" to ("block/" * block().getIdentifier()).string,
-                                "particle" to ("block/" * block().getIdentifier()).string,
-                                "side" to ("block/" * block().getIdentifier()).string,
                                 "up" to ("block/" * block().getIdentifier()).string,
+                                "side" to ("block/" * block().getIdentifier()).string,
+                                "particle" to ("block/" * block().getIdentifier()).string,
                             ),
                         )
                     }
