@@ -160,9 +160,17 @@ object ElementPassiveSkillEffect : AbstractPassiveSkillEffect<ElementPassiveSkil
             damage
         }
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.CACTUS.location())
         SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.SWEET_BERRY_BUSH.location())
         SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.STING.location())
         SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.THORNS.location())
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.CACTUS.identifier())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.SWEET_BERRY_BUSH.identifier())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.STING.identifier())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.THORNS.identifier())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }

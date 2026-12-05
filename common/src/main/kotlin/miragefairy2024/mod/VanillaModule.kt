@@ -135,8 +135,14 @@ fun initVanillaModule() {
         tags.sortedBy { it.location() }.forEach { tag ->
             sb.append("${tag.location()}\n")
             val biomes = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.BIOME).getTagOrEmpty(tag).toList()
+            // MIGRATION2612_0 ----- DELETE START ----- //
             biomes.sortedBy { it.unwrapKey().get().location() }.forEach { biome ->
                 sb.append("  ${biome.unwrapKey().get().location().string}\n")
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            biomes.sortedBy { it.unwrapKey().get().identifier() }.forEach { biome ->
+                sb.append("  ${biome.unwrapKey().get().identifier().string}\n")
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
         writeAction(player, "dump_biome_tags.txt", sb.toString())
