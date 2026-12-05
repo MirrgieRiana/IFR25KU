@@ -110,8 +110,7 @@ class ReiSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {
             { display ->
                 val registryAccess = display.recipeEntry.registryAccess
                 val ops: RegistryOps<Tag> = RegistryOps.create(NbtOps.INSTANCE, registryAccess)
-                getDisplayEntryCodec(registryAccess).encodeStart(ops, display)
-                    .map { it.asCompound().orElseThrow() }
+                getDisplayEntryCodec(registryAccess).encodeStart(ops, display).map { it.asCompound().orElseThrow() }
             },
         )
         val streamCodec: StreamCodec<RegistryFriendlyByteBuf, SupportedDisplay<R>> = StreamCodec.of(
