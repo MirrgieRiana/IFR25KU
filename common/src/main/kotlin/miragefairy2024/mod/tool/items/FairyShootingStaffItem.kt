@@ -24,6 +24,7 @@ import miragefairy2024.util.randomInt
 import miragefairy2024.util.string
 import miragefairy2024.util.text
 import miragefairy2024.util.yellow
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.Registries
@@ -62,6 +63,7 @@ open class FairyShootingStaffConfiguration(
 
     init {
         this.tags += MAGIC_WEAPON_ITEM_TAG
+        this.tags += ConventionalItemTags.RANGED_WEAPON_TOOLS
         this.tags += ItemTags.DURABILITY_ENCHANTABLE
         this.miningDamage = 2
         this.modelTemplateOverride = SHOOTING_STAFF_MODEL_TEMPLATE
