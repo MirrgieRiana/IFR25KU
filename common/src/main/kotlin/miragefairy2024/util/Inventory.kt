@@ -1,19 +1,27 @@
 package miragefairy2024.util
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.serialization.MapCodec
+// MIGRATION2612_0 ----- DELETE END ----- //
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.unit
 import net.minecraft.core.Direction
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.ByteTag
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.Container
 import net.minecraft.world.WorldlyContainer
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import kotlin.experimental.and
 
 operator fun Container.get(slot: Int): ItemStack = this.getItem(slot)
@@ -241,6 +249,7 @@ fun InventoryAccessor.insertItem(insertItemStack: ItemStack, indices: Iterable<I
 
 fun MutableList<ItemStack>.reset() = this.replaceAll { EMPTY_ITEM_STACK }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 // 個々のアイテムのデコード失敗でインベントリ全体を失わないように、ここではスロットごとの CompoundTag を読むのだ～🌱
 val INVENTORY_ITEMS_CODEC: MapCodec<List<CompoundTag>> = CompoundTag.CODEC.listOf().fieldOf("Items").orElse(emptyList())
 
@@ -259,3 +268,23 @@ fun List<ItemStack>.writeInventoryItems(registries: HolderLookup.Provider): List
         ItemStack.CODEC.encode(itemStack, ops, item).getOrThrow() as CompoundTag
     }
 }
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+fun MutableList<ItemStack>.readInventory(input: ValueInput) {
+    input.childrenListOrEmpty("Items").forEach { item ->
+        val slotIndex = item.getIntOr("Slot", 0) and 255
+        if (slotIndex in this.indices) this[slotIndex] = item.read(ItemStack.MAP_CODEC).orElse(EMPTY_ITEM_STACK)
+    }
+}
+
+fun List<ItemStack>.writeInventory(output: ValueOutput) {
+    val items: ValueOutput.ValueOutputList = output.childrenList("Items")
+    this.forEachIndexed { slotIndex, itemStack ->
+        if (itemStack.isNotEmpty) {
+            val item: ValueOutput = items.addChild()
+            item.putByte("Slot", slotIndex.toByte())
+            item.store(ItemStack.MAP_CODEC, itemStack)
+        }
+    }
+}
+// MIGRATION2612_0 +++++ ADD END +++++ */

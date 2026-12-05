@@ -1,8 +1,10 @@
 package miragefairy2024.mod.machine
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.ModContext
 import miragefairy2024.lib.HorizontalFacingMachineBlock
 import miragefairy2024.lib.MachineBlockEntity
@@ -10,32 +12,49 @@ import miragefairy2024.lib.MachineCard
 import miragefairy2024.lib.MachineScreenHandler
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.INVENTORY_ITEMS_CODEC
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.mergeInventory
 import miragefairy2024.util.normal
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.read
 import miragefairy2024.util.readInventoryItems
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerVariantsBlockStateGeneration
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.store
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.times
 import miragefairy2024.util.toInventoryDelegate
 import miragefairy2024.util.withHorizontalRotation
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.writeInventory
+// MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.writeInventoryItems
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.Containers
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.state.BlockState
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import kotlin.jvm.optionals.getOrNull
 
 abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockEntity<E>, H : SimpleMachineScreenHandler, R : SimpleMachineRecipe> : MachineCard<B, E, H>() {
@@ -99,6 +118,7 @@ abstract class SimpleMachineBlock(card: SimpleMachineCard<*, *, *, *>) : Horizon
 
 abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private val card: SimpleMachineCard<*, E, *, *>, pos: BlockPos, state: BlockState) : MachineBlockEntity<E>(card, pos, state) {
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     private class Data(var craftingItems: List<CompoundTag>, var waitingItems: List<CompoundTag>, var progressMax: Int, var progress: Int) {
         companion object {
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
@@ -134,6 +154,31 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
         val data = Data(craftingInventory.writeInventoryItems(registries), waitingInventory.writeInventoryItems(registries), progressMax, progress)
         nbt.store(Data.CODEC, data, registries)
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        fun readQueue(key: String, destination: MutableList<ItemStack>) {
+            destination.clear()
+            input.childOrEmpty(key).childrenListOrEmpty("Items").forEach { item ->
+                val stack = item.read(ItemStack.MAP_CODEC).getOrNull()
+                if (stack != null) destination += stack
+            }
+        }
+        readQueue("CraftingInventory", craftingInventory)
+        readQueue("WaitingInventory", waitingInventory)
+        progressMax = input.getIntOr("ProgressMax", 0)
+        progress = input.getIntOr("Progress", 0)
+    }
+
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        craftingInventory.writeInventory(output.child("CraftingInventory"))
+        waitingInventory.writeInventory(output.child("WaitingInventory"))
+        output.putInt("ProgressMax", progressMax)
+        output.putInt("Progress", progress)
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     override fun setChanged() {
         super.setChanged()
