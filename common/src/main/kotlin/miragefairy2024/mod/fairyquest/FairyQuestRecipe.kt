@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.PlacedItemFeature
-import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
 import miragefairy2024.mod.common.guiFullScreenTranslation
 import miragefairy2024.mod.materials.BlockMaterialCard
 import miragefairy2024.mod.materials.MaterialCard
@@ -508,7 +507,12 @@ class FairyQuestCardFeature(codec: Codec<NoneFeatureConfiguration>) : PlacedItem
         }
         val recipeId = table.weightedRandom(context.random()) ?: return null // 有効なレシピが一つもない
 
-        return FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(fairyQuestRecipeRegistry.get__MIGRATION2612_879_ReplaceMethod(recipeId)!!) }
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        return FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(fairyQuestRecipeRegistry.get(recipeId)!!) }
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(fairyQuestRecipeRegistry.getValue(recipeId)!!) }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
 
@@ -524,7 +528,12 @@ class SetFairyQuestRecipeLootFunction(conditions: List<LootItemCondition>, priva
     override fun getType() = SET_FAIRY_QUEST_RECIPE_LOOT_FUNCTION_TYPE
 
     override fun run(stack: ItemStack, context: LootContext): ItemStack {
-        stack.setFairyQuestRecipe(fairyQuestRecipeRegistry.get__MIGRATION2612_879_ReplaceMethod(recipeId)!!)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        stack.setFairyQuestRecipe(fairyQuestRecipeRegistry.get(recipeId)!!)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        stack.setFairyQuestRecipe(fairyQuestRecipeRegistry.getValue(recipeId)!!)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         return stack
     }
 }

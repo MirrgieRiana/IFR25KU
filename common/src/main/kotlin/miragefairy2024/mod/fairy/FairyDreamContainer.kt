@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
 import miragefairy2024.mod.common.CommandEvents
 import miragefairy2024.mod.common.deadPlayerCommandExceptionType
 import miragefairy2024.util.executesThrowable
@@ -113,7 +112,12 @@ fun initFairyDreamContainer() {
                                         val player = context.source.playerOrException
                                         if (!player.isAlive) throw deadPlayerCommandExceptionType.create(player.displayName)
                                         val id = context.getArgument("motif", Identifier::class.java)
-                                        val motif = motifRegistry.get__MIGRATION2612_879_ReplaceMethod(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
+                                        // MIGRATION2612_0 ----- DELETE START ----- //
+                                        val motif = motifRegistry.get(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
+                                        // MIGRATION2612_0 ----- DELETE END ----- //
+                                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                        val motif = motifRegistry.getValue(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
+                                        // MIGRATION2612_0 +++++ ADD END +++++ */
                                         val count = player.fairyDreamContainer.getOrCreate().gain(player, setOf(motif))
                                         if (count == 1) {
                                             context.source.sendSuccess({ text { GIVE_ONE_SUCCESS_TRANSLATION(motif.displayName) } }, true)
@@ -149,7 +153,12 @@ fun initFairyDreamContainer() {
                                         val player = context.source.playerOrException
                                         if (!player.isAlive) throw deadPlayerCommandExceptionType.create(player.displayName)
                                         val id = context.getArgument("motif", Identifier::class.java)
-                                        val motif = motifRegistry.get__MIGRATION2612_879_ReplaceMethod(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
+                                        // MIGRATION2612_0 ----- DELETE START ----- //
+                                        val motif = motifRegistry.get(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
+                                        // MIGRATION2612_0 ----- DELETE END ----- //
+                                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                        val motif = motifRegistry.getValue(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
+                                        // MIGRATION2612_0 +++++ ADD END +++++ */
                                         val have = player.fairyDreamContainer.getOrCreate()[motif]
                                         if (have) {
                                             player.fairyDreamContainer.mutate { it[motif] = false }
