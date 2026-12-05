@@ -83,8 +83,9 @@ class ViewScreenTest {
     fun `未消費の欄外クリックだけで入力欄のフォーカスを外すのだ`() {
         Mockito.mockStatic(Screen::class.java).use {
             val screen = KeyboardViewScreen()
-            val editBox: EditBox = EditBox(null, 80, 80, 40, 20, text { empty() })
-            val consumingWidget: EditBox = object : EditBox(null, 140, 80, 40, 20, text { empty() }) {
+            val font: Font = Mockito.mock(Font::class.java)
+            val editBox: EditBox = EditBox(font, 80, 80, 40, 20, text { empty() })
+            val consumingWidget: EditBox = object : EditBox(font, 140, 80, 40, 20, text { empty() }) {
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
                 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -108,7 +109,12 @@ class ViewScreenTest {
             screen.register(consumingWidget)
             try {
                 screen.focused = editBox
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertFalse(screen.click(90.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(screen.click(90.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertSame(editBox, screen.focused)
                 Assertions.assertFalse(screen.click(20.0, 20.0, GLFW.GLFW_MOUSE_BUTTON_LEFT))
                 Assertions.assertNull(screen.focused)
