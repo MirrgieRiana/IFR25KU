@@ -1,5 +1,8 @@
 package miragefairy2024.mod.fairybuilding
 
+import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.RenderingProxy
 import miragefairy2024.mod.fairy.FairyCard
 import miragefairy2024.mod.fairy.Motif
@@ -11,11 +14,11 @@ import miragefairy2024.mod.tree.contents.ChargeableLeavesBlock
 import miragefairy2024.util.NeighborType
 import miragefairy2024.util.blockVisitor
 import miragefairy2024.util.get
-import miragefairy2024.util.int
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
+import miragefairy2024.util.read
+import miragefairy2024.util.store
 import miragefairy2024.util.with
-import miragefairy2024.util.wrapper
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
@@ -91,27 +94,28 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
     }
 
 
-    private class Data {
-        var folia = 0
-        var foliaCollectionCooldown = 0
+    private class Data(var folia: Int, var foliaCollectionCooldown: Int) {
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    Codec.INT.fieldOf("Folia").orElse(0).forGetter { it.folia },
+                    Codec.INT.fieldOf("FoliaCollectionCooldown").orElse(0).forGetter { it.foliaCollectionCooldown },
+                ).apply(instance, ::Data)
+            }
+        }
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.folia = nbt.wrapper["Folia"].int.get() ?: 0
-        data.foliaCollectionCooldown = nbt.wrapper["FoliaCollectionCooldown"].int.get() ?: 0
+        val data = nbt.read(Data.CODEC, registries)
         folia = data.folia
         foliaCollectionCooldown = data.foliaCollectionCooldown
     }
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data()
-        data.folia = folia
-        data.foliaCollectionCooldown = foliaCollectionCooldown
-        nbt.wrapper["Folia"].int.set(data.folia)
-        nbt.wrapper["FoliaCollectionCooldown"].int.set(data.foliaCollectionCooldown)
+        val data = Data(folia, foliaCollectionCooldown)
+        nbt.store(Data.CODEC, data, registries)
     }
 
 

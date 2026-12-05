@@ -1,6 +1,8 @@
 package miragefairy2024.mod.placeditem
 
+import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.RenderingProxy
@@ -9,21 +11,18 @@ import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.Registration
 import miragefairy2024.util.ResourceLocation
-import miragefairy2024.util.compound
 import miragefairy2024.util.createEmptyModel
 import miragefairy2024.util.createItemStack
-import miragefairy2024.util.double
 import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.isNotIn
+import miragefairy2024.util.read
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.registerRenderingProxyBlockEntityRendererFactory
 import miragefairy2024.util.registerSingletonBlockStateGeneration
-import miragefairy2024.util.toItemStack
-import miragefairy2024.util.toNbt
-import miragefairy2024.util.wrapper
+import miragefairy2024.util.store
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.castOrNull
@@ -139,41 +138,30 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
     var shapeCache: VoxelShape? = null
 
 
-    private class Data {
-        var itemStack = EMPTY_ITEM_STACK
-        var itemX = 0.0
-        var itemY = 0.0
-        var itemZ = 0.0
-        var itemRotateX = 0.0
-        var itemRotateY = 0.0
+    private class Data(var itemStack: ItemStack, var itemX: Double, var itemY: Double, var itemZ: Double, var itemRotateX: Double, var itemRotateY: Double) {
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    ItemStack.OPTIONAL_CODEC.fieldOf("ItemStack").orElse(EMPTY_ITEM_STACK).forGetter { it.itemStack },
+                    Codec.DOUBLE.fieldOf("ItemX").orElse(0.0).forGetter { it.itemX },
+                    Codec.DOUBLE.fieldOf("ItemY").orElse(0.0).forGetter { it.itemY },
+                    Codec.DOUBLE.fieldOf("ItemZ").orElse(0.0).forGetter { it.itemZ },
+                    Codec.DOUBLE.fieldOf("ItemRotateX").orElse(0.0).forGetter { it.itemRotateX },
+                    Codec.DOUBLE.fieldOf("ItemRotateY").orElse(0.0).forGetter { it.itemRotateY },
+                ).apply(instance, ::Data)
+            }
+        }
     }
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data()
-        data.itemStack = itemStack
-        data.itemX = itemX
-        data.itemY = itemY
-        data.itemZ = itemZ
-        data.itemRotateX = itemRotateX
-        data.itemRotateY = itemRotateY
-        nbt.wrapper["ItemStack"].set(data.itemStack.toNbt(registries, ItemStack.OPTIONAL_CODEC))
-        nbt.wrapper["ItemX"].double.set(data.itemX)
-        nbt.wrapper["ItemY"].double.set(data.itemY)
-        nbt.wrapper["ItemZ"].double.set(data.itemZ)
-        nbt.wrapper["ItemRotateX"].double.set(data.itemRotateX)
-        nbt.wrapper["ItemRotateY"].double.set(data.itemRotateY)
+        val data = Data(itemStack, itemX, itemY, itemZ, itemRotateX, itemRotateY)
+        nbt.store(Data.CODEC, data, registries)
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.itemStack = nbt.wrapper["ItemStack"].compound.get()?.toItemStack(registries, ItemStack.OPTIONAL_CODEC) ?: EMPTY_ITEM_STACK
-        data.itemX = nbt.wrapper["ItemX"].double.get() ?: 0.0
-        data.itemY = nbt.wrapper["ItemY"].double.get() ?: 0.0
-        data.itemZ = nbt.wrapper["ItemZ"].double.get() ?: 0.0
-        data.itemRotateX = nbt.wrapper["ItemRotateX"].double.get() ?: 0.0
-        data.itemRotateY = nbt.wrapper["ItemRotateY"].double.get() ?: 0.0
+        val data = nbt.read(Data.CODEC, registries)
         itemStack = data.itemStack
         itemX = data.itemX
         itemY = data.itemY
