@@ -66,7 +66,6 @@ import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
 import miragefairy2024.util.registerModelDataModelGeneration
-import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
@@ -85,12 +84,6 @@ import mirrg.kotlin.gson.hydrogen.jsonObject
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.TexturedModel
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.TexturedModel
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeCategory
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.TagKey
@@ -1098,7 +1091,12 @@ open class BlockMaterialCard(
 
     context(_: ModContext)
     open fun initModelGeneration() {
-        block.registerModelGeneration(TexturedModel.CUBE)
+        block.registerModelDataModelGeneration {
+            ModelData(
+                parent = ResourceLocation("minecraft", "block/cube_all"),
+                textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),
+            )
+        }
     }
 
     context(_: ModContext)
