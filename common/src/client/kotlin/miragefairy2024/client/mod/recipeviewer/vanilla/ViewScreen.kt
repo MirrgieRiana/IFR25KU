@@ -16,6 +16,10 @@ import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.events.GuiEventListener
 import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.screens.Screen
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 import org.lwjgl.glfw.GLFW
 
@@ -100,26 +104,53 @@ abstract class ViewScreen(title: Component) : Screen(title) {
         return handled
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
         if (viewAdapter.mouseDragged(mouseX, mouseY, button, dragX, dragY)) return true
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
+        if (viewAdapter.mouseDragged(event, dx, dy)) return true
+        return super.mouseDragged(event, dx, dy)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
         if (viewAdapter.mouseReleased(mouseX, mouseY, button)) return true
         return super.mouseReleased(mouseX, mouseY, button)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        if (viewAdapter.mouseReleased(event)) return true
+        return super.mouseReleased(event)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
         return viewAdapter.mouseScrolled(mouseX, mouseY, scrollX, scrollY)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
         when (keyCode) {
             GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT -> return super.keyPressed(keyCode, scanCode, modifiers)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun keyPressed(event: KeyEvent): Boolean {
+        when (event.key()) {
+            GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT -> return super.keyPressed(event)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         }
+    // MIGRATION2612_0 ----- DELETE START ----- //
         if (viewAdapter.keyPressed(keyCode, scanCode, modifiers)) return true
         return super.keyPressed(keyCode, scanCode, modifiers)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (viewAdapter.keyPressed(event)) return true
+        return super.keyPressed(event)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 }

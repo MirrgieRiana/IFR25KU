@@ -70,25 +70,43 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
         }
     }
 
+    private class Data {
+        var traitStacks: TraitStacks? = null
+        var isRare = false
+        var isNatural = false
+    }
+
     public override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
-        if (isRare) nbt.putBoolean("Rare", true)
-        if (isNatural) nbt.putBoolean("Natural", true)
+        val data = Data()
+        data.traitStacks = traitStacks
+        data.isRare = isRare
+        data.isNatural = isNatural
+        data.traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
+        if (data.isRare) nbt.putBoolean("Rare", true)
+        if (data.isNatural) nbt.putBoolean("Natural", true)
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        traitStacks = TraitStacks.readFromNbt(nbt)
-        isRare = nbt.getBoolean("Rare")
-        isNatural = nbt.getBoolean("Natural")
+        val data = Data()
+        data.traitStacks = TraitStacks.readFromNbt(nbt)
+        data.isRare = nbt.getBoolean("Rare")
+        data.isNatural = nbt.getBoolean("Natural")
+        traitStacks = data.traitStacks
+        isRare = data.isRare
+        isNatural = data.isNatural
     }
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
         val nbt = super.getUpdateTag(registries)
-        traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
-        if (isRare) nbt.putBoolean("Rare", true)
-        if (isNatural) nbt.putBoolean("Natural", true)
+        val data = Data()
+        data.traitStacks = traitStacks
+        data.isRare = isRare
+        data.isNatural = isNatural
+        data.traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
+        if (data.isRare) nbt.putBoolean("Rare", true)
+        if (data.isNatural) nbt.putBoolean("Natural", true)
         return nbt
     }
 

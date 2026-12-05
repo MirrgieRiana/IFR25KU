@@ -91,16 +91,27 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
     }
 
 
+    private class Data {
+        var folia = 0
+        var foliaCollectionCooldown = 0
+    }
+
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        folia = nbt.wrapper["Folia"].int.get() ?: 0
-        foliaCollectionCooldown = nbt.wrapper["FoliaCollectionCooldown"].int.get() ?: 0
+        val data = Data()
+        data.folia = nbt.wrapper["Folia"].int.get() ?: 0
+        data.foliaCollectionCooldown = nbt.wrapper["FoliaCollectionCooldown"].int.get() ?: 0
+        folia = data.folia
+        foliaCollectionCooldown = data.foliaCollectionCooldown
     }
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        nbt.wrapper["Folia"].int.set(folia)
-        nbt.wrapper["FoliaCollectionCooldown"].int.set(foliaCollectionCooldown)
+        val data = Data()
+        data.folia = folia
+        data.foliaCollectionCooldown = foliaCollectionCooldown
+        nbt.wrapper["Folia"].int.set(data.folia)
+        nbt.wrapper["FoliaCollectionCooldown"].int.set(data.foliaCollectionCooldown)
     }
 
 

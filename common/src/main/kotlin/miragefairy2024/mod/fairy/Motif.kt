@@ -4,7 +4,6 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import miragefairy2024.migration.MobEffects__MIGRATION2612_893_Static
-import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
 import miragefairy2024.mod.Emoji
 import miragefairy2024.mod.FairyStatueFountainBlock
 import miragefairy2024.mod.FoodIngredientCategoryCard
@@ -99,7 +98,7 @@ val motifRegistry: Registry<Motif> = FabricRegistryBuilder.create(motifRegistryK
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
 fun Motif.getIdentifier() = motifRegistry.getKey(this)
-fun Identifier.toFairyMotif() = motifRegistry.get__MIGRATION2612_879_ReplaceMethod(this)
+fun Identifier.toFairyMotif() = motifRegistry.get(this)
 
 interface Motif {
     val displayName: Component

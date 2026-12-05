@@ -1,6 +1,5 @@
 package miragefairy2024.util
 
-import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
 import net.minecraft.core.registries.BuiltInRegistries
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -13,4 +12,4 @@ import net.minecraft.world.item.Item
 /** レジストリに登録する前に呼び出すことはできません。 */
 fun Item.getIdentifier() = BuiltInRegistries.ITEM.getKey(this)
 
-fun Identifier.toItem() = BuiltInRegistries.ITEM.get__MIGRATION2612_879_ReplaceMethod(this)
+fun Identifier.toItem(): Item = BuiltInRegistries.ITEM.get(this)

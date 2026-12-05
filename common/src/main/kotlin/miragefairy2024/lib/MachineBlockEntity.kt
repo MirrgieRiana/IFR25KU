@@ -4,7 +4,6 @@ import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.readFromNbt
-import miragefairy2024.util.reset
 import miragefairy2024.util.toNonNullList
 import miragefairy2024.util.writeToNbt
 import net.minecraft.core.BlockPos
@@ -254,13 +253,23 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
     private var isDataChanged = false
     private var isViewChanged = false
 
+    private class Data {
+        var inventory = mutableListOf<ItemStack>()
+    }
+
     override fun save(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        inventory.writeToNbt(nbt, registries)
+        val data = Data()
+        data.inventory = inventory
+        data.inventory.writeToNbt(nbt, registries)
     }
 
     override fun load(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        inventory.reset()
-        inventory.readFromNbt(nbt, registries)
+        val data = Data()
+        data.inventory = MutableList(inventory.size) { EMPTY_ITEM_STACK }
+        data.inventory.readFromNbt(nbt, registries)
+        data.inventory.forEachIndexed { index, itemStack ->
+            inventory[index] = itemStack
+        }
     }
 
     override fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor {
