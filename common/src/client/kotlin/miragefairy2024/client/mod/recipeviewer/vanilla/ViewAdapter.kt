@@ -18,8 +18,10 @@ import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.components.MultiLineEditBox
 import net.minecraft.client.gui.components.events.GuiEventListener
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.narration.NarrationElementOutput
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.gui.screens.Screen
 import org.lwjgl.glfw.GLFW
 
@@ -41,7 +43,9 @@ interface ViewAdapterHost {
 
     fun init()
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     fun <T> addWidget(widget: T): Remover? where T : GuiEventListener, T : NarratableEntry = null
+    // MIGRATION2612_0 ----- DELETE END ----- //
     fun addRenderableWidget(widget: AbstractWidget): Remover
     fun addRenderableOnly(widget: AbstractWidget): Remover
     fun registerMenuSlotPlacement(slotId: Int, clipBounds: () -> IntRectangle?): Remover
@@ -62,6 +66,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
     private var isOpened = false
     private var viewController: ViewController? = null
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     private class MouseClickSentinel : GuiEventListener, NarratableEntry {
 
         var clicked = false
@@ -82,6 +87,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
 
     private val mouseClickSentinel = MouseClickSentinel()
     private var mouseClickSentinelRemover: Remover? = null
+    // MIGRATION2612_0 ----- DELETE END ----- //
 
     /**
      * 表示中は同じルート View を使い、現在の寸法で各ウィジェットを配置してホストへ登録するのだ～🌱
@@ -143,7 +149,9 @@ class ViewAdapter(val host: ViewAdapterHost) {
 
     private fun disposePlacement() {
         isInitialized = false
+        // MIGRATION2612_0 ----- DELETE START ----- //
         removeMouseClickSentinel()
+        // MIGRATION2612_0 ----- DELETE END ----- //
         val controller = viewController
         viewController = null
         if (controller != null) controller.dispose()
@@ -157,6 +165,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     private fun removeMouseClickSentinel() {
         val remover = mouseClickSentinelRemover ?: return
         mouseClickSentinelRemover = null
@@ -177,6 +186,28 @@ class ViewAdapter(val host: ViewAdapterHost) {
     }
 
     fun mouseClicked(mouseX: Double, mouseY: Double) {
+        updateFocusAfterMouseClick(mouseX, mouseY, mouseClickSentinel.clicked)
+    }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    fun mouseClicked(event: net.minecraft.client.input.MouseButtonEvent, doubleClick: Boolean, onClickOutsideChild: () -> Boolean): Boolean {
+        val screen = host.getScreen() ?: return onClickOutsideChild()
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val child = screen.getChildAt(mouseX, mouseY).orNull
+        val consumedByChild = child != null && child.mouseClicked(event, doubleClick)
+        if (child != null && consumedByChild && child.shouldTakeFocusAfterInteraction()) {
+            screen.focused = child
+            if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) screen.isDragging = true
+        }
+        // 子が見つかった時点で、バニラの親画面は後続のスロット処理へ進まないのだ～🌱
+        val handled = child != null || onClickOutsideChild()
+        updateFocusAfterMouseClick(mouseX, mouseY, !consumedByChild)
+        return handled
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+
+    private fun updateFocusAfterMouseClick(mouseX: Double, mouseY: Double, unconsumedByChild: Boolean) {
         val screen = host.getScreen() ?: return
         val focused = screen.focused ?: return
 
@@ -187,8 +218,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
             return
         }
 
-        // 何かがフォーカスされていて、かつ番兵がクリックを受けた場合は、フォーカスを解除するのだ～🌱
-        if (mouseClickSentinel.clicked) {
+        if (unconsumedByChild) {
 
             // クリックが発生した位置が実際にフォーカスされている要素の領域内だった場合はフォーカス解除を免除するのだ～🌱
             val hoveredActualFocused = focused.getActualFocused { container ->

@@ -4,6 +4,9 @@ import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.views.EmptyView
 import miragefairy2024.util.empty
 import miragefairy2024.util.text
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.Minecraft
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Button
@@ -32,30 +35,73 @@ class ViewScreenTest {
 
     @Test
     fun `未消費の欄外クリックだけで入力欄のフォーカスを外すのだ`() {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Mockito.mockStatic(Screen::class.java).use {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        Mockito.mockStatic(Minecraft::class.java).use { minecraftMock ->
+            val minecraft = Mockito.mock(Minecraft::class.java)
+            minecraftMock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             val screen = KeyboardViewScreen()
+            // MIGRATION2612_0 ----- DELETE START ----- //
             val editBox: EditBox = EditBox(null, 80, 80, 40, 20, text { empty() })
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val editBox: EditBox = EditBox(Mockito.mock(Font::class.java), 80, 80, 40, 20, text { empty() })
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+            // MIGRATION2612_0 ----- DELETE START ----- //
             val consumingWidget: EditBox = object : EditBox(null, 140, 80, 40, 20, text { empty() }) {
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val consumingWidget: EditBox = object : EditBox(Mockito.mock(Font::class.java), 140, 80, 40, 20, text { empty() }) {
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int) = mouseX == 130.0 && mouseY == 90.0 && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                override fun isMouseOver(mouseX: Double, mouseY: Double) = mouseX == 130.0 && mouseY == 90.0
+                override fun mouseClicked(event: net.minecraft.client.input.MouseButtonEvent, doubleClick: Boolean) = isMouseOver(event.x(), event.y()) && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
+            val leftClickButton = Button.builder(text { empty() }) { }.bounds(140, 110, 40, 20).build()
+            fun click(mouseX: Double, mouseY: Double, button: Int) =
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                screen.mouseClicked(mouseX, mouseY, button)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                screen.mouseClicked(net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, net.minecraft.client.input.MouseButtonInfo(button, 0)), false)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
+
             screen.initialize()
             screen.register(editBox)
             screen.register(consumingWidget)
+            screen.register(leftClickButton)
             try {
                 screen.focused = editBox
-                Assertions.assertFalse(screen.mouseClicked(90.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT))
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                Assertions.assertFalse(click(90.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(click(90.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertSame(editBox, screen.focused)
-                Assertions.assertFalse(screen.mouseClicked(20.0, 20.0, GLFW.GLFW_MOUSE_BUTTON_LEFT))
+                Assertions.assertFalse(click(20.0, 20.0, GLFW.GLFW_MOUSE_BUTTON_LEFT))
+                Assertions.assertNull(screen.focused)
+                Assertions.assertFalse(editBox.isFocused)
+
+                screen.focused = editBox
+                click(150.0, 120.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT)
                 Assertions.assertNull(screen.focused)
                 Assertions.assertFalse(editBox.isFocused)
 
                 screen.focused = consumingWidget
-                Assertions.assertTrue(screen.mouseClicked(130.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_LEFT))
+                Assertions.assertTrue(click(130.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_LEFT))
                 Assertions.assertSame(consumingWidget, screen.focused)
             } finally {
                 screen.removed()
             }
-            Assertions.assertEquals(listOf(editBox, consumingWidget), screen.children())
+            Assertions.assertEquals(listOf(editBox, consumingWidget, leftClickButton), screen.children())
         }
     }
 

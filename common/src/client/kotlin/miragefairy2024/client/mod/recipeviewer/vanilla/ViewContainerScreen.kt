@@ -20,7 +20,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.events.GuiEventListener
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.gui.narration.NarratableEntry
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Inventory
@@ -63,10 +65,12 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
             super@ViewContainerScreen.init()
         }
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun <T> addWidget(widget: T): Remover where T : GuiEventListener, T : NarratableEntry {
             this@ViewContainerScreen.addWidget(widget)
             return Remover { this@ViewContainerScreen.removeWidget(widget) }
         }
+        // MIGRATION2612_0 ----- DELETE END ----- //
 
         override fun addRenderableWidget(widget: AbstractWidget): Remover {
             this@ViewContainerScreen.addRenderableWidget(widget)
@@ -155,11 +159,25 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         viewAdapter.removeWidget(listener)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         viewAdapter.beforeMouseClicked()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseClicked(event: net.minecraft.client.input.MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         clearInvalidHoveredSlot(mouseX, mouseY)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val handled = super.mouseClicked(mouseX, mouseY, button)
         viewAdapter.mouseClicked(mouseX, mouseY)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val handled = viewAdapter.mouseClicked(event, doubleClick) {
+            super.mouseClicked(event, doubleClick)
+        }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         return handled
     }
 
