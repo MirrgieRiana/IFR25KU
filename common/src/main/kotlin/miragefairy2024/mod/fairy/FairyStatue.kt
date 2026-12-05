@@ -281,14 +281,15 @@ class FairyStatueBlockEntity(card: FairyStatueCard, pos: BlockPos, state: BlockS
         var motif: Motif? = null
 
         companion object {
-            val CODEC: MapCodec<Data> = Codec.STRING.optionalFieldOf("Motif").orElse(Optional.empty()).xmap(
-                { value ->
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    Codec.STRING.optionalFieldOf("Motif").orElse(Optional.empty()).forGetter { it.motif?.getIdentifier()?.string.toOptional() },
+                ).apply(instance) { motifId ->
                     val data = Data()
-                    data.motif = value.getOrNull()?.toIdentifier()?.toFairyMotif()
+                    data.motif = motifId.getOrNull()?.toIdentifier()?.toFairyMotif()
                     data
-                },
-                { it.motif?.getIdentifier()?.string.toOptional() },
-            )
+                }
+            }
         }
     }
 
