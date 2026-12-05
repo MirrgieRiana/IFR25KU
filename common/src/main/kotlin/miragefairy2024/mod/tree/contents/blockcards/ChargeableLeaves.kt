@@ -33,6 +33,6 @@ class TreeChargeableLeavesBlockCard(configuration: TreeBlockConfiguration, sapli
         }
         registerModelDataModelGeneration({ "block/charged_" * block().getIdentifier() }) { createChargedChargeableLeavesBlockModel(block()) }
         registerModelDataModelGeneration({ "block/uncharged_" * block().getIdentifier() }) { createUnchargedChargeableLeavesBlockModel(block()) }
-        registerModelDataModelGeneration({ "item/" * identifier }) { ModelData(parent = "block/charged_" * identifier) }
+        item.registerModelDataModelGeneration { ModelData(parent = "block/charged_" * identifier) }
     }
 }

@@ -588,7 +588,7 @@ class ToolCard(
 
         item.registerItemGroup(toolsItemGroupCard.itemGroupKey)
 
-        registerModelDataModelGeneration({ "item/" * identifier }) {
+        item.registerModelDataModelGeneration {
             val modelDataCreatorOverride = configuration.modelDataCreatorOverride
             if (modelDataCreatorOverride != null) {
                 modelDataCreatorOverride("item/" * identifier)
