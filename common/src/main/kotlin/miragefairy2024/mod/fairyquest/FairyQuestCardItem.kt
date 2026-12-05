@@ -99,7 +99,7 @@ fun initFairyQuestCardItem() {
                 itemStack
             }
         }
-        registerModelDataModelGeneration({ "item/" * card.identifier }) {
+        card.item.registerModelDataModelGeneration {
             createFairyQuestCardModel()
         }
         card.item.registerColorProvider { itemStack, tintIndex ->

@@ -214,6 +214,10 @@ fun registerModelDataModelGeneration(identifierGetter: () -> Identifier, modelDa
 }
 
 context(_: ModContext)
+@JvmName("registerItemModelDataModelGeneration")
+fun (() -> Item).registerModelDataModelGeneration(modelDataCreator: () -> ModelData) = registerModelDataModelGeneration({ "item/" * this().getIdentifier() }, modelDataCreator)
+
+context(_: ModContext)
 @JvmName("registerBlockModelDataModelGeneration")
 fun (() -> Block).registerModelDataModelGeneration(modelDataCreator: () -> ModelData) = registerModelDataModelGeneration({ "block/" * this().getIdentifier() }, modelDataCreator)
 

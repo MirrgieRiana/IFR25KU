@@ -141,7 +141,7 @@ fun initFairyItem() {
             motifRegistry.sortedEntrySet.map { it.value.createFairyItemStack() }
         }
 
-        registerModelDataModelGeneration({ "item/" * card.identifier }) {
+        card.item.registerModelDataModelGeneration {
             createFairyModel()
         }
         card.item.registerColorProvider { itemStack, tintIndex ->
