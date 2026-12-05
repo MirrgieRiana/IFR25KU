@@ -59,6 +59,7 @@ import miragefairy2024.util.registerBlockStateGeneration
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerComposterInput
 import miragefairy2024.util.registerCompressionRecipeGeneration
+import miragefairy2024.util.registerCrossBlockModelGeneration
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerFlammable
@@ -920,11 +921,7 @@ open class BlockMaterialCard(
 
             context(_: ModContext)
             override fun initModelGeneration() {
-                block.registerModelGeneration {
-                    ModelTemplates.CROSS.with(
-                        TextureSlot.CROSS to "block/" * block().getIdentifier(),
-                    )
-                }
+                block.registerCrossBlockModelGeneration()
             }
 
             context(_: ModContext)
@@ -969,11 +966,7 @@ open class BlockMaterialCard(
 
             context(_: ModContext)
             override fun initModelGeneration() {
-                block.registerModelGeneration {
-                    ModelTemplates.CROSS.with(
-                        TextureSlot.CROSS to "block/" * block().getIdentifier(),
-                    )
-                }
+                block.registerCrossBlockModelGeneration()
             }
 
             context(_: ModContext)
@@ -1008,11 +1001,7 @@ open class BlockMaterialCard(
 
             context(_: ModContext)
             override fun initModelGeneration() {
-                block.registerModelGeneration {
-                    ModelTemplates.CROSS.with(
-                        TextureSlot.CROSS to "block/" * block().getIdentifier(),
-                    )
-                }
+                block.registerCrossBlockModelGeneration()
             }
 
             context(_: ModContext)

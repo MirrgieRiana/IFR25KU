@@ -214,3 +214,11 @@ fun registerModelDataModelGeneration(identifierGetter: () -> Identifier, modelDa
 context(_: ModContext)
 @JvmName("registerBlockModelDataModelGeneration")
 fun (() -> Block).registerModelDataModelGeneration(modelDataCreator: () -> ModelData) = registerModelDataModelGeneration({ "block/" * this().getIdentifier() }, modelDataCreator)
+
+context(_: ModContext)
+fun (() -> Block).registerCrossBlockModelGeneration() {
+    DataGenerationEvents.onGenerateCrossBlockModel {
+        val identifier = "block/" * this().getIdentifier()
+        Pair(identifier, identifier)
+    }
+}
