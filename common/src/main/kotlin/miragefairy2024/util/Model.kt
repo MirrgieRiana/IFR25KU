@@ -173,21 +173,7 @@ fun createEmptyModel(particleTexture: Identifier): ModelData {
 }
 
 
-// registerModelGeneration
-
-context(_: ModContext)
-fun registerModelGeneration(identifierGetter: () -> Identifier, texturedModelCreator: () -> TexturedModel) = DataGenerationEvents.onGenerateBlockModel {
-    val texturedModel = texturedModelCreator()
-    texturedModel.template.create(identifierGetter(), texturedModel.mapping, it.modelOutput)
-}
-
-context(_: ModContext)
-@JvmName("registerItemModelGeneration")
-fun (() -> Item).registerModelGeneration(texturedModelCreator: () -> TexturedModel) = registerModelGeneration({ "item/" * this().getIdentifier() }) { texturedModelCreator() }
-
-context(_: ModContext)
-@JvmName("registerItemModelGeneration")
-fun (() -> Item).registerModelGeneration(model: ModelTemplate, textureMappingCreator: () -> TextureMapping = { TextureMapping.layer0(this()) }) = this.registerModelGeneration { model with textureMappingCreator() }
+// Model Registration
 
 context(_: ModContext)
 @JvmName("registerItemGeneratedModelGeneration")
@@ -205,11 +191,7 @@ context(_: ModContext)
 fun (() -> Item).registerBlockGeneratedModelGeneration(block: () -> Block) = this.registerGeneratedModelGeneration { "block/" * block().getIdentifier() }
 
 context(_: ModContext)
-@JvmName("registerBlockModelGeneration")
-fun (() -> Block).registerModelGeneration(texturedModelFactory: TexturedModel.Provider) = registerModelGeneration({ "block/" * this().getIdentifier() }) { texturedModelFactory.get(this()) }
-
-context(_: ModContext)
-fun registerModelDataModelGeneration(identifierGetter: () -> Identifier, modelDataCreator: () -> ModelData) = DataGenerationEvents.onGenerateBlockModel2 {
+fun registerModelDataModelGeneration(identifierGetter: () -> Identifier, modelDataCreator: () -> ModelData) = DataGenerationEvents.onGenerateBlockModel {
     Pair(identifierGetter(), { modelDataCreator().toJsonElement() })
 }
 
