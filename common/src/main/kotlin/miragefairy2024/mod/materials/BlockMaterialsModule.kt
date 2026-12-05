@@ -87,12 +87,6 @@ import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.models.model.TextureSlot
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.TexturedModel
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.TexturedModel
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeCategory
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.TagKey
@@ -1105,7 +1099,12 @@ open class BlockMaterialCard(
 
     context(_: ModContext)
     open fun initModelGeneration() {
-        block.registerModelGeneration(TexturedModel.CUBE)
+        block.registerModelDataModelGeneration {
+            ModelData(
+                parent = ResourceLocation("minecraft", "block/cube_all"),
+                textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),
+            )
+        }
     }
 
     context(_: ModContext)
