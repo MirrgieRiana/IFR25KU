@@ -1,6 +1,5 @@
 package miragefairy2024.mod.machine
 
-import miragefairy2024.isModelDataGeneration
 import com.mojang.serialization.MapCodec
 import dev.architectury.registry.fuel.FuelRegistry
 import miragefairy2024.MirageFairy2024
@@ -16,9 +15,9 @@ import miragefairy2024.mod.poem
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.Model
+import miragefairy2024.util.ModelData
+import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.TextureMapping
 import miragefairy2024.util.createEmptyModel
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.generator
@@ -35,10 +34,10 @@ import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerLootTableGeneration
 import miragefairy2024.util.registerModelDataModelGeneration
-import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.rotateY90
+import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.with
 import miragefairy2024.util.withHorizontalRotation
@@ -47,7 +46,6 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.level.storage.ValueInput
 import net.minecraft.world.level.storage.ValueOutput
@@ -136,14 +134,14 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
 
         Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("athanor")) { AthanorBlock.CODEC }.register()
 
-        if (isModelDataGeneration) {
-            registerModelGeneration({ "block/" * identifier * "_lit" }) {
-                val main = TextureSlot.create("main")
-                Model("block/" * identifier, main) with TextureMapping(main to "block/" * identifier * "_lit")
-            }
+        registerModelDataModelGeneration({ "block/" * identifier * "_lit" }) {
+            ModelData(
+                parent = "block/" * identifier,
+                textures = ModelTexturesData("main" to ("block/" * identifier * "_lit").string),
+            )
         }
-        if (isModelDataGeneration) registerModelDataModelGeneration({ "block/" * identifier * "_top" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
-        if (isModelDataGeneration) registerModelDataModelGeneration({ "block/" * identifier * "_top_lit" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
+        registerModelDataModelGeneration({ "block/" * identifier * "_top" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
+        registerModelDataModelGeneration({ "block/" * identifier * "_top_lit" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
 
         block.registerCutoutRenderLayer()
 

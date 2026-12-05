@@ -1,14 +1,16 @@
 package miragefairy2024.mod.tree.contents.blockcards
 
-import miragefairy2024.isModelDataGeneration
 import miragefairy2024.ModContext
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
-import miragefairy2024.util.Model
-import miragefairy2024.util.registerModelGeneration
+import miragefairy2024.util.ModelData
+import miragefairy2024.util.ModelTexturesData
+import miragefairy2024.util.Identifier
+import miragefairy2024.util.getIdentifier
+import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
+import miragefairy2024.util.string
 import miragefairy2024.util.times
-import net.minecraft.client.data.models.model.TexturedModel
 import net.minecraft.world.item.Item
 
 class TreeLeavesBlockCard(configuration: TreeBlockConfiguration, sapling: () -> TreeBlockCard, extraDrop: (() -> Item)?) : AbstractTreeLeavesBlockCard(configuration, sapling, extraDrop) {
@@ -16,7 +18,12 @@ class TreeLeavesBlockCard(configuration: TreeBlockConfiguration, sapling: () -> 
     override fun init() {
         super.init()
         block.registerSingletonBlockStateGeneration()
-        if (isModelDataGeneration) block.registerModelGeneration(TexturedModel.LEAVES)
-        if (isModelDataGeneration) item.registerModelGeneration(Model("block/" * identifier))
+        block.registerModelDataModelGeneration {
+            ModelData(
+                parent = Identifier("minecraft", "block/leaves"),
+                textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),
+            )
+        }
+        item.registerModelDataModelGeneration { ModelData(parent = "block/" * identifier) }
     }
 }

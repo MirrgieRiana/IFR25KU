@@ -18,7 +18,6 @@ import miragefairy2024.util.ModelFaceData
 import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.TextureMapping
 import miragefairy2024.util.aboveLava
 import miragefairy2024.util.checkType
 import miragefairy2024.util.count
@@ -36,10 +35,10 @@ import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerColorProvider
 import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.registerCutoutRenderLayer
+import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
 import miragefairy2024.util.registerModelDataModelGeneration
-import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerOreLootTableGeneration
 import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.registerSingletonBlockStateGeneration
@@ -184,8 +183,8 @@ fun initDepositedSulfurModule() {
             val texture = ("block/" * card.identifier).string
             ModelData(
                 textures = ModelTexturesData(
-                    TextureSlot.PARTICLE.id to texture,
-                    TextureSlot.TEXTURE.id to texture,
+                    "particle" to texture,
+                    "texture" to texture,
                 ),
                 // ヒカリゴケの平面は貼り付け先から0.1だけ浮いているから、隣り合う面同士の継ぎ目に岩肌の角が覗いてしまうのだぁ…🌧️ 平面を上下左右に0.11だけはみ出させて、直交する面の裏に隠すのだぁ✨
                 elements = ModelElementsData(
@@ -193,8 +192,8 @@ fun initDepositedSulfurModule() {
                         from = listOf(-0.11, -0.11, 0.1),
                         to = listOf(16.11, 16.11, 0.1),
                         faces = ModelFacesData(
-                            north = ModelFaceData(uv = listOf(16, 0, 0, 16), texture = TextureSlot.TEXTURE.string),
-                            south = ModelFaceData(uv = listOf(0, 0, 16, 16), texture = TextureSlot.TEXTURE.string),
+                            north = ModelFaceData(uv = listOf(16, 0, 0, 16), texture = "#texture"),
+                            south = ModelFaceData(uv = listOf(0, 0, 16, 16), texture = "#texture"),
                         ),
                     ),
                 ),
@@ -220,8 +219,8 @@ fun initDepositedSulfurModule() {
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
 
         card.block.registerSingletonBlockStateGeneration()
-        if (isModelDataGeneration) card.block.registerModelDataModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
-        if (isModelDataGeneration) card.item.registerModelGeneration(ModelTemplates.FLAT_ITEM) { TextureMapping(TextureSlot.LAYER0 to "block/" * DepositedSulfurCard.identifier) }
+        card.block.registerModelDataModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
+        card.item.registerGeneratedModelGeneration { "block/" * DepositedSulfurCard.identifier }
         card.item.registerColorProvider { _, _ -> 0xFFFFA500.toInt() }
 
         card.block.enJa(EnJa("Solfatara", "硫気孔"))

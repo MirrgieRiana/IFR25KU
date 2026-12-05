@@ -47,6 +47,9 @@ import org.junit.jupiter.api.Test
 import org.mockito.Mockito
 import org.lwjgl.glfw.GLFW
 
+private fun ViewAdapter.pressKey(keyCode: Int) =
+    this.keyPressed(KeyEvent(keyCode, 0, 0))
+
 private val ADAPTER_RENDERING_PROXY: RenderingProxy = object : RenderingProxy {
     override fun calculateTextWidth(text: FormattedText) = throw UnsupportedOperationException()
     override fun calculateTextWidth(text: FormattedCharSequence) = throw UnsupportedOperationException()

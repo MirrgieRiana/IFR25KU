@@ -9,6 +9,7 @@ import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.immediateSuccessInteractionResultOf
 import miragefairy2024.util.invoke
+import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.isServer
 import miragefairy2024.util.orEmpty
@@ -22,6 +23,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.tags.BlockTags
 import net.minecraft.util.RandomSource
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
@@ -64,7 +66,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
 
     // Behaviour
 
-    override fun mayPlaceOn(state: BlockState, level: BlockGetter, pos: BlockPos) = level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP, SupportType.CENTER) || super.mayPlaceOn(state, level, pos)
+    override fun mayPlaceOn(state: BlockState, level: BlockGetter, pos: BlockPos) = level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP, SupportType.CENTER) || super.mayPlaceOn(state, level, pos) || state isIn BlockTags.SUPPORTS_CROPS
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity, effectApplier: InsideBlockEffectApplier, isPrecise: Boolean) {

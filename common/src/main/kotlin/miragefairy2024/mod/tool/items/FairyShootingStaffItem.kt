@@ -2,7 +2,6 @@ package miragefairy2024.mod.tool.items
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModifyItemEnchantmentsHandler
-import miragefairy2024.isModelDataGeneration
 import miragefairy2024.mod.SoundEventCard
 import miragefairy2024.mod.enchantment.EnchantmentCard
 import miragefairy2024.mod.enchantment.MAGIC_WEAPON_ITEM_TAG
@@ -12,7 +11,6 @@ import miragefairy2024.mod.tool.ToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
 import miragefairy2024.mod.tool.applyToolMaterialProperties
 import miragefairy2024.util.Identifier
-import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelDisplayData
 import miragefairy2024.util.ModelDisplayEntryData
@@ -27,10 +25,12 @@ import miragefairy2024.util.string
 import miragefairy2024.util.text
 import miragefairy2024.util.yellow
 import net.minecraft.client.data.models.model.TextureSlot
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.sounds.SoundSource
 import net.minecraft.stats.Stats
@@ -62,9 +62,10 @@ open class FairyShootingStaffConfiguration(
 
     init {
         this.tags += MAGIC_WEAPON_ITEM_TAG
+        this.tags += ConventionalItemTags.RANGED_WEAPON_TOOLS
         this.tags += ItemTags.DURABILITY_ENCHANTABLE
         this.miningDamage = 2
-        if (isModelDataGeneration) this.modelTemplateOverride = SHOOTING_STAFF_MODEL_TEMPLATE
+        this.modelDataCreatorOverride = ::createShootingStaffModel
     }
 }
 
@@ -160,11 +161,11 @@ open class ShootingStaffItem(toolMaterial: ToolMaterial, private val basePower: 
  * 柄が鉛直から 17.2 度だけ前に倒れて、全長が 1.5 ブロックになり、柄の下端から 3 分の 1 の点が手に来る値なのだ～🌱
  * 左手用の値は、[net.minecraft.client.renderer.block.model.ItemTransform] が左手のときだけ [net.minecraft.client.renderer.block.model.ItemTransform.rotation] の Y と Z を反転するから、それを打ち消してあるのだ～🌱
  */
-private val SHOOTING_STAFF_MODEL_TEMPLATE: net.minecraft.client.data.models.model.ModelTemplate get() = Model { textureMapping ->
-    ModelData(
+private fun createShootingStaffModel(texture: Identifier): ModelData {
+    return ModelData(
         parent = Identifier("item/handheld"),
         textures = ModelTexturesData(
-            TextureSlot.LAYER0.id to textureMapping.get(TextureSlot.LAYER0).sprite().string,
+            "layer0" to texture.string,
         ),
         display = ModelDisplayData(
             thirdPersonRightHand = ModelDisplayEntryData(rotation = listOf(0, -90, -30), translation = listOf(0, 1, 4), scale = listOf(1.2F, 1.2F, 1.2F)),

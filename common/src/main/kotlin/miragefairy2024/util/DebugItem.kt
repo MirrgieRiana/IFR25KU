@@ -2,7 +2,6 @@ package miragefairy2024.util
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.isModelDataGeneration
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import mirrg.kotlin.helium.toUpperCamelCase
 import net.minecraft.client.data.models.model.ModelTemplates
@@ -24,7 +23,7 @@ import java.io.File
 import java.io.IOException
 
 fun interface TextureSource {
-    fun getTexture(): Identifier
+    fun getTextureIdentifier(): Identifier
 }
 
 fun Item.toTextureSource() = TextureSource { "item/" * this.getIdentifier() }
@@ -45,7 +44,7 @@ fun registerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTextureSo
     }
     item.register()
     item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
-    if (isModelDataGeneration) item.registerModelGeneration(ModelTemplates.FLAT_ITEM) { TextureMapping.layer0(Material(icon.getTexture())) }
+    item.registerGeneratedModelGeneration { icon.getTextureIdentifier() }
     item.registerColorProvider { _, _ -> color }
 }
 

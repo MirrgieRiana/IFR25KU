@@ -17,7 +17,7 @@ open class SapParticle(level: ClientLevel, x: Double, y: Double, z: Double, spri
         setSprite(spriteProvider.get(random))
     }
 
-    override fun getLayer() = Layer.OPAQUE
+    override fun getLayer(): Layer = Layer.OPAQUE
 
     override fun tick() {
         xo = x

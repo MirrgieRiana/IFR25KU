@@ -1,6 +1,5 @@
 package miragefairy2024.mod.tool
 
-import miragefairy2024.isModelDataGeneration
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.ItemTagCard
@@ -46,14 +45,19 @@ import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemGroupCard
+import miragefairy2024.util.ModelData
+import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.on
 import miragefairy2024.util.register
 import miragefairy2024.util.registerItemGroup
-import miragefairy2024.util.registerModelGeneration
+import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
+import miragefairy2024.util.string
+import miragefairy2024.util.times
 import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.with
 import mirrg.kotlin.helium.toUpperCamelCase
@@ -585,7 +589,17 @@ class ToolCard(
 
         item.registerItemGroup(toolsItemGroupCard.itemGroupKey)
 
-        if (isModelDataGeneration) item.registerModelGeneration(configuration.modelTemplateOverride ?: ModelTemplates.FLAT_HANDHELD_ITEM)
+        item.registerModelDataModelGeneration {
+            val modelDataCreatorOverride = configuration.modelDataCreatorOverride
+            if (modelDataCreatorOverride != null) {
+                modelDataCreatorOverride("item/" * identifier)
+            } else {
+                ModelData(
+                    parent = Identifier("item/handheld"),
+                    textures = ModelTexturesData("layer0" to ("item/" * identifier).string),
+                )
+            }
+        }
 
         item.enJa(name)
 

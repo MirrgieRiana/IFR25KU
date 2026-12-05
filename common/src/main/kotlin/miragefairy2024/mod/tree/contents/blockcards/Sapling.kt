@@ -1,20 +1,14 @@
 package miragefairy2024.mod.tree.contents.blockcards
 
 import miragefairy2024.ModContext
-import miragefairy2024.isModelDataGeneration
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
-import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.registerBlockGeneratedModelGeneration
 import miragefairy2024.util.registerComposterInput
+import miragefairy2024.util.registerCrossBlockModelGeneration
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerDefaultLootTableGeneration
-import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
-import miragefairy2024.util.times
-import miragefairy2024.util.with
-import net.minecraft.client.data.models.model.ModelTemplates
-import net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.material.MapColor
@@ -35,12 +29,8 @@ class TreeSaplingBlockCard(configuration: TreeBlockConfiguration) : TreeBlockCar
 
         // レンダリング
         block.registerSingletonBlockStateGeneration()
-        if (isModelDataGeneration) block.registerModelGeneration {
-            ModelTemplates.CROSS.with(
-                TextureSlot.CROSS to "block/" * it.getIdentifier(),
-            )
-        }
-        if (isModelDataGeneration) item.registerBlockGeneratedModelGeneration(block)
+        block.registerCrossBlockModelGeneration()
+        item.registerBlockGeneratedModelGeneration(block)
         block.registerCutoutRenderLayer()
 
         // レシピ

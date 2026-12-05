@@ -204,7 +204,7 @@ object DripstoneCavesRuinCard {
                             StructureSpawnOverride.BoundingBoxType.PIECE,
                             WeightedList.builder<MobSpawnSettings.SpawnerData>()
                                 .add(MobSpawnSettings.SpawnerData(ChaosCubeCard.entityType(), 1, 4), 10)
-                                .build()
+                                .build(),
                         ),
                     ),
                     GenerationStep.Decoration.UNDERGROUND_STRUCTURES,

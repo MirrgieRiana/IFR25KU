@@ -210,7 +210,7 @@ fun randomIntCount(count: Double): List<PlacementModifier> {
     val rate = ((count - min.toDouble()) * 100).roundToInt()
     if (rate == 0) return count(min)
     if (rate == 100) return count(min + 1)
-    val dataPool = WeightedList.builder<IntProvider>()
+    val dataPool: WeightedList<IntProvider> = WeightedList.builder<IntProvider>()
         .add(ConstantInt.of(min), 100 - rate)
         .add(ConstantInt.of(min + 1), rate)
         .build()

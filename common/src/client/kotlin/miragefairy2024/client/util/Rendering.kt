@@ -1,7 +1,6 @@
 package miragefairy2024.client.util
 
 import com.mojang.blaze3d.vertex.PoseStack
-import miragefairy2024.client.migration.drawCenteredString__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.mod.NinePatchTextureCard
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import mirrg.kotlin.helium.atLeast
@@ -80,7 +79,7 @@ fun GuiGraphicsExtractor.drawScrollingString(font: Font, text: FormattedCharSequ
         this.disableScissor()
     } else {
         val x = Mth.clamp(centerX, minX + textWidth / 2, maxX - textWidth / 2)
-        this.drawCenteredString__MIGRATION2612_886_ReplaceMethod(font, text, x, y, color)
+        this.centeredText(font, text, x, y, color)
     }
 }
 

@@ -8,6 +8,7 @@ import miragefairy2024.mod.tool.MagicDamageTypeCard
 import miragefairy2024.util.Registration
 import miragefairy2024.util.generator
 import miragefairy2024.util.getValue
+import miragefairy2024.util.isIn
 import miragefairy2024.util.isServer
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
@@ -109,7 +110,7 @@ class AntimatterBoltEntity(entityType: EntityType<out AntimatterBoltEntity>, lev
         updateRotation()
 
         // 水に触れると消滅
-        if (isInWater || inBlockState.`is`(Blocks.BUBBLE_COLUMN)) {
+        if (isInWater || inBlockState isIn Blocks.BUBBLE_COLUMN) {
             discard()
             return
         }

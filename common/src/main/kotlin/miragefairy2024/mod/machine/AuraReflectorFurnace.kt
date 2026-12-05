@@ -1,6 +1,5 @@
 package miragefairy2024.mod.machine
 
-import miragefairy2024.isModelDataGeneration
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -15,9 +14,9 @@ import miragefairy2024.mod.poem
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.Model
+import miragefairy2024.util.ModelData
+import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.TextureMapping
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.generator
 import miragefairy2024.util.get
@@ -27,9 +26,10 @@ import miragefairy2024.util.normal
 import miragefairy2024.util.on
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
-import miragefairy2024.util.registerModelGeneration
+import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
+import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.with
 import miragefairy2024.util.withHorizontalRotation
@@ -38,7 +38,6 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.level.storage.ValueInput
 import net.minecraft.world.level.storage.ValueOutput
@@ -102,7 +101,12 @@ object AuraReflectorFurnaceCard : SimpleMachineCard<AuraReflectorFurnaceBlock, A
 
         Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("aura_reflector_furnace")) { AuraReflectorFurnaceBlock.CODEC }.register()
 
-        if (isModelDataGeneration) registerModelGeneration({ "block/" * identifier * "_lit" }) { Model("block/" * identifier, TextureSlot.FRONT) with TextureMapping(TextureSlot.FRONT to "block/" * identifier * "_front_lit") }
+        registerModelDataModelGeneration({ "block/" * identifier * "_lit" }) {
+            ModelData(
+                parent = "block/" * identifier,
+                textures = ModelTexturesData("front" to ("block/" * identifier * "_front_lit").string),
+            )
+        }
 
         BlockTags.MINEABLE_WITH_PICKAXE.generator.registerChild(block)
         BlockTags.NEEDS_STONE_TOOL.generator.registerChild(block)

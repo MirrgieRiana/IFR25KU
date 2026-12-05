@@ -5,7 +5,6 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import net.minecraft.world.effect.MobEffects
-import miragefairy2024.migration.MobEffects__MIGRATION2612_893_Static // MIGRATION2612_893_RemoveImport
 import miragefairy2024.mod.FoodIngredientCategoryCard
 import miragefairy2024.mod.FoodIngredients
 import miragefairy2024.mod.FoodIngredientsRegistry
@@ -482,7 +481,7 @@ class MaterialCard(
                     Consumables.defaultFood()
                         .consumeSeconds(0.8F)
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.REGENERATION, 20 * 3), 1.0F))
-                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.CONFUSION__MIGRATION2612_893_ReplaceField, 20 * 20), 0.01F))
+                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.NAUSEA, 20 * 20), 0.01F))
                         .build(),
                 )
             },
@@ -1164,12 +1163,12 @@ class MaterialCard(
                         .build(),
                     Consumables.defaultFood()
                         .hasConsumeParticles(false)
-                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.MOVEMENT_SPEED__MIGRATION2612_893_ReplaceField, 20 * 30), 1.0F))
+                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.SPEED, 20 * 30), 1.0F))
                         .build(),
                 )
             },
             creator = { DrinkItem(it) },
-            tags = listOf(ConventionalItemTags.FOODS, ConventionalItemTags.DRINKS),
+            tags = listOf(ConventionalItemTags.FOODS, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
         ) {
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
@@ -1193,6 +1192,7 @@ class MaterialCard(
             null,
             recipeRemainder = Items.BUCKET,
             creator = { Item(it.stacksTo(1)) },
+            tags = listOf(ConventionalItemTags.BUCKETS),
         ) {
             registerSimpleMachineRecipeGeneration(
                 FermentationBarrelRecipeCard,
@@ -1210,7 +1210,7 @@ class MaterialCard(
         val RUM: MaterialCard = !MaterialCard(
             "rum", "Rum", "ラム酒",
             null,
-            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS),
+            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
             foodComponentCreator = {
                 food(
                     FoodProperties.Builder()
@@ -1219,8 +1219,8 @@ class MaterialCard(
                         .build(),
                     Consumables.defaultFood()
                         .hasConsumeParticles(false)
-                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.DAMAGE_BOOST__MIGRATION2612_893_ReplaceField, 20 * 60, 1), 1.0F))
-                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.CONFUSION__MIGRATION2612_893_ReplaceField, 20 * 60), 0.1F))
+                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.STRENGTH, 20 * 60, 1), 1.0F))
+                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.NAUSEA, 20 * 60), 0.1F))
                         .build(),
                 )
             },
@@ -1251,12 +1251,12 @@ class MaterialCard(
                         .build(),
                     Consumables.defaultFood()
                         .hasConsumeParticles(false)
-                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.DAMAGE_RESISTANCE__MIGRATION2612_893_ReplaceField, 20 * 60), 1.0F))
+                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60), 1.0F))
                         .build(),
                 )
             },
             creator = { DrinkItem(it) },
-            tags = listOf(ConventionalItemTags.DRINKS),
+            tags = listOf(ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
         ) {
             registerSimpleMachineRecipeGeneration(
                 FermentationBarrelRecipeCard,
@@ -1275,7 +1275,7 @@ class MaterialCard(
         val APPLE_BRANDY: MaterialCard = !MaterialCard(
             "apple_brandy", "Apple Brandy", "アップルブランデー",
             null,
-            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS),
+            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
             foodComponentCreator = {
                 food(
                     FoodProperties.Builder()
@@ -1284,7 +1284,7 @@ class MaterialCard(
                         .build(),
                     Consumables.defaultFood()
                         .hasConsumeParticles(false)
-                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.DAMAGE_RESISTANCE__MIGRATION2612_893_ReplaceField, 20 * 60, 1), 1.0F))
+                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 1), 1.0F))
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.POISON, 20 * 60), 0.1F))
                         .build(),
                 )
@@ -1307,7 +1307,7 @@ class MaterialCard(
         val FAIRY_LIQUEUR: MaterialCard = !MaterialCard(
             "fairy_liqueur", "Fairy Liqueur", "妖精のリキュール",
             PoemList(2).poem("Fairies get high, humans get burned", "妖精はハイになり、人間は火傷する。"),
-            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS),
+            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
             foodComponentCreator = {
                 food(
                     FoodProperties.Builder()
@@ -1340,7 +1340,7 @@ class MaterialCard(
         val VEROPEDELIQUORA: MaterialCard = !MaterialCard(
             "veropedeliquora", "Veropedeliquora", "ヴェロペデリコラ",
             PoemList(2).poem("A dark flavour from the underworld.", "冥界へといざなう、暗黒の味。"),
-            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS),
+            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
             foodComponentCreator = {
                 food(
                     FoodProperties.Builder()
@@ -1382,12 +1382,13 @@ class MaterialCard(
                         .build(),
                     Consumables.defaultFood()
                         .hasConsumeParticles(false)
-                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.HARM__MIGRATION2612_893_ReplaceField, 1, 9), 1.0F))
+                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 9), 1.0F))
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.WITHER, 20 * 60, 4), 1.0F))
                         .build(),
                 )
             },
             creator = { DrinkItem(it) },
+            tags = listOf(ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
             advancementCreator = {
                 AdvancementCard(
                     identifier = identifier,
@@ -1612,7 +1613,7 @@ class MaterialCard(
             "kohakuto", "Kohakuto", "琥珀糖",
             null,
             { Items.SUGAR },
-            { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.MOVEMENT_SPEED__MIGRATION2612_893_ReplaceField, 20 * 60 * 2), 1.0F)) },
+            { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.SPEED, 20 * 60 * 2), 1.0F)) },
         )
         val PLASTIC_TREE_SAP_KOHAKUTO = createKohakuto(
             "plastic_tree_sap_kohakuto", "Plastic Tree Sap Kohakuto", "プラノキの樹液の琥珀糖",
@@ -1630,7 +1631,7 @@ class MaterialCard(
             "black_treacle_kohakuto", "Black Treacle Kohakuto", "黒蜜の琥珀糖",
             null,
             BLACK_TREACLE.item,
-            { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects__MIGRATION2612_893_Static.MOVEMENT_SPEED__MIGRATION2612_893_ReplaceField, 20 * 60 * 2, 1), 1.0F)) },
+            { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.SPEED, 20 * 60 * 2, 1), 1.0F)) },
         )
         val MERRRRIA_DROP_KOHAKUTO = createKohakuto(
             "merrrria_drop_kohakuto", "Merrrria Drop Kohakuto", "月のしずくの琥珀糖",

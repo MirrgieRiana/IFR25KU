@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "miragefairy2024:item/emerald_luminaria_bulb"
+    "model": "miragefairy2024:block/emerald_luminaria"
   }
 }

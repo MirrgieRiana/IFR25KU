@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.clientProxy
-import miragefairy2024.isModelDataGeneration
 import miragefairy2024.mod.Emoji
 import miragefairy2024.mod.invoke
 import miragefairy2024.mod.magicplant.contents.magicplants.MirageFlowerCard
@@ -47,7 +46,6 @@ import miragefairy2024.util.BIG_INTEGER_STREAM_CODEC
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.Identifier
 import miragefairy2024.util.ItemGroupCard
-import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
@@ -73,7 +71,7 @@ import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerColorProvider
 import miragefairy2024.util.registerItemGroup
-import miragefairy2024.util.registerModelGeneration
+import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.string
 import miragefairy2024.util.text
@@ -139,7 +137,7 @@ fun initFairyItem() {
             motifRegistry.sortedEntrySet.map { it.value.createFairyItemStack() }
         }
 
-        if (isModelDataGeneration) card.item.registerModelGeneration(createFairyModel())
+        card.item.registerModelDataModelGeneration { createFairyModel() }
         card.item.registerColorProvider { itemStack, tintIndex ->
             if (tintIndex == 4) {
                 val condensation = itemStack.getFairyCondensation()
@@ -207,8 +205,8 @@ fun initFairyItem() {
     FairyFamilyRecipeViewerCategoryCard.init()
 }
 
-private fun createFairyModel() = Model {
-    ModelData(
+private fun createFairyModel(): ModelData {
+    return ModelData(
         parent = Identifier("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/fairy_skin").string,

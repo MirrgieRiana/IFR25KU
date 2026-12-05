@@ -1,5 +1,6 @@
 package miragefairy2024.mod.machine
 
+import miragefairy2024.util.reset
 import miragefairy2024.ModContext
 import miragefairy2024.lib.HorizontalFacingMachineBlock
 import miragefairy2024.lib.MachineBlockEntity
@@ -7,6 +8,7 @@ import miragefairy2024.lib.MachineCard
 import miragefairy2024.lib.MachineScreenHandler
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
+import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.compound
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
@@ -17,7 +19,6 @@ import miragefairy2024.util.readInventory
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerVariantsBlockStateGeneration
-import miragefairy2024.util.reset
 import miragefairy2024.util.times
 import miragefairy2024.util.toInventoryDelegate
 import miragefairy2024.util.withHorizontalRotation

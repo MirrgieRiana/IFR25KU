@@ -27,6 +27,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.util.ARGB
 import net.minecraft.util.LightCoordsUtil
 import java.util.Optional
+import java.util.OptionalDouble
 import kotlin.math.roundToInt
 import kotlin.math.sin
 

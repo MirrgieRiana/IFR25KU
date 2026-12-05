@@ -1,8 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.common
 
 import com.mojang.blaze3d.platform.InputConstants
-import miragefairy2024.client.migration.renderFakeItem__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
-import miragefairy2024.client.migration.renderItemDecorations__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.client.mod.recipeviewer.RenderOverflow
 import miragefairy2024.client.mod.recipeviewer.ViewRenderer
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
@@ -38,9 +36,9 @@ object GhostRecipeItemViewRenderer : ViewRenderer<GhostRecipeItemView, Double> {
             graphics.fill(bounds.x, bounds.y, bounds.x2, bounds.y2, view.overlayArgb)
         }
         if (view.showItemStack) {
-            graphics.renderFakeItem__MIGRATION2612_886_ReplaceMethod(itemStack, bounds.x, bounds.y)
+            graphics.fakeItem(itemStack, bounds.x, bounds.y)
             graphics.fill(bounds.x, bounds.y, bounds.x2, bounds.y2, 0x60FFFFFF)
-            graphics.renderItemDecorations__MIGRATION2612_886_ReplaceMethod(minecraft.font, itemStack, bounds.x, bounds.y)
+            graphics.itemDecorations(minecraft.font, itemStack, bounds.x, bounds.y)
             if (isHovered && itemStack.isNotEmpty) {
                 graphics.setTooltipForNextFrame(minecraft.font, itemStack, mouseX, mouseY)
             }

@@ -1,7 +1,6 @@
 package miragefairy2024.client.mod.magicplant
 
 import miragefairy2024.ModContext
-import miragefairy2024.client.migration.blit__MIGRATION2612_886_ReplaceMethod // MIGRATION2612_886_RemoveImport
 import miragefairy2024.client.mixins.api.RenderingEvent
 import miragefairy2024.client.util.stack
 import miragefairy2024.mod.magicplant.CreativeGeneAmpouleItem
@@ -15,6 +14,7 @@ import miragefairy2024.util.register
 import mirrg.kotlin.hydrogen.argbOf
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.RenderPipelines
 
 context(_: ModContext)
 fun initMagicPlantClientModule() {
@@ -28,7 +28,7 @@ fun initMagicPlantClientModule() {
         graphics.pose().stack {
             graphics.pose().translate(x.toFloat() + 8.0F, y.toFloat() + 8.0F)
             graphics.pose().scale(0.25F, 0.25F)
-            graphics.blit__MIGRATION2612_886_ReplaceMethod(texture, 0, 0, 0F, 0F, 32, 32, 32, 32)
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, 0, 0, 0F, 0F, 32, 32, 32, 32)
         }
     }
 

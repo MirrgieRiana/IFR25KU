@@ -9,11 +9,12 @@ import miragefairy2024.mod.plus
 import miragefairy2024.mod.tool.items.FairyToolItem
 import miragefairy2024.mod.tool.items.onAfterBreakBlock
 import miragefairy2024.mod.tool.items.onKilled
+import miragefairy2024.util.ModelData
 import miragefairy2024.util.generator
 import miragefairy2024.util.registerChild
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents
 import net.minecraft.core.BlockPos
-import net.minecraft.client.data.models.model.ModelTemplate
+import net.minecraft.resources.Identifier
 import net.minecraft.tags.TagKey
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.Entity
@@ -78,7 +79,7 @@ abstract class ToolConfiguration {
 
     abstract val toolMaterialCard: ToolMaterialCard
     val tags = mutableListOf<TagKey<Item>>()
-    var modelTemplateOverride: ModelTemplate? = null
+    var modelDataCreatorOverride: ((Identifier) -> ModelData)? = null
     var miningSpeedMultiplierOverride: Float? = null
     val superEffectiveBlocks = mutableListOf<Block>()
     val effectiveBlocks = mutableListOf<Block>()

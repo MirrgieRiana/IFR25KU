@@ -22,7 +22,7 @@ fun createRollingFallingParticleFactory(velocityAngleFactor: Float) = { spritePr
                 setSpriteFromAge(spriteProvider)
             }
 
-            override fun getLayer() = Layer.OPAQUE
+            override fun getLayer(): Layer = Layer.OPAQUE
             override fun getQuadSize(tickDelta: Float): Float {
                 val actualAge = age.toFloat() + tickDelta
                 val lifeRate = actualAge / lifetime.toFloat()

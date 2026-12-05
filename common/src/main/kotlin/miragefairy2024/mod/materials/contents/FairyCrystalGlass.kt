@@ -1,7 +1,6 @@
 package miragefairy2024.mod.materials.contents
 
 import com.mojang.serialization.MapCodec
-import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelElementData
 import miragefairy2024.util.ModelElementsData
@@ -16,6 +15,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.util.RandomSource
+import net.minecraft.resources.Identifier
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.LevelReader
 import net.minecraft.world.level.ScheduledTickAccess
@@ -71,46 +71,46 @@ class FairyCrystalGlassBlock(properties: Properties) : TransparentBlock(properti
     }
 }
 
-val fairyCrystalGlassFrameBlockModel: net.minecraft.client.data.models.model.ModelTemplate get() = Model { textureMapping ->
-    ModelData(
+fun createFairyCrystalGlassFrameBlockModel(texture: Identifier): ModelData {
+    return ModelData(
         parent = Identifier("block/block"),
         textures = ModelTexturesData(
-            TextureSlot.PARTICLE.id to textureMapping.get(TextureSlot.TEXTURE).sprite().string,
-            TextureSlot.TEXTURE.id to textureMapping.get(TextureSlot.TEXTURE).sprite().string,
+            "particle" to texture.string,
+            "texture" to texture.string,
         ),
         elements = ModelElementsData(
             ModelElementData(
                 from = listOf(0, 0, 0),
                 to = listOf(16, 16, 16),
                 faces = ModelFacesData(
-                    north = ModelFaceData(texture = TextureSlot.TEXTURE.string, cullface = "north"),
-                    south = ModelFaceData(texture = TextureSlot.TEXTURE.string, cullface = "south"),
-                    west = ModelFaceData(texture = TextureSlot.TEXTURE.string, cullface = "west"),
-                    east = ModelFaceData(texture = TextureSlot.TEXTURE.string, cullface = "east"),
+                    north = ModelFaceData(texture = "#texture", cullface = "north"),
+                    south = ModelFaceData(texture = "#texture", cullface = "south"),
+                    west = ModelFaceData(texture = "#texture", cullface = "west"),
+                    east = ModelFaceData(texture = "#texture", cullface = "east"),
                 ),
             ),
         ),
     )
 }
 
-val fairyCrystalGlassBlockModel: net.minecraft.client.data.models.model.ModelTemplate get() = Model { textureMapping ->
+fun createFairyCrystalGlassBlockModel(texture: Identifier): ModelData {
     fun createPart(rotation: Int) = ModelElementData(
         from = listOf(0, 0, 0),
         to = listOf(16, 16, 16),
         faces = ModelFacesData(
-            north = ModelFaceData(texture = TextureSlot.TEXTURE.string, cullface = "north", rotation = rotation),
-            south = ModelFaceData(texture = TextureSlot.TEXTURE.string, cullface = "south", rotation = rotation),
-            west = ModelFaceData(texture = TextureSlot.TEXTURE.string, cullface = "west", rotation = rotation),
-            east = ModelFaceData(texture = TextureSlot.TEXTURE.string, cullface = "east", rotation = rotation),
-            up = ModelFaceData(texture = TextureSlot.TEXTURE.string, cullface = "up", rotation = rotation),
-            down = ModelFaceData(texture = TextureSlot.TEXTURE.string, cullface = "down", rotation = rotation),
+            north = ModelFaceData(texture = "#texture", cullface = "north", rotation = rotation),
+            south = ModelFaceData(texture = "#texture", cullface = "south", rotation = rotation),
+            west = ModelFaceData(texture = "#texture", cullface = "west", rotation = rotation),
+            east = ModelFaceData(texture = "#texture", cullface = "east", rotation = rotation),
+            up = ModelFaceData(texture = "#texture", cullface = "up", rotation = rotation),
+            down = ModelFaceData(texture = "#texture", cullface = "down", rotation = rotation),
         ),
     )
-    ModelData(
+    return ModelData(
         parent = Identifier("block/block"),
         textures = ModelTexturesData(
-            TextureSlot.PARTICLE.id to textureMapping.get(TextureSlot.TEXTURE).sprite().string,
-            TextureSlot.TEXTURE.id to textureMapping.get(TextureSlot.TEXTURE).sprite().string,
+            "particle" to texture.string,
+            "texture" to texture.string,
         ),
         elements = ModelElementsData(
             createPart(0),

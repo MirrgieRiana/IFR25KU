@@ -10,9 +10,7 @@ import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModRecipeProvider
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
-import miragefairy2024.client.migration.put__MIGRATION2612_989_ReplaceMethod
 import miragefairy2024.fabric.mixins.mixin.BlockFamilyProviderAccessor
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod // MIGRATION2612_879_RemoveImport
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.string
@@ -56,8 +54,9 @@ import net.minecraft.data.info.BlockListReport
 import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.data.registries.VanillaRegistries
-import net.minecraft.resources.Identifier
+import net.minecraft.client.resources.model.sprite.Material
 import net.minecraft.resources.ResourceKey
+import net.minecraft.resources.Identifier
 import net.minecraft.world.level.biome.FeatureSorter
 import net.minecraft.world.level.storage.loot.LootTable
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets
@@ -86,22 +85,81 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
             object : FabricModelProvider(output) {
                 override fun generateBlockStateModels(blockStateModelGenerator: BlockModelGenerators) {
                     DataGenerationEvents.onGenerateBlockModel.fire {
-                        it(blockStateModelGenerator)
-                    }
-                    DataGenerationEvents.onGenerateBlockModel2.fire {
                         val (identifier, creator) = it()
                         blockStateModelGenerator.modelOutput.accept(identifier) { creator() }
+                    }
+                    DataGenerationEvents.onGenerateCrossBlockModel.fire {
+                        val (identifier, texture) = it()
+                        ModelTemplates.CROSS.create(
+                            identifier,
+                            TextureMapping()
+                                .put(TextureSlot.CROSS, Material(texture)),
+                            blockStateModelGenerator.modelOutput,
+                        )
+                    }
+                    DataGenerationEvents.onGenerateCubeAllBlockModel.fire {
+                        val (identifier, texture) = it()
+                        ModelTemplates.CUBE_ALL.create(
+                            identifier,
+                            TextureMapping()
+                                .put(TextureSlot.ALL, Material(texture)),
+                            blockStateModelGenerator.modelOutput,
+                        )
+                    }
+                    DataGenerationEvents.onGenerateCubeBottomTopBlockModel.fire {
+                        val (identifier, textures) = it()
+                        val (top, bottom, side) = textures
+                        ModelTemplates.CUBE_BOTTOM_TOP.create(
+                            identifier,
+                            TextureMapping()
+                                .put(TextureSlot.TOP, Material(top))
+                                .put(TextureSlot.BOTTOM, Material(bottom))
+                                .put(TextureSlot.SIDE, Material(side)),
+                            blockStateModelGenerator.modelOutput,
+                        )
+                    }
+                    DataGenerationEvents.onGenerateCubeColumnBlockModel.fire {
+                        val (identifier, side, end) = it()
+                        ModelTemplates.CUBE_COLUMN.create(
+                            identifier,
+                            TextureMapping()
+                                .put(TextureSlot.SIDE, Material(side))
+                                .put(TextureSlot.END, Material(end)),
+                            blockStateModelGenerator.modelOutput,
+                        )
+                    }
+                    DataGenerationEvents.onGenerateCubeColumnHorizontalBlockModel.fire {
+                        val (identifier, side, end) = it()
+                        ModelTemplates.CUBE_COLUMN_HORIZONTAL.create(
+                            identifier,
+                            TextureMapping()
+                                .put(TextureSlot.SIDE, Material(side))
+                                .put(TextureSlot.END, Material(end)),
+                            blockStateModelGenerator.modelOutput,
+                        )
+                    }
+                    DataGenerationEvents.onGenerateCubeOrientableBlockModel.fire {
+                        val (identifier, textures) = it()
+                        val (top, side, front) = textures
+                        ModelTemplates.CUBE_ORIENTABLE.create(
+                            identifier,
+                            TextureMapping()
+                                .put(TextureSlot.TOP, Material(top))
+                                .put(TextureSlot.SIDE, Material(side))
+                                .put(TextureSlot.FRONT, Material(front)),
+                            blockStateModelGenerator.modelOutput,
+                        )
                     }
                     DataGenerationEvents.onGenerateBlockFamilyBlockModel.fire {
                         val (family, hasSeparateSideTexture) = it()
                         val fullBlock = "block/" * family.baseBlock.getIdentifier()
                         val textureMapping = if (hasSeparateSideTexture) {
                             TextureMapping()
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, fullBlock)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.BOTTOM, fullBlock)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, fullBlock * "_side")
+                                .put(TextureSlot.TOP, Material(fullBlock))
+                                .put(TextureSlot.BOTTOM, Material(fullBlock))
+                                .put(TextureSlot.SIDE, Material(fullBlock * "_side"))
                         } else {
-                            TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.ALL, fullBlock)
+                            TextureMapping().put(TextureSlot.ALL, Material(fullBlock))
                         }
                         val blockFamilyProvider = blockStateModelGenerator.BlockFamilyProvider(textureMapping)
                         (blockFamilyProvider as BlockFamilyProviderAccessor).`miragefairy2024$setFullBlock`(Variant(fullBlock))
@@ -128,8 +186,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 override fun generateItemModels(itemModelGenerator: ItemModelGenerators) {
                     DataGenerationEvents.onGenerateFlatItemModel.fire {
                         val (item, texture) = it()
-                        itemModelGenerator.declareCustomModelItem(item)
-                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.LAYER0, texture), itemModelGenerator.modelOutput)
+                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put(TextureSlot.LAYER0, Material(texture)), itemModelGenerator.modelOutput)
                     }
                     DataGenerationEvents.onGenerateItemModel.fire { it(itemModelGenerator) }
                 }
@@ -190,8 +247,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
             object : FabricRecipeProvider(output, registriesFuture) {
                 override fun getName() = "Recipes"
 
-                override fun createRecipeProvider(registries: HolderLookup.Provider, recipeOutput: RecipeOutput) =
-                    ModRecipeProvider(registries, recipeOutput)
+                override fun createRecipeProvider(registries: HolderLookup.Provider, recipeOutput: RecipeOutput) = ModRecipeProvider(registries, recipeOutput)
             }
         }
 
@@ -374,8 +430,8 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             override fun <T : Any> accept(registry: ResourceKey<Registry<T>>, type: Identifier, target: ResourceKey<T>, data: JsonElement) {
                                 val typeMap = registryMap.getOrPut(registry) { mutableMapOf() }
                                 val targetMap = typeMap.getOrPut(type) { mutableMapOf() }
-                                if (target.location__MIGRATION2612_879_ReplaceMethod() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.location__MIGRATION2612_879_ReplaceMethod()} in registry ${registry.location__MIGRATION2612_879_ReplaceMethod()}")
-                                targetMap[target.location__MIGRATION2612_879_ReplaceMethod()] = data
+                                if (target.identifier() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.identifier()} in registry ${registry.identifier()}")
+                                targetMap[target.identifier()] = data
                             }
                         }, registries)
                     }
@@ -385,7 +441,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             val jsonElement = jsonObject(
                                 "values" to targetMap.mapKeys { it.key.string }.jsonObject,
                             )
-                            val registryPath = (if (registry.location__MIGRATION2612_879_ReplaceMethod().namespace == "minecraft") "" else "${registry.location__MIGRATION2612_879_ReplaceMethod().namespace}/") + registry.location__MIGRATION2612_879_ReplaceMethod().path
+                            val registryPath = (if (registry.identifier().namespace == "minecraft") "" else "${registry.identifier().namespace}/") + registry.identifier().path
                             futures += DataProvider.saveStable(writer, jsonElement, pathResolver.json("$registryPath/" * type))
                         }
                     }

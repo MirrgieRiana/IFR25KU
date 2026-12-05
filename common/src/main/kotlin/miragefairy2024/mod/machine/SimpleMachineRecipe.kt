@@ -24,6 +24,7 @@ import net.minecraft.advancements.AdvancementRewards
 import net.minecraft.advancements.Criterion
 import net.minecraft.advancements.criterion.RecipeUnlockedTrigger
 import net.minecraft.core.NonNullList
+import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.recipes.RecipeBuilder
@@ -194,14 +195,9 @@ open class SimpleMachineRecipe(
     }
 
     open fun getCustomizedRemainder(itemStack: ItemStack): ItemStack {
-        itemStack.item.getCraftingRemainder()?.let { return it.create() }
+        val remainder = itemStack.getCraftingRemainder()?.create() ?: ItemStack.EMPTY
+        if (remainder.isNotEmpty) return remainder
         return CustomizedRemainderRegistry.getCustomizedRemainder(itemStack)
-    }
-
-    fun getRemainingItems(inventory: SimpleMachineRecipeInput): NonNullList<ItemStack> {
-        val matchResult = match(inventory) ?: return NonNullList.create()
-        val craftResult = matchResult.craft(null, true)
-        return craftResult.remainingItemStacks.toNonNullList()
     }
 
     override fun assemble(inventory: SimpleMachineRecipeInput): ItemStack = outputs.first().copy()

@@ -91,9 +91,9 @@ abstract class ViewScreen(title: Component) : Screen(title) {
         return handled
     }
 
-    override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
-        if (viewAdapter.mouseDragged(event, dragX, dragY)) return true
-        return super.mouseDragged(event, dragX, dragY)
+    override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
+        if (viewAdapter.mouseDragged(event, dx, dy)) return true
+        return super.mouseDragged(event, dx, dy)
     }
 
     override fun mouseReleased(event: MouseButtonEvent): Boolean {

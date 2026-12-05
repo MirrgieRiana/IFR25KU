@@ -27,7 +27,8 @@ class TooltipBackgroundViewRendererTest {
         listOf(IntRectangle(10, 20, 4, 4), IntRectangle(10, 20, 100, 100)).forEach { bounds ->
             val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
             TooltipBackgroundViewRenderer.render(view, Slot(Unit), bounds, graphics, 30, 40, false, 0.0F, false)
-            Mockito.verify(graphics, Mockito.times(2)).blitSprite(Mockito.eq(RenderPipelines.GUI_TEXTURED), Mockito.any(Identifier::class.java), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyInt())
+            Mockito.verify(graphics).blitSprite(Mockito.eq(RenderPipelines.GUI_TEXTURED), Mockito.eq(Identifier.withDefaultNamespace("tooltip/background")), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyInt())
+            Mockito.verify(graphics).blitSprite(Mockito.eq(RenderPipelines.GUI_TEXTURED), Mockito.eq(Identifier.withDefaultNamespace("tooltip/frame")), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyInt())
         }
     }
 
