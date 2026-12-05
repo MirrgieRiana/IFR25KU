@@ -25,7 +25,12 @@ import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BiomeTags
 import net.minecraft.tags.TagKey
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.util.random.SimpleWeightedRandomList
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.random.WeightedList
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.valueproviders.ConstantInt
 import net.minecraft.util.valueproviders.IntProvider
 import net.minecraft.util.valueproviders.WeightedListInt
@@ -209,7 +214,12 @@ fun randomIntCount(count: Double): List<PlacementModifier> {
     val rate = ((count - min.toDouble()) * 100).roundToInt()
     if (rate == 0) return count(min)
     if (rate == 100) return count(min + 1)
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val dataPool = SimpleWeightedRandomList.builder<IntProvider>()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val dataPool = WeightedList.builder<IntProvider>()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         .add(ConstantInt.of(min), 100 - rate)
         .add(ConstantInt.of(min + 1), rate)
         .build()
