@@ -13,7 +13,6 @@ import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
 import miragefairy2024.util.BiomeSelectorScope
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelElementData
 import miragefairy2024.util.ModelElementsData
@@ -35,7 +34,7 @@ import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerFeature
 import miragefairy2024.util.registerItemGroup
-import miragefairy2024.util.registerModelGeneration
+import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.registerOreLootTableGeneration
 import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.registerSingletonBlockStateGeneration
@@ -43,19 +42,14 @@ import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
 import miragefairy2024.util.uniformOre
-import miragefairy2024.util.with
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags
 import net.minecraft.core.registries.BuiltInRegistries
 // MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.TextureSlot
-import net.minecraft.data.models.model.TexturedModel
 import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.TextureSlot
-import net.minecraft.client.data.models.model.TexturedModel
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BlockTags
@@ -260,18 +254,11 @@ enum class OreCard(
     }
     val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
     val ore = Ore(Shape.ORE, material)
-    val texturedModelFactory = TexturedModel.Provider {
-        OreModelCard.model.with(
-            TextureSlot.BACK to baseStoneType.baseStoneTexture,
-            TextureSlot.FRONT to "block/" * MirageFairy2024.identifier(texturePath),
-        )
-    }
+    val oreTexture = "block/" * MirageFairy2024.identifier(texturePath)
 }
 
 object OreModelCard {
-    val parentModel = createOreModel()
     val identifier = MirageFairy2024.identifier("block/ore")
-    val model = Model(identifier, TextureSlot.BACK, TextureSlot.FRONT)
 }
 
 context(_: ModContext)
@@ -279,7 +266,7 @@ fun initOresModule() {
 
     Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("ore")) { OreBlock.CODEC }.register()
 
-    registerModelGeneration({ OreModelCard.identifier }) { OreModelCard.parentModel.with() }
+    registerModelDataModelGeneration({ OreModelCard.identifier }) { createOreModel() }
 
     OreCard.entries.forEach { card ->
 
@@ -289,7 +276,15 @@ fun initOresModule() {
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
 
         card.block.registerSingletonBlockStateGeneration()
-        card.block.registerModelGeneration(card.texturedModelFactory)
+        card.block.registerModelDataModelGeneration {
+            ModelData(
+                parent = OreModelCard.identifier,
+                textures = ModelTexturesData(
+                    "back" to card.baseStoneType.baseStoneTexture.string,
+                    "front" to card.oreTexture.string,
+                ),
+            )
+        }
         card.block.registerCutoutRenderLayer()
 
         card.block.enJa(EnJa(card.enName, card.jaName))
@@ -371,35 +366,35 @@ fun initOresModule() {
 
 }
 
-fun createOreModel() = Model {
-    ModelData(
+fun createOreModel(): ModelData {
+    return ModelData(
         parent = ResourceLocation("minecraft", "block/block"),
         textures = ModelTexturesData(
-            TextureSlot.PARTICLE.id to TextureSlot.BACK.string,
+            "particle" to "#back",
         ),
         elements = ModelElementsData(
             ModelElementData(
                 from = listOf(0, 0, 0),
                 to = listOf(16, 16, 16),
                 faces = ModelFacesData(
-                    down = ModelFaceData(texture = TextureSlot.BACK.string, cullface = "down"),
-                    up = ModelFaceData(texture = TextureSlot.BACK.string, cullface = "up"),
-                    north = ModelFaceData(texture = TextureSlot.BACK.string, cullface = "north"),
-                    south = ModelFaceData(texture = TextureSlot.BACK.string, cullface = "south"),
-                    west = ModelFaceData(texture = TextureSlot.BACK.string, cullface = "west"),
-                    east = ModelFaceData(texture = TextureSlot.BACK.string, cullface = "east"),
+                    down = ModelFaceData(texture = "#back", cullface = "down"),
+                    up = ModelFaceData(texture = "#back", cullface = "up"),
+                    north = ModelFaceData(texture = "#back", cullface = "north"),
+                    south = ModelFaceData(texture = "#back", cullface = "south"),
+                    west = ModelFaceData(texture = "#back", cullface = "west"),
+                    east = ModelFaceData(texture = "#back", cullface = "east"),
                 ),
             ),
             ModelElementData(
                 from = listOf(0, 0, 0),
                 to = listOf(16, 16, 16),
                 faces = ModelFacesData(
-                    down = ModelFaceData(texture = TextureSlot.FRONT.string, cullface = "down"),
-                    up = ModelFaceData(texture = TextureSlot.FRONT.string, cullface = "up"),
-                    north = ModelFaceData(texture = TextureSlot.FRONT.string, cullface = "north"),
-                    south = ModelFaceData(texture = TextureSlot.FRONT.string, cullface = "south"),
-                    west = ModelFaceData(texture = TextureSlot.FRONT.string, cullface = "west"),
-                    east = ModelFaceData(texture = TextureSlot.FRONT.string, cullface = "east"),
+                    down = ModelFaceData(texture = "#front", cullface = "down"),
+                    up = ModelFaceData(texture = "#front", cullface = "up"),
+                    north = ModelFaceData(texture = "#front", cullface = "north"),
+                    south = ModelFaceData(texture = "#front", cullface = "south"),
+                    west = ModelFaceData(texture = "#front", cullface = "west"),
+                    east = ModelFaceData(texture = "#front", cullface = "east"),
                 ),
             ),
         ),
