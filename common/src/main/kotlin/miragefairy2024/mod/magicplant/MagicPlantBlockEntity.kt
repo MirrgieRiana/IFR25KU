@@ -70,25 +70,42 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
         }
     }
 
+    private data class Data(val traitStacks: TraitStacks?, val isRare: Boolean, val isNatural: Boolean) {
+        companion object {
+            fun read(nbt: CompoundTag): Data {
+                return Data(
+                    TraitStacks.readFromNbt(nbt),
+                    nbt.getBoolean("Rare"),
+                    nbt.getBoolean("Natural"),
+                )
+            }
+        }
+
+        fun write(nbt: CompoundTag) {
+            if (traitStacks != null) nbt.put("TraitStacks", traitStacks.toNbt())
+            if (isRare) nbt.putBoolean("Rare", true)
+            if (isNatural) nbt.putBoolean("Natural", true)
+        }
+    }
+
     public override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
-        if (isRare) nbt.putBoolean("Rare", true)
-        if (isNatural) nbt.putBoolean("Natural", true)
+        val data = Data(traitStacks, isRare, isNatural)
+        data.write(nbt)
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        traitStacks = TraitStacks.readFromNbt(nbt)
-        isRare = nbt.getBoolean("Rare")
-        isNatural = nbt.getBoolean("Natural")
+        val data = Data.read(nbt)
+        traitStacks = data.traitStacks
+        isRare = data.isRare
+        isNatural = data.isNatural
     }
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
         val nbt = super.getUpdateTag(registries)
-        traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
-        if (isRare) nbt.putBoolean("Rare", true)
-        if (isNatural) nbt.putBoolean("Natural", true)
+        val data = Data(traitStacks, isRare, isNatural)
+        data.write(nbt)
         return nbt
     }
 

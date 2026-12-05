@@ -4,7 +4,6 @@ import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.readFromNbt
-import miragefairy2024.util.reset
 import miragefairy2024.util.toNonNullList
 import miragefairy2024.util.writeToNbt
 import net.minecraft.core.BlockPos
@@ -254,13 +253,30 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
     private var isDataChanged = false
     private var isViewChanged = false
 
+    private data class Data(val inventory: List<ItemStack>) {
+        companion object {
+            fun read(nbt: CompoundTag, registries: HolderLookup.Provider, size: Int): Data {
+                val inventory = MutableList(size) { EMPTY_ITEM_STACK }
+                inventory.readFromNbt(nbt, registries)
+                return Data(inventory)
+            }
+        }
+
+        fun write(nbt: CompoundTag, registries: HolderLookup.Provider) {
+            inventory.writeToNbt(nbt, registries)
+        }
+    }
+
     override fun save(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        inventory.writeToNbt(nbt, registries)
+        val data = Data(inventory)
+        data.write(nbt, registries)
     }
 
     override fun load(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        inventory.reset()
-        inventory.readFromNbt(nbt, registries)
+        val data = Data.read(nbt, registries, inventory.size)
+        data.inventory.forEachIndexed { index, itemStack ->
+            inventory[index] = itemStack
+        }
     }
 
     override fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor {

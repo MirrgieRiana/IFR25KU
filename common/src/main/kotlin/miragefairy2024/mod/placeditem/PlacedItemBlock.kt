@@ -139,24 +139,45 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
     var shapeCache: VoxelShape? = null
 
 
+    private data class Data(val itemStack: ItemStack, val itemX: Double, val itemY: Double, val itemZ: Double, val itemRotateX: Double, val itemRotateY: Double) {
+        companion object {
+            fun read(nbt: CompoundTag, registries: HolderLookup.Provider): Data {
+                return Data(
+                    nbt.wrapper["ItemStack"].compound.get()?.toItemStack(registries, ItemStack.OPTIONAL_CODEC) ?: EMPTY_ITEM_STACK,
+                    nbt.wrapper["ItemX"].double.get() ?: 0.0,
+                    nbt.wrapper["ItemY"].double.get() ?: 0.0,
+                    nbt.wrapper["ItemZ"].double.get() ?: 0.0,
+                    nbt.wrapper["ItemRotateX"].double.get() ?: 0.0,
+                    nbt.wrapper["ItemRotateY"].double.get() ?: 0.0,
+                )
+            }
+        }
+
+        fun write(nbt: CompoundTag, registries: HolderLookup.Provider) {
+            nbt.wrapper["ItemStack"].set(itemStack.toNbt(registries, ItemStack.OPTIONAL_CODEC))
+            nbt.wrapper["ItemX"].double.set(itemX)
+            nbt.wrapper["ItemY"].double.set(itemY)
+            nbt.wrapper["ItemZ"].double.set(itemZ)
+            nbt.wrapper["ItemRotateX"].double.set(itemRotateX)
+            nbt.wrapper["ItemRotateY"].double.set(itemRotateY)
+        }
+    }
+
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        nbt.wrapper["ItemStack"].set(itemStack.toNbt(registries, ItemStack.OPTIONAL_CODEC))
-        nbt.wrapper["ItemX"].double.set(itemX)
-        nbt.wrapper["ItemY"].double.set(itemY)
-        nbt.wrapper["ItemZ"].double.set(itemZ)
-        nbt.wrapper["ItemRotateX"].double.set(itemRotateX)
-        nbt.wrapper["ItemRotateY"].double.set(itemRotateY)
+        val data = Data(itemStack, itemX, itemY, itemZ, itemRotateX, itemRotateY)
+        data.write(nbt, registries)
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        itemStack = nbt.wrapper["ItemStack"].compound.get()?.toItemStack(registries, ItemStack.OPTIONAL_CODEC) ?: EMPTY_ITEM_STACK
-        itemX = nbt.wrapper["ItemX"].double.get() ?: 0.0
-        itemY = nbt.wrapper["ItemY"].double.get() ?: 0.0
-        itemZ = nbt.wrapper["ItemZ"].double.get() ?: 0.0
-        itemRotateX = nbt.wrapper["ItemRotateX"].double.get() ?: 0.0
-        itemRotateY = nbt.wrapper["ItemRotateY"].double.get() ?: 0.0
+        val data = Data.read(nbt, registries)
+        itemStack = data.itemStack
+        itemX = data.itemX
+        itemY = data.itemY
+        itemZ = data.itemZ
+        itemRotateX = data.itemRotateX
+        itemRotateY = data.itemRotateY
         updateShapeCache()
     }
 

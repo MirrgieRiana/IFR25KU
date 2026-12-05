@@ -127,17 +127,34 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
     override fun getThis() = this
 
 
+    private data class Data(val collectionProgress: Int, val sortProgress: Int) {
+        companion object {
+            fun read(nbt: CompoundTag): Data {
+                return Data(
+                    nbt.wrapper["CollectionProgress"].int.get() ?: 0,
+                    nbt.wrapper["SortProgress"].int.get() ?: 0,
+                )
+            }
+        }
+
+        fun write(nbt: CompoundTag) {
+            nbt.wrapper["CollectionProgress"].int.set(collectionProgress)
+            nbt.wrapper["SortProgress"].int.set(sortProgress)
+        }
+    }
+
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        collectionProgress = nbt.wrapper["CollectionProgress"].int.get() ?: 0
-        sortProgress = nbt.wrapper["SortProgress"].int.get() ?: 0
+        val data = Data.read(nbt)
+        collectionProgress = data.collectionProgress
+        sortProgress = data.sortProgress
         updateCache()
     }
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        nbt.wrapper["CollectionProgress"].int.set(collectionProgress)
-        nbt.wrapper["SortProgress"].int.set(sortProgress)
+        val data = Data(collectionProgress, sortProgress)
+        data.write(nbt)
     }
 
 

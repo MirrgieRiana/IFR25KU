@@ -7,6 +7,7 @@ import miragefairy2024.lib.MachineCard
 import miragefairy2024.lib.MachineScreenHandler
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
+import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.compound
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
@@ -17,7 +18,6 @@ import miragefairy2024.util.readFromNbt
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerVariantsBlockStateGeneration
-import miragefairy2024.util.reset
 import miragefairy2024.util.times
 import miragefairy2024.util.toInventoryDelegate
 import miragefairy2024.util.withHorizontalRotation
@@ -96,22 +96,50 @@ abstract class SimpleMachineBlock(card: SimpleMachineCard<*, *, *, *>) : Horizon
 
 abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private val card: SimpleMachineCard<*, E, *, *>, pos: BlockPos, state: BlockState) : MachineBlockEntity<E>(card, pos, state) {
 
+    private data class Data(val craftingInventory: List<ItemStack>, val waitingInventory: List<ItemStack>, val progressMax: Int, val progress: Int) {
+        companion object {
+            fun read(nbt: CompoundTag, registries: HolderLookup.Provider, craftingInventorySize: Int, waitingInventorySize: Int): Data {
+                fun readInventory(key: String, size: Int): List<ItemStack> {
+                    val inventory = MutableList(size) { EMPTY_ITEM_STACK }
+                    val inventoryNbt = nbt.wrapper[key].compound.get()
+                    if (inventoryNbt != null) inventory.readFromNbt(inventoryNbt, registries)
+                    return inventory
+                }
+
+                return Data(
+                    readInventory("CraftingInventory", craftingInventorySize),
+                    readInventory("WaitingInventory", waitingInventorySize),
+                    nbt.wrapper["ProgressMax"].int.get() ?: 0,
+                    nbt.wrapper["Progress"].int.get() ?: 0,
+                )
+            }
+        }
+
+        fun write(nbt: CompoundTag, registries: HolderLookup.Provider) {
+            nbt.wrapper["CraftingInventory"].compound.set(craftingInventory.writeToNbt(registries))
+            nbt.wrapper["WaitingInventory"].compound.set(waitingInventory.writeToNbt(registries))
+            nbt.wrapper["ProgressMax"].int.set(progressMax)
+            nbt.wrapper["Progress"].int.set(progress)
+        }
+    }
+
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        craftingInventory.reset()
-        nbt.wrapper["CraftingInventory"].compound.get()?.let { craftingInventory.readFromNbt(it, registries) }
-        waitingInventory.reset()
-        nbt.wrapper["WaitingInventory"].compound.get()?.let { waitingInventory.readFromNbt(it, registries) }
-        progressMax = nbt.wrapper["ProgressMax"].int.get() ?: 0
-        progress = nbt.wrapper["Progress"].int.get() ?: 0
+        val data = Data.read(nbt, registries, craftingInventory.size, waitingInventory.size)
+        data.craftingInventory.forEachIndexed { index, itemStack ->
+            craftingInventory[index] = itemStack
+        }
+        data.waitingInventory.forEachIndexed { index, itemStack ->
+            waitingInventory[index] = itemStack
+        }
+        progressMax = data.progressMax
+        progress = data.progress
     }
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        nbt.wrapper["CraftingInventory"].compound.set(craftingInventory.writeToNbt(registries))
-        nbt.wrapper["WaitingInventory"].compound.set(waitingInventory.writeToNbt(registries))
-        nbt.wrapper["ProgressMax"].int.set(progressMax)
-        nbt.wrapper["Progress"].int.set(progress)
+        val data = Data(craftingInventory, waitingInventory, progressMax, progress)
+        data.write(nbt, registries)
     }
 
     override fun setChanged() {
