@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 
-data class MachineFuel(val fuelMax: Int, val fuel: Int) {
+data class MachineFuel(var fuelMax: Int, var fuel: Int) {
     companion object {
         val CODEC: MapCodec<MachineFuel> = RecordCodecBuilder.mapCodec { instance ->
             instance.group(

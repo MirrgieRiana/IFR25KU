@@ -22,7 +22,12 @@ import net.minecraft.client.particle.ParticleProvider
 import net.minecraft.client.particle.ParticleRenderType
 import net.minecraft.client.particle.SpriteSet
 import net.minecraft.client.particle.TextureSheetParticle
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.LightTexture
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.LightCoordsUtil
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.Mth
 import net.minecraft.world.phys.Vec3
 import org.joml.Quaternionf
@@ -187,11 +192,20 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
 
     private fun getLayerLightColor(tint: Float, ticks: Array<Float>): Int {
         val brightness = super.getLightColor(tint)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val oldSkyLight = LightTexture.sky(brightness)
         val oldBlockLight = LightTexture.block(brightness)
         val skyLight = oldSkyLight
         val blockLight = oldBlockLight max (15F * getValue(tint, ticks)).roundToInt()
         return LightTexture.pack(blockLight, skyLight)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val oldSkyLight = LightCoordsUtil.sky(brightness)
+        val oldBlockLight = LightCoordsUtil.block(brightness)
+        val skyLight = oldSkyLight
+        val blockLight = oldBlockLight max (15F * getValue(tint, ticks)).roundToInt()
+        return LightCoordsUtil.pack(blockLight, skyLight)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun getRenderType(): ParticleRenderType = ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT

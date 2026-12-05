@@ -1,12 +1,12 @@
 package miragefairy2024.lib
 
+import com.mojang.serialization.MapCodec
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.INVENTORY_ITEMS_CODEC
 import miragefairy2024.util.read
 import miragefairy2024.util.readInventoryItems
-import miragefairy2024.util.reset
 import miragefairy2024.util.store
 import miragefairy2024.util.toNonNullList
 import miragefairy2024.util.writeInventoryItems
@@ -257,13 +257,24 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
     private var isDataChanged = false
     private var isViewChanged = false
 
+    private class Data(var items: List<CompoundTag>) {
+        companion object {
+            val CODEC: MapCodec<Data> = INVENTORY_ITEMS_CODEC.xmap(::Data) { it.items }
+        }
+    }
+
     override fun save(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        nbt.store(INVENTORY_ITEMS_CODEC, inventory.writeInventoryItems(registries), registries)
+        val data = Data(inventory.writeInventoryItems(registries))
+        nbt.store(Data.CODEC, data, registries)
     }
 
     override fun load(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        inventory.reset()
-        inventory.readInventoryItems(nbt.read(INVENTORY_ITEMS_CODEC, registries), registries)
+        val data = nbt.read(Data.CODEC, registries)
+        val loadedInventory = MutableList(inventory.size) { EMPTY_ITEM_STACK }
+        loadedInventory.readInventoryItems(data.items, registries)
+        loadedInventory.forEachIndexed { index, itemStack ->
+            inventory[index] = itemStack
+        }
     }
 
     override fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor {

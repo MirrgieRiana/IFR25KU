@@ -7,6 +7,9 @@ import miragefairy2024.mod.tool.ToolMaterialCard
 import miragefairy2024.mod.tool.effects.enchantment
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.server.level.ServerLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.ItemTags
 import net.minecraft.world.InteractionResult
@@ -56,9 +59,15 @@ class FairyKnifeItem(override val configuration: FairyKnifeConfiguration, settin
         return true
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun inventoryTick(stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) {
         super.inventoryTick(stack, level, entity, slot, selected)
-        inventoryTickImpl(stack, level, entity, slot, selected)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun inventoryTick(stack: ItemStack, level: ServerLevel, entity: Entity, slot: EquipmentSlot?) {
+        super.inventoryTick(stack, level, entity, slot)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+        inventoryTickImpl(stack, level, entity)
     }
 
     override fun modifyItemEnchantments(itemStack: ItemStack, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)

@@ -27,6 +27,9 @@ import net.minecraft.world.level.storage.loot.entries.SequentialEntry
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import kotlin.jvm.optionals.getOrNull
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 inline fun <T> T.apply2(block: T.() -> Unit) = this.apply(block)
 
@@ -79,7 +82,9 @@ fun (() -> Block).registerLootTableGeneration(initializer: (FabricBlockLootSubPr
     it.add(this(), initializer(it, registries).setRandomSequence(this().lootTable.location()))
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    it.add(this(), initializer(it, registries).setRandomSequence(this().lootTable.identifier()))
+    val block = this()
+    val lootTable = block.lootTable.getOrNull() ?: return@onGenerateBlockLootTable
+    it.add(block, initializer(it, registries).setRandomSequence(lootTable.identifier()))
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
@@ -114,7 +119,7 @@ fun (() -> EntityType<*>).registerLootTableGeneration(initializer: (HolderLookup
     it(this(), initializer(registries).setRandomSequence(this().defaultLootTable.location()))
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    it(this(), initializer(registries).setRandomSequence(this().defaultLootTable.identifier()))
+    it(this(), initializer(registries).setRandomSequence(this().defaultLootTable.orElseThrow().identifier()))
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 

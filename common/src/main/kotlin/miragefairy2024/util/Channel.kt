@@ -2,9 +2,9 @@ package miragefairy2024.util
 
 import dev.architectury.networking.NetworkManager
 import dev.architectury.platform.Platform
+import dev.architectury.utils.Env
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-import net.fabricmc.api.EnvType
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
@@ -39,7 +39,7 @@ abstract class Channel<P>(packetId: Identifier) {
 }
 
 fun <P> Channel<P>.registerServerToClientPayloadType() {
-    if (Platform.getEnv() == EnvType.SERVER) NetworkManager.registerS2CPayloadType(this.type, this.streamCodec)
+    if (Platform.getEnvironment() == Env.SERVER) NetworkManager.registerS2CPayloadType(this.type, this.streamCodec)
 }
 
 fun <P> Channel<P>.sendToClient(player: ServerPlayer, packet: P) {

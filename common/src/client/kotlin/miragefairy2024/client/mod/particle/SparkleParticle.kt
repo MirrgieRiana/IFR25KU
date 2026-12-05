@@ -8,8 +8,13 @@ import net.minecraft.client.particle.ParticleProvider
 import net.minecraft.client.particle.ParticleRenderType
 import net.minecraft.client.particle.SpriteSet
 import net.minecraft.client.particle.TextureSheetParticle
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.LightTexture
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.particles.SimpleParticleType
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.LightCoordsUtil
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.Mth
 import org.joml.Quaternionf
 
@@ -83,7 +88,12 @@ fun createSparkleParticleFactory() = { spriteProvider: SpriteSet ->
             /** [net.minecraft.client.particle.GlowParticle.getLightColor] と同じく、周りの明るさに関わらず自分で光るのだ～🌱 */
             override fun getLightColor(partialTick: Float): Int {
                 val originalLightColor = super.getLightColor(partialTick)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 return LightTexture.pack(15, LightTexture.sky(originalLightColor))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                return LightCoordsUtil.pack(15, LightCoordsUtil.sky(originalLightColor))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
 
             // 瞬きは、1 枚のテクスチャの表示サイズを伸び縮みさせることで表すのだ～🌱

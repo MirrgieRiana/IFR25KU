@@ -352,7 +352,8 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        nbt.store(MachineFuel.CODEC, MachineFuel(fuelMax, fuel), registries)
+        val data = MachineFuel(fuelMax, fuel)
+        nbt.store(MachineFuel.CODEC, data, registries)
     }
 
     override fun setChanged() {
