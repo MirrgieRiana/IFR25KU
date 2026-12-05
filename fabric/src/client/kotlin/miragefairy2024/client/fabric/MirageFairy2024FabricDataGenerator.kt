@@ -261,7 +261,12 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
             val registries = registriesFuture.join()
             object : SimpleFabricLootTableSubProvider(output, registriesFuture, LootContextParamSets.ENTITY) {
                 override fun generate(exporter: BiConsumer<ResourceKey<LootTable>, LootTable.Builder>) {
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     DataGenerationEvents.onGenerateEntityLootTable.fire { it({ entityType, builder -> exporter.accept(entityType.defaultLootTable, builder) }, registries) }
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    DataGenerationEvents.onGenerateEntityLootTable.fire { it({ entityType, builder -> exporter.accept(entityType.defaultLootTable.orElseThrow(), builder) }, registries) }
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                 }
             }
         }
