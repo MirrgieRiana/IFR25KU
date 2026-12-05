@@ -3,7 +3,6 @@ package miragefairy2024.mod.fairy
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.clientProxy
-import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
 import miragefairy2024.util.Channel
 import miragefairy2024.util.registerClientPacketReceiver
 import miragefairy2024.util.registerServerToClientPayloadType
@@ -26,6 +25,6 @@ object GainFairyDreamChannel : Channel<Motif>(MirageFairy2024.identifier("gain_f
 
     override fun readFromBuf(buf: RegistryFriendlyByteBuf): Motif {
         val motifId = buf.readUtf()
-        return motifRegistry.get__MIGRATION2612_879_ReplaceMethod(motifId.toIdentifier())!!
+        return motifRegistry.get(motifId.toIdentifier())!!
     }
 }

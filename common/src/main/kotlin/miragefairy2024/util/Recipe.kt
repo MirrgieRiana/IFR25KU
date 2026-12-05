@@ -334,7 +334,12 @@ fun (() -> Item).registerGrassDrop(
     amount: Float = 1.0F,
     fortuneMultiplier: Int = 2,
     biome: (() -> ResourceKey<Biome>)? = null,
+// MIGRATION2612_0 ----- DELETE START ----- //
 ) = this.registerLootTableModification({ Blocks.SHORT_GRASS.lootTable }) { tableBuilder, registries ->
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+) = this.registerLootTableModification({ Blocks.SHORT_GRASS.lootTable.orElseThrow() }) { tableBuilder, registries ->
+// MIGRATION2612_0 +++++ ADD END +++++ */
     tableBuilder.apply2 {
         withPool(LootPool(AlternativeLootPoolEntry {
             otherwise(EmptyLootPoolEntry {
@@ -355,7 +360,12 @@ fun (() -> Item).registerExtraOreDrop(
     oreBlock: Block,
     chance: Float = 1.0F,
     fortuneMultiplier: Int = 0,
+// MIGRATION2612_0 ----- DELETE START ----- //
 ) = this.registerLootTableModification({ oreBlock.lootTable }) { tableBuilder, registries ->
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+) = this.registerLootTableModification({ oreBlock.lootTable.orElseThrow() }) { tableBuilder, registries ->
+// MIGRATION2612_0 +++++ ADD END +++++ */
     tableBuilder.apply2 {
         withPool(LootPool(AlternativeLootPoolEntry {
             otherwise(EmptyLootPoolEntry {
@@ -377,7 +387,12 @@ fun (() -> Item).registerMobDrop(
     dropRate: Pair<Float, Float>? = null,
     amount: NumberProvider? = null,
     fortuneFactor: NumberProvider? = null,
+// MIGRATION2612_0 ----- DELETE START ----- //
 ) = this.registerLootTableModification({ entityType.defaultLootTable }) { tableBuilder, registries ->
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+) = this.registerLootTableModification({ entityType.defaultLootTable.orElseThrow() }) { tableBuilder, registries ->
+// MIGRATION2612_0 +++++ ADD END +++++ */
     tableBuilder.apply2 {
         withPool(LootPool(ItemLootPoolEntry(this@registerMobDrop()) {
             if (amount != null) apply(SetItemCountFunction.setCount(amount, false))
