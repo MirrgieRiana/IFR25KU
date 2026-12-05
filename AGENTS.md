@@ -27,11 +27,6 @@
 
 ### マイグレーション後リファクタリング
 
-#### `MobEffects` の移行用オブジェクト
-
-`MobEffects__MIGRATION2612_893_Static` のプロパティ参照を、各ゲッターが参照する `MobEffects` の静的フィールドへの直接参照に置き換えます。
-呼び出し側の移行用オブジェクトの import と、移行用オブジェクトの定義を削除します。
-
 #### `TextureMapping.put` の移行用拡張関数
 
 `TextureMapping.put__MIGRATION2612_989_ReplaceMethod(slot, texture)` を `put(slot, Material(texture))` に置き換えます。
