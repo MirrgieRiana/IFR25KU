@@ -18,10 +18,8 @@ import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.components.MultiLineEditBox
 import net.minecraft.client.gui.components.events.GuiEventListener
-// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.narration.NarrationElementOutput
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.gui.screens.Screen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
@@ -47,9 +45,7 @@ interface ViewAdapterHost {
 
     fun init()
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
     fun <T> addWidget(widget: T): Remover? where T : GuiEventListener, T : NarratableEntry = null
-    // MIGRATION2612_0 ----- DELETE END ----- //
     fun addRenderableWidget(widget: AbstractWidget): Remover
     fun addRenderableOnly(widget: AbstractWidget): Remover
     fun registerMenuSlotPlacement(slotId: Int, clipBounds: () -> IntRectangle?): Remover
@@ -70,7 +66,6 @@ class ViewAdapter(val host: ViewAdapterHost) {
     private var isOpened = false
     private var viewController: ViewController? = null
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
     private class MouseClickSentinel : GuiEventListener, NarratableEntry {
 
         var clicked = false
@@ -91,7 +86,6 @@ class ViewAdapter(val host: ViewAdapterHost) {
 
     private val mouseClickSentinel = MouseClickSentinel()
     private var mouseClickSentinelRemover: Remover? = null
-    // MIGRATION2612_0 ----- DELETE END ----- //
 
     /**
      * 表示中は同じルート View を使い、現在の寸法で各ウィジェットを配置してホストへ登録するのだ～🌱
@@ -153,9 +147,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
 
     private fun disposePlacement() {
         isInitialized = false
-        // MIGRATION2612_0 ----- DELETE START ----- //
         removeMouseClickSentinel()
-        // MIGRATION2612_0 ----- DELETE END ----- //
         val controller = viewController
         viewController = null
         if (controller != null) controller.dispose()
@@ -169,7 +161,6 @@ class ViewAdapter(val host: ViewAdapterHost) {
         }
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
     private fun removeMouseClickSentinel() {
         val remover = mouseClickSentinelRemover ?: return
         mouseClickSentinelRemover = null
@@ -190,10 +181,6 @@ class ViewAdapter(val host: ViewAdapterHost) {
     }
 
     fun mouseClicked(mouseX: Double, mouseY: Double) {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    fun mouseClicked(mouseX: Double, mouseY: Double, clickedChild: Boolean) {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         val screen = host.getScreen() ?: return
         val focused = screen.focused ?: return
 
@@ -204,14 +191,8 @@ class ViewAdapter(val host: ViewAdapterHost) {
             return
         }
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
         // 何かがフォーカスされていて、かつ番兵がクリックを受けた場合は、フォーカスを解除するのだ～🌱
         if (mouseClickSentinel.clicked) {
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        // クリック対象の子がなければ、フォーカスの解除を検討するのだ～🌱
-        if (!clickedChild) {
-        // MIGRATION2612_0 +++++ ADD END +++++ */
 
             // クリックが発生した位置が実際にフォーカスされている要素の領域内だった場合はフォーカス解除を免除するのだ～🌱
             val hoveredActualFocused = focused.getActualFocused { container ->

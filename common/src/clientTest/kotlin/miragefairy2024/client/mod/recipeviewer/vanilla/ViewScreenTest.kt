@@ -11,8 +11,6 @@ import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.Screen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
-import net.minecraft.client.input.MouseButtonEvent
-import net.minecraft.client.input.MouseButtonInfo
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
@@ -49,42 +47,21 @@ class ViewScreenTest {
             val screen = KeyboardViewScreen()
             val editBox: EditBox = EditBox(null, 80, 80, 40, 20, text { empty() })
             val consumingWidget: EditBox = object : EditBox(null, 140, 80, 40, 20, text { empty() }) {
-                // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int) = mouseX == 130.0 && mouseY == 90.0 && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
-                override fun isMouseOver(mouseX: Double, mouseY: Double) = mouseX == 130.0 && mouseY == 90.0
-                override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean) = isMouseOver(event.x(), event.y()) && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT
-                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
             screen.initialize()
             screen.register(editBox)
             screen.register(consumingWidget)
             try {
                 screen.focused = editBox
-                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertFalse(screen.mouseClicked(90.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT))
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
-                Assertions.assertTrue(screen.mouseClicked(MouseButtonEvent(90.0, 90.0, MouseButtonInfo(GLFW.GLFW_MOUSE_BUTTON_RIGHT, 0)), false))
-                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertSame(editBox, screen.focused)
-                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertFalse(screen.mouseClicked(20.0, 20.0, GLFW.GLFW_MOUSE_BUTTON_LEFT))
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
-                Assertions.assertFalse(screen.mouseClicked(MouseButtonEvent(20.0, 20.0, MouseButtonInfo(GLFW.GLFW_MOUSE_BUTTON_LEFT, 0)), false))
-                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertNull(screen.focused)
                 Assertions.assertFalse(editBox.isFocused)
 
                 screen.focused = consumingWidget
-                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(screen.mouseClicked(130.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_LEFT))
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
-                Assertions.assertTrue(screen.mouseClicked(MouseButtonEvent(130.0, 90.0, MouseButtonInfo(GLFW.GLFW_MOUSE_BUTTON_LEFT, 0)), false))
-                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertSame(consumingWidget, screen.focused)
             } finally {
                 screen.removed()
@@ -128,14 +105,13 @@ class ViewScreenTest {
                 override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
                     keys += keyCode
                     return super.keyPressed(keyCode, scanCode, modifiers)
-                }
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 override fun keyPressed(event: KeyEvent): Boolean {
                     keys += event.key()
                     return super.keyPressed(event)
-                }
                 // MIGRATION2612_0 +++++ ADD END +++++ */
+                }
             }
             val buttons = mapOf(
                 GLFW.GLFW_KEY_UP to Button.builder(text { empty() }) { }.bounds(80, 20, 40, 20).build(),

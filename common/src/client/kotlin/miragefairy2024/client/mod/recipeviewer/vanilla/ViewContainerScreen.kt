@@ -20,9 +20,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.events.GuiEventListener
-// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.gui.narration.NarratableEntry
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
@@ -69,12 +67,10 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
             super@ViewContainerScreen.init()
         }
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun <T> addWidget(widget: T): Remover where T : GuiEventListener, T : NarratableEntry {
             this@ViewContainerScreen.addWidget(widget)
             return Remover { this@ViewContainerScreen.removeWidget(widget) }
         }
-        // MIGRATION2612_0 ----- DELETE END ----- //
 
         override fun addRenderableWidget(widget: AbstractWidget): Remover {
             this@ViewContainerScreen.addRenderableWidget(widget)
@@ -163,7 +159,6 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         viewAdapter.removeWidget(listener)
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         viewAdapter.beforeMouseClicked()
         clearInvalidHoveredSlot(mouseX, mouseY)
@@ -171,44 +166,30 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         viewAdapter.mouseClicked(mouseX, mouseY)
         return handled
     }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
-        val mouseX = event.x()
-        val mouseY = event.y()
-        val clickedChild = getChildAt(mouseX, mouseY).isPresent
-        clearInvalidHoveredSlot(mouseX, mouseY)
-        val handled = super.mouseClicked(event, doubleClick)
-        viewAdapter.mouseClicked(mouseX, mouseY, clickedChild)
-        return handled
-    }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
         if (viewAdapter.mouseDragged(mouseX, mouseY, button, dragX, dragY)) return true
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY)
-    }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
         if (viewAdapter.mouseDragged(event, dx, dy)) return true
         return super.mouseDragged(event, dx, dy)
-    }
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
         if (viewAdapter.mouseReleased(mouseX, mouseY, button)) return true
         return super.mouseReleased(mouseX, mouseY, button)
-    }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun mouseReleased(event: MouseButtonEvent): Boolean {
         if (viewAdapter.mouseReleased(event)) return true
         return super.mouseReleased(event)
-    }
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
         return viewAdapter.mouseScrolled(mouseX, mouseY, scrollX, scrollY)
