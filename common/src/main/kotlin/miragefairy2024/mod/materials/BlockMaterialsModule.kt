@@ -37,7 +37,6 @@ import miragefairy2024.util.BlockStateVariant
 import miragefairy2024.util.BlockStateVariantRotation
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemLootPoolEntry
-import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
@@ -86,7 +85,6 @@ import mirrg.kotlin.gson.hydrogen.jsonObject
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
-import net.minecraft.data.models.model.TextureSlot
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.data.models.model.TexturedModel
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -697,19 +695,14 @@ open class BlockMaterialCard(
 
             context(_: ModContext)
             override fun initModelGeneration() {
-                block.registerModelGeneration {
-                    Model { textureMapping ->
-                        ModelData(
-                            parent = ResourceLocation("minecraft", "block/dragon_egg"),
-                            ambientOcclusion = false,
-                            textures = ModelTexturesData(
-                                TextureSlot.ALL.id to textureMapping.get(TextureSlot.ALL).string,
-                                TextureSlot.PARTICLE.id to textureMapping.get(TextureSlot.PARTICLE).string,
-                            ),
-                        )
-                    }.with(
-                        TextureSlot.ALL to "block/" * block().getIdentifier(),
-                        TextureSlot.PARTICLE to "block/" * block().getIdentifier(),
+                block.registerModelDataModelGeneration {
+                    ModelData(
+                        parent = ResourceLocation("minecraft", "block/dragon_egg"),
+                        ambientOcclusion = false,
+                        textures = ModelTexturesData(
+                            "all" to ("block/" * block().getIdentifier()).string,
+                            "particle" to ("block/" * block().getIdentifier()).string,
+                        ),
                     )
                 }
             }
