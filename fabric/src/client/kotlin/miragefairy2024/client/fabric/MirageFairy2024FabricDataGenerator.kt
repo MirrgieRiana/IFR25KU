@@ -281,10 +281,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
 
         // レシピ
         pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
-            val registries = registriesFuture.join()
-            object : FabricRecipeProvider(output, registriesFuture) {
-                override fun buildRecipes(recipeOutput: RecipeOutput) = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
-            }
+            ModFabricRecipeProvider(output, registriesFuture)
         }
 
         // Dynamic系
@@ -504,4 +501,10 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
     override fun buildRegistry(registryBuilder: RegistrySetBuilder) {
         DataGenerationEvents.onBuildRegistry.fire { it(registryBuilder) }
     }
+}
+
+private class ModFabricRecipeProvider(output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider>) : FabricRecipeProvider(output, registriesFuture) {
+    private val registries = registriesFuture.join()
+
+    override fun buildRecipes(recipeOutput: RecipeOutput) = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
 }
