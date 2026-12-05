@@ -10,7 +10,9 @@ import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
 import miragefairy2024.util.get
 import miragefairy2024.util.invoke
-import miragefairy2024.util.register
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.util.registerLegacyAttachmentSync
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerServerPacketReceiver
 import miragefairy2024.util.set
 import miragefairy2024.util.text
@@ -46,7 +48,9 @@ fun initCollectionEnabled() {
     COLLECTION_ENABLED_TRANSLATION.enJa()
     COLLECTION_DISABLED_TRANSLATION.enJa()
 
-    COLLECTION_ENABLED_ATTACHMENT_TYPE.register()
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    COLLECTION_ENABLED_ATTACHMENT_TYPE.registerLegacyAttachmentSync()
+    // MIGRATION2612_0 ----- DELETE END ----- //
 
     ModEvents.onInitialize {
         SetCollectionEnabledChannel.registerServerPacketReceiver { player, value ->

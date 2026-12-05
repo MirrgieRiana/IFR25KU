@@ -18,6 +18,9 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
 import miragefairy2024.util.quickMove
 import miragefairy2024.util.register
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.util.registerLegacyAttachmentSync
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerServerPacketReceiver
 import miragefairy2024.util.set
 import miragefairy2024.util.size
@@ -59,8 +62,10 @@ val SOUL_STREAM_CONTAINABLE_TAG = MirageFairy2024.identifier("soul_stream_contai
 context(_: ModContext)
 fun initSoulStream() {
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     // プレイヤー追加データ
-    SOUL_STREAM_ATTACHMENT_TYPE.register()
+    SOUL_STREAM_ATTACHMENT_TYPE.registerLegacyAttachmentSync()
+    // MIGRATION2612_0 ----- DELETE END ----- //
 
     // ソウルストリームを開く要求パケット
     ModEvents.onInitialize {

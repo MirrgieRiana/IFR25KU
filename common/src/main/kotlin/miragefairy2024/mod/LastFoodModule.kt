@@ -9,7 +9,9 @@ import miragefairy2024.util.INSTANT_CODEC
 import miragefairy2024.util.INSTANT_STREAM_CODEC
 import miragefairy2024.util.get
 import miragefairy2024.util.optional
-import miragefairy2024.util.register
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.util.registerLegacyAttachmentSync
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.set
 import mirrg.kotlin.java.hydrogen.orNull
 import mirrg.kotlin.java.hydrogen.toOptional
@@ -27,7 +29,9 @@ import java.util.Optional
 
 context(_: ModContext)
 fun initLastFoodModule() {
-    LAST_FOOD_ATTACHMENT_TYPE.register()
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    LAST_FOOD_ATTACHMENT_TYPE.registerLegacyAttachmentSync()
+    // MIGRATION2612_0 ----- DELETE END ----- //
     EatFoodCallback.EVENT.register { entity, level, stack, foodProperties ->
         if (level.isClientSide) return@register
         if (entity !is Player) return@register

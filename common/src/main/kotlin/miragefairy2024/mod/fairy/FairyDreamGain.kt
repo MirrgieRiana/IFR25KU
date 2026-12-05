@@ -2,7 +2,6 @@ package miragefairy2024.mod.fairy
 
 import miragefairy2024.ModContext
 import miragefairy2024.util.eyeBlockPos
-import miragefairy2024.util.getOrCreate
 import miragefairy2024.util.isValid
 import miragefairy2024.util.itemStacks
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
@@ -134,7 +133,7 @@ fun initFairyDreamGain() {
                     motifs += FairyDreamRecipes.ENTITY_TYPE.test(it)
                 }
 
-                player.fairyDreamContainer.getOrCreate().gain(player, motifs)
+                player.gainFairyDream(motifs)
 
             }
         }
