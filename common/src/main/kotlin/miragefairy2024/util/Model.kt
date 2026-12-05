@@ -191,9 +191,7 @@ context(_: ModContext)
 fun (() -> Item).registerBlockGeneratedModelGeneration(block: () -> Block) = this.registerGeneratedModelGeneration { "block/" * block().getIdentifier() }
 
 context(_: ModContext)
-fun registerModelDataModelGeneration(identifierGetter: () -> Identifier, modelDataCreator: () -> ModelData) = DataGenerationEvents.onGenerateBlockModel {
-    Pair(identifierGetter(), { modelDataCreator().toJsonElement() })
-}
+fun registerModelDataModelGeneration(identifierGetter: () -> Identifier, modelDataCreator: () -> ModelData) = DataGenerationEvents.onGenerateBlockModel { Pair(identifierGetter(), { modelDataCreator().toJsonElement() }) }
 
 context(_: ModContext)
 @JvmName("registerItemModelDataModelGeneration")

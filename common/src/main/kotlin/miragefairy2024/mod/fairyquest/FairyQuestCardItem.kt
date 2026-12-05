@@ -99,9 +99,7 @@ fun initFairyQuestCardItem() {
                 itemStack
             }
         }
-        card.item.registerModelDataModelGeneration {
-            createFairyQuestCardModel()
-        }
+        card.item.registerModelDataModelGeneration { createFairyQuestCardModel() }
         card.item.registerColorProvider { itemStack, tintIndex ->
             if (tintIndex == 0) {
                 itemStack.getFairyQuestRecipe()?.color?.let { argbOf(0xFF, it) } ?: 0xFFFF00FF.toInt()

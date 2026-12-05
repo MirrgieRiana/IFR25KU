@@ -52,9 +52,7 @@ infix fun BlockState.isNotIn(tag: TagKey<Block>) = !(this isIn tag)
 context(_: ModContext)
 fun registerBlockFamily(baseBlock: () -> Block, hasSeparateSideTexture: Boolean, initializer: (BlockFamily.Builder) -> BlockFamily.Builder) {
     val family by lazy { initializer(BlockFamily.Builder(baseBlock())).family }
-    DataGenerationEvents.onGenerateBlockFamilyBlockModel {
-        Pair(family, hasSeparateSideTexture)
-    }
+    DataGenerationEvents.onGenerateBlockFamilyBlockModel { Pair(family, hasSeparateSideTexture) }
     DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
         RecipeProvider.generateRecipes(recipeOutput, family, FeatureFlagSet.of(FeatureFlags.VANILLA))
     }
