@@ -7,12 +7,11 @@ import miragefairy2024.mod.tree.contents.ChargeableLeavesBlock
 import miragefairy2024.mod.tree.contents.createChargedChargeableLeavesBlockModel
 import miragefairy2024.mod.tree.contents.createUnchargedChargeableLeavesBlockModel
 import miragefairy2024.util.BlockStateVariant
-import miragefairy2024.util.Model
+import miragefairy2024.util.ModelData
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.propertiesOf
 import miragefairy2024.util.registerFoliageColorProvider
 import miragefairy2024.util.registerModelDataModelGeneration
-import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerRedirectColorProvider
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.times
@@ -34,6 +33,8 @@ class TreeChargeableLeavesBlockCard(configuration: TreeBlockConfiguration, sapli
         }
         registerModelDataModelGeneration({ "block/charged_" * block().getIdentifier() }) { createChargedChargeableLeavesBlockModel(block()) }
         registerModelDataModelGeneration({ "block/uncharged_" * block().getIdentifier() }) { createUnchargedChargeableLeavesBlockModel(block()) }
-        item.registerModelGeneration(Model("block/charged_" * identifier))
+        registerModelDataModelGeneration({ "item/" * identifier }) {
+            ModelData(parent = "block/charged_" * identifier)
+        }
     }
 }
