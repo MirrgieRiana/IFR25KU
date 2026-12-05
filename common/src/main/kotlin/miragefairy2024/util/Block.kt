@@ -24,7 +24,12 @@ import kotlin.jvm.optionals.getOrNull
 /** レジストリに登録する前に呼び出すことはできません。 */
 fun Block.getIdentifier() = BuiltInRegistries.BLOCK.getKey(this)
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 fun Identifier.toBlock(): Block = BuiltInRegistries.BLOCK.get(this)
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+fun Identifier.toBlock(): Block = BuiltInRegistries.BLOCK.getValue(this)
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 context(_: ModContext)
 fun (() -> Block).registerFlammable(burn: Int, spread: Int) = ModEvents.onInitialize {

@@ -25,6 +25,11 @@ object GainFairyDreamChannel : Channel<Motif>(MirageFairy2024.identifier("gain_f
 
     override fun readFromBuf(buf: RegistryFriendlyByteBuf): Motif {
         val motifId = buf.readUtf()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return motifRegistry.get(motifId.toIdentifier())!!
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return motifRegistry.getValue(motifId.toIdentifier())!!
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
