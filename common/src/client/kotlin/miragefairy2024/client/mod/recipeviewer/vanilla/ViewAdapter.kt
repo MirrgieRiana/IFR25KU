@@ -18,8 +18,6 @@ import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.components.MultiLineEditBox
 import net.minecraft.client.gui.components.events.GuiEventListener
-import net.minecraft.client.gui.narration.NarratableEntry
-import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
@@ -45,7 +43,6 @@ interface ViewAdapterHost {
 
     fun init()
 
-    fun <T> addWidget(widget: T): Remover? where T : GuiEventListener, T : NarratableEntry = null
     fun addRenderableWidget(widget: AbstractWidget): Remover
     fun addRenderableOnly(widget: AbstractWidget): Remover
     fun registerMenuSlotPlacement(slotId: Int, clipBounds: () -> IntRectangle?): Remover
@@ -71,18 +68,6 @@ class ViewAdapter(val host: ViewAdapterHost) {
     }
 
     private var mouseClick: MouseClick? = null
-
-    private class MouseClickSentinel : GuiEventListener, NarratableEntry {
-        override fun isFocused() = false
-        override fun setFocused(focused: Boolean) = Unit
-        override fun isActive() = false
-        override fun narrationPriority(): NarratableEntry.NarrationPriority = NarratableEntry.NarrationPriority.NONE
-        override fun updateNarration(narrationElementOutput: NarrationElementOutput) = Unit
-
-    }
-
-    private val mouseClickSentinel = MouseClickSentinel()
-    private var mouseClickSentinelRemover: Remover? = null
 
     /**
      * 表示中は同じルート View を使い、現在の寸法で各ウィジェットを配置してホストへ登録するのだ～🌱
@@ -144,7 +129,6 @@ class ViewAdapter(val host: ViewAdapterHost) {
 
     private fun disposePlacement() {
         isInitialized = false
-        removeMouseClickSentinel()
         val controller = viewController
         viewController = null
         if (controller != null) controller.dispose()
@@ -155,24 +139,6 @@ class ViewAdapter(val host: ViewAdapterHost) {
         if (screen.focused === listener && screen.children().none { it === listener }) {
             screen.focused = null
             screen.isDragging = false
-        }
-    }
-
-    private fun removeMouseClickSentinel() {
-        val remover = mouseClickSentinelRemover ?: return
-        mouseClickSentinelRemover = null
-        remover.remove()
-    }
-
-    fun beforeMouseClicked() {
-        val screen = host.getScreen() ?: return
-        if (mouseClickSentinelRemover == null) {
-            mouseClickSentinelRemover = host.addWidget(mouseClickSentinel)
-        } else {
-            if (screen.children().lastOrNull() !== mouseClickSentinel) {
-                removeMouseClickSentinel()
-                mouseClickSentinelRemover = host.addWidget(mouseClickSentinel)
-            }
         }
     }
 

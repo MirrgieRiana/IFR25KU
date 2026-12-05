@@ -21,7 +21,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.events.GuiEventListener
-import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
@@ -66,11 +65,6 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         override fun init() {
             slotPlacementMap.clear()
             super@ViewContainerScreen.init()
-        }
-
-        override fun <T> addWidget(widget: T): Remover where T : GuiEventListener, T : NarratableEntry {
-            this@ViewContainerScreen.addWidget(widget)
-            return Remover { this@ViewContainerScreen.removeWidget(widget) }
         }
 
         override fun addRenderableWidget(widget: AbstractWidget): Remover {
@@ -170,7 +164,6 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         val mouseX = event.x()
         val mouseY = event.y()
     // MIGRATION2612_0 +++++ ADD END +++++ */
-        viewAdapter.beforeMouseClicked()
         clearInvalidHoveredSlot(mouseX, mouseY)
         return viewAdapter.mouseClicked(mouseX, mouseY) {
             // MIGRATION2612_0 ----- DELETE START ----- //
