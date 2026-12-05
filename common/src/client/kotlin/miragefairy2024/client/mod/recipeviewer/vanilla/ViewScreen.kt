@@ -14,7 +14,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.events.GuiEventListener
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.gui.narration.NarratableEntry
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.gui.screens.Screen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
@@ -45,10 +47,12 @@ abstract class ViewScreen(title: Component) : Screen(title) {
 
         override fun init() = super@ViewScreen.init()
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun <T> addWidget(widget: T): Remover where T : GuiEventListener, T : NarratableEntry {
             this@ViewScreen.addWidget(widget)
             return Remover { this@ViewScreen.removeWidget(widget) }
         }
+        // MIGRATION2612_0 ----- DELETE END ----- //
 
         override fun addRenderableWidget(widget: AbstractWidget): Remover {
             this@ViewScreen.addRenderableWidget(widget)

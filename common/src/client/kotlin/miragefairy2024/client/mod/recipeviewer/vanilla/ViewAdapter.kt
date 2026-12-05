@@ -18,8 +18,10 @@ import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.components.MultiLineEditBox
 import net.minecraft.client.gui.components.events.GuiEventListener
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.narration.NarrationElementOutput
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.gui.screens.Screen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
@@ -45,7 +47,9 @@ interface ViewAdapterHost {
 
     fun init()
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     fun <T> addWidget(widget: T): Remover? where T : GuiEventListener, T : NarratableEntry = null
+    // MIGRATION2612_0 ----- DELETE END ----- //
     fun addRenderableWidget(widget: AbstractWidget): Remover
     fun addRenderableOnly(widget: AbstractWidget): Remover
     fun registerMenuSlotPlacement(slotId: Int, clipBounds: () -> IntRectangle?): Remover
@@ -66,16 +70,12 @@ class ViewAdapter(val host: ViewAdapterHost) {
     private var isOpened = false
     private var viewController: ViewController? = null
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     private class MouseClickSentinel : GuiEventListener, NarratableEntry {
 
         var clicked = false
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
-        // MIGRATION2612_0 +++++ ADD END +++++ */
             clicked = true
             // true にすると、番兵がフォーカスを受け取っちゃう上に、スロット処理も飛ばされちゃうのだ～🌱
             return false
@@ -91,6 +91,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
 
     private val mouseClickSentinel = MouseClickSentinel()
     private var mouseClickSentinelRemover: Remover? = null
+    // MIGRATION2612_0 ----- DELETE END ----- //
 
     /**
      * 表示中は同じルート View を使い、現在の寸法で各ウィジェットを配置してホストへ登録するのだ～🌱
@@ -152,7 +153,9 @@ class ViewAdapter(val host: ViewAdapterHost) {
 
     private fun disposePlacement() {
         isInitialized = false
+        // MIGRATION2612_0 ----- DELETE START ----- //
         removeMouseClickSentinel()
+        // MIGRATION2612_0 ----- DELETE END ----- //
         val controller = viewController
         viewController = null
         if (controller != null) controller.dispose()
@@ -166,6 +169,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     private fun removeMouseClickSentinel() {
         val remover = mouseClickSentinelRemover ?: return
         mouseClickSentinelRemover = null
@@ -185,7 +189,6 @@ class ViewAdapter(val host: ViewAdapterHost) {
         }
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
     fun mouseClicked(mouseX: Double, mouseY: Double) {
         updateFocusAfterMouseClick(mouseX, mouseY, mouseClickSentinel.clicked)
     }
@@ -193,7 +196,6 @@ class ViewAdapter(val host: ViewAdapterHost) {
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean, onClickOutsideChild: () -> Boolean): Boolean {
         val screen = host.getScreen() ?: return onClickOutsideChild()
-        beforeMouseClicked()
         val mouseX = event.x()
         val mouseY = event.y()
         val child = screen.getChildAt(mouseX, mouseY).orNull
@@ -202,10 +204,9 @@ class ViewAdapter(val host: ViewAdapterHost) {
             screen.focused = child
             if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) screen.isDragging = true
         }
-        if (!consumedByChild) mouseClickSentinel.mouseClicked(event, doubleClick)
         // 子が見つかった時点で、バニラの親画面は後続のスロット処理へ進まないのだ～🌱
         val handled = child != null || onClickOutsideChild()
-        updateFocusAfterMouseClick(mouseX, mouseY, mouseClickSentinel.clicked)
+        updateFocusAfterMouseClick(mouseX, mouseY, !consumedByChild)
         return handled
     }
     // MIGRATION2612_0 +++++ ADD END +++++ */
