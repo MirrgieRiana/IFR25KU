@@ -28,6 +28,8 @@ For the official translation mappings, see the [Lang Table](lang-table-index.htm
 
 ## 未リリース
 
+**Minecraft 26.1.2の環境での1.21.1のセーブデータのロードは、それを阻む意図的な変更はしていないものの、保証はなく、自己責任となります。**
+
 GUI
 
 - 変更: スクロール操作の仕様を変更。

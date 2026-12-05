@@ -4,9 +4,6 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.registryOrThrow__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.materials.MIRAGE_FLOUR_TAG
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
 import miragefairy2024.mod.recipeviewer.view.Alignment
@@ -101,7 +98,12 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
                 is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.identifier().toLanguageKey("biome")) })
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 is BiomeCondition.BiomeTag -> {
-                    val biomes = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    val biomes = level.registryAccess().registryOrThrow(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    val biomes = level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     val lines = mutableListOf<Component>()
                     // MIGRATION2612_0 ----- DELETE START ----- //
                     lines += biomes.sortedBy { it.unwrapKey().get().location() }.take(10).map {

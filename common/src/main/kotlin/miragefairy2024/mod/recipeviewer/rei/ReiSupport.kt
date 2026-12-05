@@ -1,5 +1,6 @@
 package miragefairy2024.mod.recipeviewer.rei
 
+import com.mojang.serialization.Codec
 // MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.serialization.MapCodec
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -18,9 +19,7 @@ import miragefairy2024.mod.recipeviewer.RecipeViewerEvents
 import miragefairy2024.util.toEntryIngredient
 import mirrg.kotlin.helium.Single
 import mirrg.kotlin.java.hydrogen.toOptional
-// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.core.RegistryAccess
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -81,10 +80,12 @@ class ReiSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {
         Single(CategoryIdentifier.of(card.getId()))
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    private fun getDisplayCodec(registryAccess: RegistryAccess): MapCodec<SupportedDisplay<R>> = card.getRecipeEntryCodec(registryAccess)
-        .fieldOf("RecipeEntry")
+    private fun getDisplayEntryCodec(registryAccess: RegistryAccess): Codec<SupportedDisplay<R>> = card.getRecipeEntryCodec(registryAccess)
         .xmap({ SupportedDisplay(this, it) }, { it.recipeEntry })
+
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    private fun getDisplayCodec(registryAccess: RegistryAccess): MapCodec<SupportedDisplay<R>> = getDisplayEntryCodec(registryAccess)
+        .fieldOf("RecipeEntry")
 
     // MIGRATION2612_0 ----- DELETE END ----- //
     val displaySerializer: Single<DisplaySerializer<SupportedDisplay<R>>> by lazy { // 非ロード環境用のSingle
@@ -107,22 +108,20 @@ class ReiSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {
         val codec = CompoundTag.CODEC.fieldOf("RecipeEntry").flatXmap(
             { tag ->
                 val registries = BasicDisplay.registryAccess()
-                card.getRecipeEntryCodec(registries).parse(RegistryOps.create(NbtOps.INSTANCE, registries), tag)
-                    .map { SupportedDisplay(this, it) }
+                getDisplayEntryCodec(registries).parse(RegistryOps.create(NbtOps.INSTANCE, registries), tag)
             },
             { display ->
                 val registries = display.recipeEntry.registryAccess
-                card.getRecipeEntryCodec(registries).encodeStart(RegistryOps.create(NbtOps.INSTANCE, registries), display.recipeEntry)
+                getDisplayEntryCodec(registries).encodeStart(RegistryOps.create(NbtOps.INSTANCE, registries), display)
                     .map { it.asCompound().orElseThrow() }
             },
         )
         val streamCodec = StreamCodec.of<RegistryFriendlyByteBuf, SupportedDisplay<R>>(
             { buffer, display ->
-                ByteBufCodecs.fromCodecWithRegistries(card.getRecipeEntryCodec(buffer.registryAccess())).encode(buffer, display.recipeEntry)
+                ByteBufCodecs.fromCodecWithRegistries(getDisplayEntryCodec(buffer.registryAccess())).encode(buffer, display)
             },
             { buffer ->
-                val recipeEntry = ByteBufCodecs.fromCodecWithRegistries(card.getRecipeEntryCodec(buffer.registryAccess())).decode(buffer)
-                SupportedDisplay(this, recipeEntry)
+                ByteBufCodecs.fromCodecWithRegistries(getDisplayEntryCodec(buffer.registryAccess())).decode(buffer)
             },
         )
         Single(DisplaySerializer.of(codec, streamCodec))
