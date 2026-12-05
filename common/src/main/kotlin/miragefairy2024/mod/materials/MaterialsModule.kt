@@ -1153,6 +1153,7 @@ class MaterialCard(
             null,
             recipeRemainder = Items.BUCKET,
             creator = { Item(it.stacksTo(1)) },
+            tags = listOf(ConventionalItemTags.BUCKETS),
         ) {
             registerSimpleMachineRecipeGeneration(
                 FermentationBarrelRecipeCard,

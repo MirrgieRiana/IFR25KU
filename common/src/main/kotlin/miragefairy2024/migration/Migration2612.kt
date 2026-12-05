@@ -12,8 +12,6 @@ import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import java.util.Optional
 
-fun ResourceKey<*>.location__MIGRATION2612_879_ReplaceMethod(): Identifier = /* MIGRATION2612_879_ReplaceMethod this.identifier() */ this.location()
-
 // MIGRATION2612_0 ----- DELETE START ----- //
 fun <T : Any> Registry<T>.get__MIGRATION2612_879_ReplaceMethod(identifier: Identifier?) = this.get(identifier)
 

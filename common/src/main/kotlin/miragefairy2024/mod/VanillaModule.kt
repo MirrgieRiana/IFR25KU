@@ -3,9 +3,6 @@ package miragefairy2024.mod
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.common.CustomizedRemainderRegistry
 import miragefairy2024.mod.materials.Material
 import miragefairy2024.mod.materials.Shape
@@ -140,8 +137,8 @@ fun initVanillaModule() {
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             val biomes = level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(tag).toList()
             // MIGRATION2612_0 +++++ ADD END +++++ */
-            biomes.sortedBy { it.unwrapKey().get().location__MIGRATION2612_879_ReplaceMethod() }.forEach { biome ->
-                sb.append("  ${biome.unwrapKey().get().location__MIGRATION2612_879_ReplaceMethod().string}\n")
+            biomes.sortedBy { it.unwrapKey().get().location() }.forEach { biome ->
+                sb.append("  ${biome.unwrapKey().get().location().string}\n")
             }
         }
         writeAction(player, "dump_biome_tags.txt", sb.toString())
