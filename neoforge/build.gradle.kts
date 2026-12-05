@@ -2,22 +2,23 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import io.github.themrmilchmann.gradle.publish.curseforge.ChangelogFormat
 import io.github.themrmilchmann.gradle.publish.curseforge.GameVersion
 import io.github.themrmilchmann.gradle.publish.curseforge.ReleaseType
+import net.fabricmc.loom.task.RemapJarTask
 import publishing.CurseforgeClient
 
 plugins {
-    id("net.neoforged.moddev")
     id("com.gradleup.shadow")
     id("com.modrinth.minotaur")
     id("io.github.themrmilchmann.curseforge-publish")
 }
 
-configurations.create("shadowBundle") {
-    isCanBeResolved = true
-    isCanBeConsumed = false
+architectury {
+    platformSetupLoomIde()
+    neoForge()
 }
 
-evaluationDependsOn(":common")
-val commonSourceSets = project(":common").extensions.getByType<SourceSetContainer>()
+loom {
+    accessWidenerPath.set(project(":common").loom.accessWidenerPath)
+}
 
 sourceSets {
     main {
@@ -27,32 +28,24 @@ sourceSets {
     }
 }
 
-neoForge {
-    version = libs.versions.neoforge.get()
-    mods {
-        register("miragefairy2024") {
-            sourceSet(sourceSets.main.get())
-            sourceSet(commonSourceSets.main.get())
-            sourceSet(commonSourceSets["client"])
-        }
+configurations {
+    val common by creating {
+        isCanBeResolved = true
+        isCanBeConsumed = false
     }
-    runs {
-        register("client") {
-            client()
-            jvmArguments.addAll("-Xmx4G", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
-            programArguments.addAll("--username", "Player1")
-        }
-        register("server") {
-            server()
-            gameDirectory.set(layout.projectDirectory.dir("run_server"))
-            jvmArguments.addAll("-Xmx4G", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
-        }
+    getByName("compileClasspath").extendsFrom(common)
+    getByName("runtimeClasspath").extendsFrom(common)
+    getByName("developmentNeoForge").extendsFrom(common)
+
+    // Files in this configuration will be bundled into your mod using the Shadow plugin.
+    // Don't use the `shadow` configuration from the plugin itself as it's meant for excluding files.
+    val shadowBundle by creating {
+        isCanBeResolved = true
+        isCanBeConsumed = false
     }
 }
 
 repositories {
-    maven("https://maven.architectury.dev/") { content { includeGroup("dev.architectury") } }
-    maven("https://api.modrinth.com/maven") { content { includeGroup("maven.modrinth") } }
     maven("https://maven.neoforged.net/releases") // NeoForged
     maven("https://maven.su5ed.dev/releases") { // forgified-fabric-api
         content {
@@ -66,7 +59,6 @@ repositories {
     maven("https://maven.shedaniel.me") { // RoughlyEnoughItems
         content {
             includeGroup("me.shedaniel")
-            includeGroup("me.shedaniel.cloth")
         }
     }
     maven("https://maven.minecraftforge.net/") { // com.github.glitchfiend:TerraBlender-neoforge
@@ -84,6 +76,16 @@ repositories {
             includeGroup("mezz.jei")
         }
     }
+    maven("https://maven.terraformersmc.com/releases") { // EMI
+        content {
+            includeGroup("dev.emi")
+        }
+    }
+    maven("https://www.cursemaven.com") { // Jade
+        content {
+            includeModule("curse.maven", "jade-324717")
+        }
+    }
     maven("https://raw.githubusercontent.com/MirrgieRiana/mirrg.kotlin/refs/heads/maven/maven/") { // mirrg.kotlin.helium
         content {
             includeGroup("mirrg.kotlin")
@@ -93,41 +95,43 @@ repositories {
 
 dependencies {
 
+    // Loader
+    neoForge("net.neoforged:neoforge:${libs.versions.neoforge.get()}") // NeoForge
+
     // Platform
-    implementation("org.sinytra.forgified-fabric-api:forgified-fabric-api:${libs.versions.forgifiedFabricApi.get()}") // Forgified Fabric API
-    runtimeOnly("maven.modrinth:kotlin-for-forge:${libs.versions.kotlinForForge.get()}") // Kotlin
-    runtimeOnly(kotlin("reflect")) // KotlinForForge の開発環境用
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:${libs.versions.kotlinCoroutines.get()}") // Kotlin Coroutines
-    implementation("dev.architectury:architectury-neoforge:${libs.versions.architecturyApi.get()}") // Architectury API
+    modImplementation("org.sinytra.forgified-fabric-api:forgified-fabric-api:${libs.versions.forgifiedFabricApi.get()}") // Forgified Fabric API
+    //modImplementation("thedarkcolour:kotlinforforge:${libs.versions.kotlinForForge.get()}") // Kotlin
+    compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-core:${libs.versions.kotlinCoroutines.get()}") // Kotlin Coroutines
+    //forgeRuntimeLibrary("org.jetbrains.kotlinx:kotlinx-coroutines-core:${libs.versions.kotlinCoroutines.get()}") // Kotlin Coroutines
+    "developmentForgeLike"("org.jetbrains.kotlinx:kotlinx-coroutines-core:${libs.versions.kotlinCoroutines.get()}") { isTransitive = false } // Kotlin Coroutines
+    modImplementation("dev.architectury:architectury-neoforge:${libs.versions.architecturyApi.get()}") // Architectury API
 
     // Module
-    implementation(project(":common")) { isTransitive = false }
-    implementation(commonSourceSets["client"].output)
-    "shadowBundle"(project(":common")) { isTransitive = false }
-    implementation(project(":mirrg.kotlin"))
+    "common"(project(path = ":common", configuration = "namedElements")) { isTransitive = false } // common
+    "shadowBundle"(project(path = ":common", configuration = "transformProductionNeoForge")) // common shadow
+    "common"(project(path = ":mirrg.kotlin")) // mirrg.kotlin
     "shadowBundle"(project(path = ":mirrg.kotlin")) { isTransitive = false } // mirrg.kotlin shadow
 
     // Library
-    implementation("mirrg.kotlin:${libs.versions.mirrgKotlinHelium.get()}")
+    "common"("mirrg.kotlin:${libs.versions.mirrgKotlinHelium.get()}")
     "shadowBundle"("mirrg.kotlin:${libs.versions.mirrgKotlinHelium.get()}") { isTransitive = false }
 
-    runtimeOnly("me.shedaniel:RoughlyEnoughItems-neoforge:${libs.versions.rei.get()}")
-    compileOnly("me.shedaniel:RoughlyEnoughItems-api-neoforge:${libs.versions.rei.get()}")
-    compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:${libs.versions.rei.get()}")
-    compileOnly("me.shedaniel.cloth:basic-math:${libs.versions.clothBasicMath.get()}")
+    modRuntimeOnly("me.shedaniel:RoughlyEnoughItems-neoforge:${libs.versions.rei.get()}")
+    modCompileOnly("me.shedaniel:RoughlyEnoughItems-api-neoforge:${libs.versions.rei.get()}")
+    modCompileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:${libs.versions.rei.get()}")
+    modCompileOnly("me.shedaniel.cloth:basic-math:${libs.versions.clothBasicMath.get()}")
 
-    runtimeOnly("maven.modrinth:jei:dptdI3yM")
-    runtimeOnly("maven.modrinth:mezzconfig:5mEMrzgT")
+    modRuntimeOnly("mezz.jei:jei-1.21.1-neoforge:${libs.versions.jei.get()}")
 
-    compileOnly("maven.modrinth:pf-emi:${libs.versions.emi.get()}+neoforge")
-    runtimeOnly("maven.modrinth:pf-emi:${libs.versions.emi.get()}+neoforge")
+    modCompileOnly("dev.emi:emi-neoforge:${libs.versions.emi.get()}:api")
+    modRuntimeOnly("dev.emi:emi-neoforge:${libs.versions.emi.get()}")
 
-    compileOnly("maven.modrinth:jade:${libs.versions.jadeNeoForge.get()}")
-    runtimeOnly("maven.modrinth:jade:${libs.versions.jadeNeoForge.get()}")
+    modCompileOnly("curse.maven:jade-324717:${libs.versions.jadeCurseForgeNeoForge.get()}")
+    modRuntimeOnly("curse.maven:jade-324717:${libs.versions.jadeCurseForgeNeoForge.get()}")
 
-    //runtimeOnly("curse.maven:journeymap-32274:${libs.versions.journeyMapCurseForgeNeoForge.get()}") // なぜか入れるとエラーになる
+    //modRuntimeOnly("curse.maven:journeymap-32274:${libs.versions.journeyMapCurseForgeNeoForge.get()}") // なぜか入れるとエラーになる
 
-    implementation("com.github.glitchfiend:TerraBlender-neoforge:${libs.versions.terraBlenderNeoForge.get()}")
+    modImplementation("com.github.glitchfiend:TerraBlender-neoforge:${libs.versions.terraBlenderNeoForge.get()}")
 }
 
 // https://github.com/modrinth/minotaur
@@ -136,7 +140,7 @@ modrinth {
     projectId = "ifr25ku"
     versionNumber = project.version.toString() + "+neoforge" // Minecraftバージョンを入れるとalphaバージョンで長すぎて蹴られる
     versionType = if ("alpha" in project.version.toString()) "alpha" else if ("beta" in project.version.toString()) "beta" else "release"
-    uploadFile = tasks["shadowJar"]
+    uploadFile = tasks["remapJar"]
     additionalFiles.add(tasks["sourcesJar"])
     //gameVersions = ["1.20.2"]
     //loaders = ["neoforge"]
@@ -147,7 +151,7 @@ modrinth {
         required.project("terrablender")
         required.project("architectury-api")
         optional.project("rei")
-        optional.project("pf-emi")
+        optional.project("emi")
     }
 }
 rootProject.tasks.named("upload").configure { dependsOn(tasks.named("modrinth")) }
@@ -157,12 +161,12 @@ curseforge {
     publications.create("neoforge") {
         projectId = "1346991"
         val client by lazy { CurseforgeClient(curseforge.apiToken.get()) }
-        gameVersions.add(provider { client.createMinecraftGameVersion(libs.versions.minecraft.get()).let { GameVersion(it.first, it.second) } })
+        gameVersions.add(provider { client.createMinecraftGameVersion(loom.minecraftVersion.get()).let { GameVersion(it.first, it.second) } })
         gameVersions.add(provider { client.createGameVersion("environment", "server").let { GameVersion(it.first, it.second) } })
         gameVersions.add(provider { client.createGameVersion("environment", "client").let { GameVersion(it.first, it.second) } })
         gameVersions.add(provider { client.createGameVersion("modloader", "neoforge").let { GameVersion(it.first, it.second) } })
         artifacts.create("main") {
-            from(tasks.named("shadowJar"))
+            from(tasks.named("remapJar"))
             displayName.set("")
             releaseType = if ("alpha" in project.version.toString()) ReleaseType.ALPHA else if ("beta" in project.version.toString()) ReleaseType.BETA else ReleaseType.RELEASE
             changelog {
@@ -175,7 +179,7 @@ curseforge {
                 requiredDependency("terrablender-neoforge")
                 requiredDependency("architectury-api")
                 optionalDependency("roughly-enough-items")
-                optionalDependency("pf-emi")
+                optionalDependency("emi")
             }
         }
         artifacts.create("sources") {
@@ -183,7 +187,7 @@ curseforge {
         }
     }
 }
-tasks.named("publishNeoforgePublicationToCurseForge").configure { dependsOn(tasks.named("shadowJar")) }
+tasks.named("publishNeoforgePublicationToCurseForge").configure { dependsOn(tasks.named("remapJar")) }
 rootProject.tasks.named("upload").configure { dependsOn(tasks.named("publishNeoforgePublicationToCurseForge")) }
 
 tasks.named<ProcessResources>("processResources") {
@@ -199,21 +203,21 @@ tasks.named<ProcessResources>("processResources") {
     }
 }
 
-tasks.named<Jar>("jar") { archiveClassifier.set("dev") }
-
 tasks.named<ShadowJar>("shadowJar") {
     configurations = listOf(project.configurations.getByName("shadowBundle"))
-    from(commonSourceSets["client"].output)
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    archiveClassifier.set("")
-    archiveBaseName = "ifr25ku" // Modrinth・CurseForgeのプロジェクト名に準拠
-    version = rootProject.version.toString() + "+neoforge"
+    archiveClassifier.set("dev-shadow")
     relocate("mirrg.kotlin", "miragefairy2024.shadow.mirrg.kotlin")
     relocate("mirrg.kotlin.helium", "miragefairy2024.shadow.mirrg.kotlin.helium")
     exclude("**/*refmap.json")
     filesMatching("META-INF/neoforge.mods.toml") {
         filter { line: String -> line.removePrefix("# distribution-only ") }
     }
+}
+
+tasks.named<RemapJarTask>("remapJar") {
+    inputFile.set(tasks.named<ShadowJar>("shadowJar").flatMap { it.archiveFile })
+    archiveBaseName = "ifr25ku" // Modrinth・CurseForgeのプロジェクト名に準拠
+    version = rootProject.version.toString() + "+neoforge"
 }
 
 tasks.named<Jar>("sourcesJar") {

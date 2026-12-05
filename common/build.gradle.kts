@@ -2,9 +2,16 @@ plugins {
     idea
 }
 
+architectury {
+    common((rootProject.properties["enabled_platforms"] as String).split(","))
+}
+
 loom {
     splitEnvironmentSourceSets()
-    enableTransitiveAccessWideners = true
+    mixin {
+        add(sourceSets.main.get(), "miragefairy2024-common-main-refmap.json")
+        add(sourceSets.named("client").get(), "miragefairy2024-common-client-refmap.json")
+    }
 }
 
 sourceSets {
@@ -51,13 +58,29 @@ tasks.register<Test>("clientTest") {
     useJUnitPlatform()
 }
 
+// runServer で Architectury Transformer がクライアント用のクラスを変換しようとして落ちるので、成果物を分けるのだ～🌱
+configurations.create("mainNamedElements") {
+    isCanBeResolved = false
+    isCanBeConsumed = true
+}
+tasks.register<Jar>("mainJar") {
+    destinationDirectory.set(layout.buildDirectory.dir("devlibs"))
+    archiveClassifier.set("dev-main")
+    from(sourceSets.named("main").get().output)
+}
+configurations.named("mainNamedElements") {
+    outgoing.artifact(tasks.named("mainJar"))
+}
+
 repositories {
-    maven("https://maven.architectury.dev/") { content { includeGroup("dev.architectury") } }
-    maven("https://api.modrinth.com/maven") { content { includeGroup("maven.modrinth") } }
     maven("https://maven.shedaniel.me") { // RoughlyEnoughItems
         content {
             includeGroup("me.shedaniel")
-            includeGroup("me.shedaniel.cloth")
+        }
+    }
+    maven("https://maven.terraformersmc.com/releases") { // EMI
+        content {
+            includeGroup("dev.emi")
         }
     }
     maven("https://maven.minecraftforge.net/") { // com.github.glitchfiend:TerraBlender-fabric
@@ -73,13 +96,15 @@ repositories {
 }
 
 dependencies {
-    compileOnly(loom.namedMinecraftJars) // モデル生成 API は Minecraft の client JAR にあるのだ～🌱
-    compileOnly("net.fabricmc:fabric-loader:${libs.versions.fabricLoader.get()}")
+    // We depend on Fabric Loader here to use the Fabric @Environment annotations,
+    // which get remapped to the correct annotations on each platform.
+    // Do NOT use other classes from Fabric Loader.
+    modImplementation("net.fabricmc:fabric-loader:${libs.versions.fabricLoader.get()}")
 
-    implementation("net.fabricmc.fabric-api:fabric-api:${libs.versions.fabricApi.get()}")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:${libs.versions.fabricApi.get()}")
 
     // Architectury API. This is optional, and you can comment it out if you don't need it.
-    implementation("dev.architectury:architectury:${libs.versions.architecturyApi.get()}")
+    modImplementation("dev.architectury:architectury:${libs.versions.architecturyApi.get()}")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:${libs.versions.kotlinCoroutines.get()}") // Kotlin Coroutines
 
@@ -88,19 +113,23 @@ dependencies {
     // Library
     implementation("mirrg.kotlin:${libs.versions.mirrgKotlinHelium.get()}")
 
+    modRuntimeOnly("me.shedaniel:RoughlyEnoughItems-fabric:${libs.versions.rei.get()}")
+    modCompileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${libs.versions.rei.get()}")
+    modCompileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${libs.versions.rei.get()}")
+    modCompileOnly("me.shedaniel.cloth:basic-math:${libs.versions.clothBasicMath.get()}")
 
-    compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${libs.versions.rei.get()}")
-    compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${libs.versions.rei.get()}")
-    compileOnly("me.shedaniel.cloth:basic-math:${libs.versions.clothBasicMath.get()}")
+    modImplementation("com.github.glitchfiend:TerraBlender-fabric:${libs.versions.terraBlenderFabric.get()}")
 
-    implementation("com.github.glitchfiend:TerraBlender-fabric:${libs.versions.terraBlenderFabric.get()}")
-
-    compileOnly("maven.modrinth:pf-emi:${libs.versions.emi.get()}+fabric")
+    modCompileOnly("dev.emi:emi-fabric:${libs.versions.emi.get()}:api")
 
     // テスト専用なのだ～🌱
     "clientTestImplementation"("org.mockito:mockito-core:${libs.versions.mockito.get()}")
 
 }
+configurations.named("architecturyTransformerClasspath") {
+    extendsFrom(configurations.named("clientCompileClasspath").get()) // transformProductionFabric でバニラのclient用クラスが見れなくて死ぬ対策
+}
+
 tasks.named<Jar>("jar") {
     duplicatesStrategy = DuplicatesStrategy.WARN // clientとmainのclassの出力先を分けた関係で IFR25KU-common.kotlin_module がclientとmainで重複するため
 }

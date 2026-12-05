@@ -48,6 +48,11 @@ class AttractingParticle internal constructor(
     }
 
     class Factory(private val spriteProvider: SpriteSet) : ParticleProvider<SimpleParticleType> {
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        override fun createParticle(defaultParticleType: SimpleParticleType, level: ClientLevel, d: Double, e: Double, f: Double, g: Double, h: Double, i: Double): Particle {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         override fun createParticle(defaultParticleType: SimpleParticleType, level: ClientLevel, d: Double, e: Double, f: Double, g: Double, h: Double, i: Double, random: RandomSource): Particle = AttractingParticle(level, d, e, f, g, h, i, spriteProvider)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }

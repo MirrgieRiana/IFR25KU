@@ -474,7 +474,12 @@ class MaterialCard(
                     Consumables.defaultFood()
                         .consumeSeconds(0.8F)
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.REGENERATION, 20 * 3), 1.0F))
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    .effect(MobEffectInstance(MobEffects.CONFUSION, 20 * 20), 0.01F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.NAUSEA, 20 * 20), 0.01F))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         .build(),
                 )
             },
@@ -1156,7 +1161,12 @@ class MaterialCard(
                         .build(),
                     Consumables.defaultFood()
                         .hasConsumeParticles(false)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    .effect(MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 30), 1.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.SPEED, 20 * 30), 1.0F))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         .build(),
                 )
             },
@@ -1212,8 +1222,14 @@ class MaterialCard(
                         .build(),
                     Consumables.defaultFood()
                         .hasConsumeParticles(false)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    .effect(MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 60, 1), 1.0F)
+                    .effect(MobEffectInstance(MobEffects.CONFUSION, 20 * 60), 0.1F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.STRENGTH, 20 * 60, 1), 1.0F))
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.NAUSEA, 20 * 60), 0.1F))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         .build(),
                 )
             },
@@ -1244,7 +1260,12 @@ class MaterialCard(
                         .build(),
                     Consumables.defaultFood()
                         .hasConsumeParticles(false)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    .effect(MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60), 1.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60), 1.0F))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         .build(),
                 )
             },
@@ -1277,7 +1298,12 @@ class MaterialCard(
                         .build(),
                     Consumables.defaultFood()
                         .hasConsumeParticles(false)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    .effect(MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60, 1), 1.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 1), 1.0F))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.POISON, 20 * 60), 0.1F))
                         .build(),
                 )
@@ -1375,7 +1401,12 @@ class MaterialCard(
                         .build(),
                     Consumables.defaultFood()
                         .hasConsumeParticles(false)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    .effect(MobEffectInstance(MobEffects.HARM, 1, 9), 1.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 9), 1.0F))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.WITHER, 20 * 60, 4), 1.0F))
                         .build(),
                 )
@@ -1606,7 +1637,12 @@ class MaterialCard(
             "kohakuto", "Kohakuto", "琥珀糖",
             null,
             { Items.SUGAR },
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            { it.effect(MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 2), 1.0F) },
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.SPEED, 20 * 60 * 2), 1.0F)) },
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         )
         val PLASTIC_TREE_SAP_KOHAKUTO = createKohakuto(
             "plastic_tree_sap_kohakuto", "Plastic Tree Sap Kohakuto", "プラノキの樹液の琥珀糖",
@@ -1624,7 +1660,12 @@ class MaterialCard(
             "black_treacle_kohakuto", "Black Treacle Kohakuto", "黒蜜の琥珀糖",
             null,
             BLACK_TREACLE.item,
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            { it.effect(MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 2, 1), 1.0F) },
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.SPEED, 20 * 60 * 2, 1), 1.0F)) },
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         )
         val MERRRRIA_DROP_KOHAKUTO = createKohakuto(
             "merrrria_drop_kohakuto", "Merrrria Drop Kohakuto", "月のしずくの琥珀糖",

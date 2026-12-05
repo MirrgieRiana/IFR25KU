@@ -207,7 +207,12 @@ abstract class SimpleMachineScreen<H : SimpleMachineScreenHandler>(card: SimpleM
                 arrowBound.height - 1,
             )
             if (bound.contains(x, y)) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                context.renderTooltip(font, listOf(text { "${menu.progress} / ${menu.progressMax}"() }), Optional.empty(), x, y + 17)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 context.setTooltipForNextFrame(font, listOf(text { "${menu.progress} / ${menu.progressMax}"() }), Optional.empty(), x, y + 17)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }

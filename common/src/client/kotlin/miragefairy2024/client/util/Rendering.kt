@@ -64,16 +64,31 @@ fun Font.ellipsize(text: FormattedText, maxWidth: Int, ellipsis: FormattedText):
 }
 
 fun GuiGraphicsExtractor.drawRightText(textRenderer: Font, text: String, rightX: Int, y: Int, color: Int, shadow: Boolean) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    this.drawString(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     this.text(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 fun GuiGraphicsExtractor.drawRightText(textRenderer: Font, text: Component, rightX: Int, y: Int, color: Int, shadow: Boolean) {
     val orderedText = text.visualOrderText
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    this.drawString(textRenderer, orderedText, rightX - textRenderer.width(orderedText), y, color, shadow)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     this.text(textRenderer, orderedText, rightX - textRenderer.width(orderedText), y, color, shadow)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 fun GuiGraphicsExtractor.drawRightText(textRenderer: Font, text: FormattedCharSequence, rightX: Int, y: Int, color: Int, shadow: Boolean) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    this.drawString(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     this.text(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 // net.minecraft.client.gui.components.AbstractWidget#renderScrollingString
@@ -88,11 +103,21 @@ fun GuiGraphicsExtractor.drawScrollingString(font: Font, text: FormattedCharSequ
         val delta = sin((PI / 2) * cos((PI * 2) * seconds / speed)) / 2.0 + 0.5
         val leftOffset = Mth.lerp(delta, 0.0, overflowX.toDouble())
         this.enableScissor(minX, minY, maxX, maxY)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        this.drawString(font, text, minX - leftOffset.toInt(), y, color)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         this.text(font, text, minX - leftOffset.toInt(), y, color)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         this.disableScissor()
     } else {
         val x = Mth.clamp(centerX, minX + textWidth / 2, maxX - textWidth / 2)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        this.drawCenteredString(font, text, x, y, color)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         this.centeredText(font, text, x, y, color)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
 
@@ -131,7 +156,12 @@ fun GuiGraphicsExtractor.drawScrollingString(
     }
     this.enableScissor(minX, y, maxX, y + font.lineHeight)
     try {
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        this.drawString(font, text, x.roundToInt(), y, color, dropShadow)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         this.text(font, text, x.roundToInt(), y, color, dropShadow)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     } finally {
         this.disableScissor()
     }

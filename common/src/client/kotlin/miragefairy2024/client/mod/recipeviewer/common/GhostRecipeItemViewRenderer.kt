@@ -40,9 +40,19 @@ object GhostRecipeItemViewRenderer : ViewRenderer<GhostRecipeItemView, Double> {
             graphics.fill(bounds.x, bounds.y, bounds.x2, bounds.y2, view.overlayArgb)
         }
         if (view.showItemStack) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            graphics.renderFakeItem(itemStack, bounds.x, bounds.y)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             graphics.fakeItem(itemStack, bounds.x, bounds.y)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             graphics.fill(bounds.x, bounds.y, bounds.x2, bounds.y2, 0x60FFFFFF)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            graphics.renderItemDecorations(minecraft.font, itemStack, bounds.x, bounds.y)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             graphics.itemDecorations(minecraft.font, itemStack, bounds.x, bounds.y)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             if (isHovered && itemStack.isNotEmpty) {
                 graphics.setTooltipForNextFrame(minecraft.font, itemStack, mouseX, mouseY)
             }

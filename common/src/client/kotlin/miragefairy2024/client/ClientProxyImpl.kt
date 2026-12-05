@@ -126,7 +126,12 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun getFoliageBlockColorProvider() = BlockColorProvider { _, level, blockPos, _ ->
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        if (level == null || blockPos == null) FoliageColor.getDefaultColor() else BiomeColors.getAverageFoliageColor(level as BlockAndTintGetter, blockPos)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (level == null || blockPos == null) FoliageColor.FOLIAGE_DEFAULT else BiomeColors.getAverageFoliageColor(level as BlockAndTintGetter, blockPos)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun getItemColorProvider(item: Item) = itemColorProviders[BuiltInRegistries.ITEM.getKey(item)]
@@ -168,7 +173,12 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun addToast(rootView: View) {
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        Minecraft.getInstance().toasts.addToast(ViewToast(rootView))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         Minecraft.getInstance().toastManager.addToast(ViewToast(rootView))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun ellipsizeText(text: FormattedText, maxWidth: Int, ellipsis: FormattedText): FormattedCharSequence = Minecraft.getInstance().font.ellipsize(text, maxWidth, ellipsis)

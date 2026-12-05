@@ -200,7 +200,12 @@ val NbtProperty<Tag, Nothing>.double get() = NbtProperty<Double?, Nothing>({ thi
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
 @get:JvmName("numberGetter")
+// MIGRATION2612_0 ----- DELETE START ----- //
+val NbtProperty<Tag, Nothing>.number get() = NbtProperty<Number?, Nothing>({ this.get().castOrNull<NumericTag>()?.asNumber }, {})
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 val NbtProperty<Tag, Nothing>.number get() = NbtProperty<Number?, Nothing>({ this.get().castOrNull<NumericTag>()?.asNumber()?.orElse(null) }, {})
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 @get:JvmName("stringGetter")
 // MIGRATION2612_0 ----- DELETE START ----- //

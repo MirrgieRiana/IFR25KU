@@ -54,7 +54,12 @@ import kotlin.math.sin
 val soulStreamKeyMappingCard = KeyMappingCard(
     OPEN_SOUL_STREAM_KEY_TRANSLATION.keyGetter(),
     GLFW.GLFW_KEY_K,
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    KeyMapping.CATEGORY_INVENTORY,
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     KeyMapping.Category.INVENTORY,
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 ) {
     lastMousePositionInInventory = null
     OpenSoulStreamChannel.sendToServer(Unit)
@@ -89,7 +94,12 @@ fun initSoulStreamClientModule() {
             }.also {
                 it.setTooltip(Tooltip.create(text { OPEN_SOUL_STREAM_KEY_TRANSLATION() + "("() + soulStreamKeyMappingCard() + ")"() }))
             }
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            Screens.getButtons(screen).add(button)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             Screens.getWidgets(screen).add(button)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
 
             fun updatePosition() {
                 val offsetX = if ((screen as AbstractRecipeBookScreenAccessor).`mirageFairy2024$getRecipeBookComponent`().isVisible) 130 else 53
@@ -161,7 +171,12 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
             isFirst = false
             val mousePosition = lastMousePositionInInventory
             if (mousePosition != null) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                InputConstants.grabOrReleaseMouse(minecraft!!.window.window, InputConstants.CURSOR_NORMAL, mousePosition.first, mousePosition.second)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 InputConstants.grabOrReleaseMouse(minecraft!!.window, InputConstants.CURSOR_NORMAL, mousePosition.first, mousePosition.second)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)

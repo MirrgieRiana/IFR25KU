@@ -51,7 +51,12 @@ fun initMagicSquareParticle() {
 }
 
 fun createMagicSquareParticleFactory() = { spriteProvider: SpriteSet ->
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    ParticleProvider<MagicSquareParticleEffect> { parameters, level, x, y, z, _, _, _ ->
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     ParticleProvider<MagicSquareParticleEffect> { parameters, level, x, y, z, _, _, _, _ ->
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         MagicSquareParticle(level, x, y, z, parameters.targetPosition, spriteProvider)
     }
 }
@@ -153,15 +158,32 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
         // TODO 魔方陣の周りのパーティクル
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun getQuadSize(tickDelta: Float) = quadSize * (1F - 0.2F * Mth.cos((age.toFloat() + tickDelta) / 80F * Mth.TWO_PI))
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun getQuadSize(tickDelta: Float) = quadSize * (1F - 0.2F * Mth.cos(((age.toFloat() + tickDelta) / 80F * Mth.TWO_PI).toDouble()))
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     private fun getLayerLightCoords(tint: Float, ticks: Array<Float>): Int {
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        val brightness = super.getLightColor(tint)
+        val oldSkyLight = LightTexture.sky(brightness)
+        val oldBlockLight = LightTexture.block(brightness)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         val brightness = super.getLightCoords(tint)
         val oldSkyLight = LightCoordsUtil.sky(brightness)
         val oldBlockLight = LightCoordsUtil.block(brightness)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val skyLight = oldSkyLight
         val blockLight = oldBlockLight max (15F * getValue(tint, ticks)).roundToInt()
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        return LightTexture.pack(blockLight, skyLight)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return LightCoordsUtil.pack(blockLight, skyLight)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun getLayer() = Layer.TRANSLUCENT

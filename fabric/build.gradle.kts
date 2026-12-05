@@ -1,7 +1,12 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonObject
+import dev.architectury.plugin.TransformingTask
+import dev.architectury.transformer.transformers.base.AssetEditTransformer
 import io.github.themrmilchmann.gradle.publish.curseforge.ChangelogFormat
 import io.github.themrmilchmann.gradle.publish.curseforge.GameVersion
 import io.github.themrmilchmann.gradle.publish.curseforge.ReleaseType
+import net.fabricmc.loom.task.RemapJarTask
 import publishing.CurseforgeClient
 
 plugins {
@@ -10,39 +15,63 @@ plugins {
     id("io.github.themrmilchmann.curseforge-publish")
 }
 
-configurations.create("shadowBundle") {
-    isCanBeResolved = true
-    isCanBeConsumed = false
+architectury {
+    platformSetupLoomIde()
+    fabric()
 }
-
-evaluationDependsOn(":common")
-val commonSourceSets = project(":common").extensions.getByType<SourceSetContainer>()
 
 loom {
     splitEnvironmentSourceSets()
     accessWidenerPath = file("src/main/resources/miragefairy2024.accesswidener")
-    mods {
-        register("miragefairy2024") {
-            sourceSet(sourceSets.main.get())
-            sourceSet(sourceSets["client"])
-            sourceSet("main", ":common")
-            sourceSet("client", ":common")
-        }
+    mixin {
+        add(sourceSets.main.get(), "miragefairy2024-fabric-main-refmap.json")
+        add(sourceSets.named("client").get(), "miragefairy2024-fabric-client-refmap.json")
+    }
+}
+
+configurations {
+    val commonMain by creating {
+        isCanBeResolved = true
+        isCanBeConsumed = false
+    }
+    getByName("compileClasspath").extendsFrom(commonMain)
+    getByName("runtimeClasspath").extendsFrom(commonMain)
+    getByName("developmentFabric").extendsFrom(commonMain)
+
+    val commonClient by creating {
+        isCanBeResolved = true
+        isCanBeConsumed = false
+    }
+    getByName("clientCompileClasspath").extendsFrom(commonClient)
+    getByName("clientRuntimeClasspath").extendsFrom(commonClient)
+
+    // Files in this configuration will be bundled into your mod using the Shadow plugin.
+    // Don't use the `shadow` configuration from the plugin itself as it's meant for excluding files.
+    val shadowBundle by creating {
+        isCanBeResolved = true
+        isCanBeConsumed = false
     }
 }
 
 repositories {
-    maven("https://maven.architectury.dev/") { content { includeGroup("dev.architectury") } }
-    maven("https://api.modrinth.com/maven") { content { includeGroup("maven.modrinth") } }
     maven("https://maven.shedaniel.me") { // RoughlyEnoughItems
         content {
             includeGroup("me.shedaniel")
-            includeGroup("me.shedaniel.cloth")
+        }
+    }
+    maven("https://maven.terraformersmc.com/releases") { // EMI
+        content {
+            includeGroup("dev.emi")
         }
     }
     maven("https://maven.minecraftforge.net/") { // com.github.glitchfiend:TerraBlender-fabric
         content {
             includeModule("com.github.glitchfiend", "TerraBlender-fabric")
+        }
+    }
+    maven("https://www.cursemaven.com") { // Jade
+        content {
+            includeModule("curse.maven", "jade-324717")
         }
     }
     maven("https://raw.githubusercontent.com/MirrgieRiana/mirrg.kotlin/refs/heads/maven/maven/") { // mirrg.kotlin.helium
@@ -136,22 +165,22 @@ run {
 }
 
 dependencies {
-    compileOnly(loom.namedMinecraftJars) // ブロックモデルのデータ生成時だけ参照するのだ～🌱
 
     // Loader
-    implementation("net.fabricmc:fabric-loader:${libs.versions.fabricLoader.get()}") // Fabric Loader
+    modImplementation("net.fabricmc:fabric-loader:${libs.versions.fabricLoader.get()}") // Fabric Loader
 
     // Platform
-    implementation("net.fabricmc.fabric-api:fabric-api:${libs.versions.fabricApi.get()}") // Fabric API
-    // implementation("net.fabricmc.fabric-api:fabric-api-deprecated:${libs.versions.fabricApi.get()}") // Deprecated Fabric API
-    implementation("net.fabricmc:fabric-language-kotlin:${libs.versions.fabricKotlin.get()}") // Kotlin
+    modImplementation("net.fabricmc.fabric-api:fabric-api:${libs.versions.fabricApi.get()}") // Fabric API
+    // modImplementation("net.fabricmc.fabric-api:fabric-api-deprecated:${libs.versions.fabricApi.get()}") // Deprecated Fabric API
+    modImplementation("net.fabricmc:fabric-language-kotlin:${libs.versions.fabricKotlin.get()}") // Kotlin
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:${libs.versions.kotlinCoroutines.get()}") // Kotlin Coroutines
-    implementation("dev.architectury:architectury-fabric:${libs.versions.architecturyApi.get()}") // Architectury API
+    modImplementation("dev.architectury:architectury-fabric:${libs.versions.architecturyApi.get()}") // Architectury API
 
     // Module
-    implementation(project(":common"))
-    "clientImplementation"(commonSourceSets["client"].output)
-    "shadowBundle"(project(":common")) { isTransitive = false }
+    "commonMain"(project(path = ":common", configuration = "mainNamedElements")) { isTransitive = false } // common
+    "commonClient"(project(path = ":common", configuration = "namedElements")) { isTransitive = false } // common
+    //"clientImplementation"(rootProject.project("common").sourceSets.named("client").get().output) // common client
+    "shadowBundle"(project(path = ":common", configuration = "transformProductionFabric")) // common shadow
     implementation(project(path = ":mirrg.kotlin")) // mirrg.kotlin
     "shadowBundle"(project(path = ":mirrg.kotlin")) { isTransitive = false } // mirrg.kotlin shadow
 
@@ -159,18 +188,18 @@ dependencies {
     implementation("mirrg.kotlin:${libs.versions.mirrgKotlinHelium.get()}")
     "shadowBundle"("mirrg.kotlin:${libs.versions.mirrgKotlinHelium.get()}") { isTransitive = false }
 
-    runtimeOnly("me.shedaniel:RoughlyEnoughItems-fabric:${libs.versions.rei.get()}")
-    compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${libs.versions.rei.get()}")
-    compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${libs.versions.rei.get()}")
-    compileOnly("me.shedaniel.cloth:basic-math:${libs.versions.clothBasicMath.get()}")
+    modRuntimeOnly("me.shedaniel:RoughlyEnoughItems-fabric:${libs.versions.rei.get()}")
+    modCompileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${libs.versions.rei.get()}")
+    modCompileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${libs.versions.rei.get()}")
+    modCompileOnly("me.shedaniel.cloth:basic-math:${libs.versions.clothBasicMath.get()}")
 
-    compileOnly("maven.modrinth:jade:${libs.versions.jadeFabric.get()}")
-    runtimeOnly("maven.modrinth:jade:${libs.versions.jadeFabric.get()}")
+    modCompileOnly("curse.maven:jade-324717:${libs.versions.jadeCurseForgeFabric.get()}")
+    modRuntimeOnly("curse.maven:jade-324717:${libs.versions.jadeCurseForgeFabric.get()}")
 
-    implementation("com.github.glitchfiend:TerraBlender-fabric:${libs.versions.terraBlenderFabric.get()}")
+    modImplementation("com.github.glitchfiend:TerraBlender-fabric:${libs.versions.terraBlenderFabric.get()}")
 
-    compileOnly("maven.modrinth:pf-emi:${libs.versions.emi.get()}+fabric")
-    runtimeOnly("maven.modrinth:pf-emi:${libs.versions.emi.get()}+fabric")
+    modCompileOnly("dev.emi:emi-fabric:${libs.versions.emi.get()}:api")
+    modRuntimeOnly("dev.emi:emi-fabric:${libs.versions.emi.get()}")
 
 }
 
@@ -180,10 +209,10 @@ modrinth {
     projectId = "ifr25ku"
     versionNumber = project.version.toString() + "+fabric" // Minecraftバージョンを入れるとalphaバージョンで長すぎて蹴られる
     versionType = if ("alpha" in project.version.toString()) "alpha" else if ("beta" in project.version.toString()) "beta" else "release"
-    uploadFile = tasks["shadowJar"]
+    uploadFile = tasks["remapJar"]
     additionalFiles.add(tasks["sourcesJar"])
-    gameVersions = listOf(libs.versions.minecraft.get())
-    loaders = listOf("fabric")
+    //gameVersions = ["1.20.2"]
+    //loaders = ["fabric"]
     changelog.set("This project maintains a comprehensive [CHANGELOG](https://ifr25ku.mirrgieriana.net/CHANGELOG.html) in Japanese.")
     dependencies {
         required.project("fabric-api")
@@ -191,7 +220,7 @@ modrinth {
         required.project("terrablender")
         required.project("architectury-api")
         optional.project("rei")
-        optional.project("pf-emi")
+        optional.project("emi")
     }
 }
 rootProject.tasks.named("upload").configure { dependsOn(tasks.named("modrinth")) }
@@ -201,12 +230,12 @@ curseforge {
     publications.create("fabric") {
         projectId = "1346991"
         val client by lazy { CurseforgeClient(curseforge.apiToken.get()) }
-        gameVersions.add(provider { client.createMinecraftGameVersion(libs.versions.minecraft.get()).let { GameVersion(it.first, it.second) } })
+        gameVersions.add(provider { client.createMinecraftGameVersion(loom.minecraftVersion.get()).let { GameVersion(it.first, it.second) } })
         gameVersions.add(provider { client.createGameVersion("environment", "server").let { GameVersion(it.first, it.second) } })
         gameVersions.add(provider { client.createGameVersion("environment", "client").let { GameVersion(it.first, it.second) } })
         gameVersions.add(provider { client.createGameVersion("modloader", "fabric").let { GameVersion(it.first, it.second) } })
         artifacts.create("main") {
-            from(tasks.named("shadowJar"))
+            from(tasks.named("remapJar"))
             displayName.set("")
             releaseType = if ("alpha" in project.version.toString()) ReleaseType.ALPHA else if ("beta" in project.version.toString()) ReleaseType.BETA else ReleaseType.RELEASE
             changelog {
@@ -219,7 +248,7 @@ curseforge {
                 requiredDependency("terrablender-fabric")
                 requiredDependency("architectury-api")
                 optionalDependency("roughly-enough-items")
-                optionalDependency("pf-emi")
+                optionalDependency("emi")
             }
         }
         artifacts.create("sources") {
@@ -227,7 +256,7 @@ curseforge {
         }
     }
 }
-tasks.named("publishFabricPublicationToCurseForge").configure { dependsOn(tasks.named("shadowJar")) }
+tasks.named("publishFabricPublicationToCurseForge").configure { dependsOn(tasks.named("remapJar")) }
 rootProject.tasks.named("upload").configure { dependsOn(tasks.named("publishFabricPublicationToCurseForge")) }
 
 tasks.named<ProcessResources>("processResources") {
@@ -239,24 +268,55 @@ tasks.named<ProcessResources>("processResources") {
 }
 
 tasks.named<Jar>("jar") {
-    archiveClassifier.set("dev")
     from(sourceSets["client"].output)
 }
 
 tasks.named<ShadowJar>("shadowJar") {
     from(sourceSets["client"].output)
     configurations = listOf(project.configurations.getByName("shadowBundle"))
-    from(commonSourceSets["client"].output)
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    archiveClassifier.set("")
-    archiveBaseName = "ifr25ku" // Modrinth・CurseForgeのプロジェクト名に準拠
-    version = rootProject.version.toString() + "+fabric"
+    archiveClassifier.set("dev-shadow")
     relocate("mirrg.kotlin", "miragefairy2024.shadow.mirrg.kotlin")
     relocate("mirrg.kotlin.helium", "miragefairy2024.shadow.mirrg.kotlin.helium")
+}
+
+tasks.named<RemapJarTask>("remapJar") {
+    inputFile.set(tasks.named<ShadowJar>("shadowJar").flatMap { it.archiveFile })
+    archiveBaseName = "ifr25ku" // Modrinth・CurseForgeのプロジェクト名に準拠
+    version = rootProject.version.toString() + "+fabric"
 }
 
 tasks.named<Jar>("sourcesJar") {
     with(project(":common").tasks.named<Jar>("sourcesJar").get())
     archiveBaseName = "ifr25ku" // Modrinth・CurseForgeのプロジェクト名に準拠
     version = rootProject.version.toString() + "+fabric"
+}
+
+/**
+ * architecturyはsplit sourceをサポートしないためデフォルトrefmapファイル名を想定してjsonを変換する
+ * @see dev.architectury.plugin.transformers.AddRefmapName
+ */
+rootProject.project("common").tasks.named<TransformingTask>("transformProductionFabric") {
+    this(AssetEditTransformer { _, output ->
+        val gson = GsonBuilder().setPrettyPrinting().create()
+        val listeners = mutableListOf<() -> Unit>()
+        output.handle { path, bytes ->
+            fun convert(mixinJsonPath: String, refmapFileName: String) {
+                if (path == mixinJsonPath) {
+                    listeners += {
+                        println("Converting `$mixinJsonPath` to use refmap `$refmapFileName`")
+                        output.modifyFile(path) {
+                            val json = gson.fromJson(bytes.decodeToString(), JsonObject::class.java)
+                            json.addProperty("refmap", refmapFileName)
+                            gson.toJson(json).encodeToByteArray()
+                        }
+                    }
+                }
+            }
+            convert("/miragefairy2024.mixins.json", "miragefairy2024-common-main-refmap.json")
+            convert("/miragefairy2024.client.mixins.json", "miragefairy2024-common-client-refmap.json")
+        }
+        listeners.forEach {
+            it()
+        }
+    })
 }
