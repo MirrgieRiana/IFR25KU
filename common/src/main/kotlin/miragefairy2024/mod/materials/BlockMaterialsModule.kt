@@ -807,7 +807,12 @@ open class BlockMaterialCard(
                         )
                     }
                 }
+            // MIGRATION2612_0 ----- DELETE START ----- //
             }.translucent().sound(SoundType.HONEY_BLOCK).speed(0.4F).jump(0.5F).tag(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON).init {
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            }.translucent().sound(SoundType.HONEY_BLOCK).speed(0.4F).jump(0.5F).tag(BlockTags.SUPPORT_OVERRIDE_SNOW_LAYER).init {
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 registerCompressionRecipeGeneration(lower, { lower().toIngredient() }, item, { item().toIngredient() })
             }
         }

@@ -318,7 +318,7 @@ class MaterialCard(
             registerShapedRecipeGeneration(item) {
                 pattern("# #")
                 pattern(" # ")
-                define('#', FAIRY_CRYSTAL.ore!!.ingredient)
+                define('#', FAIRY_CRYSTAL.ore!!.tag)
             } on FAIRY_CRYSTAL.ore!!.tag
         }
         val PHANTOM_LEAVES: MaterialCard = !MaterialCard(
