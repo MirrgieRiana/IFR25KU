@@ -6,10 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.PlacedItemFeature
-// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.common.guiFullScreenTranslation
 import miragefairy2024.mod.materials.BlockMaterialCard
 import miragefairy2024.mod.materials.MaterialCard
@@ -551,7 +548,12 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<FairyQuestRecipe>> {
         return fairyQuestRecipeRegistry.entrySet().map { (id, recipe) ->
-            RecipeEntry(registryAccess, id.location__MIGRATION2612_879_ReplaceMethod(), recipe, true)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            RecipeEntry(registryAccess, id.location(), recipe, true)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            RecipeEntry(registryAccess, id.identifier(), recipe, true)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

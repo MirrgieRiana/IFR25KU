@@ -7,9 +7,7 @@ import miragefairy2024.DataGenerationEvents
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
+import miragefairy2024.client.migration.put__MIGRATION2612_989_ReplaceMethod
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
@@ -75,7 +73,6 @@ import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerato
 import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.client.data.models.model.TextureMapping
 import net.minecraft.client.data.models.model.TextureSlot
-import net.minecraft.client.resources.model.sprite.Material
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.resources.ResourceKey
@@ -124,11 +121,11 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         val fullBlock = "block/" * family.baseBlock.getIdentifier()
                         val textureMapping = if (hasSeparateSideTexture) {
                             TextureMapping()
-                                .put(TextureSlot.TOP, fullBlock)
-                                .put(TextureSlot.BOTTOM, fullBlock)
-                                .put(TextureSlot.SIDE, fullBlock * "_side")
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, fullBlock)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.BOTTOM, fullBlock)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, fullBlock * "_side")
                         } else {
-                            TextureMapping.cube(fullBlock)
+                            TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.ALL, fullBlock)
                         }
                         val blockFamilyProvider = blockStateModelGenerator.BlockFamilyProvider(textureMapping)
                         blockFamilyProvider.fullBlock = fullBlock
@@ -156,10 +153,10 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     DataGenerationEvents.onGenerateFlatItemModel.fire {
                         val (item, texture) = it()
                         // MIGRATION2612_0 ----- DELETE START ----- //
-                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping.layer0(texture), itemModelGenerator.output)
+                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.LAYER0, texture), itemModelGenerator.output)
                         // MIGRATION2612_0 ----- DELETE END ----- //
                         /* MIGRATION2612_0 +++++ ADD START +++++ //
-                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping.layer0(Material(texture)), itemModelGenerator.modelOutput)
+                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.LAYER0, texture), itemModelGenerator.modelOutput)
                         // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
                 }
@@ -405,8 +402,14 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             override fun <T : Any> accept(registry: ResourceKey<Registry<T>>, type: Identifier, target: ResourceKey<T>, data: JsonElement) {
                                 val typeMap = registryMap.getOrPut(registry) { mutableMapOf() }
                                 val targetMap = typeMap.getOrPut(type) { mutableMapOf() }
-                                if (target.location__MIGRATION2612_879_ReplaceMethod() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.location__MIGRATION2612_879_ReplaceMethod()} in registry ${registry.location__MIGRATION2612_879_ReplaceMethod()}")
-                                targetMap[target.location__MIGRATION2612_879_ReplaceMethod()] = data
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                if (target.location() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.location()} in registry ${registry.location()}")
+                                targetMap[target.location()] = data
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                if (target.identifier() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.identifier()} in registry ${registry.identifier()}")
+                                targetMap[target.identifier()] = data
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
                             }
                         }, registries)
                     }
@@ -416,7 +419,12 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             val jsonElement = jsonObject(
                                 "values" to targetMap.mapKeys { it.key.string }.jsonObject,
                             )
-                            val registryPath = (if (registry.location__MIGRATION2612_879_ReplaceMethod().namespace == "minecraft") "" else "${registry.location__MIGRATION2612_879_ReplaceMethod().namespace}/") + registry.location__MIGRATION2612_879_ReplaceMethod().path
+                            // MIGRATION2612_0 ----- DELETE START ----- //
+                            val registryPath = (if (registry.location().namespace == "minecraft") "" else "${registry.location().namespace}/") + registry.location().path
+                            // MIGRATION2612_0 ----- DELETE END ----- //
+                            /* MIGRATION2612_0 +++++ ADD START +++++ //
+                            val registryPath = (if (registry.identifier().namespace == "minecraft") "" else "${registry.identifier().namespace}/") + registry.identifier().path
+                            // MIGRATION2612_0 +++++ ADD END +++++ */
                             futures += DataProvider.saveStable(writer, jsonElement, pathResolver.json("$registryPath/" * type))
                         }
                     }

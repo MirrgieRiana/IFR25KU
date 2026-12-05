@@ -3,9 +3,7 @@ package miragefairy2024.mod
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.Channel
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation

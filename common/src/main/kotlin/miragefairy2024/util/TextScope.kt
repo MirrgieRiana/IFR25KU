@@ -27,6 +27,12 @@ operator fun Component.plus(text: Component): Component = Component.empty().appe
 
 context(_: TextScope)
 operator fun File.invoke() = Component.literal(name).withStyle {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     it.withHoverEvent(HoverEvent(HoverEvent.Action.SHOW_TEXT, text { absoluteFile.canonicalPath() }))
     it.withClickEvent(ClickEvent(ClickEvent.Action.OPEN_FILE, absoluteFile.canonicalPath))
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    it.withHoverEvent(HoverEvent.ShowText(text { this@invoke.absoluteFile.canonicalPath() }))
+    it.withClickEvent(ClickEvent.OpenFile(this.absoluteFile.canonicalPath))
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }.underline

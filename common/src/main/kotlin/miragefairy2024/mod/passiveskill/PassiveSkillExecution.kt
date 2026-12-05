@@ -3,9 +3,7 @@ package miragefairy2024.mod.passiveskill
 import com.mojang.serialization.Codec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.fairy.SoulStream
 import miragefairy2024.mod.fairy.contains
 import miragefairy2024.mod.fairy.soulStream
@@ -51,8 +49,8 @@ val PASSIVE_SKILL_EFFECTIVE_TRANSLATION = Translation({ "gui.${identifier.toLang
 context(_: ModContext)
 fun initPassiveSkillExecution() {
 
-    // プレイヤー追加データ登録
     // MIGRATION2612_0 ----- DELETE START ----- //
+    // プレイヤー追加データ登録
     PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE.registerLegacyAttachmentSync()
     // MIGRATION2612_0 ----- DELETE END ----- //
 

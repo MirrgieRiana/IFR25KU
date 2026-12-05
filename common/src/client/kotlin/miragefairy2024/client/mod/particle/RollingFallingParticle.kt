@@ -3,20 +3,27 @@ package miragefairy2024.client.mod.particle
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import net.minecraft.client.particle.ParticleProvider
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.particle.ParticleRenderType
 import net.minecraft.client.particle.SpriteSet
 import net.minecraft.client.particle.TextureSheetParticle
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.particle.SingleQuadParticle
+import net.minecraft.client.particle.SpriteSet
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.particles.SimpleParticleType
 import net.minecraft.util.Mth
 
 fun createRollingFallingParticleFactory(velocityAngleFactor: Float) = { spriteProvider: SpriteSet ->
     // MIGRATION2612_0 ----- DELETE START ----- //
     ParticleProvider<SimpleParticleType> { _, level, x, y, z, _, _, _ ->
+        object : TextureSheetParticle(level, x, y, z) {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     ParticleProvider<SimpleParticleType> { _, level, x, y, z, _, _, _, _ ->
+        object : SingleQuadParticle(level, x, y, z, spriteProvider.first()) {
     // MIGRATION2612_0 +++++ ADD END +++++ */
-        object : TextureSheetParticle(level, x, y, z) {
 
             private var velocityAngle = 0F
 
@@ -28,7 +35,12 @@ fun createRollingFallingParticleFactory(velocityAngleFactor: Float) = { spritePr
                 setSpriteFromAge(spriteProvider)
             }
 
+            // MIGRATION2612_0 ----- DELETE START ----- //
             override fun getRenderType(): ParticleRenderType = ParticleRenderType.PARTICLE_SHEET_OPAQUE
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            override fun getLayer(): Layer = Layer.OPAQUE
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             override fun getQuadSize(tickDelta: Float): Float {
                 val actualAge = age.toFloat() + tickDelta
                 val lifeRate = actualAge / lifetime.toFloat()

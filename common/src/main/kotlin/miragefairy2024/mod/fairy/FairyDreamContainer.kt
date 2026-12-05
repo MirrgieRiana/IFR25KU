@@ -4,10 +4,7 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.displayClientMessage__MIGRATION2612_886_ReplaceMethod
 import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.common.CommandEvents
 import miragefairy2024.mod.common.deadPlayerCommandExceptionType
 import miragefairy2024.util.executesThrowable
@@ -71,7 +68,12 @@ fun initFairyDreamContainer() {
 
     registerServerDebugItem("debug_clear_fairy_dream", Items.STRING.toTextureSource(), 0xFF0000DD.toInt()) { level, player, _, _ ->
         player.fairyDreamContainer.set(FairyDreamContainer())
-        player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { "Cleared fairy dream"() }, true)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        player.displayClientMessage(text { "Cleared fairy dream"() }, true)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        player.sendOverlayMessage(text { "Cleared fairy dream"() })
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
     registerServerDebugItem("debug_gain_fairy_dream", Items.STRING.toTextureSource(), 0xFF0000BB.toInt()) { level, player, hand, _ ->
         val fairyItemStack = player.getItemInHand(hand.opposite)
@@ -232,7 +234,12 @@ fun ServerPlayer.gainFairyDream(motifs: Set<Motif>): Int {
         updatedFairyDreamContainer[motif] = true
         if (motif.rare <= 9) {
             this.obtain(motif.createFairyItemStack())
-            this.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { GAIN_FAIRY_TRANSLATION(motif.displayName) }, true)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            this.displayClientMessage(text { GAIN_FAIRY_TRANSLATION(motif.displayName) }, true)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            this.sendOverlayMessage(text { GAIN_FAIRY_TRANSLATION(motif.displayName) })
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         GainFairyDreamChannel.sendToClient(this, motif)
     }
