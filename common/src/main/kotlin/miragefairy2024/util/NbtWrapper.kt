@@ -122,6 +122,7 @@ operator fun NbtProperty<Tag?, Tag>.get(index: Int): NbtProperty<Tag?, Tag> {
 val NbtProperty<Tag?, Tag?>.list get() = NbtProperty<ListTag?, ListTag?>({ this.get()?.castOrNull() }, { this.set(it) })
 val NbtProperty<Tag?, Tag?>.compound get() = NbtProperty<CompoundTag?, CompoundTag?>({ this.get()?.castOrNull() }, { this.set(it) })
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 val NbtProperty<Tag?, Tag?>.byte get() = NbtProperty<Byte?, Byte?>({ this.get()?.castOrNull<NumericTag>()?.asByte }, { this.set(it?.let { a -> ByteTag.valueOf(a) }) })
 val NbtProperty<Tag?, Tag?>.short get() = NbtProperty<Short?, Short?>({ this.get()?.castOrNull<NumericTag>()?.asShort }, { this.set(it?.let { a -> ShortTag.valueOf(a) }) })
 val NbtProperty<Tag?, Tag?>.int get() = NbtProperty<Int?, Int?>({ this.get()?.castOrNull<NumericTag>()?.asInt }, { this.set(it?.let { a -> IntTag.valueOf(a) }) })
@@ -131,6 +132,18 @@ val NbtProperty<Tag?, Tag?>.double get() = NbtProperty<Double?, Double?>({ this.
 val NbtProperty<Tag?, Tag?>.number get() = NbtProperty<Number?, Number?>({ this.get()?.castOrNull<NumericTag>()?.asNumber }, { this.set(it?.let { a -> DoubleTag.valueOf(a.toDouble()) }) })
 val NbtProperty<Tag?, Tag?>.string get() = NbtProperty<String?, String?>({ this.get()?.castOrNull<StringTag>()?.asString }, { this.set(it?.toNbtString()) })
 val NbtProperty<Tag?, Tag?>.boolean get() = NbtProperty<Boolean?, Boolean?>({ this.get()?.castOrNull<NumericTag>()?.asByte?.let { it != 0.toByte() } }, { this.set(it?.let { a -> ByteTag.valueOf(a) }) })
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val NbtProperty<Tag?, Tag?>.byte get() = NbtProperty<Byte?, Byte?>({ this.get()?.castOrNull<NumericTag>()?.byteValue() }, { this.set(it?.let { a -> ByteTag.valueOf(a) }) })
+val NbtProperty<Tag?, Tag?>.short get() = NbtProperty<Short?, Short?>({ this.get()?.castOrNull<NumericTag>()?.shortValue() }, { this.set(it?.let { a -> ShortTag.valueOf(a) }) })
+val NbtProperty<Tag?, Tag?>.int get() = NbtProperty<Int?, Int?>({ this.get()?.castOrNull<NumericTag>()?.intValue() }, { this.set(it?.let { a -> IntTag.valueOf(a) }) })
+val NbtProperty<Tag?, Tag?>.long get() = NbtProperty<Long?, Long?>({ this.get()?.castOrNull<NumericTag>()?.longValue() }, { this.set(it?.let { a -> LongTag.valueOf(a) }) })
+val NbtProperty<Tag?, Tag?>.float get() = NbtProperty<Float?, Float?>({ this.get()?.castOrNull<NumericTag>()?.floatValue() }, { this.set(it?.let { a -> FloatTag.valueOf(a) }) })
+val NbtProperty<Tag?, Tag?>.double get() = NbtProperty<Double?, Double?>({ this.get()?.castOrNull<NumericTag>()?.doubleValue() }, { this.set(it?.let { a -> DoubleTag.valueOf(a) }) })
+val NbtProperty<Tag?, Tag?>.number get() = NbtProperty<Number?, Number?>({ this.get()?.castOrNull<NumericTag>()?.box() }, { this.set(it?.let { a -> DoubleTag.valueOf(a.toDouble()) }) })
+val NbtProperty<Tag?, Tag?>.string get() = NbtProperty<String?, String?>({ this.get()?.castOrNull<StringTag>()?.value() }, { this.set(it?.toNbtString()) })
+val NbtProperty<Tag?, Tag?>.boolean get() = NbtProperty<Boolean?, Boolean?>({ this.get()?.castOrNull<NumericTag>()?.byteValue()?.let { it != 0.toByte() } }, { this.set(it?.let { a -> ByteTag.valueOf(a) }) })
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 @get:JvmName("listGetter")
 val NbtProperty<Tag, Nothing>.list get() = NbtProperty<ListTag?, Nothing>({ this.get().castOrNull() }, {})
@@ -139,31 +152,76 @@ val NbtProperty<Tag, Nothing>.list get() = NbtProperty<ListTag?, Nothing>({ this
 val NbtProperty<Tag, Nothing>.compound get() = NbtProperty<CompoundTag?, Nothing>({ this.get().castOrNull() }, {})
 
 @get:JvmName("byteGetter")
+// MIGRATION2612_0 ----- DELETE START ----- //
 val NbtProperty<Tag, Nothing>.byte get() = NbtProperty<Byte?, Nothing>({ this.get().castOrNull<NumericTag>()?.asByte }, {})
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val NbtProperty<Tag, Nothing>.byte get() = NbtProperty<Byte?, Nothing>({ this.get().castOrNull<NumericTag>()?.byteValue() }, {})
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 @get:JvmName("shortGetter")
+// MIGRATION2612_0 ----- DELETE START ----- //
 val NbtProperty<Tag, Nothing>.short get() = NbtProperty<Short?, Nothing>({ this.get().castOrNull<NumericTag>()?.asShort }, {})
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val NbtProperty<Tag, Nothing>.short get() = NbtProperty<Short?, Nothing>({ this.get().castOrNull<NumericTag>()?.shortValue() }, {})
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 @get:JvmName("intGetter")
+// MIGRATION2612_0 ----- DELETE START ----- //
 val NbtProperty<Tag, Nothing>.int get() = NbtProperty<Int?, Nothing>({ this.get().castOrNull<NumericTag>()?.asInt }, {})
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val NbtProperty<Tag, Nothing>.int get() = NbtProperty<Int?, Nothing>({ this.get().castOrNull<NumericTag>()?.intValue() }, {})
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 @get:JvmName("longGetter")
+// MIGRATION2612_0 ----- DELETE START ----- //
 val NbtProperty<Tag, Nothing>.long get() = NbtProperty<Long?, Nothing>({ this.get().castOrNull<NumericTag>()?.asLong }, {})
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val NbtProperty<Tag, Nothing>.long get() = NbtProperty<Long?, Nothing>({ this.get().castOrNull<NumericTag>()?.longValue() }, {})
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 @get:JvmName("floatGetter")
+// MIGRATION2612_0 ----- DELETE START ----- //
 val NbtProperty<Tag, Nothing>.float get() = NbtProperty<Float?, Nothing>({ this.get().castOrNull<NumericTag>()?.asFloat }, {})
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val NbtProperty<Tag, Nothing>.float get() = NbtProperty<Float?, Nothing>({ this.get().castOrNull<NumericTag>()?.floatValue() }, {})
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 @get:JvmName("doubleGetter")
+// MIGRATION2612_0 ----- DELETE START ----- //
 val NbtProperty<Tag, Nothing>.double get() = NbtProperty<Double?, Nothing>({ this.get().castOrNull<NumericTag>()?.asDouble }, {})
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val NbtProperty<Tag, Nothing>.double get() = NbtProperty<Double?, Nothing>({ this.get().castOrNull<NumericTag>()?.doubleValue() }, {})
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 @get:JvmName("numberGetter")
+// MIGRATION2612_0 ----- DELETE START ----- //
 val NbtProperty<Tag, Nothing>.number get() = NbtProperty<Number?, Nothing>({ this.get().castOrNull<NumericTag>()?.asNumber }, {})
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val NbtProperty<Tag, Nothing>.number get() = NbtProperty<Number?, Nothing>({ this.get().castOrNull<NumericTag>()?.box() }, {})
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 @get:JvmName("stringGetter")
+// MIGRATION2612_0 ----- DELETE START ----- //
 val NbtProperty<Tag, Nothing>.string get() = NbtProperty<String?, Nothing>({ this.get().castOrNull<StringTag>()?.asString }, {})
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val NbtProperty<Tag, Nothing>.string get() = NbtProperty<String?, Nothing>({ this.get().castOrNull<StringTag>()?.value() }, {})
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 @get:JvmName("booleanGetter")
+// MIGRATION2612_0 ----- DELETE START ----- //
 val NbtProperty<Tag, Nothing>.boolean get() = NbtProperty<Boolean?, Nothing>({ this.get().castOrNull<NumericTag>()?.asByte?.let { it != 0.toByte() } }, {})
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val NbtProperty<Tag, Nothing>.boolean get() = NbtProperty<Boolean?, Nothing>({ this.get().castOrNull<NumericTag>()?.byteValue()?.let { it != 0.toByte() } }, {})
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 val NbtProperty<Tag?, Tag?>.map
     get() = NbtProperty<Map<String, Tag>?, Map<String, Tag>?>({
