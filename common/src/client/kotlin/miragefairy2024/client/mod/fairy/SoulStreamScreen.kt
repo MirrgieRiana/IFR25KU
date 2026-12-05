@@ -92,7 +92,7 @@ fun initSoulStreamClientModule() {
                 screen.onClose()
                 OpenSoulStreamChannel.sendToServer(Unit)
             }.also {
-                it.tooltip = Tooltip.create(text { OPEN_SOUL_STREAM_KEY_TRANSLATION() + "("() + soulStreamKeyMappingCard() + ")"() })
+                it.setTooltip(Tooltip.create(text { OPEN_SOUL_STREAM_KEY_TRANSLATION() + "("() + soulStreamKeyMappingCard() + ")"() }))
             }
             // MIGRATION2612_0 ----- DELETE START ----- //
             Screens.getButtons(screen).add(button)
