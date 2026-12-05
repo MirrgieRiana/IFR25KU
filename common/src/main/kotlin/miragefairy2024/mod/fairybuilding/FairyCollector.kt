@@ -129,13 +129,21 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
     override fun getThis() = this
 
 
-    private class Data(var collectionProgress: Int, var sortProgress: Int) {
+    private class Data {
+        var collectionProgress = 0
+        var sortProgress = 0
+
         companion object {
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
                     Codec.INT.fieldOf("CollectionProgress").orElse(0).forGetter { it.collectionProgress },
                     Codec.INT.fieldOf("SortProgress").orElse(0).forGetter { it.sortProgress },
-                ).apply(instance, ::Data)
+                ).apply(instance) { collectionProgress, sortProgress ->
+                    val data = Data()
+                    data.collectionProgress = collectionProgress
+                    data.sortProgress = sortProgress
+                    data
+                }
             }
         }
     }
@@ -150,7 +158,9 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data(collectionProgress, sortProgress)
+        val data = Data()
+        data.collectionProgress = collectionProgress
+        data.sortProgress = sortProgress
         nbt.store(Data.CODEC, data, registries)
     }
 

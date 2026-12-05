@@ -94,13 +94,21 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
     }
 
 
-    private class Data(var folia: Int, var foliaCollectionCooldown: Int) {
+    private class Data {
+        var folia = 0
+        var foliaCollectionCooldown = 0
+
         companion object {
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
                     Codec.INT.fieldOf("Folia").orElse(0).forGetter { it.folia },
                     Codec.INT.fieldOf("FoliaCollectionCooldown").orElse(0).forGetter { it.foliaCollectionCooldown },
-                ).apply(instance, ::Data)
+                ).apply(instance) { folia, foliaCollectionCooldown ->
+                    val data = Data()
+                    data.folia = folia
+                    data.foliaCollectionCooldown = foliaCollectionCooldown
+                    data
+                }
             }
         }
     }
@@ -114,7 +122,9 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data(folia, foliaCollectionCooldown)
+        val data = Data()
+        data.folia = folia
+        data.foliaCollectionCooldown = foliaCollectionCooldown
         nbt.store(Data.CODEC, data, registries)
     }
 

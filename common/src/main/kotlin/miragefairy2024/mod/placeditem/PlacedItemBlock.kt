@@ -138,7 +138,14 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
     var shapeCache: VoxelShape? = null
 
 
-    private class Data(var itemStack: ItemStack, var itemX: Double, var itemY: Double, var itemZ: Double, var itemRotateX: Double, var itemRotateY: Double) {
+    private class Data {
+        var itemStack = EMPTY_ITEM_STACK
+        var itemX = 0.0
+        var itemY = 0.0
+        var itemZ = 0.0
+        var itemRotateX = 0.0
+        var itemRotateY = 0.0
+
         companion object {
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
@@ -148,14 +155,29 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
                     Codec.DOUBLE.fieldOf("ItemZ").orElse(0.0).forGetter { it.itemZ },
                     Codec.DOUBLE.fieldOf("ItemRotateX").orElse(0.0).forGetter { it.itemRotateX },
                     Codec.DOUBLE.fieldOf("ItemRotateY").orElse(0.0).forGetter { it.itemRotateY },
-                ).apply(instance, ::Data)
+                ).apply(instance) { itemStack, itemX, itemY, itemZ, itemRotateX, itemRotateY ->
+                    val data = Data()
+                    data.itemStack = itemStack
+                    data.itemX = itemX
+                    data.itemY = itemY
+                    data.itemZ = itemZ
+                    data.itemRotateX = itemRotateX
+                    data.itemRotateY = itemRotateY
+                    data
+                }
             }
         }
     }
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data(itemStack, itemX, itemY, itemZ, itemRotateX, itemRotateY)
+        val data = Data()
+        data.itemStack = itemStack
+        data.itemX = itemX
+        data.itemY = itemY
+        data.itemZ = itemZ
+        data.itemRotateX = itemRotateX
+        data.itemRotateY = itemRotateY
         nbt.store(Data.CODEC, data, registries)
     }
 

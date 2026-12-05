@@ -82,7 +82,11 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
         }
     }
 
-    private class Data(var traitStacks: TraitStacks?, var isRare: Boolean, var isNatural: Boolean) {
+    private class Data {
+        var traitStacks: TraitStacks? = null
+        var isRare = false
+        var isNatural = false
+
         companion object {
             // 保存形式の Trait と Level を維持し、不明な特性は個別に読み飛ばすのだ～🌱
             private val TRAIT_STACKS_CODEC: Codec<TraitStacks> = Codec.PASSTHROUGH.comapFlatMap(
@@ -98,14 +102,23 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
                     TRAIT_STACKS_CODEC.optionalFieldOf("TraitStacks").orElse(Optional.empty()).forGetter { it.traitStacks.toOptional() },
                     Codec.BOOL.optionalFieldOf("Rare", false).orElse(false).forGetter { it.isRare },
                     Codec.BOOL.optionalFieldOf("Natural", false).orElse(false).forGetter { it.isNatural },
-                ).apply(instance) { traits, isRare, isNatural -> Data(traits.getOrNull(), isRare, isNatural) }
+                ).apply(instance) { traits, isRare, isNatural ->
+                    val data = Data()
+                    data.traitStacks = traits.getOrNull()
+                    data.isRare = isRare
+                    data.isNatural = isNatural
+                    data
+                }
             }
         }
     }
 
     public override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data(traitStacks, isRare, isNatural)
+        val data = Data()
+        data.traitStacks = traitStacks
+        data.isRare = isRare
+        data.isNatural = isNatural
         nbt.store(Data.CODEC, data, registries)
     }
 
@@ -119,7 +132,10 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
         val nbt = super.getUpdateTag(registries)
-        val data = Data(traitStacks, isRare, isNatural)
+        val data = Data()
+        data.traitStacks = traitStacks
+        data.isRare = isRare
+        data.isNatural = isNatural
         nbt.store(Data.CODEC, data, registries)
         return nbt
     }

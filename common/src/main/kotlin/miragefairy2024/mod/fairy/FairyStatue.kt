@@ -277,10 +277,16 @@ class FairyStatueBlockEntity(card: FairyStatueCard, pos: BlockPos, state: BlockS
     }
 
 
-    private class Data(var motif: Motif?) {
+    private class Data {
+        var motif: Motif? = null
+
         companion object {
             val CODEC: MapCodec<Data> = Codec.STRING.optionalFieldOf("Motif").orElse(Optional.empty()).xmap(
-                { Data(it.getOrNull()?.toIdentifier()?.toFairyMotif()) },
+                { value ->
+                    val data = Data()
+                    data.motif = value.getOrNull()?.toIdentifier()?.toFairyMotif()
+                    data
+                },
                 { it.motif?.getIdentifier()?.string.toOptional() },
             )
         }
@@ -288,7 +294,8 @@ class FairyStatueBlockEntity(card: FairyStatueCard, pos: BlockPos, state: BlockS
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data(getMotif())
+        val data = Data()
+        data.motif = getMotif()
         if (data.motif?.getIdentifier() == null) nbt.remove("Motif")
         nbt.store(Data.CODEC, data, registries)
     }
