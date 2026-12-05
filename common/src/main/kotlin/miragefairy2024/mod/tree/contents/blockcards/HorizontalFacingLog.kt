@@ -24,9 +24,14 @@ abstract class TreeHorizontalFacingLogBlockCard(configuration: TreeBlockConfigur
         // レンダリング
         block.registerVariantsBlockStateGeneration { normal("block/" * block().getIdentifier()).withHorizontalRotation(HorizontalDirectionalBlock.FACING) }
         DataGenerationEvents.onGenerateCubeOrientableBlockModel {
-            val modelIdentifier = "block/" * block().getIdentifier()
-            val logTexture = "block/" * log().block().getIdentifier()
-            Pair(modelIdentifier, Triple(logTexture * "_top", logTexture, modelIdentifier))
+            Pair(
+                "block/" * block().getIdentifier(),
+                Triple(
+                    "block/" * log().block().getIdentifier() * "_top",
+                    "block/" * log().block().getIdentifier(),
+                    "block/" * block().getIdentifier(),
+                ),
+            )
         }
 
         // 性質

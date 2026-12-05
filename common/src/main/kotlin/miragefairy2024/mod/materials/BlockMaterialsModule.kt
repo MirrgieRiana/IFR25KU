@@ -191,8 +191,14 @@ open class BlockMaterialCard(
             context(_: ModContext)
             override fun initModelGeneration() {
                 DataGenerationEvents.onGenerateCubeBottomTopBlockModel {
-                    val modelIdentifier = "block/" * block().getIdentifier()
-                    Pair(modelIdentifier, Triple(modelIdentifier, modelIdentifier, modelIdentifier * "_side"))
+                    Pair(
+                        "block/" * block().getIdentifier(),
+                        Triple(
+                            "block/" * block().getIdentifier(),
+                            "block/" * block().getIdentifier(),
+                            "block/" * block().getIdentifier() * "_side",
+                        ),
+                    )
                 }
             }
         }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(AURA_RESISTANT_CERAMICS_TAG).init {
@@ -344,12 +350,18 @@ open class BlockMaterialCard(
         }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(AURA_RESISTANT_CERAMICS_TAG).init {
             run {
                 DataGenerationEvents.onGenerateCubeColumnBlockModel {
-                    val modelIdentifier = "block/" * identifier
-                    Triple(modelIdentifier, modelIdentifier, "block/" * AURA_RESISTANT_CERAMIC.identifier)
+                    Triple(
+                        "block/" * identifier,
+                        "block/" * identifier,
+                        "block/" * AURA_RESISTANT_CERAMIC.identifier,
+                    )
                 }
                 DataGenerationEvents.onGenerateCubeColumnHorizontalBlockModel {
-                    val modelIdentifier = "block/" * identifier
-                    Triple(modelIdentifier * "_horizontal", modelIdentifier, "block/" * AURA_RESISTANT_CERAMIC.identifier)
+                    Triple(
+                        "block/" * identifier * "_horizontal",
+                        "block/" * identifier,
+                        "block/" * AURA_RESISTANT_CERAMIC.identifier,
+                    )
                 }
                 block.registerVariantsBlockStateGeneration {
                     listOf(
