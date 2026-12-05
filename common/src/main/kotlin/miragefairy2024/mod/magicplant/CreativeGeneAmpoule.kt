@@ -62,7 +62,7 @@ fun initCreativeGeneAmpoule() {
                 card.item().createItemStack().also { it.setTraitStacks(TraitStacks.of(TraitStack(trait, 1))) }
             }
         }
-        registerModelDataModelGeneration({ "item/" * card.identifier }) {
+        card.item.registerModelDataModelGeneration {
             createCreativeGeneAmpouleModel()
         }
         card.item.registerColorProvider { itemStack, tintIndex ->

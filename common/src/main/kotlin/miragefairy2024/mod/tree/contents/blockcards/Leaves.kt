@@ -24,7 +24,7 @@ class TreeLeavesBlockCard(configuration: TreeBlockConfiguration, sapling: () -> 
                 textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),
             )
         }
-        registerModelDataModelGeneration({ "item/" * identifier }) {
+        item.registerModelDataModelGeneration {
             ModelData(parent = "block/" * identifier)
         }
     }
