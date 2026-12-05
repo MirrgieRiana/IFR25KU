@@ -218,7 +218,7 @@ fun randomIntCount(count: Double): List<PlacementModifier> {
     val dataPool = SimpleWeightedRandomList.builder<IntProvider>()
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val dataPool = WeightedList.builder<IntProvider>()
+    val dataPool: WeightedList<IntProvider> = WeightedList.builder<IntProvider>()
     // MIGRATION2612_0 +++++ ADD END +++++ */
         .add(ConstantInt.of(min), 100 - rate)
         .add(ConstantInt.of(min + 1), rate)
