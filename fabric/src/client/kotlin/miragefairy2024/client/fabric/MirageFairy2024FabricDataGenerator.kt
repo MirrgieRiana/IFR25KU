@@ -118,7 +118,65 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     }
                     DataGenerationEvents.onGenerateCrossBlockModel.fire {
                         val (identifier, texture) = it()
-                        ModelTemplates.CROSS.create(identifier, TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.CROSS, texture), blockStateModelGenerator.modelOutput)
+                        ModelTemplates.CROSS.create(
+                            identifier,
+                            TextureMapping()
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.CROSS, texture),
+                            blockStateModelGenerator.modelOutput,
+                        )
+                    }
+                    DataGenerationEvents.onGenerateCubeAllBlockModel.fire {
+                        val (identifier, texture) = it()
+                        ModelTemplates.CUBE_ALL.create(
+                            identifier,
+                            TextureMapping()
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.ALL, texture),
+                            blockStateModelGenerator.modelOutput,
+                        )
+                    }
+                    DataGenerationEvents.onGenerateCubeBottomTopBlockModel.fire {
+                        val (identifier, textures) = it()
+                        val (top, bottom, side) = textures
+                        ModelTemplates.CUBE_BOTTOM_TOP.create(
+                            identifier,
+                            TextureMapping()
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, top)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.BOTTOM, bottom)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side),
+                            blockStateModelGenerator.modelOutput,
+                        )
+                    }
+                    DataGenerationEvents.onGenerateCubeColumnBlockModel.fire {
+                        val (identifier, side, end) = it()
+                        ModelTemplates.CUBE_COLUMN.create(
+                            identifier,
+                            TextureMapping()
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.END, end),
+                            blockStateModelGenerator.modelOutput,
+                        )
+                    }
+                    DataGenerationEvents.onGenerateCubeColumnHorizontalBlockModel.fire {
+                        val (identifier, side, end) = it()
+                        ModelTemplates.CUBE_COLUMN_HORIZONTAL.create(
+                            identifier,
+                            TextureMapping()
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.END, end),
+                            blockStateModelGenerator.modelOutput,
+                        )
+                    }
+                    DataGenerationEvents.onGenerateCubeOrientableBlockModel.fire {
+                        val (identifier, textures) = it()
+                        val (top, side, front) = textures
+                        ModelTemplates.CUBE_ORIENTABLE.create(
+                            identifier,
+                            TextureMapping()
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, top)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side)
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.FRONT, front),
+                            blockStateModelGenerator.modelOutput,
+                        )
                     }
                     DataGenerationEvents.onGenerateBlockFamilyBlockModel.fire {
                         val (family, hasSeparateSideTexture) = it()

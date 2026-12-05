@@ -42,6 +42,11 @@ object DataGenerationEvents {
     val onGenerateBlockModel = InitializationEventRegistry<(BlockModelGenerators) -> Unit>() // TODO このイベントの廃止後は `onGenerateBlockModel2` が `onGenerateBlockModel` になるのだ～🌱
     val onGenerateBlockModel2 = InitializationEventRegistry<() -> Pair<Identifier, () -> JsonElement>>()
     val onGenerateCrossBlockModel = InitializationEventRegistry<() -> Pair<Identifier, Identifier>>()
+    val onGenerateCubeAllBlockModel = InitializationEventRegistry<() -> Pair<Identifier, Identifier>>()
+    val onGenerateCubeBottomTopBlockModel = InitializationEventRegistry<() -> Pair<Identifier, Triple<Identifier, Identifier, Identifier>>>()
+    val onGenerateCubeColumnBlockModel = InitializationEventRegistry<() -> Triple<Identifier, Identifier, Identifier>>()
+    val onGenerateCubeColumnHorizontalBlockModel = InitializationEventRegistry<() -> Triple<Identifier, Identifier, Identifier>>()
+    val onGenerateCubeOrientableBlockModel = InitializationEventRegistry<() -> Pair<Identifier, Triple<Identifier, Identifier, Identifier>>>()
     val onGenerateBlockFamilyBlockModel = InitializationEventRegistry<() -> Pair<BlockFamily, Boolean>>()
     val onGenerateLogWithHorizontalBlockModel = InitializationEventRegistry<() -> Block>()
     val onGenerateWoodBlockModel = InitializationEventRegistry<() -> Pair<Block, Block>>()

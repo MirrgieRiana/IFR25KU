@@ -12,9 +12,4 @@ import net.minecraft.world.item.Item
 /** レジストリに登録する前に呼び出すことはできません。 */
 fun Item.getIdentifier() = BuiltInRegistries.ITEM.getKey(this)
 
-// MIGRATION2612_0 ----- DELETE START ----- //
 fun Identifier.toItem(): Item = BuiltInRegistries.ITEM.get(this)
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-fun Identifier.toItem(): Item = BuiltInRegistries.ITEM.getValue(this)
-// MIGRATION2612_0 +++++ ADD END +++++ */

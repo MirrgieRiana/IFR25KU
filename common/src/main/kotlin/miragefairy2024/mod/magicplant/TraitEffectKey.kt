@@ -49,10 +49,5 @@ abstract class TraitEffectKey<T : Any> {
 // util
 
 fun TraitEffectKey<*>.getIdentifier() = traitEffectKeyRegistry.getKey(this)!!
-// MIGRATION2612_0 ----- DELETE START ----- //
 fun Identifier.toTraitEffectKey() = traitEffectKeyRegistry.get(this)
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-fun Identifier.toTraitEffectKey() = traitEffectKeyRegistry.getValue(this)
-// MIGRATION2612_0 +++++ ADD END +++++ */
 val TraitEffectKey<*>.style: Style get() = Style.EMPTY.withColor(this.color)

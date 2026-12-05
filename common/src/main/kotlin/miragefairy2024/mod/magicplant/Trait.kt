@@ -72,12 +72,7 @@ fun Trait.enJa(enName: String, jaName: String) {
 // util
 
 fun Trait.getIdentifier() = traitRegistry.getKey(this)!!
-// MIGRATION2612_0 ----- DELETE START ----- //
 fun Identifier.toTrait() = traitRegistry.get(this)
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-fun Identifier.toTrait() = traitRegistry.getValue(this)
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 fun Trait.getTranslationKey(): String = this.getIdentifier().toLanguageKey("${MirageFairy2024.MOD_ID}.trait")
 fun Trait.getName() = run { text { translate(this@run.getTranslationKey()) } }

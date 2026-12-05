@@ -53,12 +53,7 @@ object SoundEventChannel : Channel<SoundEventPacket>(MirageFairy2024.identifier(
     }
 
     override fun readFromBuf(buf: RegistryFriendlyByteBuf): SoundEventPacket {
-        // MIGRATION2612_0 ----- DELETE START ----- //
         val soundEvent = BuiltInRegistries.SOUND_EVENT.get(Identifier.STREAM_CODEC.decode(buf))!!
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val soundEvent = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.STREAM_CODEC.decode(buf))!!
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         val pos = buf.readBlockPos()
         val category = buf.readUtf().let { name -> SoundSource.entries.first { it.name == name } }
         val volume = buf.readFloat()
