@@ -1,5 +1,6 @@
 package miragefairy2024.mod.fairy
 
+import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
@@ -32,6 +33,7 @@ import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.invoke
 import miragefairy2024.util.normal
+import miragefairy2024.util.read
 import miragefairy2024.util.red
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
@@ -43,13 +45,14 @@ import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.registerRenderingProxyBlockEntityRendererFactory
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.sortedEntrySet
+import miragefairy2024.util.store
 import miragefairy2024.util.string
 import miragefairy2024.util.text
 import miragefairy2024.util.times
 import miragefairy2024.util.toIdentifier
 import miragefairy2024.util.withHorizontalRotation
-import miragefairy2024.util.wrapper
 import mirrg.kotlin.helium.castOrNull
+import mirrg.kotlin.java.hydrogen.toOptional
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
@@ -85,6 +88,8 @@ import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
+import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
 
 object FairyStatue {
     val itemGroupCard = ItemGroupCard(MirageFairy2024.identifier("fairy_statue"), "Fairy Statue", "妖精の像") {
@@ -273,21 +278,32 @@ class FairyStatueBlockEntity(card: FairyStatueCard, pos: BlockPos, state: BlockS
 
 
     private class Data {
-        var motif: Motif? = null
+        var motif: Optional<Motif> = Optional.empty()
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    Codec.STRING.optionalFieldOf("Motif").orElse(Optional.empty()).forGetter { it.motif.map { motif -> motif.getIdentifier()?.string } },
+                ).apply(instance) { motifId ->
+                    val data = Data()
+                    data.motif = motifId.map { it.toIdentifier()?.toFairyMotif() }
+                    data
+                }
+            }
+        }
     }
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
         val data = Data()
-        data.motif = getMotif()
-        nbt.wrapper["Motif"].string.set(data.motif?.getIdentifier()?.string)
+        data.motif = getMotif().toOptional()
+        nbt.store(Data.CODEC, data, registries)
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.motif = nbt.wrapper["Motif"].string.get()?.toIdentifier()?.toFairyMotif()
-        setMotif(data.motif)
+        val data = nbt.read(Data.CODEC, registries)
+        setMotif(data.motif.getOrNull())
     }
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag = saveWithoutMetadata(registries)
