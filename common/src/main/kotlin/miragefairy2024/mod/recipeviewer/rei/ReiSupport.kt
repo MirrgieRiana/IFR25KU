@@ -1,9 +1,7 @@
 package miragefairy2024.mod.recipeviewer.rei
 
 import com.mojang.serialization.Codec
-// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.serialization.MapCodec
-// MIGRATION2612_0 ----- DELETE END ----- //
 import me.shedaniel.rei.api.common.category.CategoryIdentifier
 import me.shedaniel.rei.api.common.display.Display
 import me.shedaniel.rei.api.common.display.DisplaySerializer
@@ -23,6 +21,7 @@ import net.minecraft.core.RegistryAccess
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.nbt.Tag
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
@@ -102,20 +101,20 @@ class ReiSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {
         })
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val codec = CompoundTag.CODEC.fieldOf("RecipeEntry").flatXmap(
+        val codec: MapCodec<SupportedDisplay<R>> = CompoundTag.CODEC.fieldOf("RecipeEntry").flatXmap(
             { tag ->
                 val registryAccess: RegistryAccess = BasicDisplay.registryAccess()
-                val ops = RegistryOps.create(NbtOps.INSTANCE, registryAccess)
+                val ops: RegistryOps<Tag> = RegistryOps.create(NbtOps.INSTANCE, registryAccess)
                 getDisplayEntryCodec(registryAccess).parse(ops, tag)
             },
             { display ->
                 val registryAccess = display.recipeEntry.registryAccess
-                val ops = RegistryOps.create(NbtOps.INSTANCE, registryAccess)
+                val ops: RegistryOps<Tag> = RegistryOps.create(NbtOps.INSTANCE, registryAccess)
                 getDisplayEntryCodec(registryAccess).encodeStart(ops, display)
                     .map { it.asCompound().orElseThrow() }
             },
         )
-        val streamCodec = StreamCodec.of<RegistryFriendlyByteBuf, SupportedDisplay<R>>(
+        val streamCodec: StreamCodec<RegistryFriendlyByteBuf, SupportedDisplay<R>> = StreamCodec.of(
             { buffer, display ->
                 ByteBufCodecs.fromCodecWithRegistries(getDisplayEntryCodec(buffer.registryAccess())).encode(buffer, display)
             },
