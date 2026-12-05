@@ -26,6 +26,9 @@ import miragefairy2024.util.yellow
 import mirrg.kotlin.helium.Single
 import mirrg.kotlin.helium.cmp
 import mirrg.kotlin.hydrogen.formatAs
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -64,6 +67,13 @@ import kotlin.math.pow
 private val identifier = MirageFairy2024.identifier("mirage_flour")
 val MIRAGE_FLOUR_DESCRIPTION_USE_TRANSLATION = Translation({ "item.${identifier.toLanguageKey()}.description.use" }, "Use and hold to summon fairies", "使用時、長押しで妖精を連続召喚")
 val MIRAGE_FLOUR_DESCRIPTION_SNEAKING_USE_TRANSLATION = Translation({ "item.${identifier.toLanguageKey()}.description.sneaking_use" }, "Use while sneaking to show loot table", "スニーク中に使用時、提供割合を表示")
+
+val FAIRY_HISTORY_CONTAINER_ATTACHMENT_TYPE: AttachmentType<FairyHistoryContainer> = AttachmentRegistry.create(MirageFairy2024.identifier("fairy_history_container")) {
+    it.persistent(FairyHistoryContainer.CODEC)
+    it.initializer(::FairyHistoryContainer)
+    it.syncWith(FairyHistoryContainer.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+    it.copyOnDeath()
+}
 
 context(_: ModContext)
 fun initRandomFairySummoning() {
