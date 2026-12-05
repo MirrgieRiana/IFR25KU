@@ -294,8 +294,10 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 override fun getName() = "Recipes"
 
-                override fun createRecipeProvider(registries: HolderLookup.Provider, recipeOutput: RecipeOutput): RecipeProvider = object : RecipeProvider(registries, recipeOutput) {
-                    override fun buildRecipes() = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
+                override fun createRecipeProvider(registries: HolderLookup.Provider, recipeOutput: RecipeOutput): RecipeProvider {
+                    return object : RecipeProvider(registries, recipeOutput) {
+                        override fun buildRecipes() = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
+                    }
                 }
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             }
