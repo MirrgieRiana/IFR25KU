@@ -4,9 +4,6 @@ import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.views.EmptyView
 import miragefairy2024.util.empty
 import miragefairy2024.util.text
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.Minecraft
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Button
@@ -35,27 +32,10 @@ class ViewScreenTest {
 
     @Test
     fun `未消費の欄外クリックだけで入力欄のフォーカスを外すのだ`() {
-        // MIGRATION2612_0 ----- DELETE START ----- //
         Mockito.mockStatic(Screen::class.java).use {
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        Mockito.mockStatic(Minecraft::class.java).use { minecraftMock ->
-            val minecraft = Mockito.mock(Minecraft::class.java)
-            minecraftMock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
             val screen = KeyboardViewScreen()
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            val editBox: EditBox = EditBox(null, 80, 80, 40, 20, text { empty() })
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             val editBox: EditBox = EditBox(Mockito.mock(Font::class.java), 80, 80, 40, 20, text { empty() })
-            // MIGRATION2612_0 +++++ ADD END +++++ */
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            val consumingWidget: EditBox = object : EditBox(null, 140, 80, 40, 20, text { empty() }) {
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             val consumingWidget: EditBox = object : EditBox(Mockito.mock(Font::class.java), 140, 80, 40, 20, text { empty() }) {
-            // MIGRATION2612_0 +++++ ADD END +++++ */
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int) = mouseX == 130.0 && mouseY == 90.0 && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
                 // MIGRATION2612_0 ----- DELETE END ----- //
