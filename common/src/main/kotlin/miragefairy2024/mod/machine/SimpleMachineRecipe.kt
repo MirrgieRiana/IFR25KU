@@ -16,7 +16,9 @@ import miragefairy2024.util.register
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.toIngredientStack
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.toNonNullList
+// MIGRATION2612_0 ----- DELETE END ----- //
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.min
 import net.minecraft.advancements.AdvancementRequirements
@@ -29,7 +31,9 @@ import net.minecraft.advancements.critereon.RecipeUnlockedTrigger
 import net.minecraft.advancements.criterion.RecipeUnlockedTrigger
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.HolderLookup
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.core.NonNullList
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.data.recipes.RecipeBuilder
 import net.minecraft.data.recipes.RecipeCategory
@@ -194,17 +198,24 @@ open class SimpleMachineRecipe(
     }
 
     open fun getCustomizedRemainder(itemStack: ItemStack): ItemStack {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val remainder = itemStack.item.getRecipeRemainder(itemStack)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val remainder = itemStack.getCraftingRemainder()?.create() ?: ItemStack.EMPTY
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         if (remainder.isNotEmpty) return remainder
         return CustomizedRemainderRegistry.getCustomizedRemainder(itemStack)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getRemainingItems(inventory: SimpleMachineRecipeInput): NonNullList<ItemStack> {
         val matchResult = match(inventory) ?: return NonNullList.create()
         val craftResult = matchResult.craft(null, true)
         return craftResult.remainingItemStacks.toNonNullList()
     }
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun assemble(inventory: SimpleMachineRecipeInput, registries: HolderLookup.Provider): ItemStack = outputs.first().copy()
     override fun canCraftInDimensions(width: Int, height: Int) = width * height >= inputs.size
     override fun getResultItem(registries: HolderLookup.Provider) = outputs.first()

@@ -63,13 +63,18 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.CraftingBookCategory
 import net.minecraft.world.item.crafting.CraftingInput
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.CraftingRecipe
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.crafting.CustomRecipe
 import net.minecraft.world.item.crafting.Ingredient
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.crafting.Recipe
 import net.minecraft.world.item.crafting.RecipeInput
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.crafting.RecipeSerializer
-import net.minecraft.world.item.crafting.RecipeType
 // MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer
 // MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.enchantment.Enchantments
@@ -237,7 +242,12 @@ fun registerSpecialRecipe(
     class SpecialCraftingRecipeImpl(category: CraftingBookCategory) : CustomRecipe(category) {
         override fun matches(input: CraftingInput, level: Level) = matcher(input) != null
         override fun assemble(input: CraftingInput, registries: HolderLookup.Provider) = matcher(input)?.craft() ?: EMPTY_ITEM_STACK
+        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun getRemainingItems(input: CraftingInput) = matcher(input)?.getRemainder() ?: getDefaultRemainingItems(input) // interfaceのsuperを呼び出そうとするとNoSuchMethodErrorになる
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        override fun getRemainingItems(input: CraftingInput) = matcher(input)?.getRemainder() ?: CraftingRecipe.defaultCraftingReminder(input)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         override fun canCraftInDimensions(width: Int, height: Int): Boolean {
             if (minSlots != null && width * height < minSlots) return false
@@ -272,6 +282,7 @@ fun registerSpecialRecipe(
     }
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 private fun <T : RecipeInput> getDefaultRemainingItems(input: T): NonNullList<ItemStack> {
     val recipe = object : Recipe<T> {
         override fun matches(input: T, level: Level): Boolean = throw AssertionError()
@@ -284,6 +295,7 @@ private fun <T : RecipeInput> getDefaultRemainingItems(input: T): NonNullList<It
     return recipe.getRemainingItems(input)
 }
 
+// MIGRATION2612_0 ----- DELETE END ----- //
 interface SpecialRecipeResult {
     fun craft(): ItemStack
     fun getRemainder(): NonNullList<ItemStack>? = null
