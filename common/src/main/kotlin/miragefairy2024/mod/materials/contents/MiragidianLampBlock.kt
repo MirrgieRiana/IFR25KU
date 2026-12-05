@@ -91,7 +91,12 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
     override fun getStateForPlacement(context: BlockPlaceContext): BlockState? {
         val blockPos = context.clickedPos
         val level = context.level
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (blockPos.y + 1 >= level.maxBuildHeight) return null
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (blockPos.y + 1 > level.maxY) return null
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!level.getBlockState(blockPos.above()).canBeReplaced(context)) return null
         return defaultBlockState().with(PART, Part.FOOT)
     }

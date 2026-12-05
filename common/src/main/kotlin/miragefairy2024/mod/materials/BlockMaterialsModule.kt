@@ -23,9 +23,9 @@ import miragefairy2024.mod.materials.contents.MiragidianLampBlock
 import miragefairy2024.mod.materials.contents.MirameraBlock
 import miragefairy2024.mod.materials.contents.NectarflowerBlock
 import miragefairy2024.mod.materials.contents.SemiOpaqueTransparentBlock
+import miragefairy2024.mod.materials.contents.createFairyCrystalGlassBlockModel
+import miragefairy2024.mod.materials.contents.createFairyCrystalGlassFrameBlockModel
 import miragefairy2024.mod.materials.contents.createLocalVacuumDecayModel
-import miragefairy2024.mod.materials.contents.fairyCrystalGlassBlockModel
-import miragefairy2024.mod.materials.contents.fairyCrystalGlassFrameBlockModel
 import miragefairy2024.mod.poem
 import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
@@ -615,12 +615,12 @@ open class BlockMaterialCard(
             context(_: ModContext) override fun initModelGeneration() = Unit
         }.cutout().sound(SoundType.GLASS).needTool(ToolType.PICKAXE, ToolLevel.STONE).soulStream().beaconBase().noSpawn().tag(BlockTags.IMPERMEABLE).init {
             // インベントリ内のモデル
-            registerModelGeneration({ "block/" * identifier }) {
-                fairyCrystalGlassBlockModel.with(TextureSlot.TEXTURE to "block/" * identifier * "_frame")
+            registerModelDataModelGeneration({ "block/" * identifier }) {
+                createFairyCrystalGlassBlockModel("block/" * identifier * "_frame")
             }
             // 枠パーツモデル
-            registerModelGeneration({ "block/" * identifier * "_frame" }) {
-                fairyCrystalGlassFrameBlockModel.with(TextureSlot.TEXTURE to "block/" * identifier * "_frame")
+            registerModelDataModelGeneration({ "block/" * identifier * "_frame" }) {
+                createFairyCrystalGlassFrameBlockModel("block/" * identifier * "_frame")
             }
 
             registerCompressionRecipeGeneration(MaterialCard.FAIRY_CRYSTAL.item, { MaterialCard.FAIRY_CRYSTAL.ore!!.ingredient }, item, { ore!!.ingredient })

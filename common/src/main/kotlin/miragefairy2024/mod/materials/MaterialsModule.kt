@@ -1129,7 +1129,7 @@ class MaterialCard(
                     .build()
             },
             creator = { DrinkItem(it) },
-            tags = listOf(ConventionalItemTags.FOODS, ConventionalItemTags.DRINKS),
+            tags = listOf(ConventionalItemTags.FOODS, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
         ) {
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
@@ -1171,7 +1171,7 @@ class MaterialCard(
         val RUM: MaterialCard = !MaterialCard(
             "rum", "Rum", "ラム酒",
             null,
-            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS),
+            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
             foodComponentCreator = {
                 FoodProperties.Builder()
                     .nutrition(6)
@@ -1207,7 +1207,7 @@ class MaterialCard(
                     .build()
             },
             creator = { DrinkItem(it) },
-            tags = listOf(ConventionalItemTags.DRINKS),
+            tags = listOf(ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
         ) {
             registerSimpleMachineRecipeGeneration(
                 FermentationBarrelRecipeCard,
@@ -1226,7 +1226,7 @@ class MaterialCard(
         val APPLE_BRANDY: MaterialCard = !MaterialCard(
             "apple_brandy", "Apple Brandy", "アップルブランデー",
             null,
-            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS),
+            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
             foodComponentCreator = {
                 FoodProperties.Builder()
                     .nutrition(6)
@@ -1253,7 +1253,7 @@ class MaterialCard(
         val FAIRY_LIQUEUR: MaterialCard = !MaterialCard(
             "fairy_liqueur", "Fairy Liqueur", "妖精のリキュール",
             PoemList(2).poem("Fairies get high, humans get burned", "妖精はハイになり、人間は火傷する。"),
-            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS),
+            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
             foodComponentCreator = {
                 FoodProperties.Builder()
                     .nutrition(6)
@@ -1281,7 +1281,7 @@ class MaterialCard(
         val VEROPEDELIQUORA: MaterialCard = !MaterialCard(
             "veropedeliquora", "Veropedeliquora", "ヴェロペデリコラ",
             PoemList(2).poem("A dark flavour from the underworld.", "冥界へといざなう、暗黒の味。"),
-            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS),
+            fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
             foodComponentCreator = {
                 FoodProperties.Builder()
                     .nutrition(6)
@@ -1319,6 +1319,7 @@ class MaterialCard(
                     .build()
             },
             creator = { DrinkItem(it) },
+            tags = listOf(ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
             advancementCreator = {
                 AdvancementCard(
                     identifier = identifier,
