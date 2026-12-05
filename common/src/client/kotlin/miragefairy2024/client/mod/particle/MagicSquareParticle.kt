@@ -178,7 +178,12 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
         // TODO 魔方陣の周りのパーティクル
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getQuadSize(tickDelta: Float) = quadSize * (1F - 0.2F * Mth.cos((age.toFloat() + tickDelta) / 80F * Mth.TWO_PI))
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getQuadSize(tickDelta: Float) = quadSize * (1F - 0.2F * Mth.cos(((age.toFloat() + tickDelta) / 80F * Mth.TWO_PI).toDouble()))
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     private fun getLayerLightColor(tint: Float, ticks: Array<Float>): Int {
         val brightness = super.getLightColor(tint)

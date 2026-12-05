@@ -3,9 +3,6 @@ package miragefairy2024.util
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.common.guiAlwaysTranslation
 import net.minecraft.core.Holder
 import net.minecraft.core.registries.Registries
@@ -55,7 +52,12 @@ sealed class BiomeCondition {
         }
 
         override fun test(biome: Holder<Biome>) = biome isIn biomeKey
-        override fun getDisplayName() = text { translate(biomeKey.location__MIGRATION2612_879_ReplaceMethod().toLanguageKey("biome")) }
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        override fun getDisplayName() = text { translate(biomeKey.location().toLanguageKey("biome")) }
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        override fun getDisplayName() = text { translate(biomeKey.identifier().toLanguageKey("biome")) }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     class BiomeTag(val biomeTag: TagKey<Biome>) : BiomeCondition() {

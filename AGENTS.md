@@ -44,6 +44,11 @@
 呼び出し側では `net.minecraft.client.resources.model.sprite.Material` を import し、拡張関数の import を削除します。
 拡張関数の定義を削除します。
 
+#### `registerModelDataModelGeneration` の改名
+
+旧 `registerModelGeneration` の定義を削除した後、`registerModelDataModelGeneration` を `registerModelGeneration` に改名します。
+定義、呼び出し、および import を更新します。
+
 ### 削除マーカー
 
 以下の文字列を含む行は、マイグレーション時に、丸ごと削除されます。
@@ -62,6 +67,8 @@
 削除マーカーを使うことで、マイグレーション時のコードの増減を指定できます。
 
 行の変更を示したい場合は、削除→追加の順で記述してください。
+
+削除部分と追加部分に同様のコードがあっても、いずれ片方消えるため、これらを重複扱いしてはいけません。
 
 ```kotlin
 // MIGRATION2612_0 ----- DELETE START ----- //

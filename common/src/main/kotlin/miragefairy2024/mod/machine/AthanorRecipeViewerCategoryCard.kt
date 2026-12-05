@@ -1,9 +1,6 @@
 package miragefairy2024.mod.machine
 
 import miragefairy2024.MirageFairy2024
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.registryOrThrow__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.recipeviewer.toSecondsTextAsTicks
 import miragefairy2024.mod.recipeviewer.view.Alignment
 import miragefairy2024.mod.recipeviewer.view.ColorPair
@@ -35,7 +32,12 @@ object AthanorRecipeViewerCategoryCard : SimpleMachineRecipeViewerCategoryCard<A
     override fun getId() = MirageFairy2024.identifier("athanor")
     override fun getName() = EnJa("Athanor", "アタノール")
     private fun getFuelItemStacks(level: Level): List<ItemStack> {
-        val items = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.ITEM)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        val items = level.registryAccess().registryOrThrow(Registries.ITEM)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val items = level.registryAccess().lookupOrThrow(Registries.ITEM)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         return items.mapNotNull { it.defaultInstance.takeIf { itemStack -> AthanorCard.getFuelValue(itemStack, level) != 0 } }
     }
     override fun getRecipeCard() = AthanorRecipeCard
