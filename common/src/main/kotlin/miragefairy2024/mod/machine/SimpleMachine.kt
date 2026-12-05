@@ -11,15 +11,19 @@ import miragefairy2024.util.compound
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.int
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.util.list
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.mergeInventory
 import miragefairy2024.util.normal
-import miragefairy2024.util.readFromNbt
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerVariantsBlockStateGeneration
-import miragefairy2024.util.reset
 import miragefairy2024.util.times
 import miragefairy2024.util.toInventoryDelegate
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.util.toItemStack
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.withHorizontalRotation
 import miragefairy2024.util.wrapper
 import miragefairy2024.util.writeToNbt
@@ -33,6 +37,9 @@ import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.state.BlockState
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.storage.ValueInput
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import kotlin.jvm.optionals.getOrNull
 
 abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockEntity<E>, H : SimpleMachineScreenHandler, R : SimpleMachineRecipe> : MachineCard<B, E, H>() {
@@ -96,15 +103,38 @@ abstract class SimpleMachineBlock(card: SimpleMachineCard<*, *, *, *>) : Horizon
 
 abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private val card: SimpleMachineCard<*, E, *, *>, pos: BlockPos, state: BlockState) : MachineBlockEntity<E>(card, pos, state) {
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        craftingInventory.reset()
-        nbt.wrapper["CraftingInventory"].compound.get()?.let { craftingInventory.readFromNbt(it, registries) }
-        waitingInventory.reset()
-        nbt.wrapper["WaitingInventory"].compound.get()?.let { waitingInventory.readFromNbt(it, registries) }
+        fun readQueue(key: String, destination: MutableList<ItemStack>) {
+            destination.clear()
+            nbt.wrapper[key].compound.get()?.wrapper?.get("Items")?.list?.get()?.forEach { item ->
+                val stack = item.wrapper.compound.get()?.toItemStack(registries)
+                if (stack != null) destination += stack
+            }
+        }
+        readQueue("CraftingInventory", craftingInventory)
+        readQueue("WaitingInventory", waitingInventory)
         progressMax = nbt.wrapper["ProgressMax"].int.get() ?: 0
         progress = nbt.wrapper["Progress"].int.get() ?: 0
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        fun readQueue(key: String, destination: MutableList<ItemStack>) {
+            destination.clear()
+            input.childOrEmpty(key).childrenListOrEmpty("Items").forEach { item ->
+                val stack = item.read(ItemStack.MAP_CODEC).getOrNull()
+                if (stack != null) destination += stack
+            }
+        }
+        readQueue("CraftingInventory", craftingInventory)
+        readQueue("WaitingInventory", waitingInventory)
+        progressMax = input.getIntOr("ProgressMax", 0)
+        progress = input.getIntOr("Progress", 0)
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
