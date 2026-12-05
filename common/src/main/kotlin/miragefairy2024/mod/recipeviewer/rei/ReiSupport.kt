@@ -1,5 +1,6 @@
 package miragefairy2024.mod.recipeviewer.rei
 
+import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import me.shedaniel.rei.api.common.category.CategoryIdentifier
 import me.shedaniel.rei.api.common.display.Display
@@ -72,9 +73,11 @@ class ReiSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {
         Single(CategoryIdentifier.of(card.getId()))
     }
 
-    private fun getDisplayCodec(registryAccess: RegistryAccess): MapCodec<SupportedDisplay<R>> = card.getRecipeEntryCodec(registryAccess)
-        .fieldOf("RecipeEntry")
+    private fun getDisplayEntryCodec(registryAccess: RegistryAccess): Codec<SupportedDisplay<R>> = card.getRecipeEntryCodec(registryAccess)
         .xmap({ SupportedDisplay(this, it) }, { it.recipeEntry })
+
+    private fun getDisplayCodec(registryAccess: RegistryAccess): MapCodec<SupportedDisplay<R>> = getDisplayEntryCodec(registryAccess)
+        .fieldOf("RecipeEntry")
 
     val displaySerializer: Single<DisplaySerializer<SupportedDisplay<R>>> by lazy { // 非ロード環境用のSingle
         Single(object : DisplaySerializer<SupportedDisplay<R>> {
