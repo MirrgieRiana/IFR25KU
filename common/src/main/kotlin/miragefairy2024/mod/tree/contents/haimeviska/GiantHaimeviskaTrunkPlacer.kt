@@ -10,7 +10,12 @@ import mirrg.kotlin.helium.max
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.util.RandomSource
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.LevelSimulatedReader
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.WorldGenLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.RotatedPillarBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration
@@ -34,7 +39,12 @@ object GiantHaimeviskaTrunkPlacer : TrunkPlacer(22, 10, 0) {
 
     // 中心にまっすぐな2x2の主幹を建てて、そこから斜め上に向かう枝を二重らせん状に何本も伸ばすのだ～🌱
     override fun placeTrunk(
+        // MIGRATION2612_0 ----- DELETE START ----- //
         level: LevelSimulatedReader,
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        level: WorldGenLevel,
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         blockSetter: BiConsumer<BlockPos, BlockState>,
         random: RandomSource,
         freeTreeHeight: Int,
