@@ -197,6 +197,12 @@ fun (() -> Item).registerGeneratedModelGeneration() = DataGenerationEvents.onGen
 }
 
 context(_: ModContext)
+@JvmName("registerItemGeneratedModelGeneration")
+fun (() -> Item).registerGeneratedModelGeneration(textureIdentifierGetter: () -> Identifier) = DataGenerationEvents.onGenerateFlatItemModel {
+    Pair(this(), textureIdentifierGetter())
+}
+
+context(_: ModContext)
 @JvmName("registerItemBlockGeneratedModelGeneration")
 fun (() -> Item).registerBlockGeneratedModelGeneration(block: () -> Block) = DataGenerationEvents.onGenerateFlatItemModel {
     Pair(this(), "block/" * block().getIdentifier())
