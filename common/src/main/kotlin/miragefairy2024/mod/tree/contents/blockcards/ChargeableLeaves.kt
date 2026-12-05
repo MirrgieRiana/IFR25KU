@@ -4,13 +4,14 @@ import miragefairy2024.ModContext
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.mod.tree.contents.ChargeableLeavesBlock
-import miragefairy2024.mod.tree.contents.chargedChargeableLeavesTexturedModelFactory
-import miragefairy2024.mod.tree.contents.unchargedChargeableLeavesTexturedModelFactory
+import miragefairy2024.mod.tree.contents.createChargedChargeableLeavesBlockModel
+import miragefairy2024.mod.tree.contents.createUnchargedChargeableLeavesBlockModel
 import miragefairy2024.util.BlockStateVariant
 import miragefairy2024.util.Model
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.propertiesOf
 import miragefairy2024.util.registerFoliageColorProvider
+import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerRedirectColorProvider
 import miragefairy2024.util.registerVariantsBlockStateGeneration
@@ -31,8 +32,8 @@ class TreeChargeableLeavesBlockCard(configuration: TreeBlockConfiguration, sapli
                 propertiesOf(ChargeableLeavesBlock.CHARGED with false) with normal.with(model = "block/uncharged_" * block().getIdentifier()),
             )
         }
-        registerModelGeneration({ "block/charged_" * block().getIdentifier() }, { chargedChargeableLeavesTexturedModelFactory.get(block()) })
-        registerModelGeneration({ "block/uncharged_" * block().getIdentifier() }, { unchargedChargeableLeavesTexturedModelFactory.get(block()) })
+        registerModelDataModelGeneration({ "block/charged_" * block().getIdentifier() }) { createChargedChargeableLeavesBlockModel(block()) }
+        registerModelDataModelGeneration({ "block/uncharged_" * block().getIdentifier() }) { createUnchargedChargeableLeavesBlockModel(block()) }
         item.registerModelGeneration(Model("block/charged_" * identifier))
     }
 }
