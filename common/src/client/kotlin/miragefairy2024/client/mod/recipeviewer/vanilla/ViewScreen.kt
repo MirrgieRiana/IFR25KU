@@ -14,8 +14,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.events.GuiEventListener
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.gui.narration.NarratableEntry
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.gui.screens.Screen
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.MouseButtonEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 import org.lwjgl.glfw.GLFW
 
@@ -41,10 +46,12 @@ abstract class ViewScreen(title: Component) : Screen(title) {
 
         override fun init() = super@ViewScreen.init()
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun <T> addWidget(widget: T): Remover where T : GuiEventListener, T : NarratableEntry {
             this@ViewScreen.addWidget(widget)
             return Remover { this@ViewScreen.removeWidget(widget) }
         }
+        // MIGRATION2612_0 ----- DELETE END ----- //
 
         override fun addRenderableWidget(widget: AbstractWidget): Remover {
             this@ViewScreen.addRenderableWidget(widget)
@@ -85,22 +92,50 @@ abstract class ViewScreen(title: Component) : Screen(title) {
         viewAdapter.removeWidget(listener)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         viewAdapter.beforeMouseClicked()
         val handled = super.mouseClicked(mouseX, mouseY, button)
         viewAdapter.mouseClicked(mouseX, mouseY)
         return handled
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val clickedChild = getChildAt(mouseX, mouseY).isPresent
+        val handled = super.mouseClicked(event, doubleClick)
+        viewAdapter.mouseClicked(mouseX, mouseY, clickedChild)
+        return handled
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
         if (viewAdapter.mouseDragged(mouseX, mouseY, button, dragX, dragY)) return true
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY)
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
+        if (viewAdapter.mouseDragged(event, dx, dy)) return true
+        return super.mouseDragged(event, dx, dy)
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
         if (viewAdapter.mouseReleased(mouseX, mouseY, button)) return true
         return super.mouseReleased(mouseX, mouseY, button)
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        if (viewAdapter.mouseReleased(event)) return true
+        return super.mouseReleased(event)
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
         return viewAdapter.mouseScrolled(mouseX, mouseY, scrollX, scrollY)
