@@ -113,9 +113,6 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
             object : FabricModelProvider(output) {
                 override fun generateBlockStateModels(blockStateModelGenerator: BlockModelGenerators) {
                     DataGenerationEvents.onGenerateBlockModel.fire {
-                        it(blockStateModelGenerator)
-                    }
-                    DataGenerationEvents.onGenerateBlockModel2.fire {
                         val (identifier, creator) = it()
                         blockStateModelGenerator.modelOutput.accept(identifier) { creator() }
                     }
