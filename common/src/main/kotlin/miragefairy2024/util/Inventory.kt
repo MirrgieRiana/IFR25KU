@@ -1,5 +1,6 @@
 package miragefairy2024.util
 
+import com.mojang.serialization.MapCodec
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.unit
@@ -240,30 +241,21 @@ fun InventoryAccessor.insertItem(insertItemStack: ItemStack, indices: Iterable<I
 
 fun MutableList<ItemStack>.reset() = this.replaceAll { EMPTY_ITEM_STACK }
 
-fun MutableList<ItemStack>.readFromNbt(nbt: CompoundTag, registries: HolderLookup.Provider) {
-    nbt.wrapper["Items"].list.get()?.let { items ->
-        items.forEach { item ->
-            item.wrapper.compound.get()?.let { itemCompound ->
-                val slotIndex = (itemCompound.wrapper["Slot"].byte.orDefault { 0 }.get() and 255.toByte()).toInt()
-                if (slotIndex in this.indices) this[slotIndex] = itemCompound.toItemStack(registries) ?: EMPTY_ITEM_STACK
-            }
-        }
+// 個々のアイテムのデコード失敗でインベントリ全体を失わないように、ここではスロットごとの CompoundTag を読むのだ～🌱
+val INVENTORY_ITEMS_CODEC: MapCodec<List<CompoundTag>> = CompoundTag.CODEC.listOf().fieldOf("Items").orElse(emptyList())
+
+fun MutableList<ItemStack>.readInventoryItems(items: List<CompoundTag>, registries: HolderLookup.Provider) {
+    items.forEach { item ->
+        val slotIndex = (item.wrapper["Slot"].byte.orDefault { 0 }.get() and 255.toByte()).toInt()
+        if (slotIndex in this.indices) this[slotIndex] = item.toItemStack(registries) ?: EMPTY_ITEM_STACK
     }
 }
 
-fun List<ItemStack>.writeToNbt(nbt: CompoundTag, registries: HolderLookup.Provider) {
-    val nbtList = NbtList()
-    this.forEachIndexed { slotIndex, itemStack ->
-        if (itemStack.isNotEmpty) {
-            val itemCompound = CompoundTag("Slot" to ByteTag.valueOf(slotIndex.toByte()))
-                .let {
-                    val ops = registries.createSerializationContext(NbtOps.INSTANCE)
-                    ItemStack.CODEC.encode(itemStack, ops, it).getOrThrow() as CompoundTag
-                }
-            nbtList.add(itemCompound)
-        }
+fun List<ItemStack>.writeInventoryItems(registries: HolderLookup.Provider): List<CompoundTag> {
+    val ops = registries.createSerializationContext(NbtOps.INSTANCE)
+    return this.mapIndexedNotNull { slotIndex, itemStack ->
+        if (itemStack.isEmpty) return@mapIndexedNotNull null
+        val item = CompoundTag("Slot" to ByteTag.valueOf(slotIndex.toByte()))
+        ItemStack.CODEC.encode(itemStack, ops, item).getOrThrow() as CompoundTag
     }
-    nbt.put("Items", nbtList)
 }
-
-fun List<ItemStack>.writeToNbt(registries: HolderLookup.Provider) = CompoundTag().also { this.writeToNbt(it, registries) }
