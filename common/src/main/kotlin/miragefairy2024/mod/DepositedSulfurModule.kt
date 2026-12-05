@@ -52,12 +52,6 @@ import mirrg.kotlin.gson.hydrogen.jsonObjectNotNull
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.TextureSlot
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.TextureSlot
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.valueproviders.UniformInt
@@ -193,8 +187,8 @@ fun initDepositedSulfurModule() {
             val texture = ("block/" * card.identifier).string
             ModelData(
                 textures = ModelTexturesData(
-                    TextureSlot.PARTICLE.id to texture,
-                    TextureSlot.TEXTURE.id to texture,
+                    "particle" to texture,
+                    "texture" to texture,
                 ),
                 // ヒカリゴケの平面は貼り付け先から0.1だけ浮いているから、隣り合う面同士の継ぎ目に岩肌の角が覗いてしまうのだぁ…🌧️ 平面を上下左右に0.11だけはみ出させて、直交する面の裏に隠すのだぁ✨
                 elements = ModelElementsData(
@@ -202,8 +196,8 @@ fun initDepositedSulfurModule() {
                         from = listOf(-0.11, -0.11, 0.1),
                         to = listOf(16.11, 16.11, 0.1),
                         faces = ModelFacesData(
-                            north = ModelFaceData(uv = listOf(16, 0, 0, 16), texture = TextureSlot.TEXTURE.string),
-                            south = ModelFaceData(uv = listOf(0, 0, 16, 16), texture = TextureSlot.TEXTURE.string),
+                            north = ModelFaceData(uv = listOf(16, 0, 0, 16), texture = "#texture"),
+                            south = ModelFaceData(uv = listOf(0, 0, 16, 16), texture = "#texture"),
                         ),
                     ),
                 ),
@@ -230,9 +224,7 @@ fun initDepositedSulfurModule() {
 
         card.block.registerSingletonBlockStateGeneration()
         card.block.registerModelDataModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
-        card.item.registerGeneratedModelGeneration {
-            "block/" * DepositedSulfurCard.identifier
-        }
+        card.item.registerGeneratedModelGeneration { "block/" * DepositedSulfurCard.identifier }
         card.item.registerColorProvider { _, _ -> 0xFFFFA500.toInt() }
 
         card.block.enJa(EnJa("Solfatara", "硫気孔"))

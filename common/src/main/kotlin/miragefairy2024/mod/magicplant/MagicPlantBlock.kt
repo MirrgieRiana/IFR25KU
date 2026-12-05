@@ -9,6 +9,9 @@ import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.immediateSuccessInteractionResultOf
 import miragefairy2024.util.invoke
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.isIn
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.isServer
 import miragefairy2024.util.orEmpty
@@ -27,6 +30,9 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.tags.BlockTags
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.RandomSource
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
@@ -42,16 +48,26 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.LevelReader
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.BonemealableBlock
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.block.BushBlock
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.LevelEvent
 import net.minecraft.world.level.block.SupportType
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.block.VegetationBlock
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.storage.loot.LootParams
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams
 import net.minecraft.world.phys.BlockHitResult
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, settings: Properties) : BushBlock(settings), EntityBlock, BonemealableBlock {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, settings: Properties) : VegetationBlock(settings), EntityBlock, BonemealableBlock {
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
     // Block Entity
 
@@ -67,7 +83,12 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
 
     // Behaviour
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mayPlaceOn(state: BlockState, level: BlockGetter, pos: BlockPos) = level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP, SupportType.CENTER) || super.mayPlaceOn(state, level, pos)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mayPlaceOn(state: BlockState, level: BlockGetter, pos: BlockPos) = level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP, SupportType.CENTER) || super.mayPlaceOn(state, level, pos) || state isIn BlockTags.SUPPORTS_CROPS
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity) {
