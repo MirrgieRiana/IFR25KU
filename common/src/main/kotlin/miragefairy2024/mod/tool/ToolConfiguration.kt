@@ -98,7 +98,7 @@ abstract class ToolConfiguration {
     val onPostMineListeners = mutableListOf<(item: Item, stack: ItemStack, level: Level, state: BlockState, pos: BlockPos, miner: LivingEntity) -> Unit>()
     val onAfterBreakBlockListeners = mutableListOf<(item: Item, level: Level, player: Player, pos: BlockPos, state: BlockState, blockEntity: BlockEntity?, tool: ItemStack) -> Unit>()
     val onKilledListeners = mutableListOf<(item: Item, entity: LivingEntity, attacker: LivingEntity, damageSource: DamageSource) -> Unit>()
-    val onInventoryTickListeners = mutableListOf<(item: Item, stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) -> Unit>()
+    val onInventoryTickListeners = mutableListOf<(item: Item, stack: ItemStack, level: Level, entity: Entity) -> Unit>()
 
     abstract fun createItem(properties: Item.Properties): Item
 
