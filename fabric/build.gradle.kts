@@ -22,13 +22,25 @@ architectury {
 
 loom {
     splitEnvironmentSourceSets()
+    // MIGRATION2612_0 ----- DELETE START ----- //
     accessWidenerPath = file("src/main/resources/miragefairy2024.accesswidener")
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    accessWidenerPath = file("src/main/resources2612/miragefairy2024.accesswidener")
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     mixin {
         add(sourceSets.main.get(), "miragefairy2024-fabric-main-refmap.json")
         add(sourceSets.named("client").get(), "miragefairy2024-fabric-client-refmap.json")
     }
 }
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+sourceSets.main {
+    resources.srcDir("src/main/resources2612")
+    resources.exclude { it.file == file("src/main/resources/miragefairy2024.accesswidener") }
+}
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
 configurations {
     val commonMain by creating {
         isCanBeResolved = true
