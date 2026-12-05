@@ -54,7 +54,9 @@ object GhostRecipeItemViewRenderer : ViewRenderer<GhostRecipeItemView, Double> {
                 minecraft.screen?.setTooltipForNextRenderPass(Screen.getTooltipFromItem(minecraft, itemStack).map { it.visualOrderText })
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                if (minecraft.screen != null) graphics.setTooltipForNextFrame(minecraft.font, Screen.getTooltipFromItem(minecraft, itemStack).map { it.visualOrderText }, DefaultTooltipPositioner.INSTANCE, mouseX, mouseY, true)
+                if (minecraft.screen != null) {
+                    graphics.setTooltipForNextFrame(minecraft.font, Screen.getTooltipFromItem(minecraft, itemStack).map { it.visualOrderText }, DefaultTooltipPositioner.INSTANCE, mouseX, mouseY, true)
+                }
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
