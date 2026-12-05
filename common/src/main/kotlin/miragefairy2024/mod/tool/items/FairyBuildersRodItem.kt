@@ -81,10 +81,9 @@ class FairyBuildersRodItem(override val configuration: FairyBuildersRodConfigura
         return true
     }
 
-    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
+    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         super.hurtEnemy(stack, target, attacker)
         postHitImpl(stack, target, attacker)
-        return true
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -98,21 +97,21 @@ class FairyBuildersRodItem(override val configuration: FairyBuildersRodConfigura
         inventoryTickImpl(stack, level, entity)
     }
 
-    override fun modifyItemEnchantments(itemStack: ItemStack, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
+    override fun modifyItemEnchantments(itemStack: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
 
     override fun isFoil(stack: ItemStack) = super.isFoil(stack) || hasGlintImpl(stack)
 
 }
 
-open class BuildersRodItem(toolMaterial: Tier, private val range: Int, settings: Properties) : TieredItem(toolMaterial, settings), RenderBlockPosesOutlineListenerItem {
+open class BuildersRodItem(toolMaterial: ToolMaterial, private val range: Int, settings: Properties) : Item(settings.applyToolMaterialProperties(toolMaterial)), RenderBlockPosesOutlineListenerItem {
     companion object {
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("builders_rod").toLanguageKey()}.description" }, "Place blocks when used", "使用時、ブロックを設置")
         val NO_PLACEABLE_BLOCK_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("builders_rod").toLanguageKey()}.no_placeable_block" }, "No placeable block in the other hand", "逆の手に設置可能なブロックがありません")
     }
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
-        tooltipComponents += text { DESCRIPTION_TRANSLATION().yellow }
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
+        tooltipComponents.accept(text { DESCRIPTION_TRANSLATION().yellow })
     }
 
     fun getDestinationBlockPoses(level: Level, player: Player, usedHand: InteractionHand, toolItemStack: ItemStack, blockItemStack: ItemStack, blockHitResult: BlockHitResult, maxCount: Int?): Sequence<BlockPos> {
@@ -259,9 +258,6 @@ open class BuildersRodItem(toolMaterial: Tier, private val range: Int, settings:
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
-    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
-        return true
-    }
 
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         stack.hurtAndBreak(2, attacker, EquipmentSlot.MAINHAND)

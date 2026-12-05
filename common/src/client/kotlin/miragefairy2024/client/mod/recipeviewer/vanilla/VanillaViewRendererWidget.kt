@@ -31,9 +31,12 @@ class VanillaViewRendererWidget<V : PlaceableView, S>(private val renderer: View
 
     fun getRenderOverflow() = renderer.getRenderOverflow(view, bounds2)
 
-    override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = renderer.render(view, state, bounds2, guiGraphics, mouseX, mouseY, isHovered, partialTick, isActive && isFocused)
+    override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = renderer.render(view, state, bounds2, guiGraphics, mouseX, mouseY, isHovered, partialTick, isActive && isFocused)
 
-    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val button = event.button()
         // 前回の解放が届かなかった場合も、今回の押下で状態を更新するのだ～🌱
         pressedButtons -= button
         if (!isMouseOver(mouseX, mouseY)) return false
@@ -46,12 +49,12 @@ class VanillaViewRendererWidget<V : PlaceableView, S>(private val renderer: View
     }
 
     // クリックを消費しているときは、ドラッグも消費するのだ～🌱
-    override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double) = button in pressedButtons
+    override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double) = event.button() in pressedButtons
 
     // クリックを消費しているときは、離すイベントも消費するのだ～🌱
-    override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int) = pressedButtons.remove(button)
+    override fun mouseReleased(event: MouseButtonEvent) = pressedButtons.remove(event.button())
 
-    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int) = renderer.keyPressed(view, state, bounds2, keyCode, scanCode, modifiers)
+    override fun keyPressed(event: KeyEvent) = renderer.keyPressed(view, state, bounds2, event.key(), event.scancode(), event.modifiers())
 
     override fun nextFocusPath(event: FocusNavigationEvent): ComponentPath? {
         if (!renderer.isFocusable(view, state)) return null

@@ -52,7 +52,7 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
     override fun getId() = MirageFairy2024.identifier("common_motif_recipe")
     override fun getName() = EnJa("Common Fairy", "コモン妖精")
     override fun getIcon() = MotifCard.WATER.createFairyItemStack()
-    override fun getWorkstations() = MIRAGE_FLOUR_TAG.toIngredient().items.toList()
+    override fun getWorkstations() = BuiltInRegistries.ITEM.get(MIRAGE_FLOUR_TAG).orElse(null)?.map { it.value().createItemStack() }.orEmpty()
     override fun getRecipeCodec(registryAccess: RegistryAccess) = CommonMotifRecipe.CODEC
     override fun getOutputs(recipeEntry: RecipeEntry<CommonMotifRecipe>) = listOf(recipeEntry.recipe.motif.createFairyItemStack())
 

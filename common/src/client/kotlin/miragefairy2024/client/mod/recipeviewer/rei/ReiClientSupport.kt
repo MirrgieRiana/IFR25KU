@@ -78,17 +78,6 @@ fun initReiClientSupport() {
         }
     }
 
-    RecipeViewerEvents.recipeViewerCategoryCardRecipeManagerBridges.subscribe { bridge ->
-        ReiClientEvents.onRegisterDisplays { registry ->
-            fun <I : RecipeInput, R : Recipe<I>> f(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
-                val support = ReiSupport.get(bridge.card)
-                registry.registerRecipeFiller(bridge.recipeClass, bridge.recipeType) { holder ->
-                    support.createDisplay(holder)
-                }
-            }
-            f(bridge)
-        }
-    }
 }
 
 class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {

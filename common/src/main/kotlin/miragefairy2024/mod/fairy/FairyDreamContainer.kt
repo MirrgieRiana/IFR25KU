@@ -87,7 +87,7 @@ fun initFairyDreamContainer() {
         builder
             .then(
                 Commands.literal("dream")
-                    .requires { it.hasPermission(2) }
+                    .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                     .then(
                         Commands.literal("give")
                             .then(
@@ -194,7 +194,7 @@ class FairyDreamContainer {
         fun fromEntries(entries: List<Pair<Identifier, Boolean>>): FairyDreamContainer {
             val fairyDreamContainer = FairyDreamContainer()
             entries.forEach { (key, value) ->
-                val motif = motifRegistry[key] ?: return@forEach
+                val motif = motifRegistry.getValue(key) ?: return@forEach
                 fairyDreamContainer[motif] = value
             }
             return fairyDreamContainer

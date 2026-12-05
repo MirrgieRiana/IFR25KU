@@ -257,7 +257,7 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
     // Remove
 
     @Suppress("OVERRIDE_DEPRECATION")
-    override fun updateShape(state: BlockState, direction: Direction, neighborState: BlockState, level: LevelAccessor, pos: BlockPos, neighborPos: BlockPos): BlockState {
+    override fun updateShape(state: BlockState, level: LevelReader, scheduledTickAccess: ScheduledTickAccess, pos: BlockPos, direction: Direction, neighborPos: BlockPos, neighborState: BlockState, random: RandomSource): BlockState {
         val connectingDirection = when (state[HALF]) {
             DoubleBlockHalf.UPPER -> Direction.DOWN
             DoubleBlockHalf.LOWER -> Direction.UP
@@ -269,7 +269,7 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
                 Blocks.AIR.defaultBlockState()
             }
         }
-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos)
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random)
     }
 
     override fun playerWillDestroy(level: Level, pos: BlockPos, state: BlockState, player: Player): BlockState {
@@ -343,27 +343,16 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
         }
     }
 
-    private class Data {
-        var fuelMax = 0
-        var fuel = 0
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        fuelMax = input.getIntOr("FuelMax", 0)
+        fuel = input.getIntOr("Fuel", 0)
     }
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.fuelMax = nbt.wrapper["FuelMax"].int.get() ?: 0
-        data.fuel = nbt.wrapper["Fuel"].int.get() ?: 0
-        fuelMax = data.fuelMax
-        fuel = data.fuel
-    }
-
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        val data = Data()
-        data.fuelMax = fuelMax
-        data.fuel = fuel
-        nbt.wrapper["FuelMax"].int.set(data.fuelMax)
-        nbt.wrapper["Fuel"].int.set(data.fuel)
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        output.putInt("FuelMax", fuelMax)
+        output.putInt("Fuel", fuel)
     }
 
     override fun setChanged() {

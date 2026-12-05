@@ -19,7 +19,7 @@ class ReiViewRendererWidget<V : PlaceableView, S>(private val renderer: ViewRend
     private val boundsCache = bounds2.toReiRectangle()
     override fun getBounds() = boundsCache
     override fun children() = listOf<GuiEventListener>()
-    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int) = renderer.mouseClicked(view, state, bounds2, mouseX.toInt(), mouseY.toInt(), button)
-    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int) = renderer.keyPressed(view, state, bounds2, keyCode, scanCode, modifiers)
-    override fun render(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) = renderer.render(view, state, bounds2, context, mouseX, mouseY, containsMouse(mouseX, mouseY), delta, false)
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean) = renderer.mouseClicked(view, state, bounds2, event.x().toInt(), event.y().toInt(), event.button())
+    override fun keyPressed(event: KeyEvent) = renderer.keyPressed(view, state, bounds2, event.key(), event.scancode(), event.modifiers())
+    override fun extractRenderState(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) = renderer.render(view, state, bounds2, context, mouseX, mouseY, containsMouse(mouseX, mouseY), delta, false)
 }

@@ -55,7 +55,7 @@ public class BlockCallback {
     }
 
     public interface GetDropsByEntity {
-        List<ItemStack> getDrops(BlockState state, ServerLevel level, BlockPos pos, @Nullable BlockEntity blockEntity, @Nullable Entity entity, ItemStack tool, List<ItemStack> drops);
+        List<ItemStack> getDrops(BlockState state, ServerLevel level, BlockPos pos, @Nullable BlockEntity blockEntity, @Nullable Entity entity, ItemInstance tool, List<ItemStack> drops);
     }
 
     public interface DropByEntity {

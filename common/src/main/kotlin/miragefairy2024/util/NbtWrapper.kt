@@ -140,7 +140,7 @@ val NbtProperty<Tag?, Tag?>.int get() = NbtProperty<Int?, Int?>({ this.get()?.ca
 val NbtProperty<Tag?, Tag?>.long get() = NbtProperty<Long?, Long?>({ this.get()?.castOrNull<NumericTag>()?.longValue() }, { this.set(it?.let { a -> LongTag.valueOf(a) }) })
 val NbtProperty<Tag?, Tag?>.float get() = NbtProperty<Float?, Float?>({ this.get()?.castOrNull<NumericTag>()?.floatValue() }, { this.set(it?.let { a -> FloatTag.valueOf(a) }) })
 val NbtProperty<Tag?, Tag?>.double get() = NbtProperty<Double?, Double?>({ this.get()?.castOrNull<NumericTag>()?.doubleValue() }, { this.set(it?.let { a -> DoubleTag.valueOf(a) }) })
-val NbtProperty<Tag?, Tag?>.number get() = NbtProperty<Number?, Number?>({ this.get()?.castOrNull<NumericTag>()?.box() }, { this.set(it?.let { a -> DoubleTag.valueOf(a.toDouble()) }) })
+val NbtProperty<Tag?, Tag?>.number get() = NbtProperty<Number?, Number?>({ this.get()?.castOrNull<NumericTag>()?.asNumber()?.orElse(null) }, { this.set(it?.let { a -> DoubleTag.valueOf(a.toDouble()) }) })
 val NbtProperty<Tag?, Tag?>.string get() = NbtProperty<String?, String?>({ this.get()?.castOrNull<StringTag>()?.value() }, { this.set(it?.toNbtString()) })
 val NbtProperty<Tag?, Tag?>.boolean get() = NbtProperty<Boolean?, Boolean?>({ this.get()?.castOrNull<NumericTag>()?.byteValue()?.let { it != 0.toByte() } }, { this.set(it?.let { a -> ByteTag.valueOf(a) }) })
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -204,7 +204,7 @@ val NbtProperty<Tag, Nothing>.double get() = NbtProperty<Double?, Nothing>({ thi
 val NbtProperty<Tag, Nothing>.number get() = NbtProperty<Number?, Nothing>({ this.get().castOrNull<NumericTag>()?.asNumber }, {})
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-val NbtProperty<Tag, Nothing>.number get() = NbtProperty<Number?, Nothing>({ this.get().castOrNull<NumericTag>()?.box() }, {})
+val NbtProperty<Tag, Nothing>.number get() = NbtProperty<Number?, Nothing>({ this.get().castOrNull<NumericTag>()?.asNumber()?.orElse(null) }, {})
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
 @get:JvmName("stringGetter")
@@ -226,7 +226,7 @@ val NbtProperty<Tag, Nothing>.boolean get() = NbtProperty<Boolean?, Nothing>({ t
 val NbtProperty<Tag?, Tag?>.map
     get() = NbtProperty<Map<String, Tag>?, Map<String, Tag>?>({
         val nbt = this.get()?.castOrNull<CompoundTag>() ?: return@NbtProperty null
-        nbt.allKeys.associate { key -> key!! to nbt[key]!! }
+        nbt.keySet().associate { key -> key to nbt.get(key)!! }
     }, {
         this.set(it?.let { a ->
             CompoundTag().also { nbt ->

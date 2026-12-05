@@ -45,7 +45,7 @@ abstract class SimpleMachineRecipeViewerCategoryCard<R : SimpleMachineRecipe> : 
         val remainingItemStacks = mutableListOf<ItemStack>()
         recipeEntry.recipe.inputs.forEach { input ->
             if (input.consumptionChance > 0.0) { // TODO 半端な確率で生成される容器の表示方法
-                val inputItemStack = input.ingredient.items.firstOrNull() ?: return@forEach // TODO 複数マッチする場合の表示方法
+                val inputItemStack = input.ingredient.toIngredientStack().toItemStacks().firstOrNull() ?: return@forEach // TODO 複数マッチする場合の表示方法
                 val remainingItemStackSample = recipeEntry.recipe.getCustomizedRemainder(inputItemStack)
                 if (remainingItemStackSample.isNotEmpty) {
                     var remainingItemStackCount = remainingItemStackSample.count * input.count

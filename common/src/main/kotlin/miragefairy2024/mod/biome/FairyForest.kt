@@ -63,12 +63,12 @@ object FairyForestBiomeCard : BiomeCard(
             .hasPrecipitation(true)
             .temperature(0.4F)
             .downfall(0.6F)
+            .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, 0xF3D9FF)
+            .setAttribute(EnvironmentAttributes.FOG_COLOR, 0xD3C9FF)
+            .setAttribute(EnvironmentAttributes.SKY_COLOR, 0xA0A9FF)
             .specialEffects(
                 BiomeSpecialEffects.Builder()
                     .waterColor(0xF3D9FF)
-                    .waterFogColor(0xF3D9FF)
-                    .fogColor(0xD3C9FF)
-                    .skyColor(0xA0A9FF)
                     .grassColorOverride(0x82FFBF)
                     .foliageColorOverride(0xCDAFFF)
                     .build()
@@ -77,14 +77,14 @@ object FairyForestBiomeCard : BiomeCard(
 
                 BiomeDefaultFeatures.caveSpawns(spawnSettings)
 
-                spawnSettings.addSpawn(MobCategory.CREATURE, MobSpawnSettings.SpawnerData(EntityType.RABBIT, 4, 2, 3))
-                spawnSettings.addSpawn(MobCategory.CREATURE, MobSpawnSettings.SpawnerData(EntityType.FOX, 8, 2, 4))
+                spawnSettings.addSpawn(MobCategory.CREATURE, 4, MobSpawnSettings.SpawnerData(EntityType.RABBIT, 2, 3))
+                spawnSettings.addSpawn(MobCategory.CREATURE, 8, MobSpawnSettings.SpawnerData(EntityType.FOX, 2, 4))
 
-                spawnSettings.addSpawn(MobCategory.MONSTER, MobSpawnSettings.SpawnerData(EntityType.ENDERMAN, 10, 1, 4))
+                spawnSettings.addSpawn(MobCategory.MONSTER, 10, MobSpawnSettings.SpawnerData(EntityType.ENDERMAN, 1, 4))
 
                 // River Mobs
-                spawnSettings.addSpawn(MobCategory.WATER_CREATURE, MobSpawnSettings.SpawnerData(EntityType.SQUID, 2, 1, 4))
-                spawnSettings.addSpawn(MobCategory.WATER_AMBIENT, MobSpawnSettings.SpawnerData(EntityType.SALMON, 5, 1, 5))
+                spawnSettings.addSpawn(MobCategory.WATER_CREATURE, 2, MobSpawnSettings.SpawnerData(EntityType.SQUID, 1, 4))
+                spawnSettings.addSpawn(MobCategory.WATER_AMBIENT, 5, MobSpawnSettings.SpawnerData(EntityType.SALMON, 1, 5))
 
             }.build())
             .generationSettings(BiomeGenerationSettings.Builder(placedFeatureLookup, configuredCarverLookup).also { lookupBackedBuilder ->
@@ -110,7 +110,8 @@ object FairyForestBiomeCard : BiomeCard(
                 BiomeDefaultFeatures.addMeadowVegetation(lookupBackedBuilder)
                 BiomeDefaultFeatures.addTaigaGrass(lookupBackedBuilder)
                 BiomeDefaultFeatures.addDefaultMushrooms(lookupBackedBuilder)
-                BiomeDefaultFeatures.addDefaultExtraVegetation(lookupBackedBuilder)
+                lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_PUMPKIN)
+                lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_SUGAR_CANE)
                 BiomeDefaultFeatures.addCommonBerryBushes(lookupBackedBuilder)
 
                 lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, AquaticPlacements.SEAGRASS_RIVER)
@@ -125,9 +126,9 @@ object FairyForestBiomeCard : BiomeCard(
         super.init()
 
         // ミラメラ
-        Feature.FLOWER.generator(MirageFairy2024.identifier("miramera_fairy_forest")) {
-            registerConfiguredFeature { RandomPatchConfiguration(4, 7, 3, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK, SimpleBlockConfiguration(BlockStateProvider.simple(BlockMaterialCard.MIRAMERA.block())))) }.generator {
-                registerPlacedFeature(mirameraPlacedFeatureKey) { count(3) + flower(square, surface) }
+        Feature.SIMPLE_BLOCK.generator(MirageFairy2024.identifier("miramera_fairy_forest")) {
+            registerFlowerConfiguredFeature { plantConfiguration(BlockMaterialCard.MIRAMERA.block().defaultBlockState()) }.generator {
+                registerPlacedFeature(mirameraPlacedFeatureKey) { count(3) + flower(square, surface) + scatter(4, 7, 3) }
             }
         }
 

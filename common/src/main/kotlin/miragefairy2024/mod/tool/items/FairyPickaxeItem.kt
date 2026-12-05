@@ -40,7 +40,7 @@ open class FairyPickaxeConfiguration(
 }
 
 class FairyPickaxeItem(override val configuration: FairyPickaxeConfiguration, settings: Properties) :
-    PickaxeItem(configuration.toolMaterialCard.toolMaterial, settings.attributes(createAttributes(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed))),
+    Item(settings.pickaxe(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed)),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -50,10 +50,9 @@ class FairyPickaxeItem(override val configuration: FairyPickaxeConfiguration, se
         return true
     }
 
-    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
+    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         super.hurtEnemy(stack, target, attacker)
         postHitImpl(stack, target, attacker)
-        return true
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -67,7 +66,7 @@ class FairyPickaxeItem(override val configuration: FairyPickaxeConfiguration, se
         inventoryTickImpl(stack, level, entity)
     }
 
-    override fun modifyItemEnchantments(itemStack: ItemStack, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
+    override fun modifyItemEnchantments(itemStack: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
 
     override fun isFoil(stack: ItemStack) = super.isFoil(stack) || hasGlintImpl(stack)
 

@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BooleanProperty
 
-abstract class ChargeableLeavesBlock(settings: Properties) : LeavesBlock(settings) {
+abstract class ChargeableLeavesBlock(leafParticleChance: Float, settings: Properties) : LeavesBlock(leafParticleChance, settings) {
     companion object {
         val CHARGED: BooleanProperty = BooleanProperty.create("charged")
     }

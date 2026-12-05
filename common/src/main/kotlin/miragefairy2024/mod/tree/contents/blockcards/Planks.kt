@@ -35,7 +35,7 @@ open class AbstractTreePlanksBlockCard(configuration: TreeBlockConfiguration) : 
         block.registerSingletonBlockStateGeneration()
         block.registerModelDataModelGeneration {
             ModelData(
-                parent = ResourceLocation("minecraft", "block/cube_all"),
+                parent = Identifier("minecraft", "block/cube_all"),
                 textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),
             )
         }

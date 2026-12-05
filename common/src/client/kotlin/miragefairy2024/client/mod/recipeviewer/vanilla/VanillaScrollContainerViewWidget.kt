@@ -51,7 +51,7 @@ abstract class VanillaScrollContainerViewWidget(
     context: VanillaViewPlacerContext,
     registry: ViewPlacerRegistry<VanillaViewPlacerContext>,
 ) :
-    AbstractContainerWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }), MouseCaptureContainer {
+    AbstractContainerWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }, defaultSettings(view.scrollStep)), MouseCaptureContainer {
 
 
     // Widget の登録なのだ～🌱
@@ -109,6 +109,7 @@ abstract class VanillaScrollContainerViewWidget(
 
     protected abstract val viewportLength: Int
     protected abstract fun evaluateContentLength(): Int
+    override fun contentHeight() = view.childView.evaluateActualSizeY()
 
     private fun evaluateMaxScrollOffset() = evaluateContentLength() - viewportLength atLeast 0
 
@@ -179,7 +180,7 @@ abstract class VanillaScrollContainerViewWidget(
         return super.getChildAt(mouseX, mouseY)
     }
 
-    override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
 
         // 子要素の描画なのだ～🌱
         val xMin = x
@@ -217,7 +218,7 @@ abstract class VanillaScrollContainerViewWidget(
 
                 }
 
-                widget.render(guiGraphics, mouseX, mouseY, partialTick)
+                widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)
             }
         } finally {
             guiGraphics.disableScissor()
@@ -239,7 +240,10 @@ abstract class VanillaScrollContainerViewWidget(
 
     override fun hasMouseCapture(button: Int) = !disposed && button in pressedWidgetRegistrations
 
-    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val button = event.button()
         pressedWidgetRegistrations -= button
         if (button == 0) isDragging = false
         if (!isActive) return false
@@ -252,7 +256,7 @@ abstract class VanillaScrollContainerViewWidget(
             if (!widgetRegistration.interactive) return@any false
             // 途中で除外された子は除くのだ～🌱
             if (widgetRegistration !in widgetRegistrations) return@any false
-            if (widgetRegistration.widget.mouseClicked(mouseX, mouseY, button)) {
+            if (widgetRegistration.widget.mouseClicked(event, doubleClick)) {
                 // クリック処理中に解除・破棄される場合があるため、処理後の登録状態を確認するのだ～🌱
                 if (!disposed) {
                     if (widgetRegistration in widgetRegistrations) {
@@ -270,16 +274,18 @@ abstract class VanillaScrollContainerViewWidget(
         }
     }
 
-    override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
+    override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
+        val button = event.button()
         if (button !in pressedWidgetRegistrations) return false
-        pressedWidgetRegistrations[button]?.widget?.mouseDragged(mouseX, mouseY, button, dragX, dragY)
+        pressedWidgetRegistrations[button]?.widget?.mouseDragged(event, dragX, dragY)
         return true
     }
 
-    override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        val button = event.button()
         if (button == 0) isDragging = false
         if (button !in pressedWidgetRegistrations) return false
-        pressedWidgetRegistrations.remove(button)?.widget?.mouseReleased(mouseX, mouseY, button)
+        pressedWidgetRegistrations.remove(button)?.widget?.mouseReleased(event)
         return true
     }
 
@@ -438,11 +444,12 @@ abstract class VanillaScrollContainerViewWidget(
     protected abstract val backwardKey: Int
     protected abstract val forwardKey: Int
 
-    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    override fun keyPressed(event: KeyEvent): Boolean {
+        val keyCode = event.key()
         if (!isActive) return false
         if (!isFocused) return false
         val listener = focused
-        if (listener != null && listener.keyPressed(keyCode, scanCode, modifiers)) return true
+        if (listener != null && listener.keyPressed(event)) return true
         // 子が選択されている間は、矢印キーをスクロールで消費せず、Screen のフォーカス移動へ渡すのだ～🌱
         if (listener != null && (keyCode == backwardKey || keyCode == forwardKey)) return false
         val handled = when (keyCode) {
@@ -458,18 +465,18 @@ abstract class VanillaScrollContainerViewWidget(
         return handled
     }
 
-    override fun keyReleased(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    override fun keyReleased(event: KeyEvent): Boolean {
         if (!isActive) return false
         if (!isFocused) return false
         val listener = focused ?: return false
-        return listener.keyReleased(keyCode, scanCode, modifiers)
+        return listener.keyReleased(event)
     }
 
-    override fun charTyped(codePoint: Char, modifiers: Int): Boolean {
+    override fun charTyped(event: CharacterEvent): Boolean {
         if (!isActive) return false
         if (!isFocused) return false
         val listener = focused ?: return false
-        return listener.charTyped(codePoint, modifiers)
+        return listener.charTyped(event)
     }
 
 
@@ -477,12 +484,12 @@ abstract class VanillaScrollContainerViewWidget(
 
     private var lastNarratable: NarratableEntry? = null
 
-    private fun getNarratables() = children().filter { it.isActive }
+    private fun getActiveNarratables() = children().filter { it.isActive }
 
     override fun narrationPriority(): NarratableEntry.NarrationPriority {
         if (!isActive) return NarratableEntry.NarrationPriority.NONE
         if (isFocused && focused == null) return NarratableEntry.NarrationPriority.FOCUSED
-        return getNarratables().fold(NarratableEntry.NarrationPriority.NONE) { priority, widget -> priority max widget.narrationPriority() }
+        return getActiveNarratables().fold(NarratableEntry.NarrationPriority.NONE) { priority, widget -> priority max widget.narrationPriority() }
     }
 
     override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) {
@@ -490,7 +497,7 @@ abstract class VanillaScrollContainerViewWidget(
             narrationElementOutput.add(NarratedElementType.TITLE, text { SCROLL_AREA_TRANSLATION() })
             return
         }
-        val narratables = getNarratables().sortedBy { it.tabOrderGroup }
+        val narratables = getActiveNarratables().sortedBy { it.tabOrderGroup }
         val result = Screen.findNarratableWidget(narratables, lastNarratable) ?: return
         if (result.priority.isTerminal) lastNarratable = result.entry
         if (narratables.size > 1) {

@@ -91,27 +91,16 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
     }
 
 
-    private class Data {
-        var folia = 0
-        var foliaCollectionCooldown = 0
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        folia = input.getIntOr("Folia", 0)
+        foliaCollectionCooldown = input.getIntOr("FoliaCollectionCooldown", 0)
     }
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.folia = nbt.wrapper["Folia"].int.get() ?: 0
-        data.foliaCollectionCooldown = nbt.wrapper["FoliaCollectionCooldown"].int.get() ?: 0
-        folia = data.folia
-        foliaCollectionCooldown = data.foliaCollectionCooldown
-    }
-
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        val data = Data()
-        data.folia = folia
-        data.foliaCollectionCooldown = foliaCollectionCooldown
-        nbt.wrapper["Folia"].int.set(data.folia)
-        nbt.wrapper["FoliaCollectionCooldown"].int.set(data.foliaCollectionCooldown)
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        output.putInt("Folia", folia)
+        output.putInt("FoliaCollectionCooldown", foliaCollectionCooldown)
     }
 
 
@@ -163,9 +152,9 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
     override fun renderRotated(renderingProxy: RenderingProxy, tickDelta: Float, light: Int, overlay: Int) {
         super.renderRotated(renderingProxy, tickDelta, light, overlay)
         if (blockState[FairyFactoryBlock.STATUS].isLit) {
-            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN.identifier, null, 1.0F, 1.0F, 1.0F, (light and 0x0000FF) or 0xF00000, overlay)
+            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN.identifier, (light and 0x0000FF) or 0xF00000, overlay)
         } else {
-            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN_OFF.identifier, null, 1.0F, 1.0F, 1.0F, light, overlay)
+            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN_OFF.identifier, light, overlay)
         }
     }
 

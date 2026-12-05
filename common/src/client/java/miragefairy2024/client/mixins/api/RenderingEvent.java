@@ -14,6 +14,6 @@ public interface RenderingEvent {
     });
 
     interface RenderItemDecorationsCallback {
-        void renderItemDecorations(GuiGraphics graphics, Font font, ItemStack stack, int x, int y, String text);
+        void renderItemDecorations(GuiGraphicsExtractor graphics, Font font, ItemStack stack, int x, int y, String text);
     }
 }

@@ -54,19 +54,19 @@ object RetrospectiveCityBiomeCard : BiomeCard(
             .hasPrecipitation(true)
             .temperature(0.4F)
             .downfall(0.4F)
+            .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, 0x1E2123)
+            .setAttribute(EnvironmentAttributes.FOG_COLOR, 0xC0D8FF)
+            .setAttribute(EnvironmentAttributes.SKY_COLOR, 0x78A7FF)
             .specialEffects(
                 BiomeSpecialEffects.Builder()
                     .waterColor(0x5D7C8C)
-                    .waterFogColor(0x1E2123)
-                    .fogColor(0xC0D8FF)
-                    .skyColor(0x78A7FF)
                     .grassColorOverride(0xCCA672)
                     .foliageColorOverride(0x9E6045)
                     .build()
             )
             .mobSpawnSettings(MobSpawnSettings.Builder().also { spawnSettings ->
                 BiomeDefaultFeatures.plainsSpawns(spawnSettings)
-                spawnSettings.addSpawn(MobCategory.MONSTER, MobSpawnSettings.SpawnerData(ChaosCubeCard.entityType(), 2, 1, 4))
+                spawnSettings.addSpawn(MobCategory.MONSTER, 2, MobSpawnSettings.SpawnerData(ChaosCubeCard.entityType(), 1, 4))
             }.build())
             .generationSettings(BiomeGenerationSettings.Builder(placedFeatureLookup, configuredCarverLookup).also { lookupBackedBuilder ->
 
@@ -92,7 +92,8 @@ object RetrospectiveCityBiomeCard : BiomeCard(
                 BiomeDefaultFeatures.addPlainVegetation(lookupBackedBuilder)
                 lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_DEAD_BUSH)
                 BiomeDefaultFeatures.addDefaultMushrooms(lookupBackedBuilder)
-                BiomeDefaultFeatures.addDefaultExtraVegetation(lookupBackedBuilder)
+                lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_PUMPKIN)
+                lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_SUGAR_CANE)
 
             }.build()).build()
     }

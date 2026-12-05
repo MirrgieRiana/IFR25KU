@@ -39,6 +39,7 @@ fun initEnchantmentModule() {
     BUILDERS_ROD_ITEM_TAG.enJa(EnJa("Builder's Rod", "ビルダーズロッド"))
     UNCREATION_ROD_ITEM_TAG.enJa(EnJa("Uncreation Rod", "アンクリエイションロッド"))
     NONE_ITEM_TAG.enJa(EnJa("None", "なし"))
+    TagGenerator.ITEM.eventRegistry { tagBuilder, _ -> tagBuilder(NONE_ITEM_TAG) }
     AREA_MINING_ENCHANTABLE_ITEM_TAG.enJa(EnJa("Area Mining Enchantable", "範囲採掘エンチャント可能"))
 
     ItemTags.SWORDS.generator.registerChild(SCYTHE_ITEM_TAG)

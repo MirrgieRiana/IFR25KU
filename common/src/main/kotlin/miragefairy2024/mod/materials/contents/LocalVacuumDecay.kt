@@ -59,7 +59,7 @@ class LocalVacuumDecayBlock(settings: Properties) : Block(settings) {
 
 fun createLocalVacuumDecayModel(block: Block): ModelData {
     return ModelData(
-        parent = ResourceLocation("minecraft", "block/block"),
+        parent = Identifier("minecraft", "block/block"),
         textures = ModelTexturesData(
             "particle" to ("block/" * block.getIdentifier() * "_base").string,
             "back" to ("block/" * block.getIdentifier() * "_base").string,

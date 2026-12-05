@@ -17,19 +17,19 @@ class MessageViewScreen<T>(private val parent: Screen?, private val definition: 
 
     override fun createRootView(screenEventSource: ScreenEventSource) = definition.rootViewFactory(screenEventSource, state)
 
-    override fun renderBackground(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractBackground(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         if (definition.transparentBackground) {
-            renderTransparentBackground(guiGraphics)
+            extractTransparentBackground(guiGraphics)
         } else {
-            super.renderBackground(guiGraphics, mouseX, mouseY, partialTick)
+            super.extractBackground(guiGraphics, mouseX, mouseY, partialTick)
         }
     }
 
-    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-        if (super.keyPressed(keyCode, scanCode, modifiers)) return true
+    override fun keyPressed(event: KeyEvent): Boolean {
+        if (super.keyPressed(event)) return true
 
         // インベントリキーで閉じるのだ～🌱
-        if (definition.closeOnInventoryKey && minecraft!!.options.keyInventory.matches(keyCode, scanCode)) {
+        if (definition.closeOnInventoryKey && minecraft!!.options.keyInventory.matches(event)) {
             onClose()
             return true
         }
@@ -37,7 +37,7 @@ class MessageViewScreen<T>(private val parent: Screen?, private val definition: 
         // 追加の閉じるキーで閉じるのだ～🌱
         val additionalCloseKey = definition.additionalCloseKey
         if (additionalCloseKey != null) {
-            if (getKeyMapping(additionalCloseKey).matches(keyCode, scanCode)) {
+            if (getKeyMapping(additionalCloseKey).matches(event)) {
                 onClose()
                 return true
             }
@@ -46,8 +46,8 @@ class MessageViewScreen<T>(private val parent: Screen?, private val definition: 
         return false
     }
 
-    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        if (super.mouseClicked(mouseX, mouseY, button)) return true
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        if (super.mouseClicked(event, doubleClick)) return true
 
         // GUI 外部をクリックで閉じるのだ～🌱
         if (definition.closeOnOutsideClick) {

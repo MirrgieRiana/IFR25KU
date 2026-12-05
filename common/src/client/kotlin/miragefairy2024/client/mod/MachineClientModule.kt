@@ -65,6 +65,7 @@ object FuelViewRenderer : ViewRenderer<FuelView, Unit> {
         val fuelRate = fuel.toDouble() / fuelMax.toDouble()
         val h = (bounds.sizeY.toDouble() * fuelRate).roundToInt()
         graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
             TEXTURE,
             bounds.x,
             bounds.y,
@@ -76,6 +77,7 @@ object FuelViewRenderer : ViewRenderer<FuelView, Unit> {
             32,
         )
         graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
             TEXTURE,
             bounds.x - 1,
             bounds.y - 1 + (bounds.sizeY - h),
@@ -99,6 +101,7 @@ object BlueFuelViewRenderer : ViewRenderer<BlueFuelView, Unit> {
         val fuelRate = fuel.toDouble() / fuelMax.toDouble()
         val h = (bounds.sizeY.toDouble() * fuelRate).roundToInt()
         graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
             TEXTURE,
             bounds.x,
             bounds.y,
@@ -110,6 +113,7 @@ object BlueFuelViewRenderer : ViewRenderer<BlueFuelView, Unit> {
             32,
         )
         graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
             TEXTURE,
             bounds.x - 1,
             bounds.y - 1 + (bounds.sizeY - h),
@@ -132,13 +136,14 @@ object TexturedArrowViewRenderer : ViewRenderer<TexturedArrowView, Unit> {
         } ?: 1.0
         view.backgroundTexture?.let {
             graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
                 it.id,
                 bounds.x,
                 bounds.y,
-                bounds.sizeX,
-                bounds.sizeY,
                 it.bounds.x.toFloat(),
                 it.bounds.y.toFloat(),
+                bounds.sizeX,
+                bounds.sizeY,
                 it.bounds.sizeX,
                 it.bounds.sizeY,
                 it.size.x,
@@ -147,13 +152,14 @@ object TexturedArrowViewRenderer : ViewRenderer<TexturedArrowView, Unit> {
         }
         view.foregroundTexture?.let {
             graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
                 it.id,
                 bounds.x,
                 bounds.y,
-                (bounds.sizeX.toDouble() * rate).roundToInt(),
-                bounds.sizeY,
                 it.bounds.x.toFloat(),
                 it.bounds.y.toFloat(),
+                (bounds.sizeX.toDouble() * rate).roundToInt(),
+                bounds.sizeY,
                 (it.bounds.sizeX.toDouble() * rate).roundToInt(),
                 it.bounds.sizeY,
                 it.size.x,
@@ -171,12 +177,13 @@ abstract class SimpleMachineScreen<H : SimpleMachineScreenHandler>(card: SimpleM
     abstract val arrowTexture: Identifier
     abstract val arrowBound: Rect2i
 
-    override fun renderBg(context: GuiGraphicsExtractor, delta: Float, mouseX: Int, mouseY: Int) {
-        super.renderBg(context, delta, mouseX, mouseY)
+    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(context, mouseX, mouseY, delta)
 
         if (menu.progressMax > 0) {
             val w = (arrowBound.width.toDouble() * (menu.progress.toDouble() / menu.progressMax.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
             context.blit(
+                RenderPipelines.GUI_TEXTURED,
                 arrowTexture,
                 leftPos + arrowBound.x,
                 topPos + arrowBound.y,
@@ -190,8 +197,8 @@ abstract class SimpleMachineScreen<H : SimpleMachineScreenHandler>(card: SimpleM
         }
     }
 
-    override fun renderTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
-        super.renderTooltip(context, x, y)
+    override fun extractTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
+        super.extractTooltip(context, x, y)
         run {
             val bound = Rect2i(
                 this.leftPos + arrowBound.x,
@@ -221,12 +228,13 @@ class AuraReflectorFurnaceScreen(card: AuraReflectorFurnaceCard, arguments: Argu
     override val arrowBound = Rect2i(88, 34, 24, 17)
     val fuelBound = Rect2i(48, 37, 13, 13)
 
-    override fun renderBg(context: GuiGraphicsExtractor, delta: Float, mouseX: Int, mouseY: Int) {
-        super.renderBg(context, delta, mouseX, mouseY)
+    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(context, mouseX, mouseY, delta)
 
         if (menu.fuelMax > 0) {
             val h = (fuelBound.height.toDouble() * (menu.fuel.toDouble() / menu.fuelMax.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
             context.blit(
+                RenderPipelines.GUI_TEXTURED,
                 BlueFuelViewRenderer.TEXTURE,
                 leftPos + fuelBound.x - 1,
                 topPos + fuelBound.y - 1 + (fuelBound.height - h),
@@ -246,12 +254,13 @@ class AthanorScreen(card: AthanorCard, arguments: Arguments<AthanorScreenHandler
     override val arrowBound = Rect2i(84, 39, 24, 16)
     val fuelBound = Rect2i(90, 64, 13, 13)
 
-    override fun renderBg(context: GuiGraphicsExtractor, delta: Float, mouseX: Int, mouseY: Int) {
-        super.renderBg(context, delta, mouseX, mouseY)
+    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(context, mouseX, mouseY, delta)
 
         if (menu.fuelMax > 0) {
             val h = (fuelBound.height.toDouble() * (menu.fuel.toDouble() / menu.fuelMax.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
             context.blit(
+                RenderPipelines.GUI_TEXTURED,
                 FuelViewRenderer.TEXTURE,
                 leftPos + fuelBound.x - 1,
                 topPos + fuelBound.y - 1 + (fuelBound.height - h),

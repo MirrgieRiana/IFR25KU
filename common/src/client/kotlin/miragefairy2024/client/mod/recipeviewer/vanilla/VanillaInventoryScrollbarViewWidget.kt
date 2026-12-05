@@ -65,10 +65,10 @@ class VanillaXInventoryScrollbarViewWidget(view: XInventoryScrollbarView, bounds
 
     override fun renderScrollbar(guiGraphics: GuiGraphicsExtractor) {
         if (scrollbarThickness < 2 || scrollbarLength < 2) return
-        val pose: PoseStack = guiGraphics.pose()
+        val pose = guiGraphics.pose()
         pose.stack {
-            pose.translate(x.toFloat(), (y + height).toFloat(), 0F)
-            pose.mulPose(Axis.ZN.rotationDegrees(90F))
+            pose.translate(x.toFloat(), (y + height).toFloat())
+            pose.rotate(-Math.PI.toFloat() / 2F)
             renderVerticalScrollbar(guiGraphics, 0, 0)
         }
     }

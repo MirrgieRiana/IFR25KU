@@ -12,5 +12,5 @@ public interface ItemEnchantmentsCallback {
         }
     });
 
-    void modifyItemEnchantments(ItemStack itemStack, ItemEnchantments.Mutable mutableItemEnchantments);
+    void modifyItemEnchantments(ItemInstance itemStack, ItemEnchantments.Mutable mutableItemEnchantments);
 }

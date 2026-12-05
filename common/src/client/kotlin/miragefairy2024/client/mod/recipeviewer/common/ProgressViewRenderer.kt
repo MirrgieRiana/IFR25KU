@@ -22,6 +22,7 @@ object ProgressViewRenderer : ViewRenderer<ProgressView, Unit> {
     override fun render(view: ProgressView, state: Slot<Unit>, bounds: IntRectangle, graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, isHovered: Boolean, delta: Float, isFocused: Boolean) {
         fun blit(texture: ViewTexture, x: Int, y: Int, source: IntRectangle) {
             graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
                 texture.id,
                 x,
                 y,

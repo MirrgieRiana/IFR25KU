@@ -564,18 +564,20 @@ class ToolCard(
 
     val item = Registration(BuiltInRegistries.ITEM, identifier) {
         configuration.createItem(run {
-            val miningSpeedMultiplier = configuration.miningSpeedMultiplierOverride ?: configuration.toolMaterialCard.toolMaterial.speed
+            val miningSpeedMultiplier = configuration.miningSpeedMultiplierOverride ?: configuration.toolMaterialCard.toolMaterial.speed()
 
+            val blocks = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK)
             val rules = mutableListOf<Tool.Rule>()
 
-            rules += Tool.Rule.deniesDrops(configuration.toolMaterialCard.toolMaterial.incorrectBlocksForDrops) // ツールレベル不足で掘れない
-            if (configuration.superEffectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(configuration.superEffectiveBlocks, miningSpeedMultiplier * 10F) // 剣の蜘蛛の巣特効とか
-            if (configuration.effectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(configuration.effectiveBlocks, miningSpeedMultiplier) // 特別に対応してるブロック
+            rules += Tool.Rule.deniesDrops(blocks.getOrThrow(configuration.toolMaterialCard.toolMaterial.incorrectBlocksForDrops())) // ツールレベル不足で掘れない
+            if (configuration.superEffectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(HolderSet.direct(configuration.superEffectiveBlocks.map { it.builtInRegistryHolder() }), miningSpeedMultiplier * 10F) // 剣の蜘蛛の巣特効とか
+            if (configuration.effectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(HolderSet.direct(configuration.effectiveBlocks.map { it.builtInRegistryHolder() }), miningSpeedMultiplier) // 特別に対応してるブロック
             configuration.effectiveBlockTags.forEach { // タグによる適正
-                rules += Tool.Rule.minesAndDrops(it, miningSpeedMultiplier)
+                rules += Tool.Rule.minesAndDrops(blocks.getOrThrow(it), miningSpeedMultiplier)
             }
 
-            FairyToolProperties(Tool(rules, 1F, configuration.miningDamage))
+            FairyToolProperties(rules, configuration.miningDamage, configuration.attackDurabilityCost)
+                .setId(Registries.ITEM with identifier)
                 .let { if (configuration.fireResistant) it.fireResistant() else it }
         })
     }
@@ -594,7 +596,7 @@ class ToolCard(
                 modelDataCreatorOverride("item/" * identifier)
             } else {
                 ModelData(
-                    parent = ResourceLocation("item/handheld"),
+                    parent = Identifier("item/handheld"),
                     textures = ModelTexturesData("layer0" to ("item/" * identifier).string),
                 )
             }

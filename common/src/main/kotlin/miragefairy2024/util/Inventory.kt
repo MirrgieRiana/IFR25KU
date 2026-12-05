@@ -21,6 +21,8 @@ val Container.size get() = this.containerSize
 val Container.indices get() = 0 until this.size
 val Container.itemStacks get() = this.indices.map { this[it] }
 
+val Player.armorStacks get() = listOf(getItemBySlot(EquipmentSlot.FEET), getItemBySlot(EquipmentSlot.LEGS), getItemBySlot(EquipmentSlot.CHEST), getItemBySlot(EquipmentSlot.HEAD))
+
 class FilteringSlot(inventory: Container, index: Int, x: Int, y: Int) : Slot(inventory, index, x, y) {
     override fun mayPlace(stack: ItemStack) = container.canPlaceItem(index, stack)
 }
@@ -240,30 +242,20 @@ fun InventoryAccessor.insertItem(insertItemStack: ItemStack, indices: Iterable<I
 
 fun MutableList<ItemStack>.reset() = this.replaceAll { EMPTY_ITEM_STACK }
 
-fun MutableList<ItemStack>.readFromNbt(nbt: CompoundTag, registries: HolderLookup.Provider) {
-    nbt.wrapper["Items"].list.get()?.let { items ->
-        items.forEach { item ->
-            item.wrapper.compound.get()?.let { itemCompound ->
-                val slotIndex = (itemCompound.wrapper["Slot"].byte.orDefault { 0 }.get() and 255.toByte()).toInt()
-                if (slotIndex in this.indices) this[slotIndex] = itemCompound.toItemStack(registries) ?: EMPTY_ITEM_STACK
-            }
-        }
+fun MutableList<ItemStack>.readInventory(input: ValueInput) {
+    input.childrenListOrEmpty("Items").forEach { item ->
+        val slotIndex = item.getIntOr("Slot", 0) and 255
+        if (slotIndex in indices) this[slotIndex] = item.read(ItemStack.MAP_CODEC).orElse(EMPTY_ITEM_STACK)
     }
 }
 
-fun List<ItemStack>.writeToNbt(nbt: CompoundTag, registries: HolderLookup.Provider) {
-    val nbtList = NbtList()
-    this.forEachIndexed { slotIndex, itemStack ->
+fun List<ItemStack>.writeInventory(output: ValueOutput) {
+    val items = output.childrenList("Items")
+    forEachIndexed { slotIndex, itemStack ->
         if (itemStack.isNotEmpty) {
-            val itemCompound = CompoundTag("Slot" to ByteTag.valueOf(slotIndex.toByte()))
-                .let {
-                    val ops = registries.createSerializationContext(NbtOps.INSTANCE)
-                    ItemStack.CODEC.encode(itemStack, ops, it).getOrThrow() as CompoundTag
-                }
-            nbtList.add(itemCompound)
+            val item = items.addChild()
+            item.putByte("Slot", slotIndex.toByte())
+            item.store(ItemStack.MAP_CODEC, itemStack)
         }
     }
-    nbt.put("Items", nbtList)
 }
-
-fun List<ItemStack>.writeToNbt(registries: HolderLookup.Provider) = CompoundTag().also { this.writeToNbt(it, registries) }

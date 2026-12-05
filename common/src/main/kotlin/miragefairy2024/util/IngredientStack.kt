@@ -34,7 +34,7 @@ fun IngredientStack(itemStack: ItemStack, amount: Int = 1) = IngredientStack(ite
 fun Ingredient.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
 fun ItemStack.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
 fun Item.toIngredientStack(amount: Int = 1) = this.defaultInstance.toIngredientStack(amount)
-fun TagKey<Item>.toIngredientStack(amount: Int = 1) = IngredientStack(this.toIngredient(), amount)
+fun TagKey<Item>.toIngredientStack(items: HolderGetter<Item>, amount: Int = 1) = IngredientStack(this.toIngredient(items), amount)
 
 @JvmName("toIngredientStackFromItems")
 fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
@@ -42,4 +42,12 @@ fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIn
 @JvmName("toIngredientStackFromItemStacks")
 fun Iterable<ItemStack>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
-fun IngredientStack.toItemStacks(): List<ItemStack> = ingredient.items.map { it.copyWithCount(count) }
+private val emptyDisplayContext = ContextMap.Builder().create(ContextKeySet.Builder().build())
+
+fun IngredientStack.toItemStacks(): List<ItemStack> {
+    val customIngredient = ingredient.customIngredient
+    if (customIngredient != null) {
+        return customIngredient.display().resolveForStacks(emptyDisplayContext).map { it.copyWithCount(count) }
+    }
+    return ingredient.items().map { ItemStack(it, count) }.toList()
+}

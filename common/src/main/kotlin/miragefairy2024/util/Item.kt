@@ -18,3 +18,4 @@ fun Identifier.toItem(): Item = BuiltInRegistries.ITEM.get(this)
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 fun Identifier.toItem(): Item = BuiltInRegistries.ITEM.getValue(this)
 // MIGRATION2612_0 +++++ ADD END +++++ */
+fun Identifier.itemProperties() = Item.Properties().setId(Registries.ITEM with this)

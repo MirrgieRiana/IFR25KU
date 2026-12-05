@@ -67,6 +67,7 @@ open class FairyScytheConfiguration(
         this.attackDamage = 4.0F
         this.attackSpeed = -3.2F
         this.magicMiningDamage = 0.2
+        this.attackDurabilityCost = 2
         this.areaMining(range, range, range)
         this.enchantment(EnchantmentCard.AREA_MINING_ACCELERATION.key, 3)
         this.tags += SCYTHE_ITEM_TAG
@@ -86,10 +87,9 @@ class FairyScytheItem(override val configuration: FairyScytheConfiguration, rang
         return true
     }
 
-    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
+    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         super.hurtEnemy(stack, target, attacker)
         postHitImpl(stack, target, attacker)
-        return true
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -103,20 +103,20 @@ class FairyScytheItem(override val configuration: FairyScytheConfiguration, rang
         inventoryTickImpl(stack, level, entity)
     }
 
-    override fun modifyItemEnchantments(itemStack: ItemStack, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
+    override fun modifyItemEnchantments(itemStack: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
 
     override fun isFoil(stack: ItemStack) = super.isFoil(stack) || hasGlintImpl(stack)
 
 }
 
-open class ScytheItem(material: Tier, attackDamage: Float, attackSpeed: Float, private val range: Int, settings: Properties) : SwordItem(material, settings.attributes(createAttributes(material, attackDamage.toInt(), attackSpeed))), PostTryPickHandlerItem, RenderBlockPosesOutlineListenerItem {
+open class ScytheItem(material: ToolMaterial, attackDamage: Float, attackSpeed: Float, private val range: Int, settings: Properties) : Item(settings.sword(material, attackDamage.toInt().toFloat(), attackSpeed)), PostTryPickHandlerItem, RenderBlockPosesOutlineListenerItem {
     companion object {
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("scythe").toLanguageKey()}.description" }, "Perform area harvesting when used %s", "使用時、範囲収穫 %s")
     }
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
-        tooltipComponents += text { DESCRIPTION_TRANSLATION(range.toRomanText()).yellow }
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
+        tooltipComponents.accept(text { DESCRIPTION_TRANSLATION(range.toRomanText()).yellow })
     }
 
     private fun getHarvestHandler(level: Level, blockPos: BlockPos): ((Player, ItemStack, BlockHitResult) -> Boolean)? {
@@ -199,10 +199,6 @@ open class ScytheItem(material: Tier, attackDamage: Float, attackSpeed: Float, p
         }
 
         return super.use(level, user, hand)
-    }
-
-    override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
-        stack.hurtAndBreak(2, attacker, EquipmentSlot.MAINHAND)
     }
 
     override fun mineBlock(stack: ItemStack, level: Level, state: BlockState, pos: BlockPos, miner: LivingEntity): Boolean {

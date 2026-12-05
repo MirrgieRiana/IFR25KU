@@ -1473,8 +1473,8 @@ private fun metamorphosis(
         inputs = listOf(
             { SimpleMachineRecipe.Input(FairyMotifIngredient(motif).toVanilla(), 1, consumptionChance = 0.0) },
             { SimpleMachineRecipe.Input(MaterialCard.AQUA_VITAE.item().toIngredient(), aquaVitaeCount) },
-            *inputs.map {
-                { SimpleMachineRecipe.Input(it().ingredient, it().count) }
+            *inputs.map { input ->
+                { _: HolderGetter<Item> -> SimpleMachineRecipe.Input(input().ingredient, input().count) }
             }.toTypedArray(),
         ),
         outputs = listOf(output),

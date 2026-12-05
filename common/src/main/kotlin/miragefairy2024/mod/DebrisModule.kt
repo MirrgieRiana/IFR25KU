@@ -118,7 +118,7 @@ fun initDebrisModule() {
 
     DebrisCard.entries.forEach { card ->
         DEBRIS_FEATURE.generator(card.identifier) {
-            registerConfiguredFeature { DebrisFeature.Config(UniformInt.of(card.count.first, card.count.last), card.itemStackGetter()) }.generator {
+            registerConfiguredFeature { DebrisFeature.Config(UniformInt.of(card.count.first, card.count.last), ItemStackTemplate.fromNonEmptyStack(card.itemStackGetter())) }.generator {
                 registerPlacedFeature {
                     per(card.perChunks) + flower(square, surface) + card.extraPlacementModifier(this)
                 }.placeWhenVegetalDecoration { +card.biomeCondition }
@@ -128,7 +128,7 @@ fun initDebrisModule() {
 }
 
 class DebrisFeature(codec: Codec<Config>) : PlacedItemFeature<DebrisFeature.Config>(codec) {
-    class Config(val count: IntProvider, val itemStack: ItemStack) : FeatureConfiguration {
+    class Config(val count: IntProvider, val itemStack: ItemStackTemplate) : FeatureConfiguration {
         companion object {
             val CODEC: Codec<Config> = RecordCodecBuilder.create { instance ->
                 instance.group(
@@ -138,14 +138,14 @@ class DebrisFeature(codec: Codec<Config>) : PlacedItemFeature<DebrisFeature.Conf
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
                     IntProviders.codec(1, 256).fieldOf("count").forGetter { it.count },
                     // MIGRATION2612_0 +++++ ADD END +++++ */
-                    ItemStack.CODEC.fieldOf("item").forGetter { it.itemStack },
+                    ItemStackTemplate.CODEC.fieldOf("item").forGetter { it.itemStack },
                 ).apply(instance, ::Config)
             }
         }
     }
 
     override fun getCount(context: FeaturePlaceContext<Config>) = context.config().count.sample(context.random())
-    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStack.copy()
+    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStack.create()
 }
 
 object DebrisRecipeViewerCategoryCard : RecipeViewerCategoryCard<DebrisCard>() {

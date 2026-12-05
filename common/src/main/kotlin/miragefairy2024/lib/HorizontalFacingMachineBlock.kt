@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
 
-abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, *>) : SimpleHorizontalFacingBlock(card.createBlockSettings()), EntityBlock {
+abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, *>) : SimpleHorizontalFacingBlock(card.createBlockSettings().withId(card.identifier)), EntityBlock {
     companion object {
         fun getActualSide(blockState: BlockState, side: Direction): Direction {
             return when (side) {
@@ -49,14 +49,6 @@ abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, 
         super.triggerEvent(state, level, pos, type, data)
         val blockEntity = level.getBlockEntity(pos) ?: return false
         return blockEntity.triggerEvent(type, data)
-    }
-
-    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
-    override fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState, moved: Boolean) {
-        if (state isNotIn newState.block) {
-            card.blockEntityAccessor.castOrNull(level.getBlockEntity(pos))?.dropItems()
-            super.onRemove(state, level, pos, newState, moved)
-        }
     }
 
 

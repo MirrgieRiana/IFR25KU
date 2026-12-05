@@ -18,10 +18,6 @@ class MirageFairy2024FabricReiClientPlugin : REIClientPlugin {
         ReiClientEvents.onRegisterDisplays.fire { it(registry) }
     }
 
-    override fun registerItemComparators(registry: ItemComparatorRegistry) {
-        ReiEvents.onRegisterItemComparators.fire { it(registry) }
-    }
-
     override fun registerScreens(registry: ScreenRegistry) {
         ReiClientEvents.onRegisterScreens.fire { it(registry) }
     }

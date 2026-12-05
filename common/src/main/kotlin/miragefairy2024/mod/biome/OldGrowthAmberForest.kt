@@ -76,7 +76,7 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
             type = AdvancementCardType.TOAST_ONLY,
         )
     },
-    BiomeTags.IS_OVERWORLD, BiomeTags.IS_FOREST, BiomeTags.INCREASED_FIRE_BURNOUT, ConventionalBiomeTags.IS_HOT_OVERWORLD, ConventionalBiomeTags.IS_WET_OVERWORLD,
+    BiomeTags.IS_OVERWORLD, BiomeTags.IS_FOREST, ConventionalBiomeTags.IS_HOT_OVERWORLD, ConventionalBiomeTags.IS_WET_OVERWORLD,
 ) {
     private val giantPlasticTreePlacedFeatureKey = Registries.PLACED_FEATURE with MirageFairy2024.identifier("giant_plastic_tree_old_growth_amber_forest")
     private val smallPlasticTreePlacedFeatureKey = Registries.PLACED_FEATURE with MirageFairy2024.identifier("small_plastic_tree_old_growth_amber_forest")
@@ -94,12 +94,13 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
             .hasPrecipitation(true)
             .temperature(0.4F)
             .downfall(0.9F)
+            .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, 0xFFB16D)
+            .setAttribute(EnvironmentAttributes.FOG_COLOR, 0xFFD1B2)
+            .setAttribute(EnvironmentAttributes.SKY_COLOR, 0x7098FF)
+            .setAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT, true)
             .specialEffects(
                 BiomeSpecialEffects.Builder()
                     .waterColor(0xFFB16D)
-                    .waterFogColor(0xFFB16D)
-                    .fogColor(0xFFD1B2)
-                    .skyColor(0x7098FF)
                     .grassColorOverride(0x53B213)
                     .foliageColorOverride(0x368E25)
                     .build()
@@ -107,9 +108,9 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
             .mobSpawnSettings(MobSpawnSettings.Builder().also { spawnSettings ->
 
                 BiomeDefaultFeatures.farmAnimals(spawnSettings)
-                spawnSettings.addSpawn(MobCategory.CREATURE, MobSpawnSettings.SpawnerData(EntityType.WOLF, 8, 4, 4))
-                spawnSettings.addSpawn(MobCategory.CREATURE, MobSpawnSettings.SpawnerData(EntityType.RABBIT, 4, 2, 3))
-                spawnSettings.addSpawn(MobCategory.CREATURE, MobSpawnSettings.SpawnerData(EntityType.FOX, 8, 2, 4))
+                spawnSettings.addSpawn(MobCategory.CREATURE, 8, MobSpawnSettings.SpawnerData(EntityType.WOLF, 4, 4))
+                spawnSettings.addSpawn(MobCategory.CREATURE, 4, MobSpawnSettings.SpawnerData(EntityType.RABBIT, 2, 3))
+                spawnSettings.addSpawn(MobCategory.CREATURE, 8, MobSpawnSettings.SpawnerData(EntityType.FOX, 2, 4))
                 BiomeDefaultFeatures.commonSpawns(spawnSettings)
 
             }.build())
@@ -143,7 +144,8 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
                 lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, deadBushPlacedFeatureKey)
                 lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, dayflowerPlacedFeatureKey)
                 lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, nectarflowerPlacedFeatureKey)
-                BiomeDefaultFeatures.addDefaultExtraVegetation(lookupBackedBuilder)
+                lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_PUMPKIN)
+                lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_SUGAR_CANE)
 
             }.build()).build()
     }
@@ -168,7 +170,7 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
                     CountPlacement.of(tries),
                     RandomOffsetPlacement.of(UniformInt.of(0, xzSpread), UniformInt.of(0, ySpread)),
                     RandomOffsetPlacement.of(UniformInt.of(-xzSpread, 0), UniformInt.of(-ySpread, 0)),
-                    BlockPredicateFilter.forPredicate(BlockPredicate.allOf(BlockPredicate.matchesBlocks(Blocks.AIR), BlockPredicate.matchesBlocks(BlockPos.ZERO.below(), groundBlock))),
+                    BlockPredicateFilter.forPredicate(BlockPredicate.allOf(BlockPredicate.matchesBlocks(Blocks.AIR), BlockPredicate.matchesBlocks(Direction.DOWN.unitVec3i, groundBlock))),
                 )
             }
 

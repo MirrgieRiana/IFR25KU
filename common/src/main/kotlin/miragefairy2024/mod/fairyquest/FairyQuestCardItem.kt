@@ -74,7 +74,7 @@ object FairyQuestCardCard {
     val enName = "Broken Fairy Quest Card"
     val jaName = "破損したフェアリークエストカード"
     val identifier = MirageFairy2024.identifier("fairy_quest_card")
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyQuestCardItem(Item.Properties()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyQuestCardItem(identifier.itemProperties()) }
     val advancement = AdvancementCard(
         identifier = identifier,
         context = AdvancementCard.Sub { rootAdvancement.await() },
@@ -129,16 +129,16 @@ class FairyQuestCardItem(settings: Properties) : Item(settings) {
         return text { fairyQuestCardFairyQuestTranslation(recipe.title) }
     }
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
         val recipe = stack.getFairyQuestRecipe()
         if (recipe == null) {
-            tooltipComponents += text { "null"() }
+            tooltipComponents.accept(text { "null"() })
         } else {
             if (fairyQuestRecipeRegistry.contains(recipe)) {
                 // nop
             } else {
-                tooltipComponents += text { fairyQuestRecipeRegistry.getKey(recipe)!!.string() }
+                tooltipComponents.accept(text { fairyQuestRecipeRegistry.getKey(recipe)!!.string() })
             }
         }
     }
@@ -191,7 +191,7 @@ fun ItemStack.setFairyQuestRecipe(recipe: FairyQuestRecipe) = unit { this.set(FA
 
 private fun createFairyQuestCardModel(): ModelData {
     return ModelData(
-        parent = ResourceLocation("item/generated"),
+        parent = Identifier("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/fairy_quest_card_background").string,
             "layer1" to MirageFairy2024.identifier("item/fairy_quest_card_frame").string,
@@ -203,19 +203,22 @@ object FairyQuestCardIngredient : CustomIngredient {
     val ID = MirageFairy2024.identifier("fairy_quest_card")
     val SERIALIZER = object : CustomIngredientSerializer<FairyQuestCardIngredient> {
         override fun getIdentifier() = ID
-        override fun getCodec(allowEmpty: Boolean): MapCodec<FairyQuestCardIngredient> = MapCodec.unit(FairyQuestCardIngredient)
-        override fun getPacketCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyQuestCardIngredient> = StreamCodec.unit(FairyQuestCardIngredient)
+        override fun getCodec(): MapCodec<FairyQuestCardIngredient> = MapCodec.unit(FairyQuestCardIngredient)
+        override fun getStreamCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyQuestCardIngredient> = StreamCodec.unit(FairyQuestCardIngredient)
     }
 
     override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyQuestCardCard.item()
 
-    override fun getMatchingStacks(): List<ItemStack> {
-        return fairyQuestRecipeRegistry.sortedEntrySet.map {
+    override fun items(): Stream<Holder<Item>> = Stream.of(FairyQuestCardCard.item().builtInRegistryHolder())
+
+    override fun display(): SlotDisplay {
+        val displays = fairyQuestRecipeRegistry.sortedEntrySet.map {
             val itemStack = FairyQuestCardCard.item().createItemStack()
             itemStack.setFairyQuestRecipe(it.value)
-            itemStack
+            SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(itemStack))
         }
+        return SlotDisplay.Composite(displays)
     }
 
     override fun getSerializer() = SERIALIZER

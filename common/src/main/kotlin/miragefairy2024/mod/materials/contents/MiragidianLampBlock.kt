@@ -108,7 +108,7 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
 
     // Remove
 
-    override fun updateShape(state: BlockState, direction: Direction, neighborState: BlockState, level: LevelAccessor, pos: BlockPos, neighborPos: BlockPos): BlockState {
+    override fun updateShape(state: BlockState, level: LevelReader, scheduledTickAccess: ScheduledTickAccess, pos: BlockPos, direction: Direction, neighborPos: BlockPos, neighborState: BlockState, random: RandomSource): BlockState {
         val part = state[PART]
         if (direction in part.connections) {
             return if (neighborState isIn this && direction.opposite in neighborState[PART].connections) {
@@ -117,7 +117,7 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
                 Blocks.AIR.defaultBlockState()
             }
         }
-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos)
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random)
     }
 
     override fun playerWillDestroy(level: Level, pos: BlockPos, state: BlockState, player: Player): BlockState {
@@ -173,8 +173,8 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
 
         level.setBlock(newPoleBlockPos, defaultBlockState().with(PART, Part.POLE), 2)
         level.setBlock(newHeadBlockPos, defaultBlockState().with(PART, Part.HEAD), 2)
-        level.blockUpdated(newPoleBlockPos, this)
-        level.blockUpdated(newHeadBlockPos, this)
+        level.updateNeighborsAt(newPoleBlockPos, this, null)
+        level.updateNeighborsAt(newHeadBlockPos, this, null)
         level.gameEvent(player, GameEvent.BLOCK_CHANGE, newPoleBlockPos)
         level.gameEvent(player, GameEvent.BLOCK_CHANGE, newHeadBlockPos)
         // ミラジディアンのランプは無償で長さを伸長できる

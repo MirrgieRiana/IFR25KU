@@ -61,8 +61,9 @@ fun createMagicSquareParticleFactory() = { spriteProvider: SpriteSet ->
     }
 }
 
-class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, private val targetPosition: Vec3, spriteProvider: SpriteSet) : TextureSheetParticle(level, x, y, z) {
+class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, private val targetPosition: Vec3, spriteProvider: SpriteSet) : SingleQuadParticle(level, x, y, z, spriteProvider.first()) {
 
+    private var layerLightCoords = 0
     private val sprites = (spriteProvider as FabricSpriteSet).sprites
 
     var color1 = 0xFFF4D3
@@ -108,7 +109,7 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
         bCol = color.blueOfRgb.toFloat() / 255F
     }
 
-    override fun render(vertexConsumer: VertexConsumer, camera: Camera, tickDelta: Float) {
+    override fun extract(renderState: QuadParticleRenderState, camera: Camera, tickDelta: Float) {
         (0 until LAYER_COUNT).forEach { layer ->
             val ticks = LAYER_TICKS[layer]
             val value = getValue(tickDelta, ticks)
@@ -126,13 +127,12 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
             }
             alpha = value
 
-            val brightness = getLayerLightColor(tickDelta, ticks)
-            buildGeometry(vertexConsumer, camera, tickDelta, false, brightness)
-            buildGeometry(vertexConsumer, camera, tickDelta, true, brightness)
+            layerLightCoords = getLayerLightCoords(tickDelta, ticks)
+            extractLayers(renderState, camera, tickDelta)
         }
     }
 
-    private fun buildGeometry(vertexConsumer: VertexConsumer, camera: Camera, tickDelta: Float, flip: Boolean, brightness: Int) {
+    private fun extractLayers(renderState: QuadParticleRenderState, camera: Camera, tickDelta: Float) {
 
         val offsetX = (targetPosition.x - x).toFloat()
         val offsetY = (targetPosition.y - y).toFloat()
@@ -142,36 +142,11 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
         val pitch = Mth.atan2(-offsetY.toDouble(), Mth.sqrt(offsetX * offsetX + offsetZ * offsetZ).toDouble()).toFloat()
 
         val quaternionf = Quaternionf().rotationYXZ(yaw, pitch, Mth.lerp(tickDelta, oRoll, roll))
-        if (flip) quaternionf.rotateY(-Mth.PI)
-
-        val size = getQuadSize(tickDelta)
-
-        val cameraPos = camera.position
-        val translateX = (Mth.lerp(tickDelta.toDouble(), xo, x) - cameraPos.x()).toFloat()
-        val translateY = (Mth.lerp(tickDelta.toDouble(), yo, y) - cameraPos.y()).toFloat()
-        val translateZ = (Mth.lerp(tickDelta.toDouble(), zo, z) - cameraPos.z()).toFloat()
-
-        val vector3fs = arrayOf(
-            Vector3f(-1.0F, -1.0F, 0.0F),
-            Vector3f(-1.0F, 1.0F, 0.0F),
-            Vector3f(1.0F, 1.0F, 0.0F),
-            Vector3f(1.0F, -1.0F, 0.0F),
-        )
-        vector3fs.forEach { vector3f ->
-            vector3f.rotate(quaternionf)
-            vector3f.mul(size)
-            vector3f.add(translateX, translateY, translateZ)
-        }
-
-        vertex(vertexConsumer, vector3fs[0], u1, v1, brightness)
-        vertex(vertexConsumer, vector3fs[1], u1, v0, brightness)
-        vertex(vertexConsumer, vector3fs[2], u0, v0, brightness)
-        vertex(vertexConsumer, vector3fs[3], u0, v1, brightness)
+        extractRotatedQuad(renderState, camera, quaternionf, tickDelta)
+        extractRotatedQuad(renderState, camera, quaternionf.rotateY(-Mth.PI), tickDelta)
     }
 
-    private fun vertex(vertexConsumer: VertexConsumer, pos: Vector3f, u: Float, v: Float, light: Int) {
-        vertexConsumer.addVertex(pos.x(), pos.y(), pos.z()).setUv(u, v).setColor(rCol, gCol, bCol, alpha).setLight(light)
-    }
+    override fun getLightCoords(partialTick: Float) = layerLightCoords
 
     override fun tick() {
         age++
@@ -190,7 +165,7 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
     override fun getQuadSize(tickDelta: Float) = quadSize * (1F - 0.2F * Mth.cos(((age.toFloat() + tickDelta) / 80F * Mth.TWO_PI).toDouble()))
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
-    private fun getLayerLightColor(tint: Float, ticks: Array<Float>): Int {
+    private fun getLayerLightCoords(tint: Float, ticks: Array<Float>): Int {
         // MIGRATION2612_0 ----- DELETE START ----- //
         val brightness = super.getLightColor(tint)
         val oldSkyLight = LightTexture.sky(brightness)
@@ -211,7 +186,7 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
-    override fun getRenderType(): ParticleRenderType = ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
+    override fun getLayer() = Layer.TRANSLUCENT
 
     companion object {
         /** 重ねる魔法陣の枚数なのだ～🌱 */

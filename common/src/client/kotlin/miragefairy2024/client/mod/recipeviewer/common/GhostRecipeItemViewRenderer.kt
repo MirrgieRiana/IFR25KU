@@ -26,7 +26,14 @@ object GhostRecipeItemViewRenderer : ViewRenderer<GhostRecipeItemView, Double> {
 
     override fun render(view: GhostRecipeItemView, state: Slot<Double>, bounds: IntRectangle, graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, isHovered: Boolean, delta: Float, isFocused: Boolean) {
         val minecraft: Minecraft = Minecraft.getInstance()
-        if (!Screen.hasControlDown()) state.value += minecraft.timer.realtimeDeltaTicks
+        val (leftControl, rightControl) = if (Util.getPlatform() == Util.OS.OSX) {
+            GLFW.GLFW_KEY_LEFT_SUPER to GLFW.GLFW_KEY_RIGHT_SUPER
+        } else {
+            GLFW.GLFW_KEY_LEFT_CONTROL to GLFW.GLFW_KEY_RIGHT_CONTROL
+        }
+        if (!InputConstants.isKeyDown(minecraft.window, leftControl) && !InputConstants.isKeyDown(minecraft.window, rightControl)) {
+            state.value += minecraft.deltaTracker.realtimeDeltaTicks
+        }
 
         val itemStack = if (view.itemStacks.isEmpty()) ItemStack.EMPTY else view.itemStacks[(state.value / 30.0).toInt() % view.itemStacks.size]
         if (view.showOverlay) {
@@ -39,7 +46,7 @@ object GhostRecipeItemViewRenderer : ViewRenderer<GhostRecipeItemView, Double> {
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             graphics.fakeItem(itemStack, bounds.x, bounds.y)
             // MIGRATION2612_0 +++++ ADD END +++++ */
-            graphics.fill(RenderType.guiGhostRecipeOverlay(), bounds.x, bounds.y, bounds.x2, bounds.y2, 0x60FFFFFF)
+            graphics.fill(bounds.x, bounds.y, bounds.x2, bounds.y2, 0x60FFFFFF)
             // MIGRATION2612_0 ----- DELETE START ----- //
             graphics.renderItemDecorations(minecraft.font, itemStack, bounds.x, bounds.y)
             // MIGRATION2612_0 ----- DELETE END ----- //
@@ -47,7 +54,7 @@ object GhostRecipeItemViewRenderer : ViewRenderer<GhostRecipeItemView, Double> {
             graphics.itemDecorations(minecraft.font, itemStack, bounds.x, bounds.y)
             // MIGRATION2612_0 +++++ ADD END +++++ */
             if (isHovered && itemStack.isNotEmpty) {
-                minecraft.screen?.setTooltipForNextRenderPass(Screen.getTooltipFromItem(minecraft, itemStack).map { it.visualOrderText })
+                graphics.setTooltipForNextFrame(minecraft.font, itemStack, mouseX, mouseY)
             }
         }
     }

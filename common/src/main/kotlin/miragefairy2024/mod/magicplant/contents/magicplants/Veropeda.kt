@@ -102,12 +102,12 @@ object VeropedaCard : AbstractVeropedaCard<VeropedaBlock>() {
     context(_: ModContext)
     override fun init() {
         super.init()
-        Feature.FLOWER.generator(blockIdentifier) {
-            registerConfiguredFeature("cluster") { RandomPatchConfiguration(6, 6, 2, placer) }.generator { // 小さな塊
-                registerPlacedFeature("cluster") { per(16) + flower(square, surface) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_DESERT + +ConventionalBiomeTags.IS_SAVANNA + +ConventionalBiomeTags.IS_BADLANDS) * defaultTraits } // 地上用クラスタ
+        Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
+            registerFlowerConfiguredFeature("cluster") { plantConfiguration(maxAgedBlockState) }.generator { // 小さな塊
+                registerPlacedFeature("cluster") { per(16) + flower(square, surface) + scatter(6, 6, 2) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_DESERT + +ConventionalBiomeTags.IS_SAVANNA + +ConventionalBiomeTags.IS_BADLANDS) * defaultTraits } // 地上用クラスタ
             }
-            registerConfiguredFeature("large_cluster") { RandomPatchConfiguration(40, 8, 3, placer) }.generator { // 大きな塊
-                registerPlacedFeature("nether_cluster") { per(8) + flower(center, nether) }.placeWhenVegetalDecoration { nether * defaultTraits } // ネザー用クラスタ
+            registerFlowerConfiguredFeature("large_cluster") { plantConfiguration(maxAgedBlockState) }.generator { // 大きな塊
+                registerPlacedFeature("nether_cluster") { per(8) + flower(center, nether) + scatter(40, 8, 3) }.placeWhenVegetalDecoration { nether * defaultTraits } // ネザー用クラスタ
             }
         }
     }

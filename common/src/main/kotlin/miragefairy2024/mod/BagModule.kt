@@ -145,7 +145,7 @@ enum class BagCard(
     }
 
     val identifier = MirageFairy2024.identifier(path)
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BagItem(this, Item.Properties().stacksTo(1)) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BagItem(this, identifier.itemProperties().stacksTo(1)) }
     val inventorySize = inventoryWidth * inventoryHeight
     fun isValid(itemStack: ItemStack) = filter(itemStack)
 }
@@ -158,7 +158,7 @@ fun initBagModule() {
     BagCard.entries.forEach { card ->
         card.item.register()
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
-        card.item.registerGeneratedModelGeneration()
+        if (isModelDataGeneration) card.item.registerGeneratedModelGeneration()
         card.item.enJa(card.itemName)
         val poemList = PoemList(card.tier)
             .poem(card.poem)
@@ -205,8 +205,8 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
         return text { super.getName(stack) + (if (count > 0) " ($count / ${card.inventorySize})"() else ""()) }
     }
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
 
         val inventory = stack.getBagInventory() ?: return
         var first = true
@@ -220,12 +220,12 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
                 if (itemCount <= 10) {
                     if (first) {
                         first = false
-                        tooltipComponents += text { ""() }
+                        tooltipComponents.accept(text { ""() })
                     }
-                    tooltipComponents += text { name + (if (count > 1) " x ${count}"() else ""()) }
+                    tooltipComponents.accept(text { name + (if (count > 1) " x ${count}"() else ""()) })
                 }
             }
-        if (itemCount > 10) tooltipComponents += text { "... ${itemCount - 10}"() }
+        if (itemCount > 10) tooltipComponents.accept(text { "... ${itemCount - 10}"() })
     }
 
     override fun isBarVisible(stack: ItemStack): Boolean {
@@ -385,7 +385,7 @@ fun ItemStack.setBagInventory(inventory: BagInventory) {
 
 
 fun createBagScreenHandler(syncId: Int, playerInventory: Inventory, slotIndex: Int): BagScreenHandler {
-    val itemStackInstance = if (slotIndex == -1) playerInventory.offhand[0] else playerInventory.items[slotIndex]
+    val itemStackInstance = playerInventory.getItem(if (slotIndex == -1) Inventory.SLOT_OFFHAND else slotIndex)
     var expectedItemStack = itemStackInstance.copy()
     val item = itemStackInstance.item as? BagItem ?: return BagScreenHandler(syncId)
     val bagInventory = itemStackInstance.getBagInventory() ?: return BagScreenHandler(syncId)
@@ -425,7 +425,7 @@ fun createBagScreenHandler(syncId: Int, playerInventory: Inventory, slotIndex: I
         }
 
         override fun stillValid(player: Player): Boolean {
-            val itemStack = if (slotIndex >= 0) playerInventory.items[slotIndex] else playerInventory.offhand[0]
+            val itemStack = playerInventory.getItem(if (slotIndex >= 0) slotIndex else Inventory.SLOT_OFFHAND)
             return itemStack === itemStackInstance && itemStack hasSameItemAndComponentsAndCount expectedItemStack
         }
 

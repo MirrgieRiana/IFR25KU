@@ -101,9 +101,9 @@ class FairyStatueCard(
     mapColor: MapColor,
 ) {
     val identifier = MirageFairy2024.identifier(path)
-    val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueBlock(this, BlockBehaviour.Properties.of().mapColor(mapColor).strength(0.5F).noOcclusion()) }
+    val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueBlock(this, BlockBehaviour.Properties.of().withId(identifier).mapColor(mapColor).strength(0.5F).noOcclusion()) }
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType({ pos, state -> FairyStatueBlockEntity(this, pos, state) }, setOf(block.await())) }
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyStatueBlockItem(this, block.await(), Item.Properties()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyStatueBlockItem(this, block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
 
     val formatTranslation = Translation({ identifier.toLanguageKey("block", "format") }, format)
     val poemList = PoemList(0)
@@ -161,7 +161,7 @@ fun initFairyStatue() {
 
         // レンダリング
         card.block.registerVariantsBlockStateGeneration { normal("block/" * card.block().getIdentifier()).withHorizontalRotation(HorizontalDirectionalBlock.FACING) }
-        card.block.registerModelDataModelGeneration {
+        if (isModelDataGeneration) card.block.registerModelDataModelGeneration {
             ModelData(
                 parent = MirageFairy2024.identifier("block/fairy_statue_template"),
                 textures = ModelTexturesData(
@@ -174,7 +174,7 @@ fun initFairyStatue() {
         }
         card.block.registerCutoutRenderLayer()
         card.blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
-        card.item.registerGeneratedModelGeneration()
+        if (isModelDataGeneration) card.item.registerGeneratedModelGeneration()
 
         // 翻訳
         card.block.enJa(card.brokenName)
@@ -190,7 +190,7 @@ fun initFairyStatue() {
             LootTable(
                 LootPool(ItemLootPoolEntry(card.item())) {
                     setRolls(ConstantValue.exactly(1.0F))
-                    apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(FAIRY_MOTIF_DATA_COMPONENT_TYPE))
+                    apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(FAIRY_MOTIF_DATA_COMPONENT_TYPE))
                     provider.applyExplosionCondition(card.item(), this)
                 },
             )
@@ -272,22 +272,14 @@ class FairyStatueBlockEntity(card: FairyStatueCard, pos: BlockPos, state: BlockS
     }
 
 
-    private class Data {
-        var motif: Motif? = null
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        getMotif()?.getIdentifier()?.let { output.putString("Motif", it.string) }
     }
 
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        val data = Data()
-        data.motif = getMotif()
-        nbt.wrapper["Motif"].string.set(data.motif?.getIdentifier()?.string)
-    }
-
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.motif = nbt.wrapper["Motif"].string.get()?.toIdentifier()?.toFairyMotif()
-        setMotif(data.motif)
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        setMotif(input.getString("Motif").orElse(null)?.toIdentifier()?.toFairyMotif())
     }
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag = saveWithoutMetadata(registries)
@@ -309,13 +301,13 @@ class FairyStatueBlockItem(private val card: FairyStatueCard, block: Block, sett
 
     override fun getName(stack: ItemStack) = stack.getFairyMotif()?.let { text { card.formatTranslation(it.displayName) } } ?: super.getName(stack).red
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
         val motif = stack.getFairyMotif() ?: return
         val fairyItemStack = motif.createFairyItemStack()
 
-        tooltipComponents += text { empty() }
-        fairyItemStack.item.appendHoverText(fairyItemStack, context, tooltipComponents, tooltipFlag)
+        tooltipComponents.accept(text { empty() })
+        fairyItemStack.item.appendHoverText(fairyItemStack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
     }
 
     override fun getFairyDreamMotifs(itemStack: ItemStack) = itemStack.getFairyMotif()?.let { listOf(it) } ?: listOf()

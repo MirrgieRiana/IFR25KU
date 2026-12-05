@@ -68,11 +68,11 @@ abstract class SimpleMachineRecipeCard<R : SimpleMachineRecipe> {
     }
 
     @Suppress("LeakingThis")
-    val serializer = SimpleMachineRecipe.Serializer(this)
+    val serializer = SimpleMachineRecipe.createSerializer(this)
 
     abstract val recipeClass: Class<R>
 
-    abstract fun createRecipe(group: String, inputs: List<SimpleMachineRecipe.Input>, outputs: List<ItemStack>, duration: Int): R
+    abstract fun createRecipe(group: String, inputs: List<SimpleMachineRecipe.Input>, outputs: List<ItemStackTemplate>, duration: Int): R
 
     context(_: ModContext)
     fun init() {
@@ -91,12 +91,14 @@ open class SimpleMachineRecipe(
     private val card: SimpleMachineRecipeCard<*>,
     private val group: String,
     val inputs: List<Input>,
-    val outputs: List<ItemStack>,
+    private val outputTemplates: List<ItemStackTemplate>,
     val duration: Int,
 ) : Recipe<SimpleMachineRecipeInput> {
     init {
-        require(outputs.isNotEmpty())
+        require(outputTemplates.isNotEmpty())
     }
+
+    val outputs: List<ItemStack> by lazy { outputTemplates.map { it.create() } }
 
     data class Input(val ingredient: Ingredient, val count: Int, val consumptionChance: Double = 1.0) {
         init {
@@ -125,7 +127,10 @@ open class SimpleMachineRecipe(
         }
     }
 
-    override fun getGroup() = group
+    override fun group() = group
+    override fun showNotification() = true
+    override fun placementInfo() = PlacementInfo.create(inputs.map { it.ingredient })
+    override fun recipeBookCategory() = RecipeBookCategories.CRAFTING_MISC
 
     interface MatchResult {
         fun craft(random: RandomSource?, isSimulating: Boolean): CraftResult
@@ -216,33 +221,31 @@ open class SimpleMachineRecipe(
     }
 
     // MIGRATION2612_0 ----- DELETE END ----- //
-    override fun assemble(inventory: SimpleMachineRecipeInput, registries: HolderLookup.Provider): ItemStack = outputs.first().copy()
-    override fun canCraftInDimensions(width: Int, height: Int) = width * height >= inputs.size
-    override fun getResultItem(registries: HolderLookup.Provider) = outputs.first()
-    override fun getToastSymbol() = card.getIcon()
+    override fun assemble(inventory: SimpleMachineRecipeInput): ItemStack = outputs.first().copy()
     override fun getSerializer() = card.serializer
     override fun getType() = card.type
 
-    class Serializer<R : SimpleMachineRecipe>(private val card: SimpleMachineRecipeCard<R>) : RecipeSerializer<R> {
-        override fun codec(): MapCodec<R> = RecordCodecBuilder.mapCodec { instance ->
-            instance.group(
-                Codec.STRING.fieldOf("group").forGetter { it.group },
-                Input.CODEC.listOf().fieldOf("inputs").forGetter { it.inputs },
-                ItemStack.CODEC.listOf().fieldOf("outputs").forGetter { it.outputs },
-                Codec.INT.fieldOf("duration").forGetter { it.duration },
-            ).apply(instance, card::createRecipe)
-        }
-
-        override fun streamCodec(): StreamCodec<RegistryFriendlyByteBuf, R> = StreamCodec.composite(
-            ByteBufCodecs.STRING_UTF8,
-            { it.group },
-            Input.STREAM_CODEC.list(),
-            { it.inputs },
-            ItemStack.STREAM_CODEC.list(),
-            { it.outputs },
-            ByteBufCodecs.VAR_INT,
-            { it.duration },
-            card::createRecipe,
+    companion object {
+        fun <R : SimpleMachineRecipe> createSerializer(card: SimpleMachineRecipeCard<R>): RecipeSerializer<R> = RecipeSerializer(
+            RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    Codec.STRING.fieldOf("group").forGetter { it.group },
+                    Input.CODEC.listOf().fieldOf("inputs").forGetter { it.inputs },
+                    ItemStackTemplate.CODEC.listOf(1, Int.MAX_VALUE).fieldOf("outputs").forGetter { it.outputTemplates },
+                    Codec.INT.fieldOf("duration").forGetter { it.duration },
+                ).apply(instance, card::createRecipe)
+            },
+            StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8,
+                { it.group },
+                Input.STREAM_CODEC.list(),
+                { it.inputs },
+                ItemStackTemplate.STREAM_CODEC.list(),
+                { it.outputTemplates },
+                ByteBufCodecs.VAR_INT,
+                { it.duration },
+                card::createRecipe,
+            ),
         )
     }
 
@@ -251,22 +254,22 @@ open class SimpleMachineRecipe(
 context(_: ModContext)
 fun <R : SimpleMachineRecipe> registerSimpleMachineRecipeGeneration(
     card: SimpleMachineRecipeCard<R>,
-    inputs: List<() -> SimpleMachineRecipe.Input>,
+    inputs: List<(HolderGetter<Item>) -> SimpleMachineRecipe.Input>,
     outputs: List<() -> ItemStack>,
     duration: Int,
     block: SimpleMachineRecipeJsonBuilder<R>.() -> Unit = {},
 ): RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<R>> {
     require(outputs.isNotEmpty())
     val settings = RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<R>>()
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
-        val builder = SimpleMachineRecipeJsonBuilder(card, RecipeCategory.MISC, inputs.map { p -> p() }, outputs.map { p -> p() }, duration)
+    DataGenerationEvents.onGenerateRecipe {
+        val builder = SimpleMachineRecipeJsonBuilder(card, RecipeCategory.MISC, inputs.map { input -> input(it.items) }, outputs.map { p -> p() }, duration)
         builder.group(outputs.first()().item)
         settings.listeners.forEach { listener ->
-            listener(builder)
+            listener(builder, it.items)
         }
         block(builder)
         val identifier = settings.idModifiers.fold(outputs.first()().item.getIdentifier()) { id, idModifier -> idModifier(id) }
-        builder.save(recipeOutput, identifier)
+        builder.save(it.recipeOutput, ResourceKey.create(Registries.RECIPE, identifier))
     }
     return settings
 }
@@ -287,9 +290,9 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
 
     override fun unlockedBy(name: String, condition: Criterion<*>) = this.also { criteria[name] = condition }
     override fun group(string: String?) = this.also { this.group = string ?: "" }
-    override fun getResult(): Item = outputs.first().item
+    override fun defaultId() = Registries.RECIPE with outputs.first().item.getIdentifier()
 
-    override fun save(recipeOutput: RecipeOutput, recipeId: Identifier) {
+    override fun save(recipeOutput: RecipeOutput, recipeId: ResourceKey<Recipe<*>>) {
         check(criteria.isNotEmpty()) { "No way of obtaining recipe $recipeId" }
         val advancementBuilder = recipeOutput.advancement()
             .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
@@ -298,6 +301,7 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
         criteria.forEach {
             advancementBuilder.addCriterion(it.key, it.value)
         }
-        recipeOutput.accept(recipeId, card.createRecipe(group, inputs, outputs, duration), advancementBuilder.build("recipes/${category.folderName}/" * recipeId))
+        val outputTemplates = outputs.map { ItemStackTemplate.fromNonEmptyStack(it) }
+        recipeOutput.accept(recipeId, card.createRecipe(group, inputs, outputTemplates, duration), advancementBuilder.build("recipes/${category.folderName}/" * recipeId.identifier()))
     }
 }

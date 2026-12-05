@@ -1,34 +1,33 @@
 [versions]
 
 # Minecraft properties
-minecraft = "1.21.1"
-parchmentMappings = "2024.11.17"
-fabricLoader = "0.16.13"
-fabricKotlin = "1.13.7+kotlin.2.2.21"
-kotlinForForge = "5.10.0"
+minecraft = "26.1.2"
+fabricLoader = "0.19.5"
+fabricKotlin = "1.14.2+kotlin.2.4.21"
+kotlinForForge = "6.5.0"
 kotlinCoroutines = "1.10.2"
 
 # Dependencies
-fabricApi = "0.115.6+1.21.1"
-forgifiedFabricApi = "0.116.15+2.3.6+1.21.1"
+fabricApi = "0.155.3+26.1.2"
+forgifiedFabricApi = "0.155.3+26.1.2+3.5.10"
 mirrgKotlinHelium = "mirrg.kotlin.helium-kotlin-2-0:4.6.0"
-rei = "16.0.799"
+rei = "26.1.819"
 clothBasicMath = "0.6.1"
-terraBlenderFabric = "1.21.1-4.1.0.8"
-terraBlenderNeoForge = "1.21.1-4.1.0.3"
-jadeCurseForgeFabric = "6738760"
-jadeCurseForgeNeoForge = "6853386"
+terraBlenderFabric = "26.1.2-26.1.2.0.3"
+terraBlenderNeoForge = "26.1.2-26.1.2.0.3"
+jadeFabric = "26.1.11+fabric"
+jadeNeoForge = "26.1.12+neoforge"
 journeyMapCurseForgeNeoForge = "6689206"
-jei = "19.21.2.313"
-emi = "1.1.22+1.21.1"
+jei = "29.54.0.123"
+emi = "2.0.0+26.1.2"
 
-architecturyApi = "13.0.8"
-neoforge = "21.1.262"
+architecturyApi = "20.1.17"
+neoforge = "26.1.2.117"
 
 # 付属サブプロジェクト
 # Minecraft が提供する版に合わせたものなのだ～🌱
-gson = "2.10.1"
-slf4j = "2.0.9"
+gson = "2.13.2"
+slf4j = "2.0.17"
 
 # テスト専用なのだ～🌱
-mockito = "5.14.2"
+mockito = "5.23.0"

@@ -43,7 +43,7 @@ object EtheroballisticBoltCard {
     val entityType = Registration(BuiltInRegistries.ENTITY_TYPE, identifier) {
         EntityType.Builder.of({ entityType, level -> createEntity(entityType, level) }, spawnGroup)
             .sized(width, height)
-            .build()
+            .build(ResourceKey.create(Registries.ENTITY_TYPE, identifier))
     }
 
     context(_: ModContext)
@@ -68,14 +68,14 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
         builder.define(MAX_DISTANCE, 0F)
     }
 
-    override fun addAdditionalSaveData(nbt: CompoundTag) {
-        nbt.putFloat("Damage", damage)
-        nbt.putFloat("MaxDistance", maxDistance)
+    override fun addAdditionalSaveData(output: ValueOutput) {
+        output.putFloat("Damage", damage)
+        output.putFloat("MaxDistance", maxDistance)
     }
 
-    override fun readAdditionalSaveData(nbt: CompoundTag) {
-        damage = nbt.getFloat("Damage")
-        maxDistance = nbt.getFloat("MaxDistance")
+    override fun readAdditionalSaveData(input: ValueInput) {
+        damage = input.getFloatOr("Damage", 0F)
+        maxDistance = input.getFloatOr("MaxDistance", 0F)
     }
 
 
@@ -94,11 +94,12 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
         maxDistance -= movingDistance
 
         // 衝突判定
-        val hitResult = ProjectileUtil.getHitResultOnMoveVector(this) { (getOwner() == null || it.type != getOwner()!!.type) && it.isPickable }
+        val owner = getOwner()
+        val hitResult = ProjectileUtil.getHitResultOnMoveVector(this) { (owner == null || it.type != owner.type) && it.isPickable }
         if (hitResult.type != HitResult.Type.MISS) onHit(hitResult)
         if (isRemoved) return
 
-        checkInsideBlocks()
+        applyEffectsFromBlocks()
         if (isRemoved) return
 
         val vec3d = deltaMovement

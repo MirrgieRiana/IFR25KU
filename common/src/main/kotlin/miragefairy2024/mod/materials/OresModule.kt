@@ -73,13 +73,13 @@ import net.minecraft.world.level.material.MapColor
 import java.util.function.Predicate
 
 enum class BaseStoneType(val target: () -> RuleTest, val baseStoneTexture: Identifier, val mineableTag: TagKey<Block>, val needsToolTag: TagKey<Block>?, val oresInGroundTag: TagKey<Block>?) {
-    STONE({ TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES) }, ResourceLocation("minecraft", "block/stone"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, ConventionalBlockTags.ORES_IN_GROUND_STONE),
-    DEEPSLATE({ TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES) }, ResourceLocation("minecraft", "block/deepslate"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, ConventionalBlockTags.ORES_IN_GROUND_DEEPSLATE),
-    SANDSTONE({ BlockMatchTest(Blocks.SANDSTONE) }, ResourceLocation("minecraft", "block/sandstone_top"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, null),
-    DIRT({ BlockMatchTest(Blocks.DIRT) }, ResourceLocation("minecraft", "block/dirt"), BlockTags.MINEABLE_WITH_SHOVEL, null, null),
+    STONE({ TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES) }, Identifier("minecraft", "block/stone"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, ConventionalBlockTags.ORES_IN_GROUND_STONE),
+    DEEPSLATE({ TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES) }, Identifier("minecraft", "block/deepslate"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, ConventionalBlockTags.ORES_IN_GROUND_DEEPSLATE),
+    SANDSTONE({ BlockMatchTest(Blocks.SANDSTONE) }, Identifier("minecraft", "block/sandstone_top"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, null),
+    DIRT({ BlockMatchTest(Blocks.DIRT) }, Identifier("minecraft", "block/dirt"), BlockTags.MINEABLE_WITH_SHOVEL, null, null),
     RESIN_CEMENT({ BlockMatchTest(BlockMaterialCard.RESIN_CEMENT.block()) }, MirageFairy2024.identifier("block/resin_cement"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, null),
-    NETHERRACK({ BlockMatchTest(Blocks.NETHERRACK) }, ResourceLocation("minecraft", "block/netherrack"), BlockTags.MINEABLE_WITH_PICKAXE, null, ConventionalBlockTags.ORES_IN_GROUND_NETHERRACK),
-    BLACKSTONE({ BlockMatchTest(Blocks.BLACKSTONE) }, ResourceLocation("minecraft", "block/blackstone"), BlockTags.MINEABLE_WITH_PICKAXE, null, null),
+    NETHERRACK({ BlockMatchTest(Blocks.NETHERRACK) }, Identifier("minecraft", "block/netherrack"), BlockTags.MINEABLE_WITH_PICKAXE, null, ConventionalBlockTags.ORES_IN_GROUND_NETHERRACK),
+    BLACKSTONE({ BlockMatchTest(Blocks.BLACKSTONE) }, Identifier("minecraft", "block/blackstone"), BlockTags.MINEABLE_WITH_PICKAXE, null, null),
 }
 
 enum class OreCard(
@@ -250,9 +250,9 @@ enum class OreCard(
                 .requiresCorrectToolForDrops()
                 .strength(3.0F, 3.0F)
         }
-        OreBlock(UniformInt.of(experience.first, experience.second), settings)
+        OreBlock(UniformInt.of(experience.first, experience.second), settings.withId(identifier))
     }
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
     val ore = Ore(Shape.ORE, material)
     val oreTexture = "block/" * MirageFairy2024.identifier(texturePath)
 }
@@ -368,7 +368,7 @@ fun initOresModule() {
 
 fun createOreModel(): ModelData {
     return ModelData(
-        parent = ResourceLocation("minecraft", "block/block"),
+        parent = Identifier("minecraft", "block/block"),
         textures = ModelTexturesData(
             "particle" to "#back",
         ),

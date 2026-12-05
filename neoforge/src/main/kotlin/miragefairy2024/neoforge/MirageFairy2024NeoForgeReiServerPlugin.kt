@@ -14,6 +14,10 @@ import miragefairy2024.mod.recipeviewer.rei.ReiEvents
 @REIPluginCommon
 @Suppress("unused")
 class MirageFairy2024NeoForgeReiServerPlugin : REICommonPlugin {
+    override fun registerDisplays(registry: ServerDisplayRegistry) {
+        ReiEvents.onRegisterDisplays.fire { it(registry) }
+    }
+
     override fun registerDisplaySerializer(registry: DisplaySerializerRegistry) {
         ReiEvents.onRegisterDisplaySerializer.fire { it(registry) }
     }

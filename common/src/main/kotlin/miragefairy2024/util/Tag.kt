@@ -42,52 +42,44 @@ val TagKey<Block>.generator @JvmName("getBlockGenerator") get() = Pair(this, Tag
 val TagKey<Item>.generator @JvmName("getItemGenerator") get() = Pair(this, TagGenerator.ITEM)
 val TagKey<Biome>.generator @JvmName("getBiomeGenerator") get() = Pair(this, TagGenerator.BIOME)
 val TagKey<DimensionType>.generator @JvmName("getDimensionTypeGenerator") get() = Pair(this, TagGenerator.DIMENSION_TYPE)
+val TagKey<ConfiguredFeature<*, *>>.generator @JvmName("getConfiguredFeatureGenerator") get() = Pair(this, TagGenerator.CONFIGURED_FEATURE)
 val TagKey<Structure>.generator @JvmName("getStructureGenerator") get() = Pair(this, TagGenerator.STRUCTURE)
 val TagKey<EntityType<*>>.generator @JvmName("getEntityTypeGenerator") get() = Pair(this, TagGenerator.ENTITY_TYPE)
 val TagKey<DamageType>.generator @JvmName("getDamageTypeGenerator") get() = Pair(this, TagGenerator.DAMAGE_TYPE)
 val TagKey<Enchantment>.generator @JvmName("getEnchantmentGenerator") get() = Pair(this, TagGenerator.ENCHANTMENT)
 
-class TagGenerator<T : Any>(
-    private val registryKey: ResourceKey<out Registry<T>>,
-    private val providerFactory: (TagGenerator<T>.(FabricPackOutput, CompletableFuture<HolderLookup.Provider>) -> FabricTagsProvider<T>)? = null,
-) {
+class TagGenerator<T : Any>(private val registryKey: ResourceKey<out Registry<T>>) {
     companion object {
         val entries = mutableListOf<TagGenerator<*>>()
         private operator fun <T : Any> TagGenerator<T>.not() = this.also { entries.add(it) }
 
-        val BLOCK = !TagGenerator(Registries.BLOCK) { output, registriesFuture ->
-            object : FabricTagsProvider.BlockTagProvider(output, registriesFuture) {
-                override fun addTags(arg: HolderLookup.Provider) = eventRegistry.fire { it { tag -> getOrCreateTagBuilder(tag) } }
-            }
-        }
-        val ITEM = !TagGenerator(Registries.ITEM) { output, registriesFuture ->
-            object : FabricTagsProvider.ItemTagProvider(output, registriesFuture) {
-                override fun addTags(arg: HolderLookup.Provider) = eventRegistry.fire { it { tag -> getOrCreateTagBuilder(tag) } }
-            }
-        }
+        val BLOCK = !TagGenerator(Registries.BLOCK)
+        val ITEM = !TagGenerator(Registries.ITEM)
         val BIOME = !TagGenerator(Registries.BIOME)
         val DIMENSION_TYPE = !TagGenerator(Registries.DIMENSION_TYPE)
+        val CONFIGURED_FEATURE = !TagGenerator(Registries.CONFIGURED_FEATURE)
         val STRUCTURE = !TagGenerator(Registries.STRUCTURE)
-        val ENTITY_TYPE = !TagGenerator(Registries.ENTITY_TYPE) { output, registriesFuture ->
-            object : FabricTagsProvider.EntityTypeTagProvider(output, registriesFuture) {
-                override fun addTags(arg: HolderLookup.Provider) = eventRegistry.fire { it { tag -> getOrCreateTagBuilder(tag) } }
-            }
-        }
+        val ENTITY_TYPE = !TagGenerator(Registries.ENTITY_TYPE)
         val DAMAGE_TYPE = !TagGenerator(Registries.DAMAGE_TYPE)
-        val ENCHANTMENT = !TagGenerator(Registries.ENCHANTMENT) { output, registriesFuture ->
-            object : FabricTagsProvider.EnchantmentTagProvider(output, registriesFuture) {
-                override fun addTags(arg: HolderLookup.Provider) = eventRegistry.fire { it { tag -> getOrCreateTagBuilder(tag) } }
-            }
-        }
+        val ENCHANTMENT = !TagGenerator(Registries.ENCHANTMENT)
     }
 
-    val eventRegistry = InitializationEventRegistry<((TagKey<T>) -> FabricTagsProvider<T>.FabricTagBuilder) -> Unit>()
+    val eventRegistry = InitializationEventRegistry<((TagKey<T>) -> TagAppender<ResourceKey<T>, T>, (T) -> ResourceKey<T>) -> Unit>()
 
     fun createProvider(output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider>): FabricTagsProvider<T> {
-        return if (providerFactory != null) {
-            providerFactory(this, output, registriesFuture)
-        } else object : FabricTagsProvider<T>(output, registryKey, registriesFuture) {
-            override fun addTags(arg: HolderLookup.Provider) = eventRegistry.fire { it { tag -> getOrCreateTagBuilder(tag) } }
+        return object : FabricTagsProvider<T>(output, registryKey, registriesFuture) {
+            override fun addTags(arg: HolderLookup.Provider) {
+                val keysByValue by lazy {
+                    IdentityHashMap<T, ResourceKey<T>>().apply {
+                        arg.lookupOrThrow(registryKey).listElements().forEach { holder ->
+                            put(holder.value(), holder.key())
+                        }
+                    }
+                }
+                eventRegistry.fire { generate ->
+                    generate({ tag -> builder(tag) }, { value -> keysByValue.getValue(value) })
+                }
+            }
         }
     }
 }
@@ -95,29 +87,27 @@ class TagGenerator<T : Any>(
 
 context(_: ModContext)
 fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(elementGetter: () -> T) {
-    this.second.eventRegistry {
-        it(this.first).add(elementGetter())
+    this.second.eventRegistry { tagBuilder, keyOf ->
+        tagBuilder(this.first).add(keyOf(elementGetter()))
     }
 }
 
 context(_: ModContext)
-fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(resourceLocation: Identifier) {
-    this.second.eventRegistry {
-        it(this.first).add(resourceLocation)
-    }
+fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(identifier: Identifier) {
+    this.registerChild(ResourceKey.create(this.first.registry(), identifier))
 }
 
 context(_: ModContext)
 fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(resourceKey: ResourceKey<T>) {
-    this.second.eventRegistry {
-        it(this.first).add(resourceKey)
+    this.second.eventRegistry { tagBuilder, _ ->
+        tagBuilder(this.first).add(resourceKey)
     }
 }
 
 context(_: ModContext)
 fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(tag: TagKey<T>) {
-    this.second.eventRegistry {
-        it(this.first).addOptionalTag(tag)
+    this.second.eventRegistry { tagBuilder, _ ->
+        tagBuilder(this.first).addOptionalTag(tag)
     }
 }
 

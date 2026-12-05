@@ -85,7 +85,7 @@ object DepositedSulfurCard {
     val identifier = MirageFairy2024.identifier("deposited_sulfur")
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         DepositedSulfurBlock(
-            BlockBehaviour.Properties.of()
+            BlockBehaviour.Properties.of().withId(identifier)
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
                 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -100,14 +100,14 @@ object DepositedSulfurCard {
                 .pushReaction(PushReaction.DESTROY),
         )
     }
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
 }
 
 object SolfataraCard {
     val identifier = MirageFairy2024.identifier("solfatara")
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         SolfataraBlock(
-            BlockBehaviour.Properties.of()
+            BlockBehaviour.Properties.of().withId(identifier)
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
                 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -123,7 +123,7 @@ object SolfataraCard {
                 .pushReaction(PushReaction.DESTROY),
         )
     }
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType(::SolfataraBlockEntity, setOf(block.await())) }
 }
 
@@ -183,7 +183,7 @@ fun initDepositedSulfurModule() {
                 ).flatten().jsonArray,
             )
         }
-        card.block.registerModelDataModelGeneration {
+        if (isModelDataGeneration) card.block.registerModelDataModelGeneration {
             val texture = ("block/" * card.identifier).string
             ModelData(
                 textures = ModelTexturesData(
@@ -203,7 +203,7 @@ fun initDepositedSulfurModule() {
                 ),
             )
         }
-        card.item.registerBlockGeneratedModelGeneration(card.block)
+        if (isModelDataGeneration) card.item.registerBlockGeneratedModelGeneration(card.block)
         card.block.registerCutoutRenderLayer()
 
         card.block.enJa(EnJa("Deposited Sulfur", "析出した硫黄"))
@@ -248,7 +248,7 @@ fun initDepositedSulfurModule() {
  *
  * @see net.minecraft.world.level.block.GlowLichenBlock
  */
-class DepositedSulfurBlock(properties: Properties) : MultifaceBlock(properties) {
+class DepositedSulfurBlock(properties: Properties) : MultifaceSpreadeableBlock(properties) {
     companion object {
         val CODEC: MapCodec<DepositedSulfurBlock> = simpleCodec(::DepositedSulfurBlock)
 

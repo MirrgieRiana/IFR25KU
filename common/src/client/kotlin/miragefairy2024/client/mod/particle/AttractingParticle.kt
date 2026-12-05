@@ -15,7 +15,8 @@ class AttractingParticle internal constructor(
     level: ClientLevel,
     fromX: Double, fromY: Double, fromZ: Double,
     toX: Double, toY: Double, toZ: Double,
-) : TextureSheetParticle(level, fromX, fromY, fromZ, 0.0, 0.0, 0.0) {
+    spriteProvider: SpriteSet,
+) : SingleQuadParticle(level, fromX, fromY, fromZ, 0.0, 0.0, 0.0, spriteProvider.first()) {
     private val aX: Double
     private val aY: Double
     private val aZ: Double
@@ -29,9 +30,10 @@ class AttractingParticle internal constructor(
         aY = (toY - fromY) / (lifetime * (lifetime + 1) / 2.0)
         aZ = (toZ - fromZ) / (lifetime * (lifetime + 1) / 2.0)
         quadSize *= 0.3F
+        setSprite(spriteProvider.get(random))
     }
 
-    override fun getRenderType(): ParticleRenderType = ParticleRenderType.PARTICLE_SHEET_OPAQUE
+    override fun getLayer() = Layer.OPAQUE
 
     override fun move(dx: Double, dy: Double, dz: Double) {
         boundingBox = boundingBox.move(dx, dy, dz)
@@ -50,11 +52,7 @@ class AttractingParticle internal constructor(
         override fun createParticle(defaultParticleType: SimpleParticleType, level: ClientLevel, d: Double, e: Double, f: Double, g: Double, h: Double, i: Double): Particle {
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        override fun createParticle(defaultParticleType: SimpleParticleType, level: ClientLevel, d: Double, e: Double, f: Double, g: Double, h: Double, i: Double, random: RandomSource): Particle {
+        override fun createParticle(defaultParticleType: SimpleParticleType, level: ClientLevel, d: Double, e: Double, f: Double, g: Double, h: Double, i: Double, random: RandomSource): Particle = AttractingParticle(level, d, e, f, g, h, i, spriteProvider)
         // MIGRATION2612_0 +++++ ADD END +++++ */
-            val particle = AttractingParticle(level, d, e, f, g, h, i)
-            particle.pickSprite(spriteProvider)
-            return particle
-        }
     }
 }

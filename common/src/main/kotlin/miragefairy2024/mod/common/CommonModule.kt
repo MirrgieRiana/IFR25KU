@@ -100,13 +100,13 @@ fun initCommonModule() {
     rootAdvancement.init()
 
     platformProxy!!.registerModifyItemEnchantmentsHandler { itemStack, mutableItemEnchantments, enchantmentLookup ->
-        val item = itemStack.item as? ModifyItemEnchantmentsHandler ?: return@registerModifyItemEnchantmentsHandler
+        val item = itemStack.typeHolder().value() as? ModifyItemEnchantmentsHandler ?: return@registerModifyItemEnchantmentsHandler
         item.modifyItemEnchantments(itemStack, mutableItemEnchantments, enchantmentLookup)
     }
 
     registerClientDebugItem("dump_biome_attributes", Blocks.OAK_SAPLING.toTextureSource(), 0xFFFF00FF.toInt()) { level, player, _, _ ->
         val lines = mutableListOf<List<String>>()
-        level.registryAccess()[Registries.BIOME].listElements().forEach { biome ->
+        level.registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach { biome ->
             lines += listOf(
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 text { translate(biome.key().location().toLanguageKey("biome")) }.string,
@@ -125,7 +125,7 @@ fun initCommonModule() {
         writeAction(player, "dump_biome_attributes.csv", table.map { line -> line.join(",") + "\n" }.join(""))
     }
     registerServerDebugItem("dump_biome_features", Blocks.SPRUCE_SAPLING.toTextureSource(), 0xFFFF00FF.toInt()) { level, player, _, _ ->
-        fun Level.getBiomes() = this.registryAccess()[Registries.BIOME].listElements().toList()
+        fun Level.getBiomes() = this.registryAccess().lookupOrThrow(Registries.BIOME).listElements().toList()
         // MIGRATION2612_0 ----- DELETE START ----- //
         fun Holder<*>.getId() = this.unwrapKey().getOrNull()?.location()?.string
         // MIGRATION2612_0 ----- DELETE END ----- //

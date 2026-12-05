@@ -29,9 +29,9 @@ import kotlin.math.roundToInt
 
 context(_: ModContext)
 fun initFairyBuildingClientModule() {
-    ModelLoadingPlugin.register {
+    ModEvents.onClientInit {
         FairyBuildingModelCard.entries.forEach { card ->
-            it.addModels(card.identifier)
+            clientProxy!!.registerCutoutModel(card.identifier)
         }
     }
 
@@ -46,8 +46,8 @@ open class FairyBuildingScreen<H : FairyBuildingScreenHandler>(card: FairyBuildi
 }
 
 open class FairyFactoryScreen<H : FairyFactoryScreenHandler>(private val card: FairyFactoryCard<*, *, *>, arguments: Arguments<H>) : FairyBuildingScreen<H>(card, arguments) {
-    override fun renderBg(context: GuiGraphicsExtractor, delta: Float, mouseX: Int, mouseY: Int) {
-        super.renderBg(context, delta, mouseX, mouseY)
+    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(context, mouseX, mouseY, delta)
         val h = (9.0 * (menu.folia / card.maxFolia.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
         // MIGRATION2612_0 ----- DELETE START ----- //
         context.blit(SPRITES_TEXTURE, leftPos + 164, topPos + imageHeight - 94 + (9 - h), 32F, 0F + (9 - h).toFloat(), 5, h, 64, 64)
@@ -57,8 +57,8 @@ open class FairyFactoryScreen<H : FairyFactoryScreenHandler>(private val card: F
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
-    override fun renderTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
-        super.renderTooltip(context, x, y)
+    override fun extractTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
+        super.extractTooltip(context, x, y)
         run {
             if (x in this.leftPos + 164 until this.leftPos + 164 + 5 && y in this.topPos + imageHeight - 94 until this.topPos + imageHeight - 94 + 9) {
                 val texts = listOf(
@@ -79,8 +79,8 @@ open class FairyFactoryScreen<H : FairyFactoryScreenHandler>(private val card: F
 class FairyHouseScreen(card: FairyHouseCard, arguments: Arguments<FairyHouseScreenHandler>) : FairyFactoryScreen<FairyHouseScreenHandler>(card, arguments)
 
 class FairyCollectorScreen(card: FairyCollectorCard, arguments: Arguments<FairyCollectorScreenHandler>) : FairyFactoryScreen<FairyCollectorScreenHandler>(card, arguments) {
-    override fun renderBg(context: GuiGraphicsExtractor, delta: Float, mouseX: Int, mouseY: Int) {
-        super.renderBg(context, delta, mouseX, mouseY)
+    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(context, mouseX, mouseY, delta)
         // MIGRATION2612_0 ----- DELETE START ----- //
         context.blit(SPRITES_TEXTURE, leftPos + 14, topPos + 28, 0F, 0F, (18.0 * (menu.collectionProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
         context.blit(SPRITES_TEXTURE, leftPos + 80, topPos + 28, 0F, 0F, (18.0 * (menu.sortProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
@@ -91,8 +91,8 @@ class FairyCollectorScreen(card: FairyCollectorCard, arguments: Arguments<FairyC
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
-    override fun renderTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
-        super.renderTooltip(context, x, y)
+    override fun extractTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
+        super.extractTooltip(context, x, y)
         run {
             if (x in this.leftPos + 14 until this.leftPos + 14 + 18 && y in this.topPos + 28 until this.topPos + 28 + 4) {
                 // MIGRATION2612_0 ----- DELETE START ----- //

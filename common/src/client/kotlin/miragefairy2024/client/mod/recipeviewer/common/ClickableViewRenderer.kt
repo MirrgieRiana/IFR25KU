@@ -35,7 +35,7 @@ object ClickableViewRenderer : ViewRenderer<ClickableView, Unit> {
     }
 
     override fun keyPressed(view: ClickableView, state: Slot<Unit>, bounds: IntRectangle, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-        if (!CommonInputs.selected(keyCode)) return false
+        if (!KeyEvent(keyCode, scanCode, modifiers).isSelection) return false
         return activate(view)
     }
 
@@ -43,7 +43,6 @@ object ClickableViewRenderer : ViewRenderer<ClickableView, Unit> {
         val color = view.hoverOverlayColor
         if (isHovered && color.alphaOfArgb != 0) {
             graphics.fill(
-                RenderType.guiOverlay(),
                 bounds.x1,
                 bounds.y1,
                 bounds.x2,

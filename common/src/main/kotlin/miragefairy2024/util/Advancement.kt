@@ -218,7 +218,7 @@ class AdvancementCard(
             val advancement = Advancement.Builder.advancement()
                 .let { if (context is Sub) it.parent(context.parent()) else it }
                 .display(
-                    icon(),
+                    ItemStackTemplate.fromNonEmptyStack(icon()),
                     text { nameTranslation() },
                     text { descriptionTranslation() },
                     if (context is Root) context.texture else null,

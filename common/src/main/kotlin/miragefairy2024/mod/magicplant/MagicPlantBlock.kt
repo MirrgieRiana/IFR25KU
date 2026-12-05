@@ -91,7 +91,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
     @Suppress("OVERRIDE_DEPRECATION")
-    override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity) {
+    override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity, effectApplier: InsideBlockEffectApplier, isPrecise: Boolean) {
         if (entity !is LivingEntity) return
         val blockEntity = level.getMagicPlantBlockEntity(pos)
         val traitStacks = blockEntity?.getTraitStacks() ?: return
@@ -211,7 +211,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
     protected abstract fun getBlockStateAfterPicking(blockState: BlockState): BlockState
 
     /** 確定で戻って来る本来の種子以外の追加種子及び生産物を計算する。 */
-    protected abstract fun getAdditionalDrops(level: Level, blockPos: BlockPos, block: Block, blockState: BlockState, traitStacks: TraitStacks, traitEffects: MutableTraitEffects, randomTraitChances: Map<Trait, Double>, player: Player?, tool: ItemStack?): List<ItemStack>
+    protected abstract fun getAdditionalDrops(level: Level, blockPos: BlockPos, block: Block, blockState: BlockState, traitStacks: TraitStacks, traitEffects: MutableTraitEffects, randomTraitChances: Map<Trait, Double>, player: Player?, tool: ItemInstance?): List<ItemStack>
 
     /** この植物本来の種子を返す。 */
     protected fun createSeed(traitStacks: TraitStacks, isRare: Boolean): ItemStack {
@@ -374,20 +374,12 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
     }
 
     /** 破壊時、経験値をドロップする。 */
-    // 経験値のドロップを onStacksDropped で行うと BlockEntity が得られないためこちらで実装する
-    @Suppress("OVERRIDE_DEPRECATION")
-    final override fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState, moved: Boolean) {
-        if (state isNotIn newState.block) run {
-            if (level !is ServerLevel) return@run
-            if (!canPick(state)) return@run
-            val blockEntity = level.getMagicPlantBlockEntity(pos)
-            val traitStacks = blockEntity?.getTraitStacks() ?: return@run
-            val traitEffects = calculateTraitEffects(level, pos, blockEntity, traitStacks)
-            val experience = level.random.randomInt(traitEffects[TraitEffectKeyCard.EXPERIENCE_PRODUCTION.traitEffectKey])
-            if (experience > 0) popExperience(level, pos, experience)
-        }
-        @Suppress("DEPRECATION")
-        super.onRemove(state, level, pos, newState, moved)
+    internal fun dropExperienceOnRemoval(level: ServerLevel, pos: BlockPos, state: BlockState, blockEntity: MagicPlantBlockEntity) {
+        if (!canPick(state)) return
+        val traitStacks = blockEntity.getTraitStacks() ?: return
+        val traitEffects = calculateTraitEffects(level, pos, blockEntity, traitStacks)
+        val experience = level.random.randomInt(traitEffects[TraitEffectKeyCard.EXPERIENCE_PRODUCTION.traitEffectKey])
+        if (experience > 0) popExperience(level, pos, experience)
     }
 
 

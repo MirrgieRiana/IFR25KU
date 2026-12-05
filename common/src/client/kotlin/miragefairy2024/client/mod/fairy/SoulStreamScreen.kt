@@ -102,13 +102,14 @@ fun initSoulStreamClientModule() {
             // MIGRATION2612_0 +++++ ADD END +++++ */
 
             fun updatePosition() {
-                val offsetX = if (screen.recipeBookComponent.isVisible) 130 else 53
+                val offsetX = if ((screen as AbstractRecipeBookScreenAccessor).`mirageFairy2024$getRecipeBookComponent`().isVisible) 130 else 53
                 button.setPosition(screen.width / 2 + offsetX, screen.height / 2 - 23)
             }
             updatePosition()
 
-            ScreenMouseEvents.afterMouseClick(screen).register { _, _, _, _ ->
+            ScreenMouseEvents.afterMouseClick(screen).register { _, _, consumed ->
                 updatePosition()
+                consumed
             }
 
         }
@@ -139,14 +140,7 @@ fun initSoulStreamClientModule() {
 
         graphics.fill(x, y, x + 16, y + 16, 0x88FFFF00.toInt())
 
-        graphics.pose().pushPose()
-        graphics.pose().translate(0.0, 0.0, 200.0)
-        RenderSystem.enableBlend()
-        graphics.setColor(1f, 1f, 1f, alpha)
-        graphics.blit(FILTER_OVERLAY_TEXTURE, x, y, 0F, 0F, 16, 16, 16, 16)
-        graphics.setColor(1f, 1f, 1f, 1f)
-        RenderSystem.disableBlend()
-        graphics.pose().popPose()
+        graphics.blit(RenderPipelines.GUI_TEXTURED, FILTER_OVERLAY_TEXTURE, x, y, 0F, 0F, 16, 16, 16, 16, ARGB.white(alpha))
     }
 
 }
@@ -172,7 +166,7 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
 
     // カーソルをインベントリ画面での位置に戻す
     private var isFirst = true
-    override fun render(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         if (isFirst) {
             isFirst = false
             val mousePosition = lastMousePositionInInventory
@@ -185,16 +179,16 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
-        super.render(guiGraphics, mouseX, mouseY, partialTick)
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)
     }
 
     // キー入力で閉じる
-    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-        if (soulStreamKeyMappingCard.keyMapping.matches(keyCode, scanCode)) {
+    override fun keyPressed(event: KeyEvent): Boolean {
+        if (soulStreamKeyMappingCard.keyMapping.matches(event)) {
             onClose()
             return true
         }
-        return super.keyPressed(keyCode, scanCode, modifiers)
+        return super.keyPressed(event)
     }
 
 }

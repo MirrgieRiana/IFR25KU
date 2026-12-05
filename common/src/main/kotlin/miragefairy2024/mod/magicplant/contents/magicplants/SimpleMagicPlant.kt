@@ -54,7 +54,9 @@ abstract class SimpleMagicPlantCard<B : SimpleMagicPlantBlock> : MagicPlantCard<
     open fun getRareDrops(count: Int, random: RandomSource): List<ItemStack> = listOf()
     open fun getSpecialDrops(count: Int, random: RandomSource): List<ItemStack> = listOf()
 
-    val iconItem = Registration(BuiltInRegistries.ITEM, blockIdentifier * "_icon") { Item(Item.Properties()) }
+    val iconItem = (blockIdentifier * "_icon").let { identifier ->
+        Registration(BuiltInRegistries.ITEM, identifier) { Item(identifier.itemProperties()) }
+    }
 
     context(_: ModContext)
     override fun init() {
@@ -113,7 +115,7 @@ abstract class SimpleMagicPlantBlock(private val card: SimpleMagicPlantCard<*>, 
     override fun canPick(blockState: BlockState) = isMaxAge(blockState)
     override fun getBlockStateAfterPicking(blockState: BlockState) = withAge(0)
 
-    override fun getAdditionalDrops(level: Level, blockPos: BlockPos, block: Block, blockState: BlockState, traitStacks: TraitStacks, traitEffects: MutableTraitEffects, randomTraitChances: Map<Trait, Double>, player: Player?, tool: ItemStack?): List<ItemStack> {
+    override fun getAdditionalDrops(level: Level, blockPos: BlockPos, block: Block, blockState: BlockState, traitStacks: TraitStacks, traitEffects: MutableTraitEffects, randomTraitChances: Map<Trait, Double>, player: Player?, tool: ItemInstance?): List<ItemStack> {
         val drops = mutableListOf<ItemStack>()
 
         val fortune = if (tool != null) EnchantmentHelper.getItemEnchantmentLevel(level.registryAccess()[Registries.ENCHANTMENT, Enchantments.FORTUNE], tool).toDouble() else 0.0

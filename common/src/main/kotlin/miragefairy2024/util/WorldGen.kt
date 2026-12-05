@@ -124,6 +124,23 @@ fun <C : FeatureConfiguration> registerConfiguredFeature(configuredFeatureKey: R
     return configuredFeatureKey
 }
 
+context(_: ModContext, _: FeatureGenerationScope<SimpleBlockConfiguration>)
+fun registerFlowerConfiguredFeature(suffix: String? = null, configurationCreator: () -> SimpleBlockConfiguration): ResourceKey<ConfiguredFeature<*, *>> {
+    val key = registerConfiguredFeature(suffix, configurationCreator)
+    FeatureTags.CAN_SPAWN_FROM_BONE_MEAL.generator.registerChild(key)
+    return key
+}
+
+fun plantConfiguration(state: BlockState, ground: Block? = null): SimpleBlockConfiguration {
+    val predicate = if (ground == null) {
+        BlockPredicate.ONLY_IN_AIR_PREDICATE
+    } else {
+        BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN.unitVec3i, ground))
+    }
+    // 骨粉で生成するときも空気と下地の条件を評価するのだ～🌱
+    return SimpleBlockConfiguration(RuleBasedStateProvider.ifTrueThenProvide(predicate, BlockStateProvider.simple(state)))
+}
+
 context(_: ModContext, scope: FeatureGenerationScope<C>)
 fun <C : FeatureConfiguration> ResourceKey<ConfiguredFeature<*, *>>.generator(block: ConfiguredFeatureGenerationScope<C>.() -> Unit) {
     block(ConfiguredFeatureGenerationScope(this, scope.identifier))
@@ -229,6 +246,9 @@ fun randomIntCount(count: Double): List<PlacementModifier> {
 
 context(_: PlacementModifiersScope)
 fun count(count: Int): List<PlacementModifier> = listOf(CountPlacement.of(count))
+
+context(_: PlacementModifiersScope)
+fun scatter(tries: Int, xzSpread: Int, ySpread: Int): List<PlacementModifier> = count(tries) + RandomOffsetPlacement.ofTriangle(xzSpread, ySpread)
 
 context(_: PlacementModifiersScope)
 fun per(chance: Int): List<PlacementModifier> = listOf(RarityFilter.onAverageOnceEvery(chance))

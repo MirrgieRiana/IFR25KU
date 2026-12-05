@@ -19,6 +19,8 @@ import net.minecraft.client.renderer.RenderPipelines
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.renderer.RenderType
 
+import net.minecraft.client.renderer.RenderPipelines
+
 context(_: ModContext)
 fun initMagicPlantClientModule() {
     RenderingEvent.RENDER_ITEM_DECORATIONS.register { graphics, font, stack, x, y, text ->
@@ -29,8 +31,8 @@ fun initMagicPlantClientModule() {
         val texture = traitStack.trait.texture
 
         graphics.pose().stack {
-            graphics.pose().translate(x.toFloat() + 8.0F, y.toFloat() + 8.0F, 200.0F)
-            graphics.pose().scale(0.25F, 0.25F, 1.0F)
+            graphics.pose().translate(x.toFloat() + 8.0F, y.toFloat() + 8.0F)
+            graphics.pose().scale(0.25F, 0.25F)
             // MIGRATION2612_0 ----- DELETE START ----- //
             graphics.blit(texture, 0, 0, 0F, 0F, 32, 32, 32, 32)
             // MIGRATION2612_0 ----- DELETE END ----- //
@@ -52,17 +54,14 @@ fun initMagicPlantClientModule() {
         val plusBitCount = (traitStacks - otherTraitStacks).positiveBitCount + (otherTraitStacks - traitStacks).negativeBitCount
         val minusBitCount = (otherTraitStacks - traitStacks).positiveBitCount + (traitStacks - otherTraitStacks).negativeBitCount
 
-        graphics.pose().stack {
-            graphics.fill(RenderType.guiOverlay(), x, y, x + 16, y + 8, 0x888B8B8B.toInt())
-            graphics.pose().translate(0.0F, 0.0F, 200.0F)
+        graphics.fill(x, y, x + 16, y + 8, 0x888B8B8B.toInt())
             // MIGRATION2612_0 ----- DELETE START ----- //
             if (plusBitCount > 0) graphics.drawString(font, "$plusBitCount", x, y, argbOf(0xFF, ChatFormatting.GREEN.color!!), false)
             if (minusBitCount > 0) graphics.drawString(font, "$minusBitCount", x + 19 - 2 - font.width("$minusBitCount"), y, argbOf(0xFF, ChatFormatting.DARK_RED.color!!), false)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            if (plusBitCount > 0) graphics.text(font, "$plusBitCount", x, y, argbOf(0xFF, ChatFormatting.GREEN.color!!), false)
-            if (minusBitCount > 0) graphics.text(font, "$minusBitCount", x + 19 - 2 - font.width("$minusBitCount"), y, argbOf(0xFF, ChatFormatting.DARK_RED.color!!), false)
+        if (plusBitCount > 0) graphics.text(font, "$plusBitCount", x, y, argbOf(0xFF, ChatFormatting.GREEN.color!!), false)
+        if (minusBitCount > 0) graphics.text(font, "$minusBitCount", x + 19 - 2 - font.width("$minusBitCount"), y, argbOf(0xFF, ChatFormatting.DARK_RED.color!!), false)
             // MIGRATION2612_0 +++++ ADD END +++++ */
-        }
     }
 }

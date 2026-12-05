@@ -6,6 +6,9 @@
     "EnchantmentHelperMixin",
     "ItemPredicateMixin"
   ],
+  "client": [
+    "BlockFamilyProviderAccessor"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

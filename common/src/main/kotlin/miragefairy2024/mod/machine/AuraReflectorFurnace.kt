@@ -149,27 +149,16 @@ class AuraReflectorFurnaceBlock(card: AuraReflectorFurnaceCard) : SimpleMachineB
 class AuraReflectorFurnaceBlockEntity(private val card: AuraReflectorFurnaceCard, pos: BlockPos, state: BlockState) : SimpleMachineBlockEntity<AuraReflectorFurnaceBlockEntity>(card, pos, state) {
     override fun getThis() = this
 
-    private class Data {
-        var fuelMax = 0
-        var fuel = 0
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        fuelMax = input.getIntOr("FuelMax", 0)
+        fuel = input.getIntOr("Fuel", 0)
     }
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.fuelMax = nbt.wrapper["FuelMax"].int.get() ?: 0
-        data.fuel = nbt.wrapper["Fuel"].int.get() ?: 0
-        fuelMax = data.fuelMax
-        fuel = data.fuel
-    }
-
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        val data = Data()
-        data.fuelMax = fuelMax
-        data.fuel = fuel
-        nbt.wrapper["FuelMax"].int.set(data.fuelMax)
-        nbt.wrapper["Fuel"].int.set(data.fuel)
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        output.putInt("FuelMax", fuelMax)
+        output.putInt("Fuel", fuel)
     }
 
     override fun setChanged() {

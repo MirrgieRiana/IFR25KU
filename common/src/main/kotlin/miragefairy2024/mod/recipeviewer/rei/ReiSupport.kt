@@ -32,6 +32,7 @@ import net.minecraft.world.item.crafting.RecipeHolder
 import java.util.Objects
 
 object ReiEvents {
+    val onRegisterDisplays = ReusableInitializationEventRegistry<(ServerDisplayRegistry) -> Unit>()
     val onRegisterDisplaySerializer = ReusableInitializationEventRegistry<(DisplaySerializerRegistry) -> Unit>()
     val onRegisterItemComparators = ReusableInitializationEventRegistry<(ItemComparatorRegistry) -> Unit>()
 }
@@ -47,6 +48,10 @@ fun hasRei(): Boolean {
 
 context(_: ModContext)
 fun initReiSupport() {
+    RecipeViewerEvents.recipeViewerCategoryCardRecipeManagerBridges.subscribe { bridge ->
+        ReiEvents.onRegisterDisplays { registry -> registry.registerRecipeDisplays(bridge) }
+    }
+
     RecipeViewerEvents.recipeViewerCategoryCards.subscribe { card ->
         ReiEvents.onRegisterDisplaySerializer { registry ->
             ReiSupport.get(card).registerDisplaySerializer(registry)
@@ -64,6 +69,11 @@ fun initReiSupport() {
             }, item())
         }
     }
+}
+
+private fun <I : RecipeInput, R : Recipe<I>> ServerDisplayRegistry.registerRecipeDisplays(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
+    val support = ReiSupport.get(bridge.card)
+    beginRecipeFiller<R, SupportedDisplay<R>>(bridge.recipeClass).filterType(bridge.recipeType).fill { support.createDisplay(it) }
 }
 
 class ReiSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {
@@ -147,6 +157,6 @@ class SupportedDisplay<R>(val support: ReiSupport<R>, val recipeEntry: RecipeVie
 }
 
 fun <R : Recipe<*>> ReiSupport<R>.createDisplay(recipeHolder: RecipeHolder<R>): SupportedDisplay<R> {
-    val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), recipeHolder.id(), recipeHolder.value(), false)
+    val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), recipeHolder.id().identifier(), recipeHolder.value(), false)
     return SupportedDisplay(this, recipeEntry)
 }

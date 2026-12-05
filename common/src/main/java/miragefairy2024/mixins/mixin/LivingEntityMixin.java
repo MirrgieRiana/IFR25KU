@@ -26,13 +26,8 @@ public abstract class LivingEntityMixin extends Entity {
         super(type, level);
     }
 
-    @Inject(method = "eat(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/food/FoodProperties;)Lnet/minecraft/world/item/ItemStack;", at = @At("HEAD"))
-    private void eatFood(Level level, ItemStack stack, FoodProperties foodProperties, CallbackInfoReturnable<ItemStack> info) {
-        EatFoodCallback.EVENT.invoker().eatFood((LivingEntity) (Object) this, level, stack, foodProperties);
-    }
-
-    @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
-    private void damage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir, @Local(ordinal = 0, argsOnly = true) LocalFloatRef amount2) {
+    @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
+    private void damage(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir, @Local(ordinal = 0, argsOnly = true) LocalFloatRef amount2) {
         float newAmount2 = DamageCallback.EVENT.invoker().modifyDamageAmount((LivingEntity) (Object) this, source, amount2.get());
         if (newAmount2 <= 0F) {
             cir.setReturnValue(false);

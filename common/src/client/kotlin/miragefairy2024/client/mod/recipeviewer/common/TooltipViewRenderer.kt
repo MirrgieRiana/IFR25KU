@@ -18,7 +18,7 @@ object TooltipViewRenderer : ViewRenderer<TooltipView, Unit> {
         if (isHovered) {
             val tooltip = view.tooltipProvider(mouseX, mouseY)
             if (tooltip.isNotEmpty()) {
-                Minecraft.getInstance().screen?.setTooltipForNextRenderPass(tooltip.map { it.visualOrderText })
+                graphics.setTooltipForNextFrame(tooltip.map { it.visualOrderText }, mouseX, mouseY)
             }
         }
     }

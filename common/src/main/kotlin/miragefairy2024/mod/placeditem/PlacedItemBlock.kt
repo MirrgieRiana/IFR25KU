@@ -60,7 +60,7 @@ object PlacedItemCard {
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(BlockBehaviour.Properties.of().noCollission().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(BlockBehaviour.Properties.of().noCollision().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
+    val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(BlockBehaviour.Properties.of().withId(identifier).noCollision().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
     // MIGRATION2612_0 +++++ ADD END +++++ */
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType(::PlacedItemBlockEntity, setOf(block.await())) }
 }
@@ -74,7 +74,7 @@ fun initPlacedItemBlock() {
         card.blockEntityType.register()
 
         card.block.registerSingletonBlockStateGeneration()
-        card.block.registerModelDataModelGeneration { createEmptyModel(ResourceLocation("block/glass")) }
+        if (isModelDataGeneration) card.block.registerModelDataModelGeneration { createEmptyModel(Identifier("block/glass")) }
         card.blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
 
         BlockTags.MINEABLE_WITH_HOE.generator.registerChild(card.block)
@@ -117,15 +117,6 @@ class PlacedItemBlock(settings: Properties) : Block(settings), EntityBlock {
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState, includeData: Boolean) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack?.copy() ?: EMPTY_ITEM_STACK
     // MIGRATION2612_0 +++++ ADD END +++++ */
-    override fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState, moved: Boolean) {
-        if (state isNotIn newState.block) run {
-            val blockEntity = level.getBlockEntity(pos) as? PlacedItemBlockEntity ?: return@run
-            popResource(level, pos, blockEntity.itemStack)
-        }
-        @Suppress("DEPRECATION")
-        super.onRemove(state, level, pos, newState, moved)
-    }
-
 }
 
 // TODO 右クリックで立てたりする
@@ -144,47 +135,30 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
     var shapeCache: VoxelShape? = null
 
 
-    private class Data {
-        var itemStack = EMPTY_ITEM_STACK
-        var itemX = 0.0
-        var itemY = 0.0
-        var itemZ = 0.0
-        var itemRotateX = 0.0
-        var itemRotateY = 0.0
+    override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
+        super.preRemoveSideEffects(pos, state)
+        val level = level ?: return
+        Block.popResource(level, pos, itemStack)
     }
 
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        val data = Data()
-        data.itemStack = itemStack
-        data.itemX = itemX
-        data.itemY = itemY
-        data.itemZ = itemZ
-        data.itemRotateX = itemRotateX
-        data.itemRotateY = itemRotateY
-        nbt.wrapper["ItemStack"].set(data.itemStack.toNbt(registries, ItemStack.OPTIONAL_CODEC))
-        nbt.wrapper["ItemX"].double.set(data.itemX)
-        nbt.wrapper["ItemY"].double.set(data.itemY)
-        nbt.wrapper["ItemZ"].double.set(data.itemZ)
-        nbt.wrapper["ItemRotateX"].double.set(data.itemRotateX)
-        nbt.wrapper["ItemRotateY"].double.set(data.itemRotateY)
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        output.store("ItemStack", ItemStack.OPTIONAL_CODEC, itemStack)
+        output.putDouble("ItemX", itemX)
+        output.putDouble("ItemY", itemY)
+        output.putDouble("ItemZ", itemZ)
+        output.putDouble("ItemRotateX", itemRotateX)
+        output.putDouble("ItemRotateY", itemRotateY)
     }
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.itemStack = nbt.wrapper["ItemStack"].compound.get()?.toItemStack(registries, ItemStack.OPTIONAL_CODEC) ?: EMPTY_ITEM_STACK
-        data.itemX = nbt.wrapper["ItemX"].double.get() ?: 0.0
-        data.itemY = nbt.wrapper["ItemY"].double.get() ?: 0.0
-        data.itemZ = nbt.wrapper["ItemZ"].double.get() ?: 0.0
-        data.itemRotateX = nbt.wrapper["ItemRotateX"].double.get() ?: 0.0
-        data.itemRotateY = nbt.wrapper["ItemRotateY"].double.get() ?: 0.0
-        itemStack = data.itemStack
-        itemX = data.itemX
-        itemY = data.itemY
-        itemZ = data.itemZ
-        itemRotateX = data.itemRotateX
-        itemRotateY = data.itemRotateY
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        itemStack = input.read("ItemStack", ItemStack.OPTIONAL_CODEC).orElse(EMPTY_ITEM_STACK)
+        itemX = input.getDoubleOr("ItemX", 0.0)
+        itemY = input.getDoubleOr("ItemY", 0.0)
+        itemZ = input.getDoubleOr("ItemZ", 0.0)
+        itemRotateX = input.getDoubleOr("ItemRotateX", 0.0)
+        itemRotateY = input.getDoubleOr("ItemRotateY", 0.0)
         updateShapeCache()
     }
 

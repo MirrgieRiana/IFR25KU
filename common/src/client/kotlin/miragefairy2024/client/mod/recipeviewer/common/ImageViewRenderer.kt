@@ -15,6 +15,7 @@ object ImageViewRenderer : ViewRenderer<ImageView, Unit> {
     override fun createState(view: ImageView) = Unit
     override fun render(view: ImageView, state: Slot<Unit>, bounds: IntRectangle, graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, isHovered: Boolean, delta: Float, isFocused: Boolean) {
         graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
             view.texture.id,
             bounds.x,
             bounds.y,

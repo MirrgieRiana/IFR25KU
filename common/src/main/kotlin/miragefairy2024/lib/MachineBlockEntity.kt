@@ -44,14 +44,14 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
 
     // Data
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        inventory.load(nbt, registries)
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        inventory.load(input)
     }
 
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        inventory.save(nbt, registries)
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        inventory.save(output)
     }
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag = saveWithoutMetadata(registries) // TODO スロットの更新はカスタムパケットに分けるのでこちらはオーバーライドしない
@@ -159,6 +159,11 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
         }
     }
 
+    override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
+        super.preRemoveSideEffects(pos, state)
+        dropItems()
+    }
+
     open fun dropItems() {
         val level = level ?: return
         inventorySlotAccessors.forEach {
@@ -242,8 +247,8 @@ interface BlockEntityStorage {
         fun onViewChanged()
     }
 
-    fun save(nbt: CompoundTag, registries: HolderLookup.Provider)
-    fun load(nbt: CompoundTag, registries: HolderLookup.Provider)
+    fun save(output: ValueOutput)
+    fun load(input: ValueInput)
     fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor
 }
 
@@ -253,23 +258,13 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
     private var isDataChanged = false
     private var isViewChanged = false
 
-    private class Data {
-        var inventory = mutableListOf<ItemStack>()
+    override fun save(output: ValueOutput) {
+        inventory.writeInventory(output)
     }
 
-    override fun save(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        val data = Data()
-        data.inventory = inventory
-        data.inventory.writeToNbt(nbt, registries)
-    }
-
-    override fun load(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        val data = Data()
-        data.inventory = MutableList(inventory.size) { EMPTY_ITEM_STACK }
-        data.inventory.readFromNbt(nbt, registries)
-        data.inventory.forEachIndexed { index, itemStack ->
-            inventory[index] = itemStack
-        }
+    override fun load(input: ValueInput) {
+        inventory.reset()
+        inventory.readInventory(input)
     }
 
     override fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor {
@@ -305,8 +300,8 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
 }
 
 class ProxyBlockEntityStorage(private val inventorySlotAccessorGetter: (Int) -> InventorySlotAccessor?) : BlockEntityStorage {
-    override fun save(nbt: CompoundTag, registries: HolderLookup.Provider) = Unit
-    override fun load(nbt: CompoundTag, registries: HolderLookup.Provider) = Unit
+    override fun save(output: ValueOutput) = Unit
+    override fun load(input: ValueInput) = Unit
     override fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor {
         return ProxyInventorySlotAccessor { inventorySlotAccessorGetter(index) }
     }

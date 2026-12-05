@@ -31,6 +31,8 @@ fun Identifier.toBlock(): Block = BuiltInRegistries.BLOCK.get(this)
 fun Identifier.toBlock(): Block = BuiltInRegistries.BLOCK.getValue(this)
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
+fun BlockBehaviour.Properties.withId(identifier: Identifier) = this.setId(Registries.BLOCK with identifier)
+
 context(_: ModContext)
 fun (() -> Block).registerFlammable(burn: Int, spread: Int) = ModEvents.onInitialize {
     FlammableBlockRegistry.getDefaultInstance().add(this(), burn, spread)
@@ -53,7 +55,7 @@ context(_: ModContext)
 fun registerBlockFamily(baseBlock: () -> Block, hasSeparateSideTexture: Boolean, initializer: (BlockFamily.Builder) -> BlockFamily.Builder) {
     val family by lazy { initializer(BlockFamily.Builder(baseBlock())).family }
     DataGenerationEvents.onGenerateBlockFamilyBlockModel { Pair(family, hasSeparateSideTexture) }
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
-        RecipeProvider.generateRecipes(recipeOutput, family, FeatureFlagSet.of(FeatureFlags.VANILLA))
+    DataGenerationEvents.onGenerateRecipe {
+        it.generateBlockFamily(family, FeatureFlagSet.of(FeatureFlags.VANILLA))
     }
 }

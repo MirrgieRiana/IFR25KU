@@ -20,7 +20,7 @@ class TreeLeavesBlockCard(configuration: TreeBlockConfiguration, sapling: () -> 
         block.registerSingletonBlockStateGeneration()
         block.registerModelDataModelGeneration {
             ModelData(
-                parent = ResourceLocation("minecraft", "block/leaves"),
+                parent = Identifier("minecraft", "block/leaves"),
                 textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),
             )
         }

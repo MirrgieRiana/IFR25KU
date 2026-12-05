@@ -49,7 +49,7 @@ class FairyHistoryContainer {
         fun fromEntries(entries: List<Pair<Identifier, BigInteger>>): FairyHistoryContainer {
             val fairyHistoryContainer = FairyHistoryContainer()
             entries.forEach { (key, count) ->
-                val motif = motifRegistry[key] ?: return@forEach
+                val motif = motifRegistry.getValue(key) ?: return@forEach
                 fairyHistoryContainer[motif] = count
             }
             return fairyHistoryContainer

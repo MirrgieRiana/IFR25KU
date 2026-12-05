@@ -44,11 +44,11 @@ class EmiContainerWidget : Widget() {
         return Bounds(xMin, yMin, xMax - xMin, yMax - yMin)
     }
 
-    override fun render(draw: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+    override fun extractRenderState(draw: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
         // キー押下には座標が渡されないので、EMI が描画時に渡すレシピ内の座標を覚えるのだ～🌱
         mousePosition = IntPoint(mouseX, mouseY)
         widgets.forEach {
-            it.render(draw, mouseX, mouseY, delta)
+            it.extractRenderState(draw, mouseX, mouseY, delta)
         }
     }
 

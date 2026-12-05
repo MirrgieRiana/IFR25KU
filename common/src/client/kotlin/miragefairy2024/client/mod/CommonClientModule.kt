@@ -33,47 +33,46 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private val LINES_NO_DEPTH by lazy {
+    val pipeline = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
+        .withLocation(MirageFairy2024.identifier("pipeline/lines_no_depth"))
+        .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
+        .withDepthStencilState(Optional.empty())
+        .withCull(false)
+        .build()
     RenderType.create(
         "miragefairy2024:lines_no_depth",
-        DefaultVertexFormat.POSITION_COLOR_NORMAL,
-        VertexFormat.Mode.LINES,
-        1536,
-        RenderType.CompositeState.builder()
-            .setShaderState(RenderType.RENDERTYPE_LINES_SHADER)
-            .setLineState(RenderStateShard.LineStateShard(OptionalDouble.empty()))
-            .setLayeringState(RenderType.VIEW_OFFSET_Z_LAYERING)
-            .setTransparencyState(RenderType.TRANSLUCENT_TRANSPARENCY)
-            .setOutputState(RenderType.MAIN_TARGET)
-            .setDepthTestState(RenderType.NO_DEPTH_TEST)
-            .setWriteMaskState(RenderType.COLOR_WRITE)
-            .setCullState(RenderType.NO_CULL)
-            .createCompositeState(false)
+        RenderSetup.builder(pipeline)
+            .bufferSize(1536)
+            .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+            .createRenderSetup(),
     )
 }
 
+private class OutlineDrawState(val outlines: List<Outline>, val lineWidth: Float) {
+    class Outline(val blockPoses: Set<BlockPos>, val color: Int)
+}
+
+private val OUTLINE_DRAW_STATE = RenderStateDataKey.create<OutlineDrawState>()
+
 context(_: ModContext)
 fun initCommonClientModule() {
-    CommonRenderingEvents.onRenderBlockPosesOutline.subscribe { listener ->
-        LevelRenderEvents.LAST.register { context ->
-            val minecraft = Minecraft.getInstance() ?: return@register
-            val level = minecraft.level ?: return@register
-            val player = minecraft.player ?: return@register
-            if (!player.isValid) return@register
-            if (!context.blockOutlines()) return@register
+    LevelRenderEvents.END_EXTRACTION.register { context ->
+        val minecraft = Minecraft.getInstance()
+        val level = context.level()
+        val player = minecraft.player ?: return@register
+        if (!player.isValid) return@register
+        if (!(context.gameRenderer() as GameRendererAccessor).`mirageFairy2024$shouldRenderBlockOutline`()) return@register
 
-            val blockPosesOutline = listener.getBlockPoses(object : RenderBlockPosesOutlineContext {
-                override val level get() = level
-                override val player get() = player
-                override val hitResult get() = minecraft.hitResult
-            }) ?: return@register
-            if (blockPosesOutline.blockPoses.isEmpty()) return@register
+        val outlineContext = object : RenderBlockPosesOutlineContext {
+            override val level get() = level
+            override val player get() = player
+            override val hitResult get() = minecraft.hitResult
+        }
+        val outlines = CommonRenderingEvents.onRenderBlockPosesOutline.getAllImmediately().mapNotNull { listener ->
+            val blockPosesOutline = listener.getBlockPoses(outlineContext) ?: return@mapNotNull null
+            if (blockPosesOutline.blockPoses.isEmpty()) return@mapNotNull null
 
-            val poseStack = context.matrixStack()!!
-            val cameraPosition = context.camera().position
-
-            val vertexConsumer = context.consumers()!!.getBuffer(LINES_NO_DEPTH)
-            val pose = poseStack.last().pose()
-            val packedLight = LevelRenderer.getLightColor(level, blockPosesOutline.baseBlockPos)
+            val packedLight = LevelRenderer.getLightCoords(level, blockPosesOutline.baseBlockPos)
             // MIGRATION2612_0 ----- DELETE START ----- //
             val skyLightLevel = LightTexture.sky(packedLight)
             val blockLightLevel = LightTexture.block(packedLight)
@@ -90,7 +89,21 @@ fun initCommonClientModule() {
             val blue = ((blockPosesOutline.rgb and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
             val theta = (System.nanoTime() % 2_000_000_000L).toDouble() / 1_000_000_000.0 * 2.0 * Math.PI
             val alpha = (255.0 * (0.5 + 0.25 * sin(theta))).roundToInt()
-            collectEdges(blockPosesOutline.blockPoses) { x0, y0, z0, x1, y1, z1 ->
+            OutlineDrawState.Outline(blockPosesOutline.blockPoses.toSet(), ARGB.color(alpha, red, green, blue))
+        }
+        (context.levelState() as FabricRenderState).setData(OUTLINE_DRAW_STATE, OutlineDrawState(outlines, minecraft.window.appropriateLineWidth))
+    }
+
+    LevelRenderEvents.END_MAIN.register { context ->
+        val drawState = (context.levelState() as FabricRenderState).getData(OUTLINE_DRAW_STATE) ?: return@register
+        if (drawState.outlines.isEmpty()) return@register
+
+        val cameraPosition = context.levelState().cameraRenderState.pos
+        val bufferSource = context.bufferSource()
+        val vertexConsumer = bufferSource.getBuffer(LINES_NO_DEPTH)
+        val pose = context.poseStack().last().pose()
+        drawState.outlines.forEach { outline ->
+            collectEdges(outline.blockPoses) { x0, y0, z0, x1, y1, z1 ->
                 // ワールド座標のままFloatにすると、原点から遠い場所では刻みが粗くなって線が震えてしまうから、Doubleでカメラからの相対位置にしてからFloatにするのだ～🌱
                 val relativeX0 = (x0 - cameraPosition.x).toFloat()
                 val relativeY0 = (y0 - cameraPosition.y).toFloat()
@@ -100,14 +113,17 @@ fun initCommonClientModule() {
                 val relativeZ1 = (z1 - cameraPosition.z).toFloat()
                 vertexConsumer
                     .addVertex(pose, relativeX0, relativeY0, relativeZ0)
-                    .setColor(red, green, blue, alpha)
+                    .setColor(outline.color)
                     .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                    .setLineWidth(drawState.lineWidth)
                 vertexConsumer
                     .addVertex(pose, relativeX1, relativeY1, relativeZ1)
-                    .setColor(red, green, blue, alpha)
+                    .setColor(outline.color)
                     .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                    .setLineWidth(drawState.lineWidth)
             }
         }
+        bufferSource.endBatch(LINES_NO_DEPTH)
     }
 }
 

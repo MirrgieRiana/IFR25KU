@@ -44,14 +44,13 @@ import net.minecraft.world.level.material.PushReaction
 
 @Suppress("LeakingThis") // ブートストラップ問題のため解決不可能なので妥協する
 abstract class MagicPlantCard<B : MagicPlantBlock> {
-    companion object {
         // MIGRATION2612_0 ----- DELETE START ----- //
         fun createCommonSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().noCollission().randomTicks().pushReaction(PushReaction.DESTROY)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        fun createCommonSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().noCollision().randomTicks().pushReaction(PushReaction.DESTROY)
+    protected fun createCommonSettings(): BlockBehaviour.Properties =
+        BlockBehaviour.Properties.of().withId(blockIdentifier).noCollision().randomTicks().pushReaction(PushReaction.DESTROY)
         // MIGRATION2612_0 +++++ ADD END +++++ */
-    }
 
     abstract fun getBlockPath(): String
     val blockIdentifier = MirageFairy2024.identifier(getBlockPath())
@@ -65,7 +64,7 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
     abstract fun getItemPath(): String
     val itemIdentifier = MirageFairy2024.identifier(getItemPath())
     abstract val itemName: EnJa
-    val item = Registration(BuiltInRegistries.ITEM, itemIdentifier) { MagicPlantSeedItem(block.await(), Item.Properties()) }
+    val item = Registration(BuiltInRegistries.ITEM, itemIdentifier) { MagicPlantSeedItem(block.await(), itemIdentifier.itemProperties()) }
 
     private fun createBlockEntity(blockPos: BlockPos, blockState: BlockState) = MagicPlantBlockEntity(this, blockPos, blockState)
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, blockIdentifier) { BlockEntityType(::createBlockEntity, setOf(block.await())) }
@@ -98,7 +97,7 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
 
         // 見た目
         block.registerCutoutRenderLayer()
-        item.registerGeneratedModelGeneration()
+        if (isModelDataGeneration) item.registerGeneratedModelGeneration()
 
         // 翻訳
         block.enJa(blockName)

@@ -13,13 +13,11 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Inventory
 import java.util.Optional
 
-open class MachineScreen<H : MachineScreenHandler>(private val card: MachineCard<*, *, *>, arguments: Arguments<H>) : AbstractContainerScreen<H>(arguments.handler, arguments.playerInventory, arguments.title) {
+open class MachineScreen<H : MachineScreenHandler>(private val card: MachineCard<*, *, *>, arguments: Arguments<H>) : AbstractContainerScreen<H>(arguments.handler, arguments.playerInventory, arguments.title, card.guiWidth, card.guiHeight) {
 
     class Arguments<H>(val handler: H, val playerInventory: Inventory, val title: Component)
 
     init {
-        imageWidth = card.guiWidth
-        imageHeight = card.guiHeight
         inventoryLabelY = imageHeight - 94
     }
 
@@ -28,18 +26,13 @@ open class MachineScreen<H : MachineScreenHandler>(private val card: MachineCard
         titleLabelX = (imageWidth - font.width(title)) / 2
     }
 
-    override fun render(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
-        renderBackground(context, mouseX, mouseY, delta)
-        super.render(context, mouseX, mouseY, delta)
-        renderTooltip(context, mouseX, mouseY)
+    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        extractTransparentBackground(context)
+        context.blit(RenderPipelines.GUI_TEXTURED, card.backgroundTexture, leftPos, topPos, 0F, 0F, imageWidth, imageHeight, 256, 256)
     }
 
-    override fun renderBg(context: GuiGraphicsExtractor, delta: Float, mouseX: Int, mouseY: Int) {
-        context.blit(card.backgroundTexture, leftPos, topPos, 0, 0, imageWidth, imageHeight)
-    }
-
-    override fun renderTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
-        super.renderTooltip(context, x, y)
+    override fun extractTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
+        super.extractTooltip(context, x, y)
         run {
             val slot = hoveredSlot ?: return@run
             val tooltip = menu.getTooltip(slot) ?: return@run

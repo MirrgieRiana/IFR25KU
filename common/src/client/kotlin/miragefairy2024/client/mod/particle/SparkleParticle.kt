@@ -72,7 +72,7 @@ fun createSparkleParticleFactory() = { spriteProvider: SpriteSet ->
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     ParticleProvider<SimpleParticleType> { _, level, x, y, z, _, _, _, _ ->
     // MIGRATION2612_0 +++++ ADD END +++++ */
-        object : TextureSheetParticle(level, x, y, z) {
+        object : SingleQuadParticle(level, x, y, z, spriteProvider.first()) {
 
             /** 描いている最中のレイヤーの、表示サイズの倍率なのだ～🌱 */
             private var layerScale = 1.0F
@@ -80,10 +80,10 @@ fun createSparkleParticleFactory() = { spriteProvider: SpriteSet ->
             init {
                 quadSize *= 0.4F + Math.random().toFloat() * 0.2F
                 lifetime = LIFETIME_TICKS
-                pickSprite(spriteProvider)
+                setSprite(spriteProvider.get(random))
             }
 
-            override fun getRenderType(): ParticleRenderType = AdditiveParticleRenderType
+            override fun getLayer() = additiveParticleLayer
 
             // MIGRATION2612_0 ----- DELETE START ----- //
             /** [net.minecraft.client.particle.GlowParticle.getLightColor] と同じく、周りの明るさに関わらず自分で光るのだ～🌱 */
@@ -110,9 +110,9 @@ fun createSparkleParticleFactory() = { spriteProvider: SpriteSet ->
 
             /**
              * 同じテクスチャを、大きさと回転の向きだけを変えて 2 枚重ねるのだ～🌱
-             * [net.minecraft.client.particle.SingleQuadParticle.render] は 1 枚しか描かないから、レイヤーごとに向きを組み立てて描くのだ～🌱
+             * [net.minecraft.client.particle.SingleQuadParticle.extract] は 1 枚しか描かないから、レイヤーごとに向きを組み立てて描くのだ～🌱
              */
-            override fun render(buffer: VertexConsumer, camera: Camera, partialTicks: Float) {
+            override fun extract(renderState: QuadParticleRenderState, camera: Camera, partialTicks: Float) {
                 /**
                  * @param spinTicks 負の値にすると、内側とは逆向きに回るのだ～🌱
                  */
@@ -122,7 +122,7 @@ fun createSparkleParticleFactory() = { spriteProvider: SpriteSet ->
                     val quaternion = Quaternionf()
                     facingCameraMode.setRotation(quaternion, camera, partialTicks)
                     quaternion.rotateZ((age.toFloat() + partialTicks) / spinTicks * Mth.TWO_PI)
-                    renderRotatedQuad(buffer, camera, quaternion, partialTicks)
+                    extractRotatedQuad(renderState, camera, quaternion, partialTicks)
                 }
 
                 renderLayer(INNER_LAYER_SCALE, INNER_LAYER_SPIN_TICKS)

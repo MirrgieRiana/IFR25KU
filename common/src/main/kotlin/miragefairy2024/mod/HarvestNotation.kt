@@ -61,14 +61,14 @@ class HarvestNotation(val seed: ItemStack, val crops: List<Crop>) {
             ).apply(instance, ::HarvestNotation)
         }
 
-        private val map = mutableMapOf<Identifier, HarvestNotation>()
+        private val map = mutableMapOf<Identifier, Lazy<HarvestNotation>>()
 
-        fun register(id: Identifier, harvestNotation: HarvestNotation) {
+        fun register(id: Identifier, create: () -> HarvestNotation) {
             check(id !in map) { "Duplicate registration: $id" }
-            map[id] = harvestNotation
+            map[id] = lazy(create)
         }
 
-        fun getAll(): Map<Identifier, HarvestNotation> = map
+        fun getAll(): Map<Identifier, HarvestNotation> = map.mapValues { it.value.value }
     }
 }
 
@@ -77,7 +77,7 @@ fun (() -> Item).registerHarvestNotation(vararg crops: () -> HarvestNotation.Cro
 
 context(_: ModContext)
 fun (() -> Item).registerHarvestNotation(crops: Iterable<() -> HarvestNotation.Crop>) = ModEvents.onInitialize {
-    HarvestNotation.register(this().getIdentifier(), HarvestNotation(this().createItemStack(), crops.map { it() }))
+    HarvestNotation.register(this().getIdentifier()) { HarvestNotation(this().createItemStack(), crops.map { it() }) }
 }
 
 context(_: ModContext)

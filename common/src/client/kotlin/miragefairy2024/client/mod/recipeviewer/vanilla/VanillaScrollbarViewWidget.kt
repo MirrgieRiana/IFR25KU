@@ -77,7 +77,7 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
 
     // 描画なのだ～🌱
 
-    final override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    final override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         renderScrollbar(guiGraphics)
         if (isActive && isFocused && !view.isAttachment && width > 0 && height > 0) {
             val range = evaluateScrollRange()
@@ -121,7 +121,10 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
 
     override fun hasMouseCapture(button: Int) = !disposed && button == 0 && draggingScrollbar
 
-    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val button = event.button()
         if (button == 0) draggingScrollbar = false
         if (!isActive) return false
 
@@ -146,7 +149,8 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
         }
     }
 
-    override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
+    override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
+        val button = event.button()
         if (button == 0 && draggingScrollbar) {
             val remainingThumbLength = scrollbarLength - evaluateThumbLength()
             if (remainingThumbLength > 0) {
@@ -159,7 +163,8 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
         return false
     }
 
-    override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        val button = event.button()
         if (button == 0 && draggingScrollbar) {
             draggingScrollbar = false
             return true
@@ -212,7 +217,8 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
     protected abstract val backwardKey: Int
     protected abstract val forwardKey: Int
 
-    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    override fun keyPressed(event: KeyEvent): Boolean {
+        val keyCode = event.key()
         if (!isActive) return false
         if (!isFocused) return false
         val offset = when (keyCode) {

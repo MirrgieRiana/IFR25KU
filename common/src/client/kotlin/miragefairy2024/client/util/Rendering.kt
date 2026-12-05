@@ -41,11 +41,19 @@ inline fun <T> PoseStack.stack(block: () -> T): T {
     }
 }
 
+inline fun <T> Matrix3x2fStack.stack(block: () -> T): T {
+    this.pushMatrix()
+    try {
+        return block()
+    } finally {
+        this.popMatrix()
+    }
+}
+
 /** 単一行の本文が幅を超える場合、省略記号の実測幅を確保して文字単位で切り詰めるのだ～🌱 */
 fun Font.ellipsize(text: FormattedText, maxWidth: Int, ellipsis: FormattedText): FormattedCharSequence {
     if (maxWidth <= 0) return FormattedCharSequence.EMPTY
-    // componentStyleAtWidth は初めて幅を超えたときの Style を返すから、null の場合は幅に収まってるのだ～🌱
-    if (this.splitter.componentStyleAtWidth(text, maxWidth) == null) return Language.getInstance().getVisualOrder(text)
+    if (this.width(text) <= maxWidth) return Language.getInstance().getVisualOrder(text)
     val ellipsisWidth = this.width(ellipsis)
     val result = if (ellipsisWidth > maxWidth) {
         this.substrByWidth(ellipsis, maxWidth)
@@ -146,13 +154,7 @@ fun GuiGraphicsExtractor.drawScrollingString(
     } else {
         minX.toDouble()
     }
-    val input0 = Vector3f(minX.toFloat(), y.toFloat(), 0F)
-    val output0 = Vector3f()
-    this.pose().last().pose().transformPosition(input0, output0)
-    val input1 = Vector3f(maxX.toFloat(), (y + font.lineHeight).toFloat(), 0F)
-    val output1 = Vector3f()
-    this.pose().last().pose().transformPosition(input1, output1)
-    this.enableScissor(output0.x.roundToInt(), output0.y.roundToInt(), output1.x.roundToInt(), output1.y.roundToInt())
+    this.enableScissor(minX, y, maxX, y + font.lineHeight)
     try {
         // MIGRATION2612_0 ----- DELETE START ----- //
         this.drawString(font, text, x.roundToInt(), y, color, dropShadow)
@@ -193,21 +195,12 @@ fun GuiGraphicsExtractor.drawNinePatchImage(bounds: IntRectangle, ninePatchTextu
     val dy2 = bounds.y + bounds.sizeY - sh3
     // val dy3 = bounds.y + bounds.sizeY
 
-    RenderSystem.setShaderTexture(0, textureId)
-    RenderSystem.setShader(GameRenderer::getPositionTexShader)
-    val matrix: Matrix4f = this.pose().last().pose()
-    val bufferBuilder: BufferBuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX)
-
-    /** 9 分割画像のパッチ 1 枚を描くための 4 頂点をバッファに追加するのだ～🌱 */
     fun addQuad(x: Int, y: Int, width: Int, height: Int, u: Int, v: Int, uWidth: Int, vHeight: Int) {
         val minU = u.toFloat() / sw0
         val maxU = (u.toFloat() + uWidth) / sw0
         val minV = v.toFloat() / sh0
         val maxV = (v.toFloat() + vHeight) / sh0
-        bufferBuilder.addVertex(matrix, x.toFloat(), y.toFloat(), 0.0F).setUv(minU, minV)
-        bufferBuilder.addVertex(matrix, x.toFloat(), (y + height).toFloat(), 0.0F).setUv(minU, maxV)
-        bufferBuilder.addVertex(matrix, (x + width).toFloat(), (y + height).toFloat(), 0.0F).setUv(maxU, maxV)
-        bufferBuilder.addVertex(matrix, (x + width).toFloat(), y.toFloat(), 0.0F).setUv(maxU, minV)
+        blit(textureId, x, y, x + width, y + height, minU, maxU, minV, maxV)
     }
 
     // 角
@@ -268,7 +261,5 @@ fun GuiGraphicsExtractor.drawNinePatchImage(bounds: IntRectangle, ninePatchTextu
             dx += dw
         }
     }
-
-    BufferUploader.drawWithShader(bufferBuilder.buildOrThrow())
 
 }

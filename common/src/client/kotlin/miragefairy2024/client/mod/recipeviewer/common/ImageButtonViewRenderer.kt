@@ -45,13 +45,14 @@ object ImageButtonViewRenderer : ViewRenderer<ImageButtonView, Unit> {
 
     private fun drawTexture(bounds: IntRectangle, graphics: GuiGraphicsExtractor, texture: ViewTexture) {
         graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
             texture.id,
             bounds.x,
             bounds.y,
-            texture.bounds.sizeX,
-            texture.bounds.sizeY,
             texture.bounds.x.toFloat(),
             texture.bounds.y.toFloat(),
+            texture.bounds.sizeX,
+            texture.bounds.sizeY,
             texture.bounds.sizeX,
             texture.bounds.sizeY,
             texture.size.x,

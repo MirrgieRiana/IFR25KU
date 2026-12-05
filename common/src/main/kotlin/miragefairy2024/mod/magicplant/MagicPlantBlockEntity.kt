@@ -70,43 +70,36 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
         }
     }
 
-    private class Data {
-        var traitStacks: TraitStacks? = null
-        var isRare = false
-        var isNatural = false
+    override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
+        super.preRemoveSideEffects(pos, state)
+        val level = level as? ServerLevel ?: return
+        (state.block as? MagicPlantBlock)?.dropExperienceOnRemoval(level, pos, state, this)
     }
 
-    public override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        val data = Data()
-        data.traitStacks = traitStacks
-        data.isRare = isRare
-        data.isNatural = isNatural
-        data.traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
-        if (data.isRare) nbt.putBoolean("Rare", true)
-        if (data.isNatural) nbt.putBoolean("Natural", true)
+    public override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        traitStacks?.let { traits ->
+            val list = output.list("TraitStacks", CompoundTag.CODEC)
+            traits.traitStackList.forEach { list.add(it.toNbt()) }
+        }
+        if (isRare) output.putBoolean("Rare", true)
+        if (isNatural) output.putBoolean("Natural", true)
     }
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.traitStacks = TraitStacks.readFromNbt(nbt)
-        data.isRare = nbt.getBoolean("Rare")
-        data.isNatural = nbt.getBoolean("Natural")
-        traitStacks = data.traitStacks
-        isRare = data.isRare
-        isNatural = data.isNatural
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        traitStacks = input.list("TraitStacks", CompoundTag.CODEC).orElse(null)?.let { traits ->
+            TraitStacks.of(traits.mapNotNull { it.toTraitStack() })
+        }
+        isRare = input.getBooleanOr("Rare", false)
+        isNatural = input.getBooleanOr("Natural", false)
     }
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
         val nbt = super.getUpdateTag(registries)
-        val data = Data()
-        data.traitStacks = traitStacks
-        data.isRare = isRare
-        data.isNatural = isNatural
-        data.traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
-        if (data.isRare) nbt.putBoolean("Rare", true)
-        if (data.isNatural) nbt.putBoolean("Natural", true)
+        traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
+        if (isRare) nbt.putBoolean("Rare", true)
+        if (isNatural) nbt.putBoolean("Natural", true)
         return nbt
     }
 

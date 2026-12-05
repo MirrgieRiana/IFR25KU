@@ -101,12 +101,12 @@ object SarraceniaCard : AbstractVeropedaCard<SarraceniaBlock>() {
     override fun init() {
         super.init()
 
-        Feature.FLOWER.generator(blockIdentifier) {
-            registerConfiguredFeature("cluster") { RandomPatchConfiguration(20, 8, 3, placer) }.generator {
-                registerPlacedFeature("cluster") { per(8) + flower(center, surface) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_SWAMP + +ConventionalBiomeTags.IS_JUNGLE + +Biomes.MANGROVE_SWAMP) * defaultTraits }
+        Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
+            registerFlowerConfiguredFeature("cluster") { plantConfiguration(maxAgedBlockState) }.generator {
+                registerPlacedFeature("cluster") { per(8) + flower(center, surface) + scatter(20, 8, 3) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_SWAMP + +ConventionalBiomeTags.IS_JUNGLE + +Biomes.MANGROVE_SWAMP) * defaultTraits }
             }
-            registerConfiguredFeature("cluster_on_grass") { RandomPatchConfiguration(20, 8, 3, placerOnGrass) }.generator {
-                registerPlacedFeature("cluster_on_grass") { per(8) + flower(center, surface) }.placeWhenVegetalDecoration { +OldGrowthAmberForestBiomeCard.key }
+            registerFlowerConfiguredFeature("cluster_on_grass") { plantConfiguration(maxAgedBlockState, Blocks.GRASS_BLOCK) }.generator {
+                registerPlacedFeature("cluster_on_grass") { per(8) + flower(center, surface) + scatter(20, 8, 3) }.placeWhenVegetalDecoration { +OldGrowthAmberForestBiomeCard.key }
             }
         }
     }

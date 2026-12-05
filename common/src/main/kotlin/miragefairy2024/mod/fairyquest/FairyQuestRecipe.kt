@@ -417,7 +417,6 @@ private fun String.formatFairyQuest(): String {
     return lines.joinToString("\n") { it.trim() }
 }
 
-val SET_FAIRY_QUEST_RECIPE_LOOT_FUNCTION_TYPE = LootItemFunctionType(SetFairyQuestRecipeLootFunction.SERIALIZER)
 
 val FAIRY_QUEST_CARD_FEATURE = FairyQuestCardFeature(NoneFeatureConfiguration.CODEC)
 
@@ -486,7 +485,7 @@ fun initFairyQuestRecipe() {
         }
     }
 
-    Registration(BuiltInRegistries.LOOT_FUNCTION_TYPE, MirageFairy2024.identifier("set_fairy_quest_recipe")) { SET_FAIRY_QUEST_RECIPE_LOOT_FUNCTION_TYPE }.register()
+    Registration(BuiltInRegistries.LOOT_FUNCTION_TYPE, MirageFairy2024.identifier("set_fairy_quest_recipe")) { SetFairyQuestRecipeLootFunction.SERIALIZER }.register()
 
     Registration(BuiltInRegistries.FEATURE, MirageFairy2024.identifier("fairy_quest_card")) { FAIRY_QUEST_CARD_FEATURE }.register()
 
@@ -525,7 +524,7 @@ class SetFairyQuestRecipeLootFunction(conditions: List<LootItemCondition>, priva
         }
     }
 
-    override fun getType() = SET_FAIRY_QUEST_RECIPE_LOOT_FUNCTION_TYPE
+    override fun codec() = SERIALIZER
 
     override fun run(stack: ItemStack, context: LootContext): ItemStack {
         // MIGRATION2612_0 ----- DELETE START ----- //

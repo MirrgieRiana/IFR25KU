@@ -12,6 +12,10 @@ import miragefairy2024.mod.recipeviewer.rei.ReiEvents
 
 @Suppress("unused")
 class MirageFairy2024FabricReiServerPlugin : REICommonPlugin {
+    override fun registerDisplays(registry: ServerDisplayRegistry) {
+        ReiEvents.onRegisterDisplays.fire { it(registry) }
+    }
+
     override fun registerDisplaySerializer(registry: DisplaySerializerRegistry) {
         ReiEvents.onRegisterDisplaySerializer.fire { it(registry) }
     }

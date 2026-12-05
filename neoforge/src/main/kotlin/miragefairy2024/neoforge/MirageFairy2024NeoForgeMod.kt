@@ -31,7 +31,7 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             platformProxy = NeoForgePlatformProxy()
             Modules.init()
             initNeoForgeModule()
-            if (FMLEnvironment.dist == Dist.CLIENT) initClientModules()
+            if (FMLEnvironment.getDist() == Dist.CLIENT) initClientModules()
         }
 
         ModEvents.onConstruction.fire { it() }
