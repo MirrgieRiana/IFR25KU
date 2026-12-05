@@ -177,7 +177,12 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
             isFirst = false
             val mousePosition = lastMousePositionInInventory
             if (mousePosition != null) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 InputConstants.grabOrReleaseMouse(minecraft!!.window.window, InputConstants.CURSOR_NORMAL, mousePosition.first, mousePosition.second)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                InputConstants.grabOrReleaseMouse(minecraft!!.window, InputConstants.CURSOR_NORMAL, mousePosition.first, mousePosition.second)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
         super.render(guiGraphics, mouseX, mouseY, partialTick)
