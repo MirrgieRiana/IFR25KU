@@ -156,7 +156,7 @@ fun initVanillaViewPlacers() {
             widget.selected = selected
         }
         view.tooltip.observeAndInitialize(onClosed) { _, tooltip ->
-            widget.tooltip = if (tooltip != null) Tooltip.create(tooltip) else null
+            widget.setTooltip(if (tooltip != null) Tooltip.create(tooltip) else null)
         }
         widget.onClick.observe(onClosed) {
             view.onClick.fire()

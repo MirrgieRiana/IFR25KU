@@ -17,7 +17,7 @@ import net.minecraft.sounds.SoundSource
 
 @Suppress("LeakingThis")
 // MIGRATION2612_0 ----- DELETE START ----- //
-open class SapParticle(level: ClientLevel, x: Double, y: Double, z: Double, rgb: Int) : TextureSheetParticle(level, x, y, z) {
+open class SapParticle(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int) : TextureSheetParticle(level, x, y, z) {
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 open class SapParticle(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int) : SingleQuadParticle(level, x, y, z, spriteProvider.first()) {
@@ -26,6 +26,9 @@ open class SapParticle(level: ClientLevel, x: Double, y: Double, z: Double, spri
         setSize(0.01F, 0.01F)
         gravity = 0.06F
         setRgb(rgb)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        pickSprite(spriteProvider)
+        // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         setSprite(spriteProvider.get(random))
         // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -68,16 +71,8 @@ open class SapParticle(level: ClientLevel, x: Double, y: Double, z: Double, spri
 
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    class Dripping(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int, private val particleEffect: ParticleOptions) : SapParticle(level, x, y, z, rgb) {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     class Dripping(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int, private val particleEffect: ParticleOptions) : SapParticle(level, x, y, z, spriteProvider, rgb) {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         init {
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            pickSprite(spriteProvider)
-            // MIGRATION2612_0 ----- DELETE END ----- //
             gravity *= 0.01F
             lifetime = 100
         }
@@ -93,16 +88,8 @@ open class SapParticle(level: ClientLevel, x: Double, y: Double, z: Double, spri
         }
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    class Falling(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int, private val particleEffect: ParticleOptions) : SapParticle(level, x, y, z, rgb) {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     class Falling(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int, private val particleEffect: ParticleOptions) : SapParticle(level, x, y, z, spriteProvider, rgb) {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         init {
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            pickSprite(spriteProvider)
-            // MIGRATION2612_0 ----- DELETE END ----- //
             gravity = 0.01F
             lifetime = (64.0 / (level.random.nextDouble() * 0.8 + 0.2)).toInt()
         }
@@ -116,16 +103,8 @@ open class SapParticle(level: ClientLevel, x: Double, y: Double, z: Double, spri
         }
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    class Landing(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int) : SapParticle(level, x, y, z, rgb) {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     class Landing(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int) : SapParticle(level, x, y, z, spriteProvider, rgb) {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         init {
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            pickSprite(spriteProvider)
-            // MIGRATION2612_0 ----- DELETE END ----- //
             lifetime = (128.0 / (level.random.nextDouble() * 0.8 + 0.2)).toInt()
         }
     }

@@ -8,9 +8,6 @@ import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
 import miragefairy2024.client.migration.put__MIGRATION2612_989_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
@@ -118,6 +115,10 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     DataGenerationEvents.onGenerateBlockModel2.fire {
                         val (identifier, creator) = it()
                         blockStateModelGenerator.modelOutput.accept(identifier) { creator() }
+                    }
+                    DataGenerationEvents.onGenerateCrossBlockModel.fire {
+                        val (identifier, texture) = it()
+                        ModelTemplates.CROSS.create(identifier, TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.CROSS, texture), blockStateModelGenerator.modelOutput)
                     }
                     DataGenerationEvents.onGenerateBlockFamilyBlockModel.fire {
                         val (family, hasSeparateSideTexture) = it()
@@ -405,8 +406,14 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             override fun <T : Any> accept(registry: ResourceKey<Registry<T>>, type: Identifier, target: ResourceKey<T>, data: JsonElement) {
                                 val typeMap = registryMap.getOrPut(registry) { mutableMapOf() }
                                 val targetMap = typeMap.getOrPut(type) { mutableMapOf() }
-                                if (target.location__MIGRATION2612_879_ReplaceMethod() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.location__MIGRATION2612_879_ReplaceMethod()} in registry ${registry.location__MIGRATION2612_879_ReplaceMethod()}")
-                                targetMap[target.location__MIGRATION2612_879_ReplaceMethod()] = data
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                if (target.location() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.location()} in registry ${registry.location()}")
+                                targetMap[target.location()] = data
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                if (target.identifier() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.identifier()} in registry ${registry.identifier()}")
+                                targetMap[target.identifier()] = data
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
                             }
                         }, registries)
                     }
@@ -416,7 +423,12 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             val jsonElement = jsonObject(
                                 "values" to targetMap.mapKeys { it.key.string }.jsonObject,
                             )
-                            val registryPath = (if (registry.location__MIGRATION2612_879_ReplaceMethod().namespace == "minecraft") "" else "${registry.location__MIGRATION2612_879_ReplaceMethod().namespace}/") + registry.location__MIGRATION2612_879_ReplaceMethod().path
+                            // MIGRATION2612_0 ----- DELETE START ----- //
+                            val registryPath = (if (registry.location().namespace == "minecraft") "" else "${registry.location().namespace}/") + registry.location().path
+                            // MIGRATION2612_0 ----- DELETE END ----- //
+                            /* MIGRATION2612_0 +++++ ADD START +++++ //
+                            val registryPath = (if (registry.identifier().namespace == "minecraft") "" else "${registry.identifier().namespace}/") + registry.identifier().path
+                            // MIGRATION2612_0 +++++ ADD END +++++ */
                             futures += DataProvider.saveStable(writer, jsonElement, pathResolver.json("$registryPath/" * type))
                         }
                     }
