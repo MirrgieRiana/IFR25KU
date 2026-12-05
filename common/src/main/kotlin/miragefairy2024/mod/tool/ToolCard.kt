@@ -589,10 +589,15 @@ class ToolCard(
         item.registerItemGroup(toolsItemGroupCard.itemGroupKey)
 
         registerModelDataModelGeneration({ "item/" * identifier }) {
-            configuration.modelDataCreatorOverride?.invoke("item/" * identifier) ?: ModelData(
-                parent = ResourceLocation("item/handheld"),
-                textures = ModelTexturesData("layer0" to ("item/" * identifier).string),
-            )
+            val modelDataCreatorOverride = configuration.modelDataCreatorOverride
+            if (modelDataCreatorOverride != null) {
+                modelDataCreatorOverride("item/" * identifier)
+            } else {
+                ModelData(
+                    parent = ResourceLocation("item/handheld"),
+                    textures = ModelTexturesData("layer0" to ("item/" * identifier).string),
+                )
+            }
         }
 
         item.enJa(name)
