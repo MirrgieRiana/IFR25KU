@@ -230,9 +230,7 @@ fun initDepositedSulfurModule() {
 
         card.block.registerSingletonBlockStateGeneration()
         card.block.registerModelDataModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
-        card.item.registerGeneratedModelGeneration {
-            "block/" * DepositedSulfurCard.identifier
-        }
+        card.item.registerGeneratedModelGeneration { "block/" * DepositedSulfurCard.identifier }
         card.item.registerColorProvider { _, _ -> 0xFFFFA500.toInt() }
 
         card.block.enJa(EnJa("Solfatara", "硫気孔"))

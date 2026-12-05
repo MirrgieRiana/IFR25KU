@@ -248,9 +248,7 @@ open class BlockMaterialCard(
         ) {
             context(_: ModContext)
             override fun initModelGeneration() {
-                DataGenerationEvents.onGenerateCubeAllBlockModel {
-                    Pair("block/" * block().getIdentifier(), "block/" * AURA_RESISTANT_CERAMIC.identifier)
-                }
+                DataGenerationEvents.onGenerateCubeAllBlockModel { Pair("block/" * block().getIdentifier(), "block/" * AURA_RESISTANT_CERAMIC.identifier) }
             }
         }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(AURA_RESISTANT_CERAMICS_TAG).init {
             registerSmeltingRecipeGeneration(COBBLED_AURA_RESISTANT_CERAMIC.item, item) on item
@@ -611,13 +609,9 @@ open class BlockMaterialCard(
             context(_: ModContext) override fun initModelGeneration() = Unit
         }.cutout().sound(SoundType.GLASS).needTool(ToolType.PICKAXE, ToolLevel.STONE).soulStream().beaconBase().noSpawn().tag(BlockTags.IMPERMEABLE).init {
             // インベントリ内のモデル
-            registerModelDataModelGeneration({ "block/" * identifier }) {
-                createFairyCrystalGlassBlockModel("block/" * identifier * "_frame")
-            }
+            registerModelDataModelGeneration({ "block/" * identifier }) { createFairyCrystalGlassBlockModel("block/" * identifier * "_frame") }
             // 枠パーツモデル
-            registerModelDataModelGeneration({ "block/" * identifier * "_frame" }) {
-                createFairyCrystalGlassFrameBlockModel("block/" * identifier * "_frame")
-            }
+            registerModelDataModelGeneration({ "block/" * identifier * "_frame" }) { createFairyCrystalGlassFrameBlockModel("block/" * identifier * "_frame") }
 
             registerCompressionRecipeGeneration(MaterialCard.FAIRY_CRYSTAL.item, { MaterialCard.FAIRY_CRYSTAL.ore!!.ingredient }, item, { ore!!.ingredient })
         }

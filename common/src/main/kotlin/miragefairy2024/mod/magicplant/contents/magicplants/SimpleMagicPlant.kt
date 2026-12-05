@@ -66,13 +66,9 @@ abstract class SimpleMagicPlantCard<B : SimpleMagicPlantBlock> : MagicPlantCard<
         // 見た目
         block.registerVariantsBlockStateGeneration { normal("block/" * block().getIdentifier()) with ageProperty }
         ageProperty.possibleValues.forEach { age ->
-            DataGenerationEvents.onGenerateCrossBlockModel {
-                Pair("block/" * block().getIdentifier() * "_age$age", "block/magic_plant/" * block().getIdentifier() * "_age$age")
-            }
+            DataGenerationEvents.onGenerateCrossBlockModel { Pair("block/" * block().getIdentifier() * "_age$age", "block/magic_plant/" * block().getIdentifier() * "_age$age") }
         }
-        iconItem.registerGeneratedModelGeneration {
-            "block/magic_plant/" * block().getIdentifier() * "_age${ageProperty.possibleValues.max()}"
-        }
+        iconItem.registerGeneratedModelGeneration { "block/magic_plant/" * block().getIdentifier() * "_age${ageProperty.possibleValues.max()}" }
 
     }
 }

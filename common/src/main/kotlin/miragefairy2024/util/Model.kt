@@ -209,9 +209,7 @@ context(_: ModContext)
 fun (() -> Block).registerModelGeneration(texturedModelFactory: TexturedModel.Provider) = registerModelGeneration({ "block/" * this().getIdentifier() }) { texturedModelFactory.get(this()) }
 
 context(_: ModContext)
-fun registerModelDataModelGeneration(identifierGetter: () -> Identifier, modelDataCreator: () -> ModelData) = DataGenerationEvents.onGenerateBlockModel2 {
-    Pair(identifierGetter(), { modelDataCreator().toJsonElement() })
-}
+fun registerModelDataModelGeneration(identifierGetter: () -> Identifier, modelDataCreator: () -> ModelData) = DataGenerationEvents.onGenerateBlockModel2 { Pair(identifierGetter(), { modelDataCreator().toJsonElement() }) }
 
 context(_: ModContext)
 @JvmName("registerBlockModelDataModelGeneration")

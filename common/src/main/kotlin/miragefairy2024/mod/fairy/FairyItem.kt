@@ -141,9 +141,7 @@ fun initFairyItem() {
             motifRegistry.sortedEntrySet.map { it.value.createFairyItemStack() }
         }
 
-        registerModelDataModelGeneration({ "item/" * card.identifier }) {
-            createFairyModel()
-        }
+        registerModelDataModelGeneration({ "item/" * card.identifier }) { createFairyModel() }
         card.item.registerColorProvider { itemStack, tintIndex ->
             if (tintIndex == 4) {
                 val condensation = itemStack.getFairyCondensation()
