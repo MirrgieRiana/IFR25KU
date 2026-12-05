@@ -3,13 +3,11 @@ package miragefairy2024.mod.tree.contents.blockcards
 import miragefairy2024.ModContext
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
-import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.registerModelDataModelGeneration
-import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
 import miragefairy2024.util.string
 import miragefairy2024.util.times
@@ -26,6 +24,8 @@ class TreeLeavesBlockCard(configuration: TreeBlockConfiguration, sapling: () -> 
                 textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),
             )
         }
-        item.registerModelGeneration(Model("block/" * identifier))
+        registerModelDataModelGeneration({ "item/" * identifier }) {
+            ModelData(parent = "block/" * identifier)
+        }
     }
 }
