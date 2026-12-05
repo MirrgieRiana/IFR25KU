@@ -4,9 +4,6 @@ import com.mojang.datafixers.util.Pair
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.SURFACE_NOISE_STANDARD_DEVIATIONS
 import miragefairy2024.util.enJa
@@ -121,7 +118,7 @@ fun initBiomeModule() {
             val standardDeviation = sqrt(squaredSum / count.toDouble())
             run {
                 val body = listOf(
-                    "noise=${noiseKey.location__MIGRATION2612_879_ReplaceMethod()}",
+                    "noise=${noiseKey.location()}",
                     "standardDeviation=${standardDeviation formatAs "%.6f"}",
                     "count=$count",
                     "constant=$constantStandardDeviation",
@@ -136,7 +133,7 @@ fun initBiomeModule() {
             }
             run {
                 val body = listOf(
-                    "noise=${noiseKey.location__MIGRATION2612_879_ReplaceMethod()}",
+                    "noise=${noiseKey.location()}",
                     "standardDeviation=$standardDeviation",
                     "count=$count",
                     "constant=$constantStandardDeviation",

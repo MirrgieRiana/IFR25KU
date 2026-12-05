@@ -4,9 +4,6 @@ import kotlinx.coroutines.CompletableDeferred
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.materials.MaterialCard
 import net.minecraft.advancements.Advancement
 import net.minecraft.advancements.AdvancementHolder
@@ -135,7 +132,7 @@ class AdvancementCard(
         fun visit(structure: ResourceKey<Structure>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
             return { registries ->
                 Pair(
-                    "visit_${structure.location__MIGRATION2612_879_ReplaceMethod().path}",
+                    "visit_${structure.location().path}",
                     PlayerTrigger.TriggerInstance.located(
                         LocationPredicate.Builder.inStructure(
                             registries.lookupOrThrow(Registries.STRUCTURE).getOrThrow(structure)
@@ -149,7 +146,7 @@ class AdvancementCard(
         fun visit(biome: ResourceKey<Biome>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
             return { registries ->
                 Pair(
-                    biome.location__MIGRATION2612_879_ReplaceMethod().path,
+                    biome.location().path,
                     PlayerTrigger.TriggerInstance.located(
                         LocationPredicate.Builder.inBiome(
                             registries.lookupOrThrow(Registries.BIOME).getOrThrow(biome)
