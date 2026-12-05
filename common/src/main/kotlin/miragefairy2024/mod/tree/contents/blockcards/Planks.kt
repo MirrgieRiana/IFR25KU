@@ -4,20 +4,20 @@ import miragefairy2024.ModContext
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.mod.tree.createBaseWoodSetting
+import miragefairy2024.util.ModelData
+import miragefairy2024.util.ModelTexturesData
+import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.from
+import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.on
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerFlammable
-import miragefairy2024.util.registerModelGeneration
+import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.TexturedModel
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.TexturedModel
-// MIGRATION2612_0 +++++ ADD END +++++ */
+import miragefairy2024.util.string
+import miragefairy2024.util.times
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.state.BlockBehaviour
 
@@ -33,7 +33,12 @@ open class AbstractTreePlanksBlockCard(configuration: TreeBlockConfiguration) : 
         super.init()
 
         block.registerSingletonBlockStateGeneration()
-        block.registerModelGeneration(TexturedModel.CUBE)
+        block.registerModelDataModelGeneration {
+            ModelData(
+                parent = ResourceLocation("minecraft", "block/cube_all"),
+                textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),
+            )
+        }
         block.registerDefaultLootTableGeneration()
 
         // 性質
