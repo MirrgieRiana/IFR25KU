@@ -88,22 +88,12 @@ class RetrospectiveCitySmallRuinFeature(codec: Codec<NoneFeatureConfiguration>) 
         schedules += schedule(originBlockPos, (height.toFloat() * nextHeightFactor()).roundToInt()) ?: return false
         (1..lengthX).forEach { distance ->
             val offset = distance * signX
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            val maxHeight = (height.toFloat() * Mth.cos(Mth.HALF_PI * (distance.toFloat() / (lengthX + 1).toFloat())) * nextHeightFactor()).roundToInt()
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             val maxHeight = (height.toFloat() * Mth.cos((Mth.HALF_PI * (distance.toFloat() / (lengthX + 1).toFloat())).toDouble()) * nextHeightFactor()).roundToInt()
-            // MIGRATION2612_0 +++++ ADD END +++++ */
             schedules += schedule(originBlockPos.offset(offset, 0, 0), maxHeight) ?: return false
         }
         (1..lengthZ).forEach { distance ->
             val offset = distance * signZ
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            val maxHeight = (height.toFloat() * Mth.cos(Mth.HALF_PI * (distance.toFloat() / (lengthZ + 1).toFloat())) * nextHeightFactor()).roundToInt()
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             val maxHeight = (height.toFloat() * Mth.cos((Mth.HALF_PI * (distance.toFloat() / (lengthZ + 1).toFloat())).toDouble()) * nextHeightFactor()).roundToInt()
-            // MIGRATION2612_0 +++++ ADD END +++++ */
             schedules += schedule(originBlockPos.offset(0, 0, offset), maxHeight) ?: return false
         }
 

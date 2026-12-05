@@ -6,7 +6,7 @@ import miragefairy2024.util.ModelElementsData
 import miragefairy2024.util.ModelFaceData
 import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.string
 import miragefairy2024.util.times

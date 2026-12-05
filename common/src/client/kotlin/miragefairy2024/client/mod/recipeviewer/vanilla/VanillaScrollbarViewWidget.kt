@@ -9,17 +9,14 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.atLeast
 import net.minecraft.client.gui.ComponentPath
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.narration.NarratedElementType
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
 import org.lwjgl.glfw.GLFW
 import kotlin.math.roundToInt
 
@@ -82,12 +79,7 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
         if (isActive && isFocused && !view.isAttachment && width > 0 && height > 0) {
             val range = evaluateScrollRange()
             if (range.start < range.endInclusive) {
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                guiGraphics.renderOutline(x, y, width, height, 0xFFFFFFFF.toInt())
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 guiGraphics.outline(x, y, width, height, 0xFFFFFFFF.toInt())
-                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }

@@ -5,6 +5,7 @@ import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
+import miragefairy2024.util.itemProperties
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EnJa
@@ -13,25 +14,14 @@ import miragefairy2024.util.dummyUnitStreamCodec
 import miragefairy2024.util.enJa
 import miragefairy2024.util.register
 import miragefairy2024.util.times
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType as ExtendedMenuType
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.inventory.SimpleContainerData
 import net.minecraft.world.item.BlockItem
-import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockBehaviour

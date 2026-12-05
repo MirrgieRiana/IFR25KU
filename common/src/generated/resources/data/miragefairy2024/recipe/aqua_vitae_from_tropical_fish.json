@@ -5,26 +5,19 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:tropical_fish"
-      }
+      "Ingredient": "minecraft:tropical_fish"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "miragefairy2024:ethanol"
-      }
+      "Ingredient": "miragefairy2024:ethanol"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:glass_bottle"
-      }
+      "Ingredient": "minecraft:glass_bottle"
     }
   ],
   "outputs": [
     {
-      "count": 1,
       "id": "miragefairy2024:aqua_vitae"
     }
   ]

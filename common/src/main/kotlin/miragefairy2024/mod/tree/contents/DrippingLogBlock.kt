@@ -13,12 +13,7 @@ import net.minecraft.core.registries.Registries
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.InteractionHand
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.ItemInteractionResult
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.InteractionResult
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
@@ -36,18 +31,8 @@ abstract class DrippingLogBlock(settings: Properties) : SimpleHorizontalFacingBl
     protected abstract fun getSapItem(): Item
     protected abstract fun getRosinItem(): Item
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): ItemInteractionResult {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): InteractionResult {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        if (level.isClientSide) return ItemInteractionResult.SUCCESS
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (level.isClientSide) return InteractionResult.SUCCESS
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         val direction = state[FACING]
 
         // 消費
@@ -72,11 +57,6 @@ abstract class DrippingLogBlock(settings: Properties) : SimpleHorizontalFacingBl
         // エフェクト
         level.playSound(null, pos, SoundEvents.SLIME_JUMP, SoundSource.BLOCKS, 0.75F, 1.0F + 0.5F * level.random.nextFloat())
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        return ItemInteractionResult.CONSUME
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return InteractionResult.CONSUME
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }

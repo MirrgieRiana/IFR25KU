@@ -8,6 +8,7 @@ import miragefairy2024.mod.magicplant.MutableTraitEffects
 import miragefairy2024.mod.magicplant.Trait
 import miragefairy2024.mod.magicplant.TraitStacks
 import miragefairy2024.mod.magicplant.contents.TraitEffectKeyCard
+import miragefairy2024.util.itemProperties
 import miragefairy2024.util.Registration
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
@@ -27,6 +28,7 @@ import net.minecraft.util.RandomSource
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.enchantment.EnchantmentHelper
 import net.minecraft.world.item.enchantment.Enchantments

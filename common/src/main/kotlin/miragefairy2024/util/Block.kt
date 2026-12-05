@@ -4,19 +4,16 @@ import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry
+import net.minecraft.client.data.models.model.TexturedModel
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.registries.Registries
 import net.minecraft.data.BlockFamily
-import net.minecraft.data.recipes.RecipeProvider
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.TagKey
 import net.minecraft.world.flag.FeatureFlagSet
 import net.minecraft.world.flag.FeatureFlags
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.Property
 import kotlin.jvm.optionals.getOrNull
@@ -24,12 +21,7 @@ import kotlin.jvm.optionals.getOrNull
 /** レジストリに登録する前に呼び出すことはできません。 */
 fun Block.getIdentifier() = BuiltInRegistries.BLOCK.getKey(this)
 
-// MIGRATION2612_0 ----- DELETE START ----- //
-fun Identifier.toBlock(): Block = BuiltInRegistries.BLOCK.get(this)
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 fun Identifier.toBlock(): Block = BuiltInRegistries.BLOCK.getValue(this)
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 fun BlockBehaviour.Properties.withId(identifier: Identifier) = this.setId(Registries.BLOCK with identifier)
 

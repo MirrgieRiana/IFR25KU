@@ -1,5 +1,6 @@
 package miragefairy2024.mod.entity
 
+import miragefairy2024.isModelDataGeneration
 import dev.architectury.registry.level.entity.EntityAttributeRegistry
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -28,6 +29,7 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isValid
+import miragefairy2024.util.itemProperties
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerGeneratedModelGeneration
@@ -36,6 +38,7 @@ import miragefairy2024.util.registerLootTableGeneration
 import miragefairy2024.util.registerSpawn
 import miragefairy2024.util.sendToAround
 import miragefairy2024.util.times
+import miragefairy2024.util.with
 import miragefairy2024.util.unaryPlus
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
@@ -58,7 +61,6 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal
 import net.minecraft.world.entity.monster.Monster
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.item.Item
 import net.minecraft.world.item.SpawnEggItem
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.biome.Biomes

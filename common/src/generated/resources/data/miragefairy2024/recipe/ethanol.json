@@ -5,15 +5,11 @@
   "inputs": [
     {
       "Amount": 5,
-      "Ingredient": {
-        "tag": "miragefairy2024:spirits"
-      }
+      "Ingredient": "#miragefairy2024:spirits"
     },
     {
       "Amount": 2,
-      "Ingredient": {
-        "item": "minecraft:glass_bottle"
-      }
+      "Ingredient": "minecraft:glass_bottle"
     }
   ],
   "outputs": [

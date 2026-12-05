@@ -1,8 +1,6 @@
 package miragefairy2024.util
 
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.server.level.ServerLevel
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
@@ -12,13 +10,8 @@ import net.minecraft.world.item.ItemStack
 
 /** @param itemStack 内部でコピーされるため、破壊されません。 */
 fun Entity.obtain(itemStack: ItemStack) {
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val itemEntity = this.spawnAtLocation(itemStack.copy(), 0.5F)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val level = this.level() as? ServerLevel ?: return
     val itemEntity = this.spawnAtLocation(level, itemStack.copy(), 0.5F)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     if (itemEntity != null) {
         itemEntity.setNoPickUpDelay()
         itemEntity.setTarget(this.uuid)

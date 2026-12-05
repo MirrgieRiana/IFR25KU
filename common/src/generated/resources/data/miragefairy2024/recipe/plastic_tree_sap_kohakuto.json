@@ -5,20 +5,15 @@
   "inputs": [
     {
       "Amount": 4,
-      "Ingredient": {
-        "item": "miragefairy2024:plastic_tree_sap"
-      }
+      "Ingredient": "miragefairy2024:plastic_tree_sap"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:dried_kelp"
-      }
+      "Ingredient": "minecraft:dried_kelp"
     }
   ],
   "outputs": [
     {
-      "count": 1,
       "id": "miragefairy2024:plastic_tree_sap_kohakuto"
     }
   ]

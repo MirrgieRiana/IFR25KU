@@ -5,20 +5,15 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:glass_bottle"
-      }
+      "Ingredient": "minecraft:glass_bottle"
     },
     {
       "Amount": 2,
-      "Ingredient": {
-        "item": "miragefairy2024:fermented_black_treacle_bucket"
-      }
+      "Ingredient": "miragefairy2024:fermented_black_treacle_bucket"
     }
   ],
   "outputs": [
     {
-      "count": 1,
       "id": "miragefairy2024:rum"
     }
   ]

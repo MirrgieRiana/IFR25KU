@@ -21,6 +21,7 @@ import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.mod.recipeviewer.views.tooltip
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.IngredientStack
+import miragefairy2024.util.createItemStack
 import miragefairy2024.util.darkRed
 import miragefairy2024.util.getOrDefault
 import miragefairy2024.util.invoke

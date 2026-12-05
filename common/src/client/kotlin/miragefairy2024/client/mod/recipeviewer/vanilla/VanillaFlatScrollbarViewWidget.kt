@@ -9,14 +9,8 @@ import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.hydrogen.alphaOfArgb
 import mirrg.kotlin.hydrogen.argbOf
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.Util
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.util.Util
 import net.minecraft.client.gui.GuiGraphicsExtractor
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.lwjgl.glfw.GLFW
 import kotlin.math.PI
 import kotlin.math.roundToInt

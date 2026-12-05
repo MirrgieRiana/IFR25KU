@@ -13,26 +13,19 @@
     },
     {
       "Amount": 16,
-      "Ingredient": {
-        "item": "miragefairy2024:aqua_vitae"
-      }
+      "Ingredient": "miragefairy2024:aqua_vitae"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:dirt"
-      }
+      "Ingredient": "minecraft:dirt"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "miragefairy2024:sulfur"
-      }
+      "Ingredient": "miragefairy2024:sulfur"
     }
   ],
   "outputs": [
     {
-      "count": 1,
       "id": "minecraft:blaze_rod"
     }
   ]

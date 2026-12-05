@@ -21,31 +21,23 @@ import miragefairy2024.util.getOr
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
+import miragefairy2024.util.plantConfiguration
 import miragefairy2024.util.plus
 import miragefairy2024.util.rangedNether
-import miragefairy2024.util.registerConfiguredFeature
+import miragefairy2024.util.registerFlowerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
+import miragefairy2024.util.scatter
 import miragefairy2024.util.square
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
 import miragefairy2024.util.with
 import net.minecraft.core.BlockPos
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.util.RandomSource
 import net.minecraft.world.InteractionHand
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.ItemInteractionResult
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.InteractionResult
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
@@ -56,7 +48,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.IntegerProperty
 import net.minecraft.world.level.gameevent.GameEvent
 import net.minecraft.world.level.levelgen.feature.Feature
-import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.phys.BlockHitResult
 
@@ -132,21 +123,11 @@ class ProminariaBlock(settings: Properties) : SimpleMagicPlantBlock(ProminariaCa
 
     override fun getAgeProperty(): IntegerProperty = BlockStateProperties.AGE_3
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): ItemInteractionResult {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): InteractionResult {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         val blockEntity = level.getBlockEntity(pos)
         if (blockEntity !is MagicPlantBlockEntity) return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
         if (stack isNotIn tagOf(Shape.INGOT, Material.GOLD)) return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        if (level.isClientSide) return ItemInteractionResult.SUCCESS
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (level.isClientSide) return InteractionResult.SUCCESS
-        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         val age = state.getOr(BlockStateProperties.AGE_3) { 0 }
         val traitStacks = blockEntity.getTraitStacks()
@@ -164,11 +145,6 @@ class ProminariaBlock(settings: Properties) : SimpleMagicPlantBlock(ProminariaCa
 
         level.playSound(null, pos, SoundEvents.PUMPKIN_CARVE, SoundSource.BLOCKS, 1.0F, 1.0F) // TODO 音を変更
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        return ItemInteractionResult.CONSUME
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return InteractionResult.CONSUME
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }

@@ -1,5 +1,7 @@
 package miragefairy2024.mod.fairyquest
 
+import java.util.function.Consumer
+import net.minecraft.world.item.component.TooltipDisplay
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -7,13 +9,14 @@ import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.common.rootAdvancement
 import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.mod.recipeviewer.registerIdentificationDataComponentTypes
+import miragefairy2024.util.itemProperties
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.Translation
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
@@ -35,38 +38,27 @@ import mirrg.kotlin.helium.unit
 import mirrg.kotlin.hydrogen.argbOf
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.chat.Component
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.InteractionResultHolder
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.InteractionResult
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerLevelAccess
+import net.minecraft.core.Holder
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStackTemplate
+import net.minecraft.world.item.crafting.display.SlotDisplay
+import java.util.stream.Stream
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.Level
 
@@ -143,25 +135,10 @@ class FairyQuestCardItem(settings: Properties) : Item(settings) {
         }
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStack = user.getItemInHand(hand)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        val recipe = itemStack.getFairyQuestRecipe() ?: return InteractionResultHolder.fail(itemStack)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         val recipe = itemStack.getFairyQuestRecipe() ?: return InteractionResult.FAIL
-        // MIGRATION2612_0 +++++ ADD END +++++ */
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        if (level.isClientSide) return InteractionResultHolder.success(itemStack)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (level.isClientSide) return InteractionResult.SUCCESS
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         user.openMenu(object : ExtendedMenuProvider<Identifier> {
             override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
                 return FairyQuestCardScreenHandler(syncId, playerInventory, recipe, ContainerLevelAccess.create(level, player.blockPosition()))
@@ -171,12 +148,7 @@ class FairyQuestCardItem(settings: Properties) : Item(settings) {
 
             override fun getScreenOpeningData(player: ServerPlayer) = fairyQuestRecipeRegistry.getKey(recipe)!!
         })
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        return InteractionResultHolder.consume(itemStack)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return InteractionResult.CONSUME
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
 

@@ -1,7 +1,7 @@
 package miragefairy2024.mod.materials
 
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.toItemTag
 

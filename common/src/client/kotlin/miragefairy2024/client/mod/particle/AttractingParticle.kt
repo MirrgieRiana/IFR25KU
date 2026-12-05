@@ -3,13 +3,10 @@ package miragefairy2024.client.mod.particle
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.particle.Particle
 import net.minecraft.client.particle.ParticleProvider
-import net.minecraft.client.particle.ParticleRenderType
+import net.minecraft.client.particle.SingleQuadParticle
 import net.minecraft.client.particle.SpriteSet
-import net.minecraft.client.particle.TextureSheetParticle
 import net.minecraft.core.particles.SimpleParticleType
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.util.RandomSource
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 class AttractingParticle internal constructor(
     level: ClientLevel,
@@ -48,11 +45,6 @@ class AttractingParticle internal constructor(
     }
 
     class Factory(private val spriteProvider: SpriteSet) : ParticleProvider<SimpleParticleType> {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        override fun createParticle(defaultParticleType: SimpleParticleType, level: ClientLevel, d: Double, e: Double, f: Double, g: Double, h: Double, i: Double): Particle {
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         override fun createParticle(defaultParticleType: SimpleParticleType, level: ClientLevel, d: Double, e: Double, f: Double, g: Double, h: Double, i: Double, random: RandomSource): Particle = AttractingParticle(level, d, e, f, g, h, i, spriteProvider)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }

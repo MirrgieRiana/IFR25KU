@@ -9,11 +9,12 @@ import miragefairy2024.mod.entity.AntimatterBoltCard
 import miragefairy2024.mod.entity.AntimatterBoltEntity
 import miragefairy2024.mod.tool.ToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
+import miragefairy2024.mod.tool.applyToolMaterialProperties
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelDisplayData
 import miragefairy2024.util.ModelDisplayEntryData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.Translation
 import miragefairy2024.util.get
 import miragefairy2024.util.getLevel
@@ -23,43 +24,34 @@ import miragefairy2024.util.randomInt
 import miragefairy2024.util.string
 import miragefairy2024.util.text
 import miragefairy2024.util.yellow
+import net.minecraft.client.data.models.model.TextureSlot
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.server.level.ServerLevel
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.sounds.SoundSource
 import net.minecraft.stats.Stats
 import net.minecraft.tags.ItemTags
 import net.minecraft.world.InteractionHand
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.InteractionResultHolder
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.InteractionResult
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Tier
-import net.minecraft.world.item.TieredItem
+import net.minecraft.world.item.ToolMaterial
 import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.item.component.TooltipDisplay
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
+import java.util.function.Consumer
 
 open class FairyShootingStaffConfiguration(
     override val toolMaterialCard: ToolMaterialCard,
@@ -93,14 +85,8 @@ class FairyShootingStaffItem(override val configuration: FairyShootingStaffConfi
         postHitImpl(stack, target, attacker)
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun inventoryTick(stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) {
-        super.inventoryTick(stack, level, entity, slot, selected)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun inventoryTick(stack: ItemStack, level: ServerLevel, entity: Entity, slot: EquipmentSlot?) {
         super.inventoryTick(stack, level, entity, slot)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         inventoryTickImpl(stack, level, entity)
     }
 
@@ -122,19 +108,9 @@ open class ShootingStaffItem(toolMaterial: ToolMaterial, private val basePower: 
         tooltipComponents.accept(text { DESCRIPTION_TRANSLATION().yellow })
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStack = user.getItemInHand(hand)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        if (level.isClientSide) return InteractionResultHolder.success(itemStack)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (level.isClientSide) return InteractionResult.SUCCESS
-        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         val damage = basePower + 0.5F * level.registryAccess()[Registries.ENCHANTMENT, EnchantmentCard.MAGIC_POWER.key].getLevel(itemStack).toFloat()
         val maxDistance = baseMaxDistance + 3F * level.registryAccess()[Registries.ENCHANTMENT, EnchantmentCard.MAGIC_REACH.key].getLevel(itemStack)
@@ -144,18 +120,8 @@ open class ShootingStaffItem(toolMaterial: ToolMaterial, private val basePower: 
 
         if (!user.isCreative) {
             if (user.totalExperience < experienceCost) {
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                user.displayClientMessage(text { NOT_ENOUGH_EXPERIENCE_TRANSLATION() }, true)
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 user.sendOverlayMessage(text { NOT_ENOUGH_EXPERIENCE_TRANSLATION() })
-                // MIGRATION2612_0 +++++ ADD END +++++ */
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                return InteractionResultHolder.consume(itemStack)
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 return InteractionResult.CONSUME
-                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
 
@@ -169,12 +135,7 @@ open class ShootingStaffItem(toolMaterial: ToolMaterial, private val basePower: 
         level.addFreshEntity(entity)
 
         // 消費
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        itemStack.hurtAndBreak(1, user, LivingEntity.getSlotForHand(hand))
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         itemStack.hurtAndBreak(1, user, hand.asEquipmentSlot())
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!user.isCreative) user.giveExperiencePoints(-experienceCost)
 
         user.cooldowns.addCooldown(itemStack, level.random.randomInt(10.0 / frequency))
@@ -185,12 +146,7 @@ open class ShootingStaffItem(toolMaterial: ToolMaterial, private val basePower: 
         // エフェクト
         level.playSound(null, user.x, user.y, user.z, SoundEventCard.MAGIC2.soundEvent, SoundSource.PLAYERS, 0.6F, 0.90F + (level.random.nextFloat() - 0.5F) * 0.3F)
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        return InteractionResultHolder.consume(itemStack)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return InteractionResult.CONSUME
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 

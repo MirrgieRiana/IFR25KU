@@ -5,9 +5,7 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:wheat"
-      }
+      "Ingredient": "minecraft:wheat"
     },
     {
       "Amount": 1,
@@ -18,7 +16,6 @@
   ],
   "outputs": [
     {
-      "count": 1,
       "id": "minecraft:bread"
     }
   ]

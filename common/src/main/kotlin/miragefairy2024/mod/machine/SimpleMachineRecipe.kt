@@ -1,7 +1,6 @@
 package miragefairy2024.mod.machine
 
 import com.mojang.serialization.Codec
-import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
@@ -16,42 +15,35 @@ import miragefairy2024.util.register
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.toIngredientStack
-// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.toNonNullList
-// MIGRATION2612_0 ----- DELETE END ----- //
+import miragefairy2024.util.with
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.min
 import net.minecraft.advancements.AdvancementRequirements
 import net.minecraft.advancements.AdvancementRewards
 import net.minecraft.advancements.Criterion
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.advancements.criterion.RecipeUnlockedTrigger
-// MIGRATION2612_0 +++++ ADD END +++++ */
-import net.minecraft.core.HolderLookup
-// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.core.NonNullList
-// MIGRATION2612_0 ----- DELETE END ----- //
+import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.registries.Registries
 import net.minecraft.data.recipes.RecipeBuilder
 import net.minecraft.data.recipes.RecipeCategory
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.resources.ResourceKey
 import net.minecraft.util.RandomSource
+import net.minecraft.core.HolderGetter
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.crafting.Ingredient
+import net.minecraft.world.item.crafting.PlacementInfo
 import net.minecraft.world.item.crafting.Recipe
+import net.minecraft.world.item.crafting.RecipeBookCategories
 import net.minecraft.world.item.crafting.RecipeInput
 import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.item.crafting.RecipeType
@@ -203,24 +195,11 @@ open class SimpleMachineRecipe(
     }
 
     open fun getCustomizedRemainder(itemStack: ItemStack): ItemStack {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        val remainder = itemStack.item.getRecipeRemainder(itemStack)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         val remainder = itemStack.getCraftingRemainder()?.create() ?: ItemStack.EMPTY
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         if (remainder.isNotEmpty) return remainder
         return CustomizedRemainderRegistry.getCustomizedRemainder(itemStack)
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun getRemainingItems(inventory: SimpleMachineRecipeInput): NonNullList<ItemStack> {
-        val matchResult = match(inventory) ?: return NonNullList.create()
-        val craftResult = matchResult.craft(null, true)
-        return craftResult.remainingItemStacks.toNonNullList()
-    }
-
-    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun assemble(inventory: SimpleMachineRecipeInput): ItemStack = outputs.first().copy()
     override fun getSerializer() = card.serializer
     override fun getType() = card.type

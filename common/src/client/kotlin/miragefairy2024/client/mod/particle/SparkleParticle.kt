@@ -1,20 +1,14 @@
 package miragefairy2024.client.mod.particle
 
-import com.mojang.blaze3d.vertex.VertexConsumer
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import net.minecraft.client.Camera
 import net.minecraft.client.particle.ParticleProvider
-import net.minecraft.client.particle.ParticleRenderType
 import net.minecraft.client.particle.SpriteSet
-import net.minecraft.client.particle.TextureSheetParticle
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.client.renderer.LightTexture
-// MIGRATION2612_0 ----- DELETE END ----- //
+import net.minecraft.client.particle.SingleQuadParticle
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState
 import net.minecraft.core.particles.SimpleParticleType
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.util.LightCoordsUtil
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.Mth
 import org.joml.Quaternionf
 
@@ -56,22 +50,12 @@ private const val OUTER_LAYER_SPIN_TICKS = -54.0F
 /** 瞬きの位相から、[minRate] 倍と 1 倍の間を正弦で往復する倍率を求めるのだ～🌱 */
 private fun getTwinkleFactor(ticks: Float, minRate: Float): Float {
     val phase = ticks / TWINKLE_PERIOD_TICKS * Mth.TWO_PI
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val rate = (Mth.sin(phase) + 1.0F) / 2.0F
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val rate = (Mth.sin(phase.toDouble()) + 1.0F) / 2.0F
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     return Mth.lerp(rate, minRate, 1.0F)
 }
 
 fun createSparkleParticleFactory() = { spriteProvider: SpriteSet ->
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    ParticleProvider<SimpleParticleType> { _, level, x, y, z, _, _, _ ->
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     ParticleProvider<SimpleParticleType> { _, level, x, y, z, _, _, _, _ ->
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         object : SingleQuadParticle(level, x, y, z, spriteProvider.first()) {
 
             /** 描いている最中のレイヤーの、表示サイズの倍率なのだ～🌱 */
@@ -85,18 +69,10 @@ fun createSparkleParticleFactory() = { spriteProvider: SpriteSet ->
 
             override fun getLayer() = additiveParticleLayer
 
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            /** [net.minecraft.client.particle.GlowParticle.getLightColor] と同じく、周りの明るさに関わらず自分で光るのだ～🌱 */
-            override fun getLightColor(partialTick: Float): Int {
-                val originalLightColor = super.getLightColor(partialTick)
-                return LightTexture.pack(15, LightTexture.sky(originalLightColor))
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             /** [net.minecraft.client.particle.GlowParticle.getLightCoords] と同じく、周りの明るさに関わらず自分で光るのだ～🌱 */
             override fun getLightCoords(partialTick: Float): Int {
                 val originalLightColor = super.getLightCoords(partialTick)
                 return LightCoordsUtil.pack(15, LightCoordsUtil.sky(originalLightColor))
-            // MIGRATION2612_0 +++++ ADD END +++++ */
             }
 
             // 瞬きは、1 枚のテクスチャの表示サイズを伸び縮みさせることで表すのだ～🌱

@@ -165,7 +165,7 @@ private fun buildOgHtml(title: String, backgroundUrl: String, pixelated: Boolean
 """.trimIndent()
 }
 
-class OgImageRenderer : AutoCloseable {
+class OgImageRenderer(private val driverDir: File) : AutoCloseable {
     private var playwright: Playwright? = null
     private var browser: Browser? = null
     private var page: Page? = null
@@ -176,7 +176,17 @@ class OgImageRenderer : AutoCloseable {
             // ブラウザの調達は installPlaywrightBrowsers に任せるのだ～🌱
             // これを抑止しないと、既にヘッドレスシェルがあっても、FirefoxやWebKitまで含めた全部が降ってきちゃうのだぁ…🌧️
             val env = mapOf("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD" to "1")
-            playwright = Playwright.create(Playwright.CreateOptions().setEnv(env))
+            val driverProperty = "playwright.cli.dir"
+            val previousDriver = System.setProperty(driverProperty, driverDir.absolutePath)
+            try {
+                playwright = Playwright.create(Playwright.CreateOptions().setEnv(env))
+            } finally {
+                if (previousDriver == null) {
+                    System.clearProperty(driverProperty)
+                } else {
+                    System.setProperty(driverProperty, previousDriver)
+                }
+            }
             browser = playwright!!.chromium().launch()
             page = browser!!.newPage().apply { setViewportSize(1200, 630) }
         }
@@ -220,11 +230,25 @@ class OgImageRenderer : AutoCloseable {
     }
 }
 
-val installPlaywrightBrowsers = tasks.register<JavaExec>("installPlaywrightBrowsers") {
+val playwrightDriverDir = layout.buildDirectory.dir("playwright-driver").get().asFile
+
+// Kotlin Gradle Plugin に同梱された版と混ざらないように、サイトで指定したドライバーを別 JVM から展開するのだ～🌱
+val installPlaywrightDriver = tasks.register<JavaExec>("installPlaywrightDriver") {
     group = "other"
 
     classpath = buildscript.configurations.getByName("classpath")
     mainClass = "com.microsoft.playwright.CLI"
+    args("install-driver", playwrightDriverDir.absolutePath)
+    outputs.dir(playwrightDriverDir)
+}
+
+val installPlaywrightBrowsers = tasks.register<JavaExec>("installPlaywrightBrowsers") {
+    group = "other"
+
+    dependsOn(installPlaywrightDriver)
+    classpath = buildscript.configurations.getByName("classpath")
+    mainClass = "com.microsoft.playwright.CLI"
+    jvmArgs("-Dplaywright.cli.dir=${playwrightDriverDir.absolutePath}")
     // OG画像の描画に使うのはヘッドレスシェルだけなのだ～🌱
     // ブラウザの種類を指定しないと、Chromium本体・Firefox・WebKitまで降ってきて、1.2GBになっちゃうのだぁ…🌧️
     args("install", "chromium-headless-shell")
@@ -259,7 +283,7 @@ val generateOgImages = tasks.register("generateOgImages") {
             }
 
         val defaultBg = file("src/ogImages/resources/assets/images/default-background.svg")
-        OgImageRenderer().use { renderer ->
+        OgImageRenderer(playwrightDriverDir).use { renderer ->
             mdFiles.forEach { mdFile ->
                 val frontMatter = parseFrontMatter(mdFile) ?: return@forEach
 

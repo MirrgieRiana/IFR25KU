@@ -7,12 +7,7 @@ import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.MultiLineTextView
 import mirrg.kotlin.helium.Slot
 import net.minecraft.client.Minecraft
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 object MultiLineTextViewRenderer : ViewRenderer<MultiLineTextView, Unit> {
     override fun createState(view: MultiLineTextView) = Unit
@@ -28,17 +23,6 @@ object MultiLineTextViewRenderer : ViewRenderer<MultiLineTextView, Unit> {
                 Alignment.CENTER -> bounds.x + view.evaluateActualSizeX() / 2 - font.width(line) / 2
                 Alignment.END -> bounds.x + view.evaluateActualSizeX() - font.width(line)
             }
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            graphics.drawString(
-                font,
-                line,
-                x,
-                bounds.y + (font.lineHeight + view.lineSpacing) * index,
-                color,
-                view.shadow,
-            )
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             graphics.text(
                 font,
                 line,
@@ -47,7 +31,6 @@ object MultiLineTextViewRenderer : ViewRenderer<MultiLineTextView, Unit> {
                 color,
                 view.shadow,
             )
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

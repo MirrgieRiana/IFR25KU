@@ -2,10 +2,11 @@ package miragefairy2024.client
 
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
-import dev.architectury.registry.client.rendering.RenderTypeRegistry
+import com.mojang.serialization.Codec
 import miragefairy2024.BlockColorProvider
 import miragefairy2024.ClientProxy
 import miragefairy2024.ItemColorProvider
+import miragefairy2024.MirageFairy2024
 import miragefairy2024.MessageViewScreenDefinition
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
@@ -14,42 +15,71 @@ import miragefairy2024.client.mod.recipeviewer.vanilla.ViewContainerScreen
 import miragefairy2024.client.util.ViewToast
 import miragefairy2024.client.util.ellipsize
 import miragefairy2024.client.util.stack
+import miragefairy2024.clientProxy
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry
+import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
+import net.fabricmc.fabric.api.client.model.loading.v1.UnbakedExtraModel
+import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter
+import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry
 import net.minecraft.client.Minecraft
+import net.minecraft.client.color.block.BlockTintSource
+import net.minecraft.client.color.item.ItemTintSource
+import net.minecraft.client.color.item.ItemTintSources
 import net.minecraft.client.gui.screens.MenuScreens
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.renderer.BiomeColors
-import net.minecraft.client.renderer.MultiBufferSource
-import net.minecraft.client.renderer.RenderType
+import net.minecraft.client.renderer.SubmitNodeCollector
+import net.minecraft.client.renderer.block.BlockAndTintGetter
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
+import net.minecraft.client.renderer.block.dispatch.Variant
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
-import net.minecraft.client.resources.model.ModelResourceLocation
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer
+import net.minecraft.client.renderer.item.CuboidItemModelWrapper
+import net.minecraft.client.renderer.item.ItemStackRenderState
+import net.minecraft.client.renderer.rendertype.RenderTypes
+import net.minecraft.client.renderer.state.level.CameraRenderState
+import net.minecraft.client.renderer.texture.OverlayTexture
+import net.minecraft.client.resources.model.ModelBaker
+import net.minecraft.client.resources.model.ResolvableModel
+import net.minecraft.client.resources.model.geometry.BakedQuad
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.util.ARGB
 import net.minecraft.util.FormattedCharSequence
+import net.minecraft.util.RandomSource
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.level.BlockAndTintGetter
 import net.minecraft.world.level.FoliageColor
 import net.minecraft.world.level.GrassColor
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.LeavesBlock
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.phys.Vec3
+import org.joml.Matrix4f
+import java.util.function.Predicate
 
 class ClientProxyImpl : ClientProxy<Screen> {
     private val blockRenderLayers = mutableMapOf<Block, ChunkSectionLayer>()
@@ -126,12 +156,7 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun getFoliageBlockColorProvider() = BlockColorProvider { _, level, blockPos, _ ->
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        if (level == null || blockPos == null) FoliageColor.getDefaultColor() else BiomeColors.getAverageFoliageColor(level as BlockAndTintGetter, blockPos)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (level == null || blockPos == null) FoliageColor.FOLIAGE_DEFAULT else BiomeColors.getAverageFoliageColor(level as BlockAndTintGetter, blockPos)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun getItemColorProvider(item: Item) = itemColorProviders[BuiltInRegistries.ITEM.getKey(item)]
@@ -173,12 +198,7 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun addToast(rootView: View) {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Minecraft.getInstance().toasts.addToast(ViewToast(rootView))
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         Minecraft.getInstance().toastManager.addToast(ViewToast(rootView))
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun ellipsizeText(text: FormattedText, maxWidth: Int, ellipsis: FormattedText): FormattedCharSequence = Minecraft.getInstance().font.ellipsize(text, maxWidth, ellipsis)

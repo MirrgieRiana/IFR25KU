@@ -27,6 +27,7 @@ import miragefairy2024.util.isNotEmpty
 import miragefairy2024.util.plus
 import miragefairy2024.util.plusAssign
 import miragefairy2024.util.text
+import miragefairy2024.util.toIngredientStack
 import miragefairy2024.util.toItemStacks
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.stripTrailingZeros

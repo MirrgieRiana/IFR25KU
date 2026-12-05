@@ -3,9 +3,7 @@ package miragefairy2024.mod.materials.contents
 import com.mojang.math.Axis
 import com.mojang.serialization.MapCodec
 import miragefairy2024.util.get
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.immediateSuccessInteractionResultOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.with
@@ -17,19 +15,15 @@ import net.minecraft.util.Mth
 import net.minecraft.util.RandomSource
 import net.minecraft.util.StringRepresentable
 import net.minecraft.world.InteractionHand
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.ItemInteractionResult
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.InteractionResult
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.LevelAccessor
+import net.minecraft.world.level.LevelReader
+import net.minecraft.world.level.ScheduledTickAccess
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.LevelEvent
@@ -91,12 +85,7 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
     override fun getStateForPlacement(context: BlockPlaceContext): BlockState? {
         val blockPos = context.clickedPos
         val level = context.level
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        if (blockPos.y + 1 >= level.maxBuildHeight) return null
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (blockPos.y + 1 > level.maxY) return null
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!level.getBlockState(blockPos.above()).canBeReplaced(context)) return null
         return defaultBlockState().with(PART, Part.FOOT)
     }
@@ -135,41 +124,16 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
 
     // Use
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): ItemInteractionResult? {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): InteractionResult {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (stack isNotIn asItem()) return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        val parts = validate(level, pos) ?: return ItemInteractionResult.sidedSuccess(level.isClientSide)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         val parts = validate(level, pos) ?: return immediateSuccessInteractionResultOf(level.isClientSide)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         val newPoleBlockPos = parts.headBlockPos
         val newHeadBlockPos = parts.headBlockPos.above()
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        if (newHeadBlockPos.y >= level.maxBuildHeight) return ItemInteractionResult.sidedSuccess(level.isClientSide)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (newHeadBlockPos.y > level.maxY) return immediateSuccessInteractionResultOf(level.isClientSide)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        if (!level.getBlockState(newHeadBlockPos).canBeReplaced()) return ItemInteractionResult.sidedSuccess(level.isClientSide)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (!level.getBlockState(newHeadBlockPos).canBeReplaced()) return immediateSuccessInteractionResultOf(level.isClientSide)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        if (level.isClientSide) return ItemInteractionResult.SUCCESS
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (level.isClientSide) return InteractionResult.SUCCESS
-        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         level.setBlock(newPoleBlockPos, defaultBlockState().with(PART, Part.POLE), 2)
         level.setBlock(newHeadBlockPos, defaultBlockState().with(PART, Part.HEAD), 2)
@@ -182,12 +146,7 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
         val soundType = defaultBlockState().with(PART, Part.HEAD).soundType
         level.playSound(null, newHeadBlockPos, soundType.placeSound, SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F)
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        return ItemInteractionResult.CONSUME
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return InteractionResult.CONSUME
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     private class Parts(val headBlockPos: BlockPos, val poleBlockPoses: Set<BlockPos>, val footBlockPos: BlockPos)

@@ -3,12 +3,8 @@
   "category": "misc",
   "group": "miragefairy2024:fluorite_sword",
   "key": {
-    "#": {
-      "tag": "c:gems/fluorite"
-    },
-    "R": {
-      "tag": "c:rods/wooden"
-    }
+    "#": "#c:gems/fluorite",
+    "R": "#c:rods/wooden"
   },
   "pattern": [
     "#",
@@ -16,7 +12,6 @@
     "R"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:fluorite_sword"
   }
 }

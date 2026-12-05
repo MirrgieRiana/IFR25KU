@@ -9,12 +9,7 @@ import miragefairy2024.mod.recipeviewer.view.evaluateActualSize
 import miragefairy2024.mod.recipeviewer.view.sized
 import miragefairy2024.mod.recipeviewer.views.TextView
 import miragefairy2024.util.toReiRectangle
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.events.GuiEventListener
 
 class ReiTextWidget(private val offset: IntPoint, private val view: TextView) : WidgetWithBounds() {
@@ -47,17 +42,6 @@ class ReiTextWidget(private val offset: IntPoint, private val view: TextView) : 
                 Alignment.CENTER -> offset.x + view.evaluateActualSizeX() / 2 - font.width(view.text.value) / 2
                 Alignment.END -> offset.x + view.evaluateActualSizeX() - font.width(view.text.value)
             }
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            guiGraphics.drawString(
-                font,
-                view.text.value,
-                x,
-                offset.y,
-                color,
-                view.shadow,
-            )
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             guiGraphics.text(
                 font,
                 view.text.value,
@@ -66,7 +50,6 @@ class ReiTextWidget(private val offset: IntPoint, private val view: TextView) : 
                 color,
                 view.shadow,
             )
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

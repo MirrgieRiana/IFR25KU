@@ -46,19 +46,13 @@ import net.minecraft.core.RegistryAccess
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BiomeTags
 import net.minecraft.util.valueproviders.IntProvider
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.util.valueproviders.IntProviders
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.valueproviders.UniformInt
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext
@@ -132,12 +126,7 @@ class DebrisFeature(codec: Codec<Config>) : PlacedItemFeature<DebrisFeature.Conf
         companion object {
             val CODEC: Codec<Config> = RecordCodecBuilder.create { instance ->
                 instance.group(
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    IntProvider.codec(1, 256).fieldOf("count").forGetter { it.count },
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     IntProviders.codec(1, 256).fieldOf("count").forGetter { it.count },
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     ItemStackTemplate.CODEC.fieldOf("item").forGetter { it.itemStack },
                 ).apply(instance, ::Config)
             }
@@ -174,28 +163,12 @@ object DebrisRecipeViewerCategoryCard : RecipeViewerCategoryCard<DebrisCard>() {
             }
             view += when (condition) {
                 is BiomeCondition.Always -> label
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.location().toLanguageKey("biome")) })
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.identifier().toLanguageKey("biome")) })
-                // MIGRATION2612_0 +++++ ADD END +++++ */
                 is BiomeCondition.BiomeTag -> {
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    val biomes = level.registryAccess().registryOrThrow(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     val biomes = level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     val lines = mutableListOf<Component>()
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    lines += biomes.sortedBy { it.unwrapKey().get().location() }.take(10).map {
-                        text { translate(it.unwrapKey().get().location().toLanguageKey("biome")) }
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     lines += biomes.sortedBy { it.unwrapKey().get().identifier() }.take(10).map {
                         text { translate(it.unwrapKey().get().identifier().toLanguageKey("biome")) }
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
                     if (biomes.size > 10) lines += text { "..."() } // TODO 完全なリストGUI
                     label.tooltip(lines)

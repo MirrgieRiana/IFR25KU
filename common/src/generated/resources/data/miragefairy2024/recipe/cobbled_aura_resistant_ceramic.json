@@ -5,20 +5,15 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:sandstone"
-      }
+      "Ingredient": "minecraft:sandstone"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "tag": "c:gems/xarpite"
-      }
+      "Ingredient": "#c:gems/xarpite"
     }
   ],
   "outputs": [
     {
-      "count": 1,
       "id": "miragefairy2024:cobbled_aura_resistant_ceramic"
     }
   ]

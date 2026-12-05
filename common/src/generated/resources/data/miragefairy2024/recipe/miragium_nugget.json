@@ -5,14 +5,11 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "miragefairy2024:mirage_flour"
-      }
+      "Ingredient": "miragefairy2024:mirage_flour"
     }
   ],
   "outputs": [
     {
-      "count": 1,
       "id": "miragefairy2024:miragium_nugget"
     }
   ]

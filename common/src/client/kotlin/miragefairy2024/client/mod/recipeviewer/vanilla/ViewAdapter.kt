@@ -21,10 +21,8 @@ import net.minecraft.client.gui.components.events.GuiEventListener
 import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.lwjgl.glfw.GLFW
 
 /** [miragefairy2024.client.mod.recipeviewer.vanilla.ViewAdapter] から画面の機能を呼び出すためのインターフェースなのだ～🌱 */
@@ -191,97 +189,52 @@ class ViewAdapter(val host: ViewAdapterHost) {
      * [miragefairy2024.client.mod.recipeviewer.vanilla.MouseCaptureContainer] が保持する押下先へは、プラットフォームによらず中継するのだ～🌱
      * それ以外の Fabric のドラッグ中継は、ホスト側の既存の入力経路に任せるのだ～🌱
      */
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
         val button = event.button()
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!isInitialized) return false
         val screen = host.getScreen() ?: return false
         val capture = getMouseCapture(screen, button)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        if (capture != null) return capture.mouseDragged(mouseX, mouseY, button, dragX, dragY)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (capture != null) return capture.mouseDragged(event, dragX, dragY)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         if (Platform.isFabric()) return false
         val focused = screen.focused
         if (focused == null) return false
         if (button == 0 && screen.isDragging) {
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            return focused.mouseDragged(mouseX, mouseY, button, dragX, dragY)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             return focused.mouseDragged(event, dragX, dragY)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         return false
     }
 
     // 押下先を保持する子を優先し、それ以外の解放は Fabric API または画面の既存経路へ渡すのだ～🌱
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     fun mouseReleased(event: MouseButtonEvent): Boolean {
         val mouseX = event.x()
         val mouseY = event.y()
         val button = event.button()
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!isInitialized) return false
         val screen = host.getScreen() ?: return false
         val capture = getMouseCapture(screen, button)
         if (capture != null) {
             if (button == 0) screen.isDragging = false
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            return capture.mouseReleased(mouseX, mouseY, button)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             return capture.mouseReleased(event)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         if (Platform.isFabric()) return false
         // isDragging は左クリックでのみオンになるのだ～🌱
         if (button == 0 && screen.isDragging) {
             screen.isDragging = false
             val focused = screen.focused
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            if (focused != null) return focused.mouseReleased(mouseX, mouseY, button)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (focused != null) return focused.mouseReleased(event)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         val listener = screen.getChildAt(mouseX, mouseY).orNull ?: return false
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        return listener.mouseReleased(mouseX, mouseY, button)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return listener.mouseReleased(event)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     fun keyPressed(event: KeyEvent): Boolean {
         val keyCode = event.key()
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!isInitialized) return false
         val screen = host.getScreen() ?: return false
         val focused = screen.focused ?: return false
         val actualFocused = focused.getActualFocused { it !is AbstractWidget || it.isActive } ?: return false
         if (actualFocused is EditBox || actualFocused is MultiLineEditBox) {
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            if (focused.keyPressed(keyCode, scanCode, modifiers)) return true
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (focused.keyPressed(event)) return true
-            // MIGRATION2612_0 +++++ ADD END +++++ */
             // 通常の文字入力は charTyped で処理されるため、keyPressed で未処理でもコンテナーのショートカットへ渡さないのだ～🌱
             if (keyCode != GLFW.GLFW_KEY_ESCAPE && keyCode != GLFW.GLFW_KEY_TAB) {
                 if (actualFocused is EditBox && actualFocused.canConsumeInput()) return true

@@ -6,7 +6,7 @@ import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.mod.tree.createBaseWoodSetting
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.from
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.on

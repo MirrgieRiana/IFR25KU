@@ -11,14 +11,8 @@ import miragefairy2024.util.fire
 import mirrg.kotlin.helium.Slot
 import mirrg.kotlin.hydrogen.alphaOfArgb
 import net.minecraft.client.Minecraft
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
-// MIGRATION2612_0 +++++ ADD END +++++ */
-import net.minecraft.client.gui.navigation.CommonInputs
-import net.minecraft.client.renderer.RenderType
+import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.sounds.SoundEvents
 
@@ -51,12 +45,7 @@ object ClickableViewRenderer : ViewRenderer<ClickableView, Unit> {
             )
         }
         if (isFocused && bounds.sizeX > 0 && bounds.sizeY > 0) {
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            graphics.renderOutline(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, 0xFFFFFFFF.toInt())
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             graphics.outline(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, 0xFFFFFFFF.toInt())
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

@@ -47,7 +47,10 @@ import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.tags.BlockTags
+import net.minecraft.util.RandomSource
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
@@ -56,7 +59,8 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.LevelAccessor
+import net.minecraft.world.level.LevelReader
+import net.minecraft.world.level.ScheduledTickAccess
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
@@ -112,13 +116,7 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
 
     override val recipeType = AthanorRecipeCard.type
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    @Suppress("UNUSED_PARAMETER")
-    fun getFuelValue(itemStack: ItemStack, level: Level) = FuelRegistry.get(itemStack)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     fun getFuelValue(itemStack: ItemStack, level: Level) = FuelRegistry.get(itemStack, null, level.fuelValues())
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     override fun createAdvancement() = AdvancementCard(
         identifier = identifier,
@@ -239,12 +237,7 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
     override fun getStateForPlacement(context: BlockPlaceContext): BlockState? {
         val pos = context.clickedPos
         val level = context.level
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        if (pos.y + 1 >= level.maxBuildHeight) return null
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (pos.y + 1 > level.maxY) return null
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!level.getBlockState(pos.above()).canBeReplaced(context)) return null
         return super.getStateForPlacement(context)
     }

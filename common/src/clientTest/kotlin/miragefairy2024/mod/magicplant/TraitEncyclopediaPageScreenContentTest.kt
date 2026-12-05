@@ -1,5 +1,6 @@
 package miragefairy2024.mod.magicplant
 
+import miragefairy2024.bootstrapMinecraftTestRegistries
 import com.mojang.serialization.Lifecycle
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.mod.NinePatchTextureCard
@@ -24,7 +25,7 @@ import miragefairy2024.util.register
 import miragefairy2024.util.style
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.atLeast
-import net.fabricmc.fabric.mixin.registry.sync.RegistriesAccessor
+import net.fabricmc.fabric.mixin.registry.sync.BuiltInRegistriesAccessor
 import net.minecraft.SharedConstants
 import net.minecraft.core.BlockPos
 import net.minecraft.core.MappedRegistry
@@ -34,7 +35,6 @@ import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 import net.minecraft.resources.ResourceKey
-import net.minecraft.server.Bootstrap
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.level.Level
 import org.junit.jupiter.api.Assertions
@@ -77,11 +77,11 @@ class TraitEncyclopediaPageScreenContentTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
-        Bootstrap.bootStrap()
+        bootstrapMinecraftTestRegistries()
         val rootRegistry: MappedRegistry<WritableRegistry<*>> = MappedRegistry(ResourceKey.createRegistryKey(Registries.ROOT_REGISTRY_NAME), Lifecycle.stable(), false)
         // テスト JVM では Fabric の Mixin が適用されないので、アクセサーがテスト用のルートレジストリを返すようにするのだ～🌱
-        Mockito.mockStatic(RegistriesAccessor::class.java).use { registries ->
-            registries.`when`<WritableRegistry<WritableRegistry<*>>> { RegistriesAccessor.getROOT() }.thenReturn(rootRegistry)
+        Mockito.mockStatic(BuiltInRegistriesAccessor::class.java).use { registries ->
+            registries.`when`<WritableRegistry<WritableRegistry<*>>> { BuiltInRegistriesAccessor.getWRITABLE_REGISTRY() }.thenReturn(rootRegistry)
             trait = object : Trait(Style.EMPTY.withBold(true), text { "message".repeat(200)() }) {
                 override val conditions = emptyList<TraitCondition>()
                 override val primaryEffect = TraitEffectKeyCard.TEMPERATURE.traitEffectKey

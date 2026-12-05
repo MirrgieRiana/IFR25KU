@@ -3,19 +3,14 @@
   "category": "misc",
   "group": "minecraft:sticky_piston",
   "key": {
-    "P": {
-      "item": "minecraft:piston"
-    },
-    "S": {
-      "tag": "c:gems/haimeviska_rosin"
-    }
+    "P": "minecraft:piston",
+    "S": "#c:gems/haimeviska_rosin"
   },
   "pattern": [
     "S",
     "P"
   ],
   "result": {
-    "count": 1,
     "id": "minecraft:sticky_piston"
   }
 }

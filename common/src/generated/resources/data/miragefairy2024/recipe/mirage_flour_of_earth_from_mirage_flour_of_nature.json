@@ -2,36 +2,17 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "miragefairy2024:mirage_flour_of_nature"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_nature"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_nature"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_nature"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_nature"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_nature"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_nature"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_nature"
-    },
-    {
-      "item": "miragefairy2024:mirage_flour_of_nature"
-    }
+    "miragefairy2024:mirage_flour_of_nature",
+    "miragefairy2024:mirage_flour_of_nature",
+    "miragefairy2024:mirage_flour_of_nature",
+    "miragefairy2024:mirage_flour_of_nature",
+    "miragefairy2024:mirage_flour_of_nature",
+    "miragefairy2024:mirage_flour_of_nature",
+    "miragefairy2024:mirage_flour_of_nature",
+    "miragefairy2024:mirage_flour_of_nature",
+    "miragefairy2024:mirage_flour_of_nature"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:mirage_flour_of_earth"
   }
 }

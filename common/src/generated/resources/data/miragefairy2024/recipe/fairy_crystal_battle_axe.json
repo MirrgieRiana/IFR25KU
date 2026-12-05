@@ -3,12 +3,8 @@
   "category": "misc",
   "group": "miragefairy2024:fairy_crystal_battle_axe",
   "key": {
-    "#": {
-      "tag": "c:gems/fairy_crystal"
-    },
-    "R": {
-      "tag": "c:rods/wooden"
-    }
+    "#": "#c:gems/fairy_crystal",
+    "R": "#c:rods/wooden"
   },
   "pattern": [
     "###",
@@ -16,7 +12,6 @@
     " R "
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:fairy_crystal_battle_axe"
   }
 }

@@ -30,6 +30,7 @@ import miragefairy2024.util.getOrDefault
 import miragefairy2024.util.gray
 import miragefairy2024.util.green
 import miragefairy2024.util.invoke
+import miragefairy2024.util.itemProperties
 import miragefairy2024.util.mutate
 import miragefairy2024.util.normal
 import miragefairy2024.util.obtain
@@ -50,6 +51,7 @@ import miragefairy2024.util.times
 import miragefairy2024.util.toTextureSource
 import miragefairy2024.util.with
 import miragefairy2024.util.withHorizontalRotation
+import miragefairy2024.util.withId
 import mirrg.kotlin.hydrogen.formatAs
 import mirrg.kotlin.java.hydrogen.floorMod
 import mirrg.kotlin.java.hydrogen.orNull
@@ -76,6 +78,7 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.item.component.TooltipDisplay
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -94,6 +97,7 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.util.Optional
+import java.util.function.Consumer
 
 object TelescopeCard {
     val identifier = MirageFairy2024.identifier("telescope")
@@ -167,12 +171,7 @@ fun initTelescopeModule() {
 
     registerServerDebugItem("reset_telescope_mission", Items.STRING.toTextureSource(), 0xFFDDC442.toInt()) { level, player, _, _ ->
         player.telescopeMission.set(null)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        player.displayClientMessage(text { "The last time the telescope was used has been reset"() }, true)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         player.sendOverlayMessage(text { "The last time the telescope was used has been reset"() })
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 }

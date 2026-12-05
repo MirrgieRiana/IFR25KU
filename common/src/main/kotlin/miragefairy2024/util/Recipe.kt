@@ -1,8 +1,6 @@
 package miragefairy2024.util
 
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import com.mojang.serialization.codecs.RecordCodecBuilder
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -12,31 +10,21 @@ import miragefairy2024.platformProxy
 import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents
-import net.fabricmc.fabric.api.registry.FuelRegistry
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.advancements.critereon.EnchantmentPredicate
-import net.minecraft.advancements.critereon.InventoryChangeTrigger
-import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate as EnchantmentsPredicate
-import net.minecraft.advancements.critereon.ItemPredicate
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.registry.FuelValueEvents
+import net.minecraft.advancements.criterion.DataComponentMatchers
 import net.minecraft.advancements.criterion.EnchantmentPredicate
 import net.minecraft.advancements.criterion.InventoryChangeTrigger
-import net.minecraft.core.component.predicates.EnchantmentsPredicate
 import net.minecraft.advancements.criterion.ItemPredicate
-// MIGRATION2612_0 +++++ ADD END +++++ */
-import net.minecraft.advancements.critereon.ItemSubPredicates
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.advancements.critereon.LocationPredicate
-import net.minecraft.advancements.critereon.MinMaxBounds
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.advancements.criterion.LocationPredicate
 import net.minecraft.advancements.criterion.MinMaxBounds
-// MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.core.HolderGetter
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.HolderSet
 import net.minecraft.core.NonNullList
+import net.minecraft.core.component.DataComponentExactPredicate
+import net.minecraft.core.component.DataComponents
+import net.minecraft.core.component.predicates.DataComponentPredicates
+import net.minecraft.core.component.predicates.EnchantmentsPredicate
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.recipes.RecipeBuilder
@@ -46,37 +34,22 @@ import net.minecraft.data.recipes.ShapelessRecipeBuilder
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder
 import net.minecraft.data.recipes.SingleItemRecipeBuilder
 import net.minecraft.data.recipes.SpecialRecipeBuilder
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.network.codec.StreamCodec
-// MIGRATION2612_0 +++++ ADD END +++++ */
-import net.minecraft.resources.ResourceKey
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.resources.ResourceKey
 import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.EntityType
+import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.item.crafting.CookingBookCategory
 import net.minecraft.world.item.crafting.CraftingBookCategory
 import net.minecraft.world.item.crafting.CraftingInput
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.crafting.CraftingRecipe
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.crafting.CustomRecipe
 import net.minecraft.world.item.crafting.Ingredient
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.item.crafting.Recipe
-import net.minecraft.world.item.crafting.RecipeInput
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.crafting.RecipeSerializer
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.item.crafting.RecipeType
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.enchantment.Enchantments
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.biome.Biome
@@ -249,20 +222,11 @@ fun registerSpecialRecipe(
         override fun category() = bookCategory
         override fun matches(input: CraftingInput, level: Level) = matcher(input) != null
         override fun assemble(input: CraftingInput) = matcher(input)?.craft() ?: EMPTY_ITEM_STACK
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        override fun getRemainingItems(input: CraftingInput) = matcher(input)?.getRemainder() ?: getDefaultRemainingItems(input) // interfaceのsuperを呼び出そうとするとNoSuchMethodErrorになる
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         override fun getRemainingItems(input: CraftingInput) = matcher(input)?.getRemainder() ?: CraftingRecipe.defaultCraftingReminder(input)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         override fun getSerializer() = serializer
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    serializer = SimpleCraftingRecipeSerializer(::SpecialCraftingRecipeImpl)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     serializer = RecipeSerializer(
         RecordCodecBuilder.mapCodec { instance ->
             instance.group(
@@ -275,27 +239,12 @@ fun registerSpecialRecipe(
             ::SpecialCraftingRecipeImpl,
         ),
     )
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
     DataGenerationEvents.onGenerateRecipe {
         SpecialRecipeBuilder.special { SpecialCraftingRecipeImpl(CraftingBookCategory.MISC) }.save(it.recipeOutput, ResourceKey.create(Registries.RECIPE, identifier))
     }
 }
 
-// MIGRATION2612_0 ----- DELETE START ----- //
-private fun <T : RecipeInput> getDefaultRemainingItems(input: T): NonNullList<ItemStack> {
-    val recipe = object : Recipe<T> {
-        override fun matches(input: T, level: Level): Boolean = throw AssertionError()
-        override fun assemble(input: T, registries: HolderLookup.Provider): ItemStack? = throw AssertionError()
-        override fun canCraftInDimensions(width: Int, height: Int): Boolean = throw AssertionError()
-        override fun getResultItem(registries: HolderLookup.Provider): ItemStack? = throw AssertionError()
-        override fun getSerializer(): RecipeSerializer<*> = throw AssertionError()
-        override fun getType(): RecipeType<*> = throw AssertionError()
-    }
-    return recipe.getRemainingItems(input)
-}
-
-// MIGRATION2612_0 ----- DELETE END ----- //
 interface SpecialRecipeResult {
     fun craft(): ItemStack
     fun getRemainder(): NonNullList<ItemStack>? = null
@@ -344,12 +293,7 @@ fun (() -> Item).registerGrassDrop(
     amount: Float = 1.0F,
     fortuneMultiplier: Int = 2,
     biome: (() -> ResourceKey<Biome>)? = null,
-// MIGRATION2612_0 ----- DELETE START ----- //
-) = this.registerLootTableModification({ Blocks.SHORT_GRASS.lootTable }) { tableBuilder, registries ->
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 ) = this.registerLootTableModification({ Blocks.SHORT_GRASS.lootTable.orElseThrow() }) { tableBuilder, registries ->
-// MIGRATION2612_0 +++++ ADD END +++++ */
     tableBuilder.apply2 {
         withPool(LootPool(AlternativeLootPoolEntry {
             otherwise(EmptyLootPoolEntry {
@@ -370,12 +314,7 @@ fun (() -> Item).registerExtraOreDrop(
     oreBlock: Block,
     chance: Float = 1.0F,
     fortuneMultiplier: Int = 0,
-// MIGRATION2612_0 ----- DELETE START ----- //
-) = this.registerLootTableModification({ oreBlock.lootTable }) { tableBuilder, registries ->
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 ) = this.registerLootTableModification({ oreBlock.lootTable.orElseThrow() }) { tableBuilder, registries ->
-// MIGRATION2612_0 +++++ ADD END +++++ */
     tableBuilder.apply2 {
         withPool(LootPool(AlternativeLootPoolEntry {
             otherwise(EmptyLootPoolEntry {
@@ -402,12 +341,7 @@ fun (() -> Item).registerMobDrop(
     dropRate: Pair<Float, Float>? = null,
     amount: NumberProvider? = null,
     fortuneFactor: NumberProvider? = null,
-// MIGRATION2612_0 ----- DELETE START ----- //
-) = this.registerLootTableModification({ entityType.defaultLootTable }) { tableBuilder, registries ->
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 ) = this.registerLootTableModification({ entityType.defaultLootTable.orElseThrow() }) { tableBuilder, registries ->
-// MIGRATION2612_0 +++++ ADD END +++++ */
     tableBuilder.apply2 {
         withPool(LootPool(ItemLootPoolEntry(this@registerMobDrop()) {
             if (amount != null) apply(SetItemCountFunction.setCount(amount, false))

@@ -4,9 +4,7 @@
   "cookingtime": 200,
   "experience": 0.1,
   "group": "minecraft:iron_nugget",
-  "ingredient": {
-    "item": "miragefairy2024:veropeda_leaf"
-  },
+  "ingredient": "miragefairy2024:veropeda_leaf",
   "result": {
     "id": "minecraft:iron_nugget"
   }
