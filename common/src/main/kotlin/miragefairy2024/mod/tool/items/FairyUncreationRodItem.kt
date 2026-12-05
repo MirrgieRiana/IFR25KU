@@ -24,6 +24,9 @@ import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.server.level.ServerLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.stats.Stats
 import net.minecraft.world.InteractionHand
@@ -79,9 +82,15 @@ class FairyUncreationRodItem(override val configuration: FairyUncreationRodConfi
         return true
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun inventoryTick(stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) {
         super.inventoryTick(stack, level, entity, slot, selected)
-        inventoryTickImpl(stack, level, entity, slot, selected)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun inventoryTick(stack: ItemStack, level: ServerLevel, entity: Entity, slot: EquipmentSlot?) {
+        super.inventoryTick(stack, level, entity, slot)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+        inventoryTickImpl(stack, level, entity)
     }
 
     override fun modifyItemEnchantments(itemStack: ItemStack, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
