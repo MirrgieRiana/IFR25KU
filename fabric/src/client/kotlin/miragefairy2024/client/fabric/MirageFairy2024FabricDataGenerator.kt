@@ -118,11 +118,21 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     }
                     DataGenerationEvents.onGenerateCrossBlockModel.fire {
                         val (identifier, texture) = it()
-                        ModelTemplates.CROSS.create(identifier, TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.CROSS, texture), blockStateModelGenerator.modelOutput)
+                        ModelTemplates.CROSS.create(
+                            identifier,
+                            TextureMapping()
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.CROSS, texture),
+                            blockStateModelGenerator.modelOutput,
+                        )
                     }
                     DataGenerationEvents.onGenerateCubeAllBlockModel.fire {
                         val (identifier, texture) = it()
-                        ModelTemplates.CUBE_ALL.create(identifier, TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.ALL, texture), blockStateModelGenerator.modelOutput)
+                        ModelTemplates.CUBE_ALL.create(
+                            identifier,
+                            TextureMapping()
+                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.ALL, texture),
+                            blockStateModelGenerator.modelOutput,
+                        )
                     }
                     DataGenerationEvents.onGenerateCubeBottomTopBlockModel.fire {
                         val (identifier, textures) = it()
