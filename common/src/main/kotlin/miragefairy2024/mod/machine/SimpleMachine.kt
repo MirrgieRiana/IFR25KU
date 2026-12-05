@@ -107,11 +107,9 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
         super.loadAdditional(nbt, registries)
         val data = Data()
         data.craftingInventory = MutableList(craftingInventory.size) { EMPTY_ITEM_STACK }
-        val craftingInventoryNbt = nbt.wrapper["CraftingInventory"].compound.get()
-        if (craftingInventoryNbt != null) data.craftingInventory.readFromNbt(craftingInventoryNbt, registries)
+        nbt.wrapper["CraftingInventory"].compound.get()?.let { data.craftingInventory.readFromNbt(it, registries) }
         data.waitingInventory = MutableList(waitingInventory.size) { EMPTY_ITEM_STACK }
-        val waitingInventoryNbt = nbt.wrapper["WaitingInventory"].compound.get()
-        if (waitingInventoryNbt != null) data.waitingInventory.readFromNbt(waitingInventoryNbt, registries)
+        nbt.wrapper["WaitingInventory"].compound.get()?.let { data.waitingInventory.readFromNbt(it, registries) }
         data.progressMax = nbt.wrapper["ProgressMax"].int.get() ?: 0
         data.progress = nbt.wrapper["Progress"].int.get() ?: 0
         data.craftingInventory.forEachIndexed { index, itemStack ->

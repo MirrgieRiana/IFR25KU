@@ -82,8 +82,7 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
         data.traitStacks = traitStacks
         data.isRare = isRare
         data.isNatural = isNatural
-        val savedTraitStacks = data.traitStacks
-        if (savedTraitStacks != null) nbt.put("TraitStacks", savedTraitStacks.toNbt())
+        data.traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
         if (data.isRare) nbt.putBoolean("Rare", true)
         if (data.isNatural) nbt.putBoolean("Natural", true)
     }
@@ -105,8 +104,7 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
         data.traitStacks = traitStacks
         data.isRare = isRare
         data.isNatural = isNatural
-        val savedTraitStacks = data.traitStacks
-        if (savedTraitStacks != null) nbt.put("TraitStacks", savedTraitStacks.toNbt())
+        data.traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
         if (data.isRare) nbt.putBoolean("Rare", true)
         if (data.isNatural) nbt.putBoolean("Natural", true)
         return nbt
