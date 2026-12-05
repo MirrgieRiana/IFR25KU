@@ -1,6 +1,7 @@
 package miragefairy2024.mod.passiveskill
 
 import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
 import miragefairy2024.mod.fairy.Motif
 import net.minecraft.core.BlockPos
 import net.minecraft.network.RegistryFriendlyByteBuf
@@ -37,7 +38,7 @@ interface PassiveSkillEffect<T : Any> {
     fun castOrNull(value: Any?): T?
     fun castOrThrow(value: Any?): T
     fun combine(a: T, b: T): T
-    fun codec(): Codec<T> = Codec.unit(Unit).xmap({ unit }, {})
+    fun codec(): Codec<T> = MapCodec.unit { unit }.codec()
     fun streamCodec(): StreamCodec<in RegistryFriendlyByteBuf, T> = StreamCodec.unit<RegistryFriendlyByteBuf, _>(Unit).map({ unit }, {})
     fun update(context: PassiveSkillContext, oldValue: T, newValue: T)
     fun getFilters(samples: List<T>): List<PassiveSkillEffectFilter<T>>
