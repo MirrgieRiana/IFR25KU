@@ -1,6 +1,9 @@
 package miragefairy2024.client.fabric
 
 import com.google.gson.JsonElement
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import com.mojang.serialization.JsonOps
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.DataGenerationEvents
@@ -72,6 +75,7 @@ import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerato
 import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.client.data.models.model.TextureMapping
 import net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher
 import net.minecraft.client.resources.model.sprite.Material
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeOutput
@@ -207,8 +211,14 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     DataGenerationEvents.onGenerateBlockState.fire {
                         it { block, creator ->
                             blockStateModelGenerator.blockStateOutput.accept(object : BlockModelDefinitionGenerator {
+                                // MIGRATION2612_0 ----- DELETE START ----- //
                                 override fun get() = creator()
                                 override fun getBlock() = block
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                override fun create() = BlockStateModelDispatcher.CODEC.parse(JsonOps.INSTANCE, creator()).getOrThrow()
+                                override fun block() = block
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
                             })
                         }
                     }
