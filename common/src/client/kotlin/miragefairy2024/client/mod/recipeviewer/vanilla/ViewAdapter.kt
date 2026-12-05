@@ -24,6 +24,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput
 // MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.gui.screens.Screen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import org.lwjgl.glfw.GLFW
@@ -323,13 +324,24 @@ class ViewAdapter(val host: ViewAdapterHost) {
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    fun keyPressed(event: KeyEvent): Boolean {
+        val keyCode = event.key()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!isInitialized) return false
         val screen = host.getScreen() ?: return false
         val focused = screen.focused ?: return false
         val actualFocused = focused.getActualFocused { it !is AbstractWidget || it.isActive } ?: return false
         if (actualFocused is EditBox || actualFocused is MultiLineEditBox) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             if (focused.keyPressed(keyCode, scanCode, modifiers)) return true
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (focused.keyPressed(event)) return true
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             // 通常の文字入力は charTyped で処理されるため、keyPressed で未処理でもコンテナーのショートカットへ渡さないのだ～🌱
             if (keyCode != GLFW.GLFW_KEY_ESCAPE && keyCode != GLFW.GLFW_KEY_TAB) {
                 if (actualFocused is EditBox && actualFocused.canConsumeInput()) return true

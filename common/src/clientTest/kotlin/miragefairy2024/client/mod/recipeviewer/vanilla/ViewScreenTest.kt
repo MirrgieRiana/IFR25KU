@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.Screen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.input.MouseButtonInfo
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -17,6 +18,14 @@ import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.lwjgl.glfw.GLFW
 import org.mockito.Mockito
+
+private fun Screen.pressKey(keyCode: Int) =
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    this.keyPressed(keyCode, 0, 0)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    this.keyPressed(KeyEvent(keyCode, 0, 0))
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
 private class KeyboardViewScreen : ViewScreen(text { empty() }) {
     override fun createRootView(screenEventSource: ScreenEventSource) = EmptyView()
@@ -115,10 +124,18 @@ class ViewScreenTest {
             val screen = KeyboardViewScreen()
             val keys = mutableListOf<Int>()
             val editBox: EditBox = object : EditBox(font, 80, 80, 40, 20, text { empty() }) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
                     keys += keyCode
                     return super.keyPressed(keyCode, scanCode, modifiers)
                 }
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                override fun keyPressed(event: KeyEvent): Boolean {
+                    keys += event.key()
+                    return super.keyPressed(event)
+                }
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
             val buttons = mapOf(
                 GLFW.GLFW_KEY_UP to Button.builder(text { empty() }) { }.bounds(80, 20, 40, 20).build(),
@@ -138,7 +155,7 @@ class ViewScreenTest {
                     editBox.moveCursorTo(2, false)
                     keys.clear()
 
-                    val handled = screen.keyPressed(keyCode, 0, 0)
+                    val handled = screen.pressKey(keyCode)
 
                     Assertions.assertEquals(listOf(keyCode), keys)
                     when (keyCode) {
@@ -165,8 +182,14 @@ class ViewScreenTest {
             val screen = KeyboardViewScreen()
             val keys = mutableListOf<Int>()
             val editBox: EditBox = object : EditBox(null, 80, 80, 40, 20, text { empty() }) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
                     keys += keyCode
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                override fun keyPressed(event: KeyEvent): Boolean {
+                    keys += event.key()
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                     return true
                 }
             }
@@ -179,7 +202,7 @@ class ViewScreenTest {
                 listOf(GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN).forEach { keyCode ->
                     keys.clear()
 
-                    Assertions.assertTrue(screen.keyPressed(keyCode, 0, 0))
+                    Assertions.assertTrue(screen.pressKey(keyCode))
 
                     Assertions.assertSame(editBox, screen.focused)
                     Assertions.assertEquals(listOf(keyCode), keys)
