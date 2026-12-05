@@ -37,6 +37,9 @@ import miragefairy2024.util.registerSpawn
 import miragefairy2024.util.sendToAround
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.with
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.server.level.ServerLevel
@@ -83,7 +86,12 @@ object ChaosCubeCard {
     val entityType = Registration(BuiltInRegistries.ENTITY_TYPE, identifier) {
         EntityType.Builder.of({ entityType, level -> createEntity(entityType, level) }, spawnGroup)
             .sized(width, height)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             .build()
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            .build(Registries.ENTITY_TYPE with identifier)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
     }
     // テクスチャの色を維持するため、スポーンエッグの着色には白を使うのだ～🌱
     val spawnEggItem = Registration(BuiltInRegistries.ITEM, identifier * "_egg") { SpawnEggItem(entityType.await(), 0xFFFFFF, 0xFFFFFF, Item.Properties()) }
