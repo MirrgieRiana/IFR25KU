@@ -75,6 +75,9 @@ import net.minecraft.client.data.models.model.TextureMapping
 import net.minecraft.client.data.models.model.TextureSlot
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeOutput
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.data.recipes.RecipeProvider
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -504,7 +507,16 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
 }
 
 private class ModFabricRecipeProvider(output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider>) : FabricRecipeProvider(output, registriesFuture) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     private val registries = registriesFuture.join()
 
     override fun buildRecipes(recipeOutput: RecipeOutput) = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getName() = "Recipes"
+
+    override fun createRecipeProvider(registries: HolderLookup.Provider, recipeOutput: RecipeOutput): RecipeProvider = object : RecipeProvider(registries, recipeOutput) {
+        override fun buildRecipes() = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
