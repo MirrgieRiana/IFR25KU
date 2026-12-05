@@ -173,7 +173,7 @@ fun createEmptyModel(particleTexture: Identifier): ModelData {
 }
 
 
-// Model Registration
+// Model Generation
 
 context(_: ModContext)
 @JvmName("registerItemGeneratedModelGeneration")
