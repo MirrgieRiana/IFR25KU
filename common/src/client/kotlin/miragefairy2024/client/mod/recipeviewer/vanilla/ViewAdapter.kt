@@ -74,7 +74,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
         override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        override fun mouseClicked(event: net.minecraft.client.input.MouseButtonEvent, doubleClick: Boolean): Boolean {
+        override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         // MIGRATION2612_0 +++++ ADD END +++++ */
             clicked = true
             // true にすると、番兵がフォーカスを受け取っちゃう上に、スロット処理も飛ばされちゃうのだ～🌱
@@ -191,7 +191,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
     }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    fun mouseClicked(event: net.minecraft.client.input.MouseButtonEvent, doubleClick: Boolean, onClickOutsideChild: () -> Boolean): Boolean {
+    fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean, onClickOutsideChild: () -> Boolean): Boolean {
         val screen = host.getScreen() ?: return onClickOutsideChild()
         beforeMouseClicked()
         val mouseX = event.x()

@@ -14,6 +14,8 @@ import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.Screen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.MouseButtonInfo
 // MIGRATION2612_0 +++++ ADD END +++++ */
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import org.junit.jupiter.api.AfterEach
@@ -80,7 +82,7 @@ class ViewScreenTest {
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 override fun isMouseOver(mouseX: Double, mouseY: Double) = mouseX == 130.0 && mouseY == 90.0
-                override fun mouseClicked(event: net.minecraft.client.input.MouseButtonEvent, doubleClick: Boolean) = isMouseOver(event.x(), event.y()) && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT
+                override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean) = isMouseOver(event.x(), event.y()) && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             }
             val leftClickButton = Button.builder(text { empty() }) { }.bounds(140, 110, 40, 20).build()
@@ -89,7 +91,7 @@ class ViewScreenTest {
                 screen.mouseClicked(mouseX, mouseY, button)
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                screen.mouseClicked(net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, net.minecraft.client.input.MouseButtonInfo(button, 0)), false)
+                screen.mouseClicked(MouseButtonEvent(mouseX, mouseY, MouseButtonInfo(button, 0)), false)
                 // MIGRATION2612_0 +++++ ADD END +++++ */
 
             screen.initialize()

@@ -164,7 +164,7 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         viewAdapter.beforeMouseClicked()
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun mouseClicked(event: net.minecraft.client.input.MouseButtonEvent, doubleClick: Boolean): Boolean {
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         val mouseX = event.x()
         val mouseY = event.y()
     // MIGRATION2612_0 +++++ ADD END +++++ */

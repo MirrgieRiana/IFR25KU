@@ -77,7 +77,7 @@ private val ADAPTER_RENDERING_PROXY: RenderingProxy = object : RenderingProxy {
 
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 private fun ViewAdapter.mouseClicked(mouseX: Double, mouseY: Double) {
-    val event = net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, net.minecraft.client.input.MouseButtonInfo(0, 0))
+    val event = MouseButtonEvent(mouseX, mouseY, MouseButtonInfo(0, 0))
     assertFalse(this.mouseClicked(event, false) { false })
 }
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -94,7 +94,7 @@ private class RecordingWidget(bounds: IntRectangle) : AbstractWidget(bounds.x, b
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun mouseClicked(event: net.minecraft.client.input.MouseButtonEvent, doubleClick: Boolean): Boolean {
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         val mouseX = event.x()
         val mouseY = event.y()
         val button = event.button()
@@ -565,7 +565,7 @@ class ViewAdapterTest {
         fixture.adapter.mouseClicked(31.0, 41.0)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val clickEvent = net.minecraft.client.input.MouseButtonEvent(31.0, 41.0, net.minecraft.client.input.MouseButtonInfo(0, 0))
+        val clickEvent = MouseButtonEvent(31.0, 41.0, MouseButtonInfo(0, 0))
         assertTrue(fixture.adapter.mouseClicked(clickEvent, false) {
             fixture.screen.mouseClicked(clickEvent, false)
         })

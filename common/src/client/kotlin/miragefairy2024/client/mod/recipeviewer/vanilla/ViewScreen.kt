@@ -96,7 +96,7 @@ abstract class ViewScreen(title: Component) : Screen(title) {
         viewAdapter.mouseClicked(mouseX, mouseY)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun mouseClicked(event: net.minecraft.client.input.MouseButtonEvent, doubleClick: Boolean): Boolean {
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         val handled = viewAdapter.mouseClicked(event, doubleClick) {
             super.mouseClicked(event, doubleClick)
         }
