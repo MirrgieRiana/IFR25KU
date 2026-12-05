@@ -118,7 +118,12 @@ fun initBiomeModule() {
             val standardDeviation = sqrt(squaredSum / count.toDouble())
             run {
                 val body = listOf(
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     "noise=${noiseKey.location()}",
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    "noise=${noiseKey.identifier()}",
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     "standardDeviation=${standardDeviation formatAs "%.6f"}",
                     "count=$count",
                     "constant=$constantStandardDeviation",
@@ -133,7 +138,12 @@ fun initBiomeModule() {
             }
             run {
                 val body = listOf(
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     "noise=${noiseKey.location()}",
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    "noise=${noiseKey.identifier()}",
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     "standardDeviation=$standardDeviation",
                     "count=$count",
                     "constant=$constantStandardDeviation",

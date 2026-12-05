@@ -172,7 +172,12 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                                         view.alignmentX = Alignment.CENTER
                                         view.shadow = false
                                     }
+                                    // MIGRATION2612_0 ----- DELETE START ----- //
                                     passiveSkillEffectRegistry.entrySet().sortedBy { it.key.location() }.forEach { (_, effect) ->
+                                    // MIGRATION2612_0 ----- DELETE END ----- //
+                                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                    passiveSkillEffectRegistry.entrySet().sortedBy { it.key.identifier() }.forEach { (_, effect) ->
+                                    // MIGRATION2612_0 +++++ ADD END +++++ */
                                         fun <T : Any> f(effect: PassiveSkillEffect<T>) {
                                             val samples = motifRegistry.entrySet()
                                                 .flatMap { it.value.passiveSkillSpecifications }

@@ -77,7 +77,12 @@ object TraitEncyclopediaRecipeViewerCategoryCard : RecipeViewerCategoryCard<Trai
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<Trait>> {
         return traitRegistry.sortedEntrySet.map { (id, trait) ->
+            // MIGRATION2612_0 ----- DELETE START ----- //
             RecipeEntry(registryAccess, id.location(), trait, true)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            RecipeEntry(registryAccess, id.identifier(), trait, true)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
