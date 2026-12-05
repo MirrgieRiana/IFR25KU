@@ -191,19 +191,22 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
     private fun getLayerLightColor(tint: Float, ticks: Array<Float>): Int {
-        val brightness = super.getLightColor(tint)
         // MIGRATION2612_0 ----- DELETE START ----- //
+        val brightness = super.getLightColor(tint)
         val oldSkyLight = LightTexture.sky(brightness)
         val oldBlockLight = LightTexture.block(brightness)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val brightness = super.getLightCoords(tint)
+        val oldSkyLight = LightCoordsUtil.sky(brightness)
+        val oldBlockLight = LightCoordsUtil.block(brightness)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val skyLight = oldSkyLight
         val blockLight = oldBlockLight max (15F * getValue(tint, ticks)).roundToInt()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return LightTexture.pack(blockLight, skyLight)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val oldSkyLight = LightCoordsUtil.sky(brightness)
-        val oldBlockLight = LightCoordsUtil.block(brightness)
-        val skyLight = oldSkyLight
-        val blockLight = oldBlockLight max (15F * getValue(tint, ticks)).roundToInt()
         return LightCoordsUtil.pack(blockLight, skyLight)
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
