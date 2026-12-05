@@ -105,10 +105,10 @@ fun initFairyDreamGain() {
                     val c = Mth.sin(-pitch * (Mth.PI / 180))
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    val d = Mth.cos((-yaw * (Mth.PI / 180) - Mth.PI).toDouble())
-                    val a = Mth.sin((-yaw * (Mth.PI / 180) - Mth.PI).toDouble())
-                    val e = -Mth.cos((-pitch * (Mth.PI / 180)).toDouble())
-                    val c = Mth.sin((-pitch * (Mth.PI / 180)).toDouble())
+                    val d = Mth.cos((-yaw * (Mth.PI / 180.0F) - Mth.PI).toDouble())
+                    val a = Mth.sin((-yaw * (Mth.PI / 180.0F) - Mth.PI).toDouble())
+                    val e = -Mth.cos((-pitch * (Mth.PI / 180.0F)).toDouble())
+                    val c = Mth.sin((-pitch * (Mth.PI / 180.0F)).toDouble())
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                     val end = start.add(a * e * 32.0, c * 32.0, d * e * 32.0)
                     val raycastResult = level.clip(ClipContext(start, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player))
