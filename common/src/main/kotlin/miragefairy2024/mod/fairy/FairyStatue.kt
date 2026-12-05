@@ -296,7 +296,6 @@ class FairyStatueBlockEntity(card: FairyStatueCard, pos: BlockPos, state: BlockS
         super.saveAdditional(nbt, registries)
         val data = Data()
         data.motif = getMotif()
-        if (data.motif?.getIdentifier() == null) nbt.remove("Motif")
         nbt.store(Data.CODEC, data, registries)
     }
 
