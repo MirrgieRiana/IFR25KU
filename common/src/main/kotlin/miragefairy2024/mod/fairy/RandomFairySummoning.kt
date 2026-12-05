@@ -16,7 +16,9 @@ import miragefairy2024.util.mutate
 import miragefairy2024.util.obtain
 import miragefairy2024.util.plus
 import miragefairy2024.util.randomInt
-import miragefairy2024.util.register
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.util.registerLegacyAttachmentSync
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.removeItemStackFromMainInventoryAndOffhand
 import miragefairy2024.util.text
 import miragefairy2024.util.weightedRandom
@@ -67,7 +69,9 @@ context(_: ModContext)
 fun initRandomFairySummoning() {
     MIRAGE_FLOUR_DESCRIPTION_USE_TRANSLATION.enJa()
     MIRAGE_FLOUR_DESCRIPTION_SNEAKING_USE_TRANSLATION.enJa()
-    FAIRY_HISTORY_CONTAINER_ATTACHMENT_TYPE.register()
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    FAIRY_HISTORY_CONTAINER_ATTACHMENT_TYPE.registerLegacyAttachmentSync()
+    // MIGRATION2612_0 ----- DELETE END ----- //
 }
 
 class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Properties) : Item(settings) {
@@ -187,7 +191,7 @@ class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Proper
         player.obtain(result.motif.createFairyItemStack(condensation = result.condensation, count = result.count))
 
         // 妖精召喚履歴に追加
-        player.fairyHistoryContainer.mutate { it[result.motif] += result.condensation * result.count.toBigInteger() }
+        player.fairyHistoryContainer.mutate(FairyHistoryContainer::copy) { it[result.motif] += result.condensation * result.count.toBigInteger() }
 
         // エフェクト
         level.playSound(null, player.x, player.y, player.z, SoundEvents.DEEPSLATE_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F)
