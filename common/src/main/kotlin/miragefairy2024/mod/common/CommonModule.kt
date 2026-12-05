@@ -108,12 +108,7 @@ fun initCommonModule() {
         val lines = mutableListOf<List<String>>()
         level.registryAccess()[Registries.BIOME].listElements().forEach { biome ->
             lines += listOf(
-                // MIGRATION2612_0 ----- DELETE START ----- //
                 text { translate(biome.key().location().toLanguageKey("biome")) }.string,
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
-                text { translate(biome.key().identifier().toLanguageKey("biome")) }.string,
-                // MIGRATION2612_0 +++++ ADD END +++++ */
                 "${biome.humidityCategory}",
                 "${biome.temperatureCategory}",
             )
@@ -126,12 +121,7 @@ fun initCommonModule() {
     }
     registerServerDebugItem("dump_biome_features", Blocks.SPRUCE_SAPLING.toTextureSource(), 0xFFFF00FF.toInt()) { level, player, _, _ ->
         fun Level.getBiomes() = this.registryAccess()[Registries.BIOME].listElements().toList()
-        // MIGRATION2612_0 ----- DELETE START ----- //
         fun Holder<*>.getId() = this.unwrapKey().getOrNull()?.location()?.string
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        fun Holder<*>.getId() = this.unwrapKey().getOrNull()?.identifier()?.string
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         fun Holder<Biome>.getPlacedFeatureSets() = this.value().generationSettings.features()
 
         // PlacedFeatureの単純リスト

@@ -132,12 +132,7 @@ class AdvancementCard(
         fun visit(structure: ResourceKey<Structure>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
             return { registries ->
                 Pair(
-                    // MIGRATION2612_0 ----- DELETE START ----- //
                     "visit_${structure.location().path}",
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    "visit_${structure.identifier().path}",
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     PlayerTrigger.TriggerInstance.located(
                         LocationPredicate.Builder.inStructure(
                             registries.lookupOrThrow(Registries.STRUCTURE).getOrThrow(structure)
@@ -151,12 +146,7 @@ class AdvancementCard(
         fun visit(biome: ResourceKey<Biome>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
             return { registries ->
                 Pair(
-                    // MIGRATION2612_0 ----- DELETE START ----- //
                     biome.location().path,
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    biome.identifier().path,
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     PlayerTrigger.TriggerInstance.located(
                         LocationPredicate.Builder.inBiome(
                             registries.lookupOrThrow(Registries.BIOME).getOrThrow(biome)

@@ -21,12 +21,7 @@ val SURFACE_NOISE_STANDARD_DEVIATIONS = mapOf(
 )
 
 private fun getStandardDeviation(noiseKey: ResourceKey<NormalNoise.NoiseParameters>): Double {
-    // MIGRATION2612_0 ----- DELETE START ----- //
     return SURFACE_NOISE_STANDARD_DEVIATIONS[noiseKey] ?: throw IllegalArgumentException("Standard deviation is not measured: ${noiseKey.location()}")
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    return SURFACE_NOISE_STANDARD_DEVIATIONS[noiseKey] ?: throw IllegalArgumentException("Standard deviation is not measured: ${noiseKey.identifier()}")
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 /**

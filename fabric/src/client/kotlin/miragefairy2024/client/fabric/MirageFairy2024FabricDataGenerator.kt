@@ -402,14 +402,8 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             override fun <T : Any> accept(registry: ResourceKey<Registry<T>>, type: Identifier, target: ResourceKey<T>, data: JsonElement) {
                                 val typeMap = registryMap.getOrPut(registry) { mutableMapOf() }
                                 val targetMap = typeMap.getOrPut(type) { mutableMapOf() }
-                                // MIGRATION2612_0 ----- DELETE START ----- //
                                 if (target.location() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.location()} in registry ${registry.location()}")
                                 targetMap[target.location()] = data
-                                // MIGRATION2612_0 ----- DELETE END ----- //
-                                /* MIGRATION2612_0 +++++ ADD START +++++ //
-                                if (target.identifier() in targetMap) throw IllegalArgumentException("Duplicate data map entry for ${target.identifier()} in registry ${registry.identifier()}")
-                                targetMap[target.identifier()] = data
-                                // MIGRATION2612_0 +++++ ADD END +++++ */
                             }
                         }, registries)
                     }
@@ -419,12 +413,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             val jsonElement = jsonObject(
                                 "values" to targetMap.mapKeys { it.key.string }.jsonObject,
                             )
-                            // MIGRATION2612_0 ----- DELETE START ----- //
                             val registryPath = (if (registry.location().namespace == "minecraft") "" else "${registry.location().namespace}/") + registry.location().path
-                            // MIGRATION2612_0 ----- DELETE END ----- //
-                            /* MIGRATION2612_0 +++++ ADD START +++++ //
-                            val registryPath = (if (registry.identifier().namespace == "minecraft") "" else "${registry.identifier().namespace}/") + registry.identifier().path
-                            // MIGRATION2612_0 +++++ ADD END +++++ */
                             futures += DataProvider.saveStable(writer, jsonElement, pathResolver.json("$registryPath/" * type))
                         }
                     }

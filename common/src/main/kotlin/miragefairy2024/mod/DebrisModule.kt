@@ -177,23 +177,12 @@ object DebrisRecipeViewerCategoryCard : RecipeViewerCategoryCard<DebrisCard>() {
             }
             view += when (condition) {
                 is BiomeCondition.Always -> label
-                // MIGRATION2612_0 ----- DELETE START ----- //
                 is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.location().toLanguageKey("biome")) })
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
-                is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.identifier().toLanguageKey("biome")) })
-                // MIGRATION2612_0 +++++ ADD END +++++ */
                 is BiomeCondition.BiomeTag -> {
                     val biomes = level.registryAccess().registryOrThrow__MIGRATION2612_879_ReplaceMethod(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
                     val lines = mutableListOf<Component>()
-                    // MIGRATION2612_0 ----- DELETE START ----- //
                     lines += biomes.sortedBy { it.unwrapKey().get().location() }.take(10).map {
                         text { translate(it.unwrapKey().get().location().toLanguageKey("biome")) }
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    lines += biomes.sortedBy { it.unwrapKey().get().identifier() }.take(10).map {
-                        text { translate(it.unwrapKey().get().identifier().toLanguageKey("biome")) }
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
                     if (biomes.size > 10) lines += text { "..."() } // TODO 完全なリストGUI
                     label.tooltip(lines)

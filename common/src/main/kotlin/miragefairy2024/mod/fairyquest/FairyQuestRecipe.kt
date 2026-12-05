@@ -548,12 +548,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<FairyQuestRecipe>> {
         return fairyQuestRecipeRegistry.entrySet().map { (id, recipe) ->
-            // MIGRATION2612_0 ----- DELETE START ----- //
             RecipeEntry(registryAccess, id.location(), recipe, true)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            RecipeEntry(registryAccess, id.identifier(), recipe, true)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
