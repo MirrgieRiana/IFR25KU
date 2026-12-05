@@ -131,7 +131,6 @@ open class BlockMaterialCard(
     val ore: Ore? = null,
     val tags: List<TagKey<Block>>? = null,
     val advancementCreator: (BlockMaterialCard.() -> AdvancementCard)? = null,
-    val texturedModelProvider: TexturedModel.Provider? = null,
 ) {
     companion object {
         val entries = mutableListOf<BlockMaterialCard>()
@@ -803,19 +802,25 @@ open class BlockMaterialCard(
                 path, name,
                 poemList,
                 mapColor, 0.0F, 0.0F,
-                texturedModelProvider = {
-                    // バニラのハチミツブロックのモデルは、外枠の立方体と1ピクセル内側の立方体の2重構造で、中身が沈んで見えるのだ～🌱
-                    Model(ResourceLocation("block/honey_block"), TextureSlot.DOWN, TextureSlot.UP, TextureSlot.SIDE, TextureSlot.PARTICLE).with(
-                        TextureSlot.DOWN to "block/" * it.getIdentifier(),
-                        TextureSlot.UP to "block/" * it.getIdentifier(),
-                        TextureSlot.SIDE to "block/" * it.getIdentifier(),
-                        TextureSlot.PARTICLE to "block/" * it.getIdentifier(),
-                    )
-                },
             ) {
                 override fun createBlockProperties(): BlockBehaviour.Properties = super.createBlockProperties().noOcclusion()
                 override suspend fun createBlock(properties: BlockBehaviour.Properties) = HoneyBlock(properties)
-                context(_: ModContext) override fun initModelGeneration() = block.registerModelGeneration { texturedModelProvider!![block()] }
+
+                context(_: ModContext)
+                override fun initModelGeneration() {
+                    block.registerModelDataModelGeneration {
+                        // バニラのハチミツブロックのモデルは、外枠の立方体と1ピクセル内側の立方体の2重構造で、中身が沈んで見えるのだ～🌱
+                        ModelData(
+                            parent = ResourceLocation("block/honey_block"),
+                            textures = ModelTexturesData(
+                                "down" to ("block/" * block().getIdentifier()).string,
+                                "particle" to ("block/" * block().getIdentifier()).string,
+                                "side" to ("block/" * block().getIdentifier()).string,
+                                "up" to ("block/" * block().getIdentifier()).string,
+                            ),
+                        )
+                    }
+                }
             }.translucent().sound(SoundType.HONEY_BLOCK).speed(0.4F).jump(0.5F).tag(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON).init {
                 registerCompressionRecipeGeneration(lower, { lower().toIngredient() }, item, { item().toIngredient() })
             }
