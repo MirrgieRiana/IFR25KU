@@ -7,9 +7,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.Tesselator
 import com.mojang.blaze3d.vertex.VertexFormat
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.client.migration.drawCenteredString__MIGRATION2612_886_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.NinePatchTextureCard
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import mirrg.kotlin.helium.atLeast
@@ -107,7 +104,12 @@ fun GuiGraphicsExtractor.drawScrollingString(font: Font, text: FormattedCharSequ
         this.disableScissor()
     } else {
         val x = Mth.clamp(centerX, minX + textWidth / 2, maxX - textWidth / 2)
-        this.drawCenteredString__MIGRATION2612_886_ReplaceMethod(font, text, x, y, color)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        this.drawCenteredString(font, text, x, y, color)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        this.centeredText(font, text, x, y, color)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
 
