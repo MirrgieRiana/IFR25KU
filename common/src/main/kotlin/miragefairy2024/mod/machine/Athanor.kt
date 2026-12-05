@@ -24,11 +24,11 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.immediateSuccessInteractionResultOf
-import miragefairy2024.util.int
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.normal
 import miragefairy2024.util.on
+import miragefairy2024.util.read
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerCutoutRenderLayer
@@ -37,11 +37,11 @@ import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.rotateY90
+import miragefairy2024.util.store
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.with
 import miragefairy2024.util.withHorizontalRotation
-import miragefairy2024.util.wrapper
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
@@ -343,27 +343,17 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
         }
     }
 
-    private class Data {
-        var fuelMax = 0
-        var fuel = 0
-    }
-
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.fuelMax = nbt.wrapper["FuelMax"].int.get() ?: 0
-        data.fuel = nbt.wrapper["Fuel"].int.get() ?: 0
+        val data = nbt.read(MachineFuel.CODEC, registries)
         fuelMax = data.fuelMax
         fuel = data.fuel
     }
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data()
-        data.fuelMax = fuelMax
-        data.fuel = fuel
-        nbt.wrapper["FuelMax"].int.set(data.fuelMax)
-        nbt.wrapper["Fuel"].int.set(data.fuel)
+        val data = MachineFuel(fuelMax, fuel)
+        nbt.store(MachineFuel.CODEC, data, registries)
     }
 
     override fun setChanged() {

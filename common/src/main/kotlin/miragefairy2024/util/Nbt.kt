@@ -1,7 +1,10 @@
 package miragefairy2024.util
 
+import com.mojang.serialization.MapCodec
+import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.ListTag
+import net.minecraft.nbt.NbtOps
 import net.minecraft.nbt.StringTag
 import net.minecraft.nbt.Tag
 
@@ -23,3 +26,14 @@ fun NbtList(vararg elements: Tag) = elements.toList().toNbtList()
 fun CompoundTag(vararg entries: Pair<String, Tag>) = entries.toList().toCompoundTag()
 
 fun String.toNbtString(): StringTag = StringTag.valueOf(this)
+
+fun <T> CompoundTag.read(codec: MapCodec<T>, registries: HolderLookup.Provider): T {
+    return codec.codec().parse(registries.createSerializationContext(NbtOps.INSTANCE), this).getOrThrow()
+}
+
+fun <T> CompoundTag.store(codec: MapCodec<T>, value: T, registries: HolderLookup.Provider) {
+    val encoded = codec.codec().encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), value).getOrThrow() as CompoundTag
+    encoded.allKeys.forEach { key ->
+        this.put(key, encoded.get(key)!!)
+    }
+}
