@@ -1,8 +1,5 @@
 package miragefairy2024.client.mod.recipeviewer.common
 
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.client.migration.renderOutline__MIGRATION2612_886_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.client.mod.recipeviewer.ViewRenderer
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.view.x1
@@ -55,7 +52,12 @@ object ClickableViewRenderer : ViewRenderer<ClickableView, Unit> {
             )
         }
         if (isFocused && bounds.sizeX > 0 && bounds.sizeY > 0) {
-            graphics.renderOutline__MIGRATION2612_886_ReplaceMethod(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, 0xFFFFFFFF.toInt())
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            graphics.renderOutline(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, 0xFFFFFFFF.toInt())
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            graphics.outline(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, 0xFFFFFFFF.toInt())
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

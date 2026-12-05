@@ -289,11 +289,21 @@ class FairyAnimation(private val inventorySlotIndex: Int, private val animation:
         val cPitch = pitch + pitchSpeed * tickDelta
         val yawOffset = when (animation.motion) {
             Motion.NONE -> 0F
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Motion.FAIRY -> Mth.sin((ticks.toFloat() + tickDelta) * 0.03F) * 3F
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Motion.FAIRY -> Mth.sin(((ticks.toFloat() + tickDelta) * 0.03F).toDouble()) * 3F
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         val pitchOffset = when (animation.motion) {
             Motion.NONE -> 0F
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Motion.FAIRY -> Mth.sin((ticks.toFloat() + tickDelta) * 0.08F) * 5F
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Motion.FAIRY -> Mth.sin(((ticks.toFloat() + tickDelta) * 0.08F).toDouble()) * 5F
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
         renderingProxy.stack {

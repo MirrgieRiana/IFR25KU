@@ -1319,7 +1319,7 @@ class MaterialCard(
                     .build()
             },
             creator = { DrinkItem(it) },
-            tags = listOf(ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
+            tags = listOf(ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
             advancementCreator = {
                 AdvancementCard(
                     identifier = identifier,

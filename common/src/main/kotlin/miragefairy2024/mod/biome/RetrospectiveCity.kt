@@ -136,7 +136,12 @@ object RetrospectiveCityBiomeCard : BiomeCard(
     }
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 val onRetrospectiveCityFloor get() = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesTag(Direction.DOWN.normal, RETROSPECTIVE_CITY_FLOOR_BLOCK_TAG)))
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val onRetrospectiveCityFloor get() = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesTag(Direction.DOWN.unitVec3i, RETROSPECTIVE_CITY_FLOOR_BLOCK_TAG)))
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 fun checkConflict(level: WorldGenLevel, blockPos: BlockPos, height: Int): Pair<Int, Int>? {
 

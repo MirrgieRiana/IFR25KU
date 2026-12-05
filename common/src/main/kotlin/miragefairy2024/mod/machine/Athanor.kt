@@ -15,9 +15,9 @@ import miragefairy2024.mod.poem
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.Model
+import miragefairy2024.util.ModelData
+import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.TextureMapping
 import miragefairy2024.util.createEmptyModel
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.generator
@@ -33,10 +33,11 @@ import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerLootTableGeneration
-import miragefairy2024.util.registerModelGeneration
+import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.rotateY90
+import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.with
 import miragefairy2024.util.withHorizontalRotation
@@ -45,12 +46,6 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.TextureSlot
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.TextureSlot
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.InteractionResult
@@ -141,10 +136,14 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
 
         Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("athanor")) { AthanorBlock.CODEC }.register()
 
-        val main = TextureSlot.create("main")
-        registerModelGeneration({ "block/" * identifier * "_lit" }) { Model("block/" * identifier, main) with TextureMapping(main to "block/" * identifier * "_lit") }
-        registerModelGeneration({ "block/" * identifier * "_top" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
-        registerModelGeneration({ "block/" * identifier * "_top_lit" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
+        registerModelDataModelGeneration({ "block/" * identifier * "_lit" }) {
+            ModelData(
+                parent = "block/" * identifier,
+                textures = ModelTexturesData("main" to ("block/" * identifier * "_lit").string),
+            )
+        }
+        registerModelDataModelGeneration({ "block/" * identifier * "_top" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
+        registerModelDataModelGeneration({ "block/" * identifier * "_top_lit" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
 
         block.registerCutoutRenderLayer()
 
@@ -240,7 +239,12 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
     override fun getStateForPlacement(context: BlockPlaceContext): BlockState? {
         val pos = context.clickedPos
         val level = context.level
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (pos.y + 1 >= level.maxBuildHeight) return null
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (pos.y + 1 > level.maxY) return null
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!level.getBlockState(pos.above()).canBeReplaced(context)) return null
         return super.getStateForPlacement(context)
     }

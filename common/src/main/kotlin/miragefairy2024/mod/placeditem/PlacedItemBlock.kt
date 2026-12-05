@@ -18,7 +18,7 @@ import miragefairy2024.util.get
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
-import miragefairy2024.util.registerModelGeneration
+import miragefairy2024.util.registerModelDataModelGeneration
 import miragefairy2024.util.registerRenderingProxyBlockEntityRendererFactory
 import miragefairy2024.util.registerSingletonBlockStateGeneration
 import miragefairy2024.util.toItemStack
@@ -74,7 +74,7 @@ fun initPlacedItemBlock() {
         card.blockEntityType.register()
 
         card.block.registerSingletonBlockStateGeneration()
-        card.block.registerModelGeneration { createEmptyModel(ResourceLocation("block/glass")) }
+        card.block.registerModelDataModelGeneration { createEmptyModel(ResourceLocation("block/glass")) }
         card.blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
 
         BlockTags.MINEABLE_WITH_HOE.generator.registerChild(card.block)
@@ -106,7 +106,12 @@ class PlacedItemBlock(settings: Properties) : Block(settings), EntityBlock {
     }
 
     // 格納されているアイテムをドロップする
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack ?: EMPTY_ITEM_STACK
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState, includeData: Boolean) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack?.copy() ?: EMPTY_ITEM_STACK
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState, moved: Boolean) {
         if (state isNotIn newState.block) run {
             val blockEntity = level.getBlockEntity(pos) as? PlacedItemBlockEntity ?: return@run
@@ -171,15 +176,27 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
                 var z2 = z
 
                 run {
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     val y3 = Mth.sin(-itemRotateX.toFloat()).toDouble() * z2 + Mth.cos(-itemRotateX.toFloat()).toDouble() * y2
                     val z3 = Mth.cos(-itemRotateX.toFloat()).toDouble() * z2 - Mth.sin(-itemRotateX.toFloat()).toDouble() * y2
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    val y3 = Mth.sin(-itemRotateX).toDouble() * z2 + Mth.cos(-itemRotateX).toDouble() * y2
+                    val z3 = Mth.cos(-itemRotateX).toDouble() * z2 - Mth.sin(-itemRotateX).toDouble() * y2
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     y2 = y3
                     z2 = z3
                 }
 
                 run {
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     val x3 = Mth.sin(itemRotateY.toFloat()).toDouble() * z2 + Mth.cos(itemRotateY.toFloat()).toDouble() * x2
                     val z3 = Mth.cos(itemRotateY.toFloat()).toDouble() * z2 - Mth.sin(itemRotateY.toFloat()).toDouble() * x2
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    val x3 = Mth.sin(itemRotateY).toDouble() * z2 + Mth.cos(itemRotateY).toDouble() * x2
+                    val z3 = Mth.cos(itemRotateY).toDouble() * z2 - Mth.sin(itemRotateY).toDouble() * x2
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     x2 = x3
                     z2 = z3
                 }

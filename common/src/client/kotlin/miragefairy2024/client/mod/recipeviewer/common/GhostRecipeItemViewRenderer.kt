@@ -1,9 +1,5 @@
 package miragefairy2024.client.mod.recipeviewer.common
 
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.client.migration.renderFakeItem__MIGRATION2612_886_ReplaceMethod
-import miragefairy2024.client.migration.renderItemDecorations__MIGRATION2612_886_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.client.mod.recipeviewer.RenderOverflow
 import miragefairy2024.client.mod.recipeviewer.ViewRenderer
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
@@ -37,9 +33,19 @@ object GhostRecipeItemViewRenderer : ViewRenderer<GhostRecipeItemView, Double> {
             graphics.fill(bounds.x, bounds.y, bounds.x2, bounds.y2, view.overlayArgb)
         }
         if (view.showItemStack) {
-            graphics.renderFakeItem__MIGRATION2612_886_ReplaceMethod(itemStack, bounds.x, bounds.y)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            graphics.renderFakeItem(itemStack, bounds.x, bounds.y)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            graphics.fakeItem(itemStack, bounds.x, bounds.y)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             graphics.fill(RenderType.guiGhostRecipeOverlay(), bounds.x, bounds.y, bounds.x2, bounds.y2, 0x60FFFFFF)
-            graphics.renderItemDecorations__MIGRATION2612_886_ReplaceMethod(minecraft.font, itemStack, bounds.x, bounds.y)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            graphics.renderItemDecorations(minecraft.font, itemStack, bounds.x, bounds.y)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            graphics.itemDecorations(minecraft.font, itemStack, bounds.x, bounds.y)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             if (isHovered && itemStack.isNotEmpty) {
                 minecraft.screen?.setTooltipForNextRenderPass(Screen.getTooltipFromItem(minecraft, itemStack).map { it.visualOrderText })
             }

@@ -4,9 +4,6 @@ import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.SimpleHorizontalFacingBlock
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.displayClientMessage__MIGRATION2612_886_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.fairy.CondensedMotifChance
 import miragefairy2024.mod.fairy.FairyStatueCard
@@ -177,7 +174,12 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
 
         // 入力判定
         if (stack isNotIn MaterialCard.JEWEL_100.item()) { // 持っているアイテムが違う
-            if (level.isServer) player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            if (level.isServer) player.displayClientMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) })
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             // MIGRATION2612_0 ----- DELETE START ----- //
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION // なぜかFAILにすると後続のイベントがキャンセルされない
             // MIGRATION2612_0 ----- DELETE END ----- //
@@ -186,7 +188,12 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         if (stack.count < 1) { // 個数が足りない
-            if (level.isServer) player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            if (level.isServer) player.displayClientMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) })
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             // MIGRATION2612_0 ----- DELETE START ----- //
             return ItemInteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
             // MIGRATION2612_0 ----- DELETE END ----- //
@@ -264,7 +271,12 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
 
             return InteractionResult.CONSUME
         } else {
-            if (level.isServer) player.displayClientMessage__MIGRATION2612_886_ReplaceMethod(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            if (level.isServer) player.displayClientMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) })
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             return InteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
         }
     }
