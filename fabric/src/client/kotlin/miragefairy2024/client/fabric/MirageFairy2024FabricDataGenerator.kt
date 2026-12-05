@@ -216,7 +216,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                                 override fun getBlock() = block
                                 // MIGRATION2612_0 ----- DELETE END ----- //
                                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                                override fun create() = BlockStateModelDispatcher.CODEC.parse(JsonOps.INSTANCE, creator()).getOrThrow()
+                                override fun create(): BlockStateModelDispatcher = BlockStateModelDispatcher.CODEC.parse(JsonOps.INSTANCE, creator()).getOrThrow()
                                 override fun block() = block
                                 // MIGRATION2612_0 +++++ ADD END +++++ */
                             })
