@@ -2,9 +2,6 @@ package miragefairy2024.mod.passiveskill.effects
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.migration.location__MIGRATION2612_879_ReplaceMethod
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mixins.api.DamageCallback
 import miragefairy2024.mod.Emoji
 import miragefairy2024.mod.invoke
@@ -163,9 +160,17 @@ object ElementPassiveSkillEffect : AbstractPassiveSkillEffect<ElementPassiveSkil
             damage
         }
 
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.CACTUS.location__MIGRATION2612_879_ReplaceMethod())
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.SWEET_BERRY_BUSH.location__MIGRATION2612_879_ReplaceMethod())
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.STING.location__MIGRATION2612_879_ReplaceMethod())
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.THORNS.location__MIGRATION2612_879_ReplaceMethod())
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.CACTUS.location())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.SWEET_BERRY_BUSH.location())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.STING.location())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.THORNS.location())
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.CACTUS.identifier())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.SWEET_BERRY_BUSH.identifier())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.STING.identifier())
+        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.THORNS.identifier())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }

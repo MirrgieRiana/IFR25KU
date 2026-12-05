@@ -56,7 +56,12 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature
 import net.minecraft.world.level.levelgen.placement.PlacementModifier
 import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 val onResinCement get() = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.normal, BlockMaterialCard.RESIN_CEMENT.block())))
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val onResinCement get() = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.unitVec3i, BlockMaterialCard.RESIN_CEMENT.block())))
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 object OldGrowthAmberForestBiomeCard : BiomeCard(
     "old_growth_amber_forest", EnJa("Old Growth Amber Forest", "琥珀色の原生林"),
@@ -149,8 +154,14 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
 
         // 地形生成
         run {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             val onGrassBlock = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.normal, Blocks.GRASS_BLOCK)))
             val onCoarseDirt = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.normal, Blocks.COARSE_DIRT)))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val onGrassBlock = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.unitVec3i, Blocks.GRASS_BLOCK)))
+            val onCoarseDirt = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.unitVec3i, Blocks.COARSE_DIRT)))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
 
             fun patch(tries: Int, xzSpread: Int, ySpread: Int, groundBlock: Block): List<PlacementModifier> {
                 return listOf(
