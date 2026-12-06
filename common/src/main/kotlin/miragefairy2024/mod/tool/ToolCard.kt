@@ -54,7 +54,7 @@ import miragefairy2024.util.enJa
 import miragefairy2024.util.on
 import miragefairy2024.util.register
 import miragefairy2024.util.registerItemGroup
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.string
 import miragefairy2024.util.times
@@ -588,7 +588,7 @@ class ToolCard(
 
         item.registerItemGroup(toolsItemGroupCard.itemGroupKey)
 
-        item.registerModelDataModelGeneration {
+        item.registerModelGeneration {
             val modelDataCreatorOverride = configuration.modelDataCreatorOverride
             if (modelDataCreatorOverride != null) {
                 modelDataCreatorOverride("item/" * identifier)

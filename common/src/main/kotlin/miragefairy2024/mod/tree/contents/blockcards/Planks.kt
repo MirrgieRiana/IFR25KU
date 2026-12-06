@@ -12,7 +12,7 @@ import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.on
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerFlammable
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
@@ -33,7 +33,7 @@ open class AbstractTreePlanksBlockCard(configuration: TreeBlockConfiguration) : 
         super.init()
 
         block.registerSingletonBlockStateGeneration()
-        block.registerModelDataModelGeneration {
+        block.registerModelGeneration {
             ModelData(
                 parent = ResourceLocation("minecraft", "block/cube_all"),
                 textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),

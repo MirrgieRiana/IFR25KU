@@ -25,7 +25,7 @@ import miragefairy2024.util.red
 import miragefairy2024.util.register
 import miragefairy2024.util.registerColorProvider
 import miragefairy2024.util.registerItemGroup
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.string
@@ -111,7 +111,7 @@ fun initFairyQuestCardItem() {
                 itemStack
             }
         }
-        card.item.registerModelDataModelGeneration { createFairyQuestCardModel() }
+        card.item.registerModelGeneration { createFairyQuestCardModel() }
         card.item.registerColorProvider { itemStack, tintIndex ->
             if (tintIndex == 0) {
                 itemStack.getFairyQuestRecipe()?.color?.let { argbOf(0xFF, it) } ?: 0xFFFF00FF.toInt()

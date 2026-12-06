@@ -158,15 +158,15 @@ context(_: ModContext)
 fun (() -> Item).registerBlockGeneratedModelGeneration(block: () -> Block) = this.registerGeneratedModelGeneration { "block/" * block().getIdentifier() }
 
 context(_: ModContext)
-fun registerModelDataModelGeneration(identifierGetter: () -> Identifier, modelDataCreator: () -> ModelData) = DataGenerationEvents.onGenerateBlockModel { Pair(identifierGetter(), { modelDataCreator().toJsonElement() }) }
+fun registerModelGeneration(identifierGetter: () -> Identifier, modelDataCreator: () -> ModelData) = DataGenerationEvents.onGenerateBlockModel { Pair(identifierGetter(), { modelDataCreator().toJsonElement() }) }
 
 context(_: ModContext)
-@JvmName("registerItemModelDataModelGeneration")
-fun (() -> Item).registerModelDataModelGeneration(modelDataCreator: () -> ModelData) = registerModelDataModelGeneration({ "item/" * this().getIdentifier() }, modelDataCreator)
+@JvmName("registerItemModelGeneration")
+fun (() -> Item).registerModelGeneration(modelDataCreator: () -> ModelData) = registerModelGeneration({ "item/" * this().getIdentifier() }, modelDataCreator)
 
 context(_: ModContext)
-@JvmName("registerBlockModelDataModelGeneration")
-fun (() -> Block).registerModelDataModelGeneration(modelDataCreator: () -> ModelData) = registerModelDataModelGeneration({ "block/" * this().getIdentifier() }, modelDataCreator)
+@JvmName("registerBlockModelGeneration")
+fun (() -> Block).registerModelGeneration(modelDataCreator: () -> ModelData) = registerModelGeneration({ "block/" * this().getIdentifier() }, modelDataCreator)
 
 context(_: ModContext)
 fun (() -> Block).registerCrossBlockModelGeneration() = DataGenerationEvents.onGenerateCrossBlockModel {
