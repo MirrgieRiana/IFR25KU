@@ -1,9 +1,8 @@
 package miragefairy2024.client.fabric
 
 import com.google.gson.JsonElement
-/* MIGRATION2612_0 +++++ ADD START +++++ //
+import com.google.gson.JsonObject
 import com.mojang.serialization.JsonOps
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.DataGenerationEvents
@@ -11,12 +10,10 @@ import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
 import miragefairy2024.util.TagGenerator
-import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.toIdentifier
-import miragefairy2024.util.with
 import mirrg.kotlin.gson.hydrogen.jsonArray
 import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
@@ -49,9 +46,14 @@ import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.advancements.AdvancementHolder
+import net.minecraft.core.Holder
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
 import net.minecraft.core.RegistrySetBuilder
+import net.minecraft.core.component.DataComponentMap
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.registries.BuiltInRegistries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.CachedOutput
 import net.minecraft.data.DataProvider
@@ -59,7 +61,6 @@ import net.minecraft.data.PackOutput
 import net.minecraft.data.advancements.AdvancementProvider
 import net.minecraft.data.advancements.AdvancementSubProvider
 import net.minecraft.data.info.BlockListReport
-import net.minecraft.data.info.ItemListReport
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.data.models.BlockModelGenerators
 import net.minecraft.data.models.ItemModelGenerators
@@ -490,29 +491,41 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
         // レポート
         /** @see [net.minecraft.data.Main.createStandardGenerator] */
         pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
-            val itemListReport = ItemListReport(output, registriesFuture)
             object : DataProvider {
-                override fun getName() = itemListReport.name
+                override fun getName() = "Item List"
                 override fun run(writer: CachedOutput): CompletableFuture<*> {
-                    val futures = mutableListOf<CompletableFuture<*>>()
-                    return itemListReport.run { filePath, data, _ ->
-                        val root = data.decodeToString().toJsonElement().toJsonWrapper()
+                    return registriesFuture.thenCompose { registries ->
+                        val ops = registries.createSerializationContext(JsonOps.INSTANCE)
+                        val report = JsonObject()
+                        fun addItem(holder: Holder.Reference<*>, components: DataComponentMap) {
+                            // MIGRATION2612_0 ----- DELETE START ----- //
+                            val identifier = holder.key().location()
+                            // MIGRATION2612_0 ----- DELETE END ----- //
+                            /* MIGRATION2612_0 +++++ ADD START +++++ //
+                            val identifier = holder.key().identifier()
+                            // MIGRATION2612_0 +++++ ADD END +++++ */
+                            if (identifier.namespace != MirageFairy2024.MOD_ID) return
+                            report.add(identifier.string, JsonObject().also {
+                                it.add("components", DataComponentMap.CODEC.encodeStart(ops, components).getOrThrow())
+                                it.addProperty("class", holder.value().javaClass.name)
+                            })
+                        }
 
-                        // MODのコンテンツでないものを削除するのだ～🌱
-                        root.asJsonObject().keySet().toList().forEach { key ->
-                            if (key.toIdentifier().namespace != MirageFairy2024.MOD_ID) {
-                                root.asJsonObject().remove(key)
+                        // MIGRATION2612_0 ----- DELETE START ----- //
+                        registries.lookupOrThrow(Registries.ITEM).listElements().forEach { holder ->
+                            addItem(holder, holder.value().components())
+                        }
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries).forEach { pendingComponents ->
+                            if (pendingComponents.key() != Registries.ITEM) return@forEach
+                            pendingComponents.forEach { holder, components ->
+                                addItem(holder, components)
                             }
                         }
-
-                        // アイテムのクラスはバニラのレポートに出力されないから、足すのだ～🌱
-                        val registries = registriesFuture.join()
-                        root.asJsonObject().entrySet().toList().forEach { (key, item) ->
-                            item.asJsonObject.addProperty("class", registries[Registries.ITEM, Registries.ITEM with key.toIdentifier()].value().javaClass.name)
-                        }
-
-                        futures.add(DataProvider.saveStable(writer, root.jsonElement!!, filePath))
-                    }.thenCompose { CompletableFuture.allOf(*futures.toTypedArray()) }
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
+                        return@thenCompose DataProvider.saveStable(writer, report, output.getOutputFolder(PackOutput.Target.REPORTS).resolve("items.json"))
+                    }
                 }
             }
         }
