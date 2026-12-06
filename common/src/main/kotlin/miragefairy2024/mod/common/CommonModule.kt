@@ -106,7 +106,7 @@ fun initCommonModule() {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     platformProxy!!.registerModifyItemEnchantmentsHandler { itemInstance, mutableItemEnchantments, enchantmentLookup ->
-        val item = itemInstance.item as? ModifyItemEnchantmentsHandler ?: return@registerModifyItemEnchantmentsHandler
+        val item = itemInstance.typeHolder().value() as? ModifyItemEnchantmentsHandler ?: return@registerModifyItemEnchantmentsHandler
         item.modifyItemEnchantments(itemInstance, mutableItemEnchantments, enchantmentLookup)
     // MIGRATION2612_0 +++++ ADD END +++++ */
     }
