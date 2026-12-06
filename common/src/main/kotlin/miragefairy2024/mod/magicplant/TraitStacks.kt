@@ -4,12 +4,15 @@ import com.mojang.serialization.Codec
 import miragefairy2024.util.bitCount
 import miragefairy2024.util.list
 import miragefairy2024.util.toNbtList
+import mirrg.kotlin.slf4j.hydrogen.getLogger
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.ListTag
 import net.minecraft.nbt.Tag
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import java.util.SortedMap
+
+private val traitStacksLogger = getLogger(TraitStacks::class.java)
 
 // api
 
@@ -18,7 +21,9 @@ class TraitStacks private constructor(val traitStackMap: SortedMap<Trait, Int>) 
         val CODEC: Codec<TraitStacks> = TraitStack.CODEC.listOf().xmap({ of(it) }, { it.traitStackList })
 
         // 保存形式の Trait と Level を維持し、不明な特性は個別に読み飛ばすのだ～🌱
-        val LEGACY_NBT_CODEC: Codec<TraitStacks> = TraitStack.LEGACY_NBT_CODEC.listOf().promotePartial {}.xmap({ of(it) }, { it.traitStackList })
+        val LEGACY_NBT_CODEC: Codec<TraitStacks> = TraitStack.LEGACY_NBT_CODEC.listOf().promotePartial { message ->
+            traitStacksLogger.warn("Tried to load invalid magic plant traits: {}", message)
+        }.xmap({ of(it) }, { it.traitStackList })
 
         val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, TraitStacks> = TraitStack.STREAM_CODEC.list().map({ of(it) }, { it.traitStackList })
 
