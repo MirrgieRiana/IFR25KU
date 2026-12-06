@@ -52,6 +52,7 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
+import java.util.function.Consumer
 
 open class FairyUncreationRodConfiguration(
     override val toolMaterialCard: ToolMaterialCard,
@@ -107,8 +108,9 @@ open class UncreationRodItem(toolMaterial: Tier, private val range: Int, setting
 
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
-        tooltipComponents += text { DESCRIPTION_TRANSLATION().yellow }
-        tooltipComponents += text { DESCRIPTION_SNEAKING_USE_TRANSLATION().yellow }
+        val builder = Consumer<Component> { tooltipComponents += it }
+        builder.accept(text { DESCRIPTION_TRANSLATION().yellow })
+        builder.accept(text { DESCRIPTION_SNEAKING_USE_TRANSLATION().yellow })
     }
 
     /**
@@ -217,7 +219,12 @@ open class UncreationRodItem(toolMaterial: Tier, private val range: Int, setting
                 count++
 
                 // ツールの使用
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 toolItemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(usedHand))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                toolItemStack.hurtAndBreak(1, player, usedHand.asEquipmentSlot())
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 player.awardStat(Stats.ITEM_USED.get(this))
 
                 if (toolItemStack.isEmpty || toolItemStack.durability <= 1) return@finish false // ツールの耐久が枯渇

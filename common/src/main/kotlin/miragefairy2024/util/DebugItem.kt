@@ -6,13 +6,6 @@ import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import mirrg.kotlin.helium.toUpperCamelCase
 import net.minecraft.core.registries.BuiltInRegistries
 // MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.ModelTemplates
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.ModelTemplates
-// MIGRATION2612_0 +++++ ADD END +++++ */
-import net.minecraft.data.models.model.TextureMapping
-// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -37,12 +30,12 @@ import java.io.File
 import java.io.IOException
 
 fun interface TextureSource {
-    fun getTextureMapping(): TextureMapping
+    fun getTextureIdentifier(): Identifier
 }
 
-fun Item.toTextureSource() = TextureSource { TextureMapping.layer0(this) }
-fun Block.toTextureSource() = TextureSource { TextureMapping.layer0(this) }
-fun Identifier.toTextureSource() = TextureSource { TextureMapping.layer0(this) }
+fun Item.toTextureSource() = TextureSource { "item/" * this.getIdentifier() }
+fun Block.toTextureSource() = TextureSource { "block/" * this.getIdentifier() }
+fun Identifier.toTextureSource() = TextureSource { this }
 
 context(_: ModContext)
 fun registerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTextureSource(), color: Int = 0xFF888888.toInt(), action: (Level, Player, InteractionHand, ItemStack) -> Unit) {
@@ -67,7 +60,7 @@ fun registerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTextureSo
     }
     item.register()
     item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
-    item.registerModelGeneration(ModelTemplates.FLAT_ITEM) { icon.getTextureMapping() }
+    item.registerGeneratedModelGeneration { icon.getTextureIdentifier() }
     item.registerColorProvider { _, _ -> color }
 }
 

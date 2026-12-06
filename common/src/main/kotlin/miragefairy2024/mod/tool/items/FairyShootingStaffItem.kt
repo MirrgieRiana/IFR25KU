@@ -9,7 +9,6 @@ import miragefairy2024.mod.entity.AntimatterBoltCard
 import miragefairy2024.mod.entity.AntimatterBoltEntity
 import miragefairy2024.mod.tool.ToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
-import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelDisplayData
 import miragefairy2024.util.ModelDisplayEntryData
@@ -28,8 +27,13 @@ import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.Registries
-import net.minecraft.data.models.model.TextureSlot
 import net.minecraft.network.chat.Component
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.server.level.ServerLevel
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -56,6 +60,7 @@ import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
+import java.util.function.Consumer
 
 open class FairyShootingStaffConfiguration(
     override val toolMaterialCard: ToolMaterialCard,
@@ -69,7 +74,7 @@ open class FairyShootingStaffConfiguration(
         this.tags += ConventionalItemTags.RANGED_WEAPON_TOOLS
         this.tags += ItemTags.DURABILITY_ENCHANTABLE
         this.miningDamage = 2
-        this.modelTemplateOverride = SHOOTING_STAFF_MODEL_TEMPLATE
+        this.modelDataCreatorOverride = ::createShootingStaffModel
     }
 }
 
@@ -116,7 +121,8 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
 
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
-        tooltipComponents += text { DESCRIPTION_TRANSLATION().yellow }
+        val builder = Consumer<Component> { tooltipComponents += it }
+        builder.accept(text { DESCRIPTION_TRANSLATION().yellow })
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -166,7 +172,12 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
         level.addFreshEntity(entity)
 
         // 消費
+        // MIGRATION2612_0 ----- DELETE START ----- //
         itemStack.hurtAndBreak(1, user, LivingEntity.getSlotForHand(hand))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        itemStack.hurtAndBreak(1, user, hand.asEquipmentSlot())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!user.isCreative) user.giveExperiencePoints(-experienceCost)
 
         user.cooldowns.addCooldown(this, level.random.randomInt(10.0 / frequency))
@@ -200,11 +211,11 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
  * 柄が鉛直から 17.2 度だけ前に倒れて、全長が 1.5 ブロックになり、柄の下端から 3 分の 1 の点が手に来る値なのだ～🌱
  * 左手用の値は、[net.minecraft.client.renderer.block.model.ItemTransform] が左手のときだけ [net.minecraft.client.renderer.block.model.ItemTransform.rotation] の Y と Z を反転するから、それを打ち消してあるのだ～🌱
  */
-private val SHOOTING_STAFF_MODEL_TEMPLATE = Model { textureMapping ->
-    ModelData(
+private fun createShootingStaffModel(texture: Identifier): ModelData {
+    return ModelData(
         parent = ResourceLocation("item/handheld"),
         textures = ModelTexturesData(
-            TextureSlot.LAYER0.id to textureMapping.get(TextureSlot.LAYER0).string,
+            "layer0" to texture.string,
         ),
         display = ModelDisplayData(
             thirdPersonRightHand = ModelDisplayEntryData(rotation = listOf(0, -90, -30), translation = listOf(0, 1, 4), scale = listOf(1.2F, 1.2F, 1.2F)),

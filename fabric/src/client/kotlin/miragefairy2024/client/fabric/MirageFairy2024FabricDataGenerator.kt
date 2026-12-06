@@ -1,13 +1,15 @@
 package miragefairy2024.client.fabric
 
 import com.google.gson.JsonElement
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import com.mojang.serialization.JsonOps
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
-import miragefairy2024.client.migration.put__MIGRATION2612_989_ReplaceMethod
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
@@ -70,11 +72,18 @@ import net.minecraft.data.models.model.TextureSlot
 import net.minecraft.client.data.models.BlockModelGenerators
 import net.minecraft.client.data.models.ItemModelGenerators
 import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator
+import net.minecraft.client.data.models.model.ItemModelUtils
 import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.client.data.models.model.TextureMapping
 import net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher
+import net.minecraft.client.renderer.block.dispatch.Variant
+import net.minecraft.client.resources.model.sprite.Material
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeOutput
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.data.recipes.RecipeProvider
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -110,9 +119,6 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
             object : FabricModelProvider(output) {
                 override fun generateBlockStateModels(blockStateModelGenerator: BlockModelGenerators) {
                     DataGenerationEvents.onGenerateBlockModel.fire {
-                        it(blockStateModelGenerator)
-                    }
-                    DataGenerationEvents.onGenerateBlockModel2.fire {
                         val (identifier, creator) = it()
                         blockStateModelGenerator.modelOutput.accept(identifier) { creator() }
                     }
@@ -121,7 +127,12 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         ModelTemplates.CROSS.create(
                             identifier,
                             TextureMapping()
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.CROSS, texture),
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                .put(TextureSlot.CROSS, texture),
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                .put(TextureSlot.CROSS, Material(texture)),
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
                             blockStateModelGenerator.modelOutput,
                         )
                     }
@@ -130,7 +141,12 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         ModelTemplates.CUBE_ALL.create(
                             identifier,
                             TextureMapping()
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.ALL, texture),
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                .put(TextureSlot.ALL, texture),
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                .put(TextureSlot.ALL, Material(texture)),
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
                             blockStateModelGenerator.modelOutput,
                         )
                     }
@@ -140,9 +156,16 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         ModelTemplates.CUBE_BOTTOM_TOP.create(
                             identifier,
                             TextureMapping()
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, top)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.BOTTOM, bottom)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side),
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                .put(TextureSlot.TOP, top)
+                                .put(TextureSlot.BOTTOM, bottom)
+                                .put(TextureSlot.SIDE, side),
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                .put(TextureSlot.TOP, Material(top))
+                                .put(TextureSlot.BOTTOM, Material(bottom))
+                                .put(TextureSlot.SIDE, Material(side)),
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
                             blockStateModelGenerator.modelOutput,
                         )
                     }
@@ -151,8 +174,14 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         ModelTemplates.CUBE_COLUMN.create(
                             identifier,
                             TextureMapping()
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.END, end),
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                .put(TextureSlot.SIDE, side)
+                                .put(TextureSlot.END, end),
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                .put(TextureSlot.SIDE, Material(side))
+                                .put(TextureSlot.END, Material(end)),
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
                             blockStateModelGenerator.modelOutput,
                         )
                     }
@@ -161,8 +190,14 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         ModelTemplates.CUBE_COLUMN_HORIZONTAL.create(
                             identifier,
                             TextureMapping()
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.END, end),
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                .put(TextureSlot.SIDE, side)
+                                .put(TextureSlot.END, end),
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                .put(TextureSlot.SIDE, Material(side))
+                                .put(TextureSlot.END, Material(end)),
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
                             blockStateModelGenerator.modelOutput,
                         )
                     }
@@ -172,9 +207,16 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         ModelTemplates.CUBE_ORIENTABLE.create(
                             identifier,
                             TextureMapping()
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, top)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, side)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.FRONT, front),
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                .put(TextureSlot.TOP, top)
+                                .put(TextureSlot.SIDE, side)
+                                .put(TextureSlot.FRONT, front),
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                .put(TextureSlot.TOP, Material(top))
+                                .put(TextureSlot.SIDE, Material(side))
+                                .put(TextureSlot.FRONT, Material(front)),
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
                             blockStateModelGenerator.modelOutput,
                         )
                     }
@@ -183,14 +225,31 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         val fullBlock = "block/" * family.baseBlock.getIdentifier()
                         val textureMapping = if (hasSeparateSideTexture) {
                             TextureMapping()
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, fullBlock)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.BOTTOM, fullBlock)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, fullBlock * "_side")
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                .put(TextureSlot.TOP, fullBlock)
+                                .put(TextureSlot.BOTTOM, fullBlock)
+                                .put(TextureSlot.SIDE, fullBlock * "_side")
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                .put(TextureSlot.TOP, Material(fullBlock))
+                                .put(TextureSlot.BOTTOM, Material(fullBlock))
+                                .put(TextureSlot.SIDE, Material(fullBlock * "_side"))
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
                         } else {
-                            TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.ALL, fullBlock)
+                            // MIGRATION2612_0 ----- DELETE START ----- //
+                            TextureMapping().put(TextureSlot.ALL, fullBlock)
+                            // MIGRATION2612_0 ----- DELETE END ----- //
+                            /* MIGRATION2612_0 +++++ ADD START +++++ //
+                            TextureMapping().put(TextureSlot.ALL, Material(fullBlock))
+                            // MIGRATION2612_0 +++++ ADD END +++++ */
                         }
                         val blockFamilyProvider = blockStateModelGenerator.BlockFamilyProvider(textureMapping)
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         blockFamilyProvider.fullBlock = fullBlock
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        blockFamilyProvider.fullBlock = Variant(fullBlock)
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                         blockFamilyProvider.generateFor(family)
                     }
                     DataGenerationEvents.onGenerateLogWithHorizontalBlockModel.fire {
@@ -204,8 +263,14 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     DataGenerationEvents.onGenerateBlockState.fire {
                         it { block, creator ->
                             blockStateModelGenerator.blockStateOutput.accept(object : BlockModelDefinitionGenerator {
+                                // MIGRATION2612_0 ----- DELETE START ----- //
                                 override fun get() = creator()
                                 override fun getBlock() = block
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                override fun create(): BlockStateModelDispatcher = BlockStateModelDispatcher.CODEC.parse(JsonOps.INSTANCE, creator()).getOrThrow()
+                                override fun block() = block
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
                             })
                         }
                     }
@@ -215,10 +280,11 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     DataGenerationEvents.onGenerateFlatItemModel.fire {
                         val (item, texture) = it()
                         // MIGRATION2612_0 ----- DELETE START ----- //
-                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.LAYER0, texture), itemModelGenerator.output)
+                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put(TextureSlot.LAYER0, texture), itemModelGenerator.output)
                         // MIGRATION2612_0 ----- DELETE END ----- //
                         /* MIGRATION2612_0 +++++ ADD START +++++ //
-                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.LAYER0, texture), itemModelGenerator.modelOutput)
+                        val modelIdentifier = ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put(TextureSlot.LAYER0, Material(texture)), itemModelGenerator.modelOutput)
+                        itemModelGenerator.itemModelOutput.accept(item, ItemModelUtils.plainModel(modelIdentifier))
                         // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
                 }
@@ -281,9 +347,22 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
 
         // レシピ
         pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+            // MIGRATION2612_0 ----- DELETE START ----- //
             val registries = registriesFuture.join()
+            // MIGRATION2612_0 ----- DELETE END ----- //
             object : FabricRecipeProvider(output, registriesFuture) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun buildRecipes(recipeOutput: RecipeOutput) = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                override fun getName() = "Recipes"
+
+                override fun createRecipeProvider(registries: HolderLookup.Provider, recipeOutput: RecipeOutput): RecipeProvider {
+                    return object : RecipeProvider(registries, recipeOutput) {
+                        override fun buildRecipes() = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
+                    }
+                }
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
 

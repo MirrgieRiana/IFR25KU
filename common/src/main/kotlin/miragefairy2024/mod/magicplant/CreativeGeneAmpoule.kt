@@ -10,7 +10,6 @@ import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemGroupCard
-import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
@@ -26,6 +25,7 @@ import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.string
 import miragefairy2024.util.style
+import miragefairy2024.util.times
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.or
 import mirrg.kotlin.hydrogen.argbOf
@@ -42,6 +42,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
+import java.util.function.Consumer
 
 val creativeGeneAmpouleItemGroupCard = ItemGroupCard(
     MirageFairy2024.identifier("creative_gene_ampoule"), "Creative Gene Ampoule", "アカーシャによる生命設計の針",
@@ -62,7 +63,7 @@ fun initCreativeGeneAmpoule() {
                 card.item().createItemStack().also { it.setTraitStacks(TraitStacks.of(TraitStack(trait, 1))) }
             }
         }
-        card.item.registerModelGeneration(createCreativeGeneAmpouleModel())
+        card.item.registerModelGeneration { createCreativeGeneAmpouleModel() }
         card.item.registerColorProvider { itemStack, tintIndex ->
             if (tintIndex == 1) {
                 argbOf(0xFF, itemStack.getTraitStacks().or { return@registerColorProvider 0xFFFFFFFF.toInt() }.traitStackList.firstOrNull().or { return@registerColorProvider 0xFFFFFFFF.toInt() }.trait.primaryEffect.color)
@@ -84,8 +85,9 @@ fun initCreativeGeneAmpoule() {
 class CreativeGeneAmpouleItem(settings: Properties) : Item(settings) {
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+        val builder = Consumer<Component> { tooltipComponents += it }
         stack.getTraitStacks().or { return }.traitStackList.forEach { traitStack ->
-            tooltipComponents += text { traitStack.trait.getName().style(traitStack.trait.style) + " "() + traitStack.level.toString(2)() }
+            builder.accept(text { traitStack.trait.getName().style(traitStack.trait.style) + " "() + traitStack.level.toString(2)() })
         }
     }
 
@@ -136,8 +138,8 @@ class CreativeGeneAmpouleItem(settings: Properties) : Item(settings) {
     }
 }
 
-private fun createCreativeGeneAmpouleModel() = Model {
-    ModelData(
+private fun createCreativeGeneAmpouleModel(): ModelData {
+    return ModelData(
         parent = ResourceLocation("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/creative_gene_ampoule_casing").string,

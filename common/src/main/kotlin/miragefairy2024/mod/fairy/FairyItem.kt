@@ -45,7 +45,6 @@ import miragefairy2024.util.BIG_INTEGER_CODEC
 import miragefairy2024.util.BIG_INTEGER_STREAM_CODEC
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemGroupCard
-import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
@@ -99,6 +98,9 @@ import net.minecraft.advancements.critereon.SingleComponentItemPredicate
 import net.minecraft.advancements.criterion.MinMaxBounds
 import net.minecraft.advancements.criterion.SingleComponentItemPredicate
 // MIGRATION2612_0 +++++ ADD END +++++ */
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.Holder
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.HolderSet
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.component.DataComponentType
@@ -112,6 +114,10 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.Level
 import java.math.BigInteger
+import java.util.function.Consumer
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import java.util.stream.Stream
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import kotlin.math.log
 import kotlin.math.roundToInt
 
@@ -142,7 +148,7 @@ fun initFairyItem() {
             motifRegistry.sortedEntrySet.map { it.value.createFairyItemStack() }
         }
 
-        card.item.registerModelGeneration(createFairyModel())
+        card.item.registerModelGeneration { createFairyModel() }
         card.item.registerColorProvider { itemStack, tintIndex ->
             if (tintIndex == 4) {
                 val condensation = itemStack.getFairyCondensation()
@@ -210,8 +216,8 @@ fun initFairyItem() {
     FairyFamilyRecipeViewerCategoryCard.init()
 }
 
-private fun createFairyModel() = Model {
-    ModelData(
+private fun createFairyModel(): ModelData {
+    return ModelData(
         parent = ResourceLocation("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/fairy_skin").string,
@@ -232,6 +238,7 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
 
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+        val builder = Consumer<Component> { tooltipComponents += it }
         val player = clientProxy?.getClientPlayer()
         val motif = stack.getFairyMotif() ?: return
 
@@ -267,7 +274,7 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
         val mana = level * (1.0 + manaBoost)
 
         // 魔力・個数
-        tooltipComponents += text {
+        builder.accept(text {
             listOf(
                 MANA_TRANSLATION(),
                 ": "(),
@@ -276,10 +283,10 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
                 "  "(),
                 "(x${count formatAs "%.0f"})"(),
             ).join().aqua
-        }
+        })
 
         // レベル・凝縮数
-        tooltipComponents += text {
+        builder.accept(text {
             listOf(
                 LEVEL_TRANSLATION(),
                 ": "(),
@@ -293,28 +300,28 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
                     "  (History: ${player?.fairyHistoryContainer?.getOrDefault()?.get(motif) ?: BigInteger.ZERO}, Dream: ${player?.fairyDreamContainer?.getOrDefault()?.entries?.size ?: 0})"(), // TODO もっといい表示に
                 ) else listOf()).toTypedArray()
             ).join().green
-        }
+        })
 
         // レア・ID
-        tooltipComponents += text {
+        builder.accept(text {
             listOf(
                 RARE_TRANSLATION(),
                 ": ${motif.rare}"(),
                 "  "(),
                 motif.getIdentifier()!!.path(),
             ).join().green
-        }
+        })
 
         // 機能説明
-        tooltipComponents += text { CONDENSATION_RECIPE_TRANSLATION().yellow }
+        builder.accept(text { CONDENSATION_RECIPE_TRANSLATION().yellow })
 
         // パッシブスキル
         if (motif.passiveSkillSpecifications.isNotEmpty()) {
 
-            tooltipComponents += text { empty() }
+            builder.accept(text { empty() })
 
             val isEffectiveItemStack = status == PassiveSkillStatus.EFFECTIVE || status == PassiveSkillStatus.SUPPORTING
-            tooltipComponents += text { (PASSIVE_SKILL_TRANSLATION() + ": "() + status.description.let { if (!isEffectiveItemStack) it.red else it }).let { if (isEffectiveItemStack) it.gold else it.gray } }
+            builder.accept(text { (PASSIVE_SKILL_TRANSLATION() + ": "() + status.description.let { if (!isEffectiveItemStack) it.red else it }).let { if (isEffectiveItemStack) it.gold else it.gray } })
             val passiveSkillContext = player?.let { PassiveSkillContext(it.level(), it.eyeBlockPos, it) }
             motif.passiveSkillSpecifications.forEach { specification ->
                 fun <T : Any> getSpecificationText(specification: PassiveSkillSpecification<T>): Component {
@@ -336,7 +343,7 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
                         texts.join()
                     }.let { if (isAvailableSpecification) if (isEffectiveItemStack) it.gold else it.gray else it.darkGray }
                 }
-                tooltipComponents += getSpecificationText(specification)
+                builder.accept(getSpecificationText(specification))
             }
         }
     }
@@ -413,13 +420,22 @@ class FairyMotifIngredient(val motif: Motif) : CustomIngredient {
         val ID = MirageFairy2024.identifier("fairy_motif")
         val SERIALIZER = object : CustomIngredientSerializer<FairyMotifIngredient> {
             override fun getIdentifier() = ID
+            // MIGRATION2612_0 ----- DELETE START ----- //
             override fun getCodec(allowEmpty: Boolean): MapCodec<FairyMotifIngredient> = motifRegistry.byNameCodec().fieldOf("motif").xmap(::FairyMotifIngredient, FairyMotifIngredient::motif)
             override fun getPacketCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyMotifIngredient> = ByteBufCodecs.registry(motifRegistryKey).map(::FairyMotifIngredient, FairyMotifIngredient::motif)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            override fun getCodec(): MapCodec<FairyMotifIngredient> = motifRegistry.byNameCodec().fieldOf("motif").xmap(::FairyMotifIngredient, FairyMotifIngredient::motif)
+            override fun getStreamCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyMotifIngredient> = ByteBufCodecs.registry(motifRegistryKey).map(::FairyMotifIngredient, FairyMotifIngredient::motif)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
     override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyCard.item() && stack.getFairyMotif() == motif
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun items(): Stream<Holder<Item>> = Stream.of(FairyCard.item().builtInRegistryHolder())
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getMatchingStacks() = listOf(motif.createFairyItemStack())
     override fun getSerializer() = SERIALIZER
 }

@@ -156,7 +156,12 @@ open class AdvancedHoeItem(toolMaterial: Tier, private val tillingRecipe: Tillin
         level.playSound(player, blockPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F)
         if (level.isClientSide) return immediateSuccessInteractionResultOf(level.isClientSide)
         result.accept(context)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (player != null) context.itemInHand.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.hand))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (player != null) context.itemInHand.hurtAndBreak(1, player, context.hand.asEquipmentSlot())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         return immediateSuccessInteractionResultOf(level.isClientSide)
     }
 

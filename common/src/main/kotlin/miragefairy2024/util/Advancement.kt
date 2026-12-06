@@ -40,6 +40,9 @@ import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemStackTemplate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.levelgen.structure.Structure
 import net.minecraft.world.level.storage.loot.LootTable
@@ -122,9 +125,19 @@ class AdvancementCard(
 
         @JvmName("hasItemTag")
         fun hasItemTag(itemTagGetter: () -> TagKey<Item>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             return { _ ->
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            return { registries ->
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 val itemTag = itemTagGetter()
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Pair("has_${itemTag.location.path}", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(itemTag)))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Pair("has_${itemTag.location.path}", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(registries.lookupOrThrow(Registries.ITEM), itemTag)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
 
@@ -167,10 +180,20 @@ class AdvancementCard(
         }
 
         fun kill(entityType: () -> EntityType<*>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             return { _ ->
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            return { registries ->
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 Pair(
                     "kill_${BuiltInRegistries.ENTITY_TYPE.getKey(entityType()).path}",
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(entityType())),
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(registries.lookupOrThrow(Registries.ENTITY_TYPE), entityType())),
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                 )
             }
         }
@@ -198,7 +221,12 @@ class AdvancementCard(
             val advancement = Advancement.Builder.advancement()
                 .let { if (context is Sub) it.parent(context.parent()) else it }
                 .display(
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     icon(),
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    ItemStackTemplate.fromNonEmptyStack(icon()),
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     text { nameTranslation() },
                     text { descriptionTranslation() },
                     if (context is Root) context.texture else null,
