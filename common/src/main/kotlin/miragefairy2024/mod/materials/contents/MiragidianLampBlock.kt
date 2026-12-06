@@ -118,7 +118,7 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
     override fun updateShape(state: BlockState, direction: Direction, neighborState: BlockState, level: LevelAccessor, pos: BlockPos, neighborPos: BlockPos): BlockState {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun updateShape(state: BlockState, level: LevelReader, scheduledTickAccess: ScheduledTickAccess, pos: BlockPos, direction: Direction, neighborPos: BlockPos, neighborState: BlockState, random: RandomSource): BlockState {
+    override fun updateShape(state: BlockState, level: LevelReader, ticks: ScheduledTickAccess, pos: BlockPos, direction: Direction, neighbourPos: BlockPos, neighborState: BlockState, random: RandomSource): BlockState {
     // MIGRATION2612_0 +++++ ADD END +++++ */
         val part = state[PART]
         if (direction in part.connections) {
@@ -132,7 +132,7 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
         return super.updateShape(state, direction, neighborState, level, pos, neighborPos)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random)
+        return super.updateShape(state, level, ticks, pos, direction, neighbourPos, neighborState, random)
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
