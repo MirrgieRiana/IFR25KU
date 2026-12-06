@@ -21,13 +21,18 @@ import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.mod.recipeviewer.views.tooltip
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.IngredientStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.createItemStack
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.darkRed
 import miragefairy2024.util.getOrDefault
 import miragefairy2024.util.invoke
 import miragefairy2024.util.pairCodecOf
 import miragefairy2024.util.plus
 import miragefairy2024.util.text
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.toIngredient
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.toIngredientStack
 import miragefairy2024.util.toItemStacks
 import mirrg.kotlin.helium.or
@@ -43,6 +48,9 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import kotlin.jvm.optionals.getOrNull
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 interface FairyDreamProviderItem {
     fun getFairyDreamMotifs(itemStack: ItemStack): List<Motif>
@@ -99,7 +107,12 @@ abstract class FairyDreamRecipeRecipeViewerCategoryCard<T : Any> : RecipeViewerC
     override fun getName() = EnJa("Fairy Dream: ${getTypeName().en}", "妖精の夢：${getTypeName().ja}")
     abstract fun getIconMotif(): Motif
     override fun getIcon() = getIconMotif().createFairyItemStack()
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getWorkstations() = MIRAGE_FLOUR_TAG.toIngredient().items.toList()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getWorkstations() = BuiltInRegistries.ITEM.get(MIRAGE_FLOUR_TAG).getOrNull()?.map { it.value().createItemStack() }.orEmpty()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     abstract fun getTypeCodec(): Codec<T>
     override fun getRecipeCodec(registryAccess: RegistryAccess) = pairCodecOf(motifRegistry.byNameCodec(), getTypeCodec().listOf())
     abstract fun getIngredientStack(keys: List<T>): IngredientStack?
