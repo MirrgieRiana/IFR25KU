@@ -95,6 +95,7 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.util.Optional
 
+
 object TelescopeCard {
     val identifier = MirageFairy2024.identifier("telescope")
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { TelescopeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(0.5F).noOcclusion()) }
@@ -176,6 +177,7 @@ fun initTelescopeModule() {
     }
 
 }
+
 
 private val ZONE_OFFSET: ZoneOffset = ZoneOffset.ofHours(0)
 private val DAY_OF_WEEK_ORIGIN = DayOfWeek.SUNDAY
@@ -272,6 +274,7 @@ private fun calculateTelescopeActions(now: Instant, player: Player): TelescopeAc
     }
 }
 
+
 class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(settings) {
     companion object {
         val CODEC: MapCodec<TelescopeBlock> = simpleCodec(::TelescopeBlock)
@@ -336,7 +339,6 @@ class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(setting
     }
 
 }
-
 
 class TelescopeBlockItem(telescope: TelescopeBlock, settings: Properties) : BlockItem(telescope, settings) {
     override fun appendHoverText(stack: ItemStack, context: Item.TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
