@@ -112,6 +112,9 @@ import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.component.TooltipDisplay
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 import java.math.BigInteger
 import java.util.function.Consumer
@@ -236,9 +239,15 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
         return if (condensation != BigInteger.ONE) text { originalName + " x$condensation"() } else originalName
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
         val builder = Consumer<Component> { tooltipComponents += it }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, display, builder, tooltipFlag)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val player = clientProxy?.getClientPlayer()
         val motif = stack.getFairyMotif() ?: return
 

@@ -79,6 +79,9 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.TooltipFlag
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.component.TooltipDisplay
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -352,9 +355,15 @@ class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(setting
 }
 
 class TelescopeBlockItem(telescope: TelescopeBlock, settings: Properties) : BlockItem(telescope, settings) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun appendHoverText(stack: ItemStack, context: Item.TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
         val builder = Consumer<Component> { tooltipComponents += it }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun appendHoverText(itemStack: ItemStack, context: Item.TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(itemStack, context, display, builder, tooltipFlag)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val player = clientProxy?.getClientPlayer() ?: return
 
         val now = Instant.now()
