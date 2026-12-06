@@ -32,6 +32,9 @@ import miragefairy2024.util.createItemStack
 import miragefairy2024.util.flower
 import miragefairy2024.util.generator
 import miragefairy2024.util.invoke
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.notEmptyOrNull
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
 import miragefairy2024.util.register
@@ -167,7 +170,7 @@ class DebrisFeature(codec: Codec<Config>) : PlacedItemFeature<DebrisFeature.Conf
     override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStack.copy()
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStackTemplate.create().takeUnless { it.isEmpty }
+    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStackTemplate.create().notEmptyOrNull
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
