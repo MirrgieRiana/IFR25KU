@@ -17,6 +17,9 @@ import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.invoke
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.itemPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.plus
 import miragefairy2024.util.register
 import miragefairy2024.util.registerColorProvider
@@ -53,7 +56,12 @@ val creativeGeneAmpouleItemGroupCard = ItemGroupCard(
 
 object CreativeGeneAmpouleCard {
     val identifier = MirageFairy2024.identifier("creative_gene_ampoule")
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { CreativeGeneAmpouleItem(Item.Properties().stacksTo(1)) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { CreativeGeneAmpouleItem(itemPropertiesOf(identifier).stacksTo(1)) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 context(_: ModContext)
