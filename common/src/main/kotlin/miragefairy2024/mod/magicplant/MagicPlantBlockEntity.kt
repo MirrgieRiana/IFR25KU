@@ -1,8 +1,6 @@
 package miragefairy2024.mod.magicplant
 
 import com.mojang.serialization.Codec
-import com.mojang.serialization.DataResult
-import com.mojang.serialization.Dynamic
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.util.Chance
@@ -16,8 +14,6 @@ import mirrg.kotlin.java.hydrogen.toOptional
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.ListTag
-import net.minecraft.nbt.NbtOps
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
@@ -88,18 +84,9 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
         var isNatural = false
 
         companion object {
-            // 保存形式の Trait と Level を維持し、不明な特性は個別に読み飛ばすのだ～🌱
-            private val TRAIT_STACKS_CODEC: Codec<TraitStacks> = Codec.PASSTHROUGH.comapFlatMap(
-                { input ->
-                    val list = input.convert(NbtOps.INSTANCE).value as? ListTag
-                    if (list != null) DataResult.success(list.toTraitStacks()) else DataResult.error { "Expected a list tag for trait stacks" }
-                },
-                { Dynamic(NbtOps.INSTANCE, it.toNbt()) },
-            )
-
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
-                    TRAIT_STACKS_CODEC.optionalFieldOf("TraitStacks").orElse(Optional.empty()).forGetter { it.traitStacks },
+                    TraitStacks.LEGACY_NBT_CODEC.optionalFieldOf("TraitStacks").orElse(Optional.empty()).forGetter { it.traitStacks },
                     Codec.BOOL.optionalFieldOf("Rare", false).orElse(false).forGetter { it.isRare },
                     Codec.BOOL.optionalFieldOf("Natural", false).orElse(false).forGetter { it.isNatural },
                 ).apply(instance) { traits, isRare, isNatural ->
