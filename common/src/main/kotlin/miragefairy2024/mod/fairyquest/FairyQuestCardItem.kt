@@ -72,6 +72,7 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.Level
+import java.util.function.Consumer
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import java.util.stream.Stream
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -137,14 +138,15 @@ class FairyQuestCardItem(settings: Properties) : Item(settings) {
 
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+        val builder = Consumer<Component> { tooltipComponents += it }
         val recipe = stack.getFairyQuestRecipe()
         if (recipe == null) {
-            tooltipComponents += text { "null"() }
+            builder.accept(text { "null"() })
         } else {
             if (fairyQuestRecipeRegistry.contains(recipe)) {
                 // nop
             } else {
-                tooltipComponents += text { fairyQuestRecipeRegistry.getKey(recipe)!!.string() }
+                builder.accept(text { fairyQuestRecipeRegistry.getKey(recipe)!!.string() })
             }
         }
     }
