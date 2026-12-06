@@ -63,7 +63,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
     private var isOpened = false
     private var viewController: ViewController? = null
 
-    private var mouseClickConsumedByChild: Boolean? = null
+    private var mouseClickConsumedByChild = false
 
     /**
      * 表示中は同じルート View を使い、現在の寸法で各ウィジェットを配置してホストへ登録するのだ～🌱
@@ -139,7 +139,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
     }
 
     fun onChildMouseClickConsumed() {
-        if (mouseClickConsumedByChild != null) mouseClickConsumedByChild = true
+        mouseClickConsumedByChild = true
     }
 
     fun mouseClicked(mouseX: Double, mouseY: Double, dispatch: () -> Boolean): Boolean {
@@ -149,7 +149,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
         val consumedByChild: Boolean
         try {
             handled = dispatch()
-            consumedByChild = mouseClickConsumedByChild == true
+            consumedByChild = mouseClickConsumedByChild
         } finally {
             mouseClickConsumedByChild = previousConsumedByChild
         }
