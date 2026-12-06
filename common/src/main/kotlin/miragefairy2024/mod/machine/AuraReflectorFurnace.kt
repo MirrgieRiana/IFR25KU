@@ -26,7 +26,7 @@ import miragefairy2024.util.normal
 import miragefairy2024.util.on
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.string
@@ -99,7 +99,7 @@ object AuraReflectorFurnaceCard : SimpleMachineCard<AuraReflectorFurnaceBlock, A
 
         Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("aura_reflector_furnace")) { AuraReflectorFurnaceBlock.CODEC }.register()
 
-        registerModelDataModelGeneration({ "block/" * identifier * "_lit" }) {
+        registerModelGeneration({ "block/" * identifier * "_lit" }) {
             ModelData(
                 parent = "block/" * identifier,
                 textures = ModelTexturesData("front" to ("block/" * identifier * "_front_lit").string),
