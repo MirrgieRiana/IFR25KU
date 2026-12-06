@@ -33,6 +33,7 @@ import net.minecraft.advancements.critereon.MinMaxBounds
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.advancements.criterion.LocationPredicate
 import net.minecraft.advancements.criterion.MinMaxBounds
+import net.minecraft.core.HolderGetter
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.HolderSet
@@ -147,21 +148,37 @@ infix fun <T> RecipeGenerationSettings<T>.path(string: String) = this.apply {
 
 context(_: ModContext)
 fun <T : RecipeBuilder> registerRecipeGeneration(
+    // MIGRATION2612_0 ----- DELETE START ----- //
     creator: (RecipeCategory, Item, Int) -> T,
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    creator: (HolderGetter<Item>, RecipeCategory, Item, Int) -> T,
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     item: () -> Item,
     count: Int = 1,
     block: T.() -> Unit = {},
 ): RecipeGenerationSettings<T> {
     val settings = RecipeGenerationSettings<T>()
+    // MIGRATION2612_0 ----- DELETE START ----- //
     DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
         val builder = creator(settings.recipeCategory, item(), count)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries ->
+        val builder = creator(registries.lookupOrThrow(Registries.ITEM), settings.recipeCategory, item(), count)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         settings.listeners.forEach { listener ->
             listener(builder)
         }
         if (!settings.noGroup) builder.group(item())
         block(builder)
         val identifier = settings.idModifiers.fold(item().getIdentifier()) { id, idModifier -> idModifier(id) }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         builder.save(recipeOutput, identifier)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        builder.save(recipeOutput, Registries.RECIPE with identifier)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
     return settings
 }
