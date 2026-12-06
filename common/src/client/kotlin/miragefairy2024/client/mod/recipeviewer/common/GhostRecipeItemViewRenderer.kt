@@ -33,7 +33,7 @@ object GhostRecipeItemViewRenderer : ViewRenderer<GhostRecipeItemView, Double> {
         if (!Screen.hasControlDown()) state.value += minecraft.timer.realtimeDeltaTicks
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        if (!minecraft.hasControlDown()) state.value += minecraft.deltaTracker.realtimeDeltaTicks
+        if (!minecraft.hasControlDown()) state.value += minecraft.deltaTracker.gameTimeDeltaTicks
         // MIGRATION2612_0 +++++ ADD END +++++ */
 
         val itemStack = if (view.itemStacks.isEmpty()) ItemStack.EMPTY else view.itemStacks[(state.value / 30.0).toInt() % view.itemStacks.size]
