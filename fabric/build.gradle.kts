@@ -26,7 +26,7 @@ loom {
     accessWidenerPath = file("src/main/resources/miragefairy2024.accesswidener")
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    accessWidenerPath = file("src/main/resources2612/miragefairy2024.accesswidener")
+    accessWidenerPath = file("src/main/miragefairy2024.accesswidener")
     // MIGRATION2612_0 +++++ ADD END +++++ */
     mixin {
         add(sourceSets.main.get(), "miragefairy2024-fabric-main-refmap.json")
@@ -34,13 +34,6 @@ loom {
     }
 }
 
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-sourceSets.main {
-    resources.srcDir("src/main/resources2612")
-    resources.exclude { it.file == file("src/main/resources/miragefairy2024.accesswidener") }
-}
-
-// MIGRATION2612_0 +++++ ADD END +++++ */
 configurations {
     val commonMain by creating {
         isCanBeResolved = true
@@ -274,6 +267,11 @@ rootProject.tasks.named("upload").configure { dependsOn(tasks.named("publishFabr
 tasks.named<ProcessResources>("processResources") {
     inputs.property("version", project.version)
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    exclude { it.file == file("src/main/resources/miragefairy2024.accesswidener") }
+    from("src/main/miragefairy2024.accesswidener")
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     filesMatching("fabric.mod.json") {
         expand("version" to project.version)
     }
@@ -298,6 +296,11 @@ tasks.named<RemapJarTask>("remapJar") {
 }
 
 tasks.named<Jar>("sourcesJar") {
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    exclude { it.file == file("src/main/resources/miragefairy2024.accesswidener") }
+    from("src/main/miragefairy2024.accesswidener")
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     with(project(":common").tasks.named<Jar>("sourcesJar").get())
     archiveBaseName = "ifr25ku" // Modrinth・CurseForgeのプロジェクト名に準拠
     version = rootProject.version.toString() + "+fabric"
