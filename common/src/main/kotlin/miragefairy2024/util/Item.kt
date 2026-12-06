@@ -21,7 +21,7 @@ fun Identifier.toItem(): Item = BuiltInRegistries.ITEM.getValue(this)
 
 fun Item.Properties.withId(identifier: Identifier): Item.Properties = this.setId(Registries.ITEM with identifier)
 
-fun itemPropertiesOf(identifier: Identifier): Item.Properties = Item.Properties().withId(identifier)
+fun itemPropertiesOf(identifier: Identifier) = Item.Properties().withId(identifier)
 
 fun blockItemPropertiesOf(identifier: Identifier): Item.Properties = itemPropertiesOf(identifier).useBlockDescriptionPrefix()
 // MIGRATION2612_0 +++++ ADD END +++++ */
