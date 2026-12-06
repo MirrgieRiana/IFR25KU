@@ -117,8 +117,8 @@ class PlacedItemBlock(settings: Properties) : Block(settings), EntityBlock {
         return blockEntity.shapeCache ?: Shapes.block()
     }
 
-    // 格納されているアイテムをドロップする
     // MIGRATION2612_0 ----- DELETE START ----- //
+    // 格納されているアイテムをドロップする
     override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack ?: EMPTY_ITEM_STACK
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
