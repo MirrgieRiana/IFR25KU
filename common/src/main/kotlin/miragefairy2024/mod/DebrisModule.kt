@@ -140,7 +140,7 @@ class DebrisFeature(codec: Codec<Config>) : PlacedItemFeature<DebrisFeature.Conf
     class Config(val count: IntProvider, val itemStack: ItemStack) : FeatureConfiguration {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    class Config(val count: IntProvider, val itemStack: ItemStackTemplate) : FeatureConfiguration {
+    class Config(val count: IntProvider, val itemStackTemplate: ItemStackTemplate) : FeatureConfiguration {
     // MIGRATION2612_0 +++++ ADD END +++++ */
         companion object {
             val CODEC: Codec<Config> = RecordCodecBuilder.create { instance ->
@@ -155,7 +155,7 @@ class DebrisFeature(codec: Codec<Config>) : PlacedItemFeature<DebrisFeature.Conf
                     ItemStack.CODEC.fieldOf("item").forGetter { it.itemStack },
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    ItemStackTemplate.CODEC.fieldOf("item").forGetter { it.itemStack },
+                    ItemStackTemplate.CODEC.fieldOf("item").forGetter { it.itemStackTemplate },
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                 ).apply(instance, ::Config)
             }
@@ -167,7 +167,7 @@ class DebrisFeature(codec: Codec<Config>) : PlacedItemFeature<DebrisFeature.Conf
     override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStack.copy()
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStack.create().takeUnless { it.isEmpty }
+    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStackTemplate.create().takeUnless { it.isEmpty }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
