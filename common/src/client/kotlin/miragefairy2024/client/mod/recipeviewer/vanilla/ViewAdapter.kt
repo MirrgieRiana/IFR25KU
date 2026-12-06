@@ -192,7 +192,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
     }
 
     fun mouseClicked(mouseX: Double, mouseY: Double, dispatch: () -> Boolean): Boolean {
-        val previousConsumedByChild = mouseClickConsumedByChild
+        val oldMouseClickConsumedByChild = mouseClickConsumedByChild
         mouseClickConsumedByChild = false
         val handled: Boolean
         val consumedByChild: Boolean
@@ -200,7 +200,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
             handled = dispatch()
             consumedByChild = mouseClickConsumedByChild
         } finally {
-            mouseClickConsumedByChild = previousConsumedByChild
+            mouseClickConsumedByChild = oldMouseClickConsumedByChild
         }
         updateFocusAfterMouseClick(mouseX, mouseY, consumedByChild)
         return handled
