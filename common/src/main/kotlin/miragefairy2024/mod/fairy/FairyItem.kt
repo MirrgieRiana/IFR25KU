@@ -98,6 +98,9 @@ import net.minecraft.advancements.critereon.SingleComponentItemPredicate
 import net.minecraft.advancements.criterion.MinMaxBounds
 import net.minecraft.advancements.criterion.SingleComponentItemPredicate
 // MIGRATION2612_0 +++++ ADD END +++++ */
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.Holder
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.HolderSet
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.component.DataComponentType
@@ -111,6 +114,9 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.Level
 import java.math.BigInteger
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import java.util.stream.Stream
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import kotlin.math.log
 import kotlin.math.roundToInt
 
@@ -425,6 +431,9 @@ class FairyMotifIngredient(val motif: Motif) : CustomIngredient {
 
     override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyCard.item() && stack.getFairyMotif() == motif
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun items(): Stream<Holder<Item>> = Stream.of(FairyCard.item().builtInRegistryHolder())
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getMatchingStacks() = listOf(motif.createFairyItemStack())
     override fun getSerializer() = SERIALIZER
 }

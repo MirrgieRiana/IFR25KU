@@ -43,6 +43,8 @@ class EtheroballisticBoltEntityRenderer(context: EntityRendererProvider.Context)
     private val texture = "textures/entity/" * EtheroballisticBoltCard.identifier * ".png"
 
     // MIGRATION2612_0 ----- DELETE START ----- //
+    private val renderState = BoltRenderState()
+
     private val model = object : HierarchicalModel<EtheroballisticBoltEntity>() {
         private val modelPart: ModelPart = context.bakeLayer(MAIN.entityModelLayer)
         override fun setupAnim(entity: EtheroballisticBoltEntity, limbAngle: Float, limbDistance: Float, animationProgress: Float, headYaw: Float, headPitch: Float) = Unit
@@ -52,9 +54,12 @@ class EtheroballisticBoltEntityRenderer(context: EntityRendererProvider.Context)
     override fun getTextureLocation(entity: EtheroballisticBoltEntity) = texture
 
     override fun render(entity: EtheroballisticBoltEntity, yaw: Float, tickDelta: Float, matrices: PoseStack, vertexConsumers: MultiBufferSource, light: Int) {
+        renderState.yRotation = (Mth.lerp(tickDelta, entity.yRotO, entity.yRot) - 90.0F) / 180F * Mth.PI
+        renderState.zRotation = (Mth.lerp(tickDelta, entity.xRotO, entity.xRot) / 180F - 0.5F) * Mth.PI
+
         matrices.stack {
-            matrices.mulPose(Axis.YP.rotation((Mth.lerp(tickDelta, entity.yRotO, entity.yRot) - 90.0F) / 180F * Mth.PI))
-            matrices.mulPose(Axis.ZP.rotation((Mth.lerp(tickDelta, entity.xRotO, entity.xRot) / 180F - 0.5F) * Mth.PI))
+            matrices.mulPose(Axis.YP.rotation(renderState.yRotation))
+            matrices.mulPose(Axis.ZP.rotation(renderState.zRotation))
 
             model.setupAnim(entity, tickDelta, 0.0F, -0.1F, 0.0F, 0.0F)
             val vertexConsumer = vertexConsumers.getBuffer(model.renderType(texture))
