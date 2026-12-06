@@ -78,25 +78,13 @@ enum class FairyToolMaterials(
     override fun getRepairIngredient() = repairTag.toIngredient()
 }
 
-val Tier.axeAttackDamageBonus
-    get() = when (this) {
-        Tiers.WOOD -> 0.0F
-        Tiers.STONE -> 2.0F
-        Tiers.IRON -> 2.0F
-        Tiers.DIAMOND -> 2.0F
-        Tiers.GOLD -> 0.0F
-        Tiers.NETHERITE -> 3.0F
-        is FairyToolMaterials -> this.axeAttackDamage
-        else -> throw IllegalArgumentException("Unsupported tool material: $this")
-    }
-
-enum class ToolMaterialCard(val toolMaterial: Tier, path: String, val title: EnJa) {
-    WOOD(Tiers.WOOD, "wooden_tool", EnJa("Wooden Tool", "木ツール")),
-    STONE(Tiers.STONE, "stone_tool", EnJa("Stone Tool", "石ツール")),
-    IRON(Tiers.IRON, "iron_tool", EnJa("Iron Tool", "鉄ツール")),
-    GOLD(Tiers.GOLD, "golden_tool", EnJa("Golden Tool", "金ツール")),
-    DIAMOND(Tiers.DIAMOND, "diamond_tool", EnJa("Diamond Tool", "ダイヤモンドツール")),
-    NETHERITE(Tiers.NETHERITE, "netherite_tool", EnJa("Netherite Tool", "ネザライトツール")),
+enum class ToolMaterialCard(val toolMaterial: Tier, val axeAttackDamageBonus: Float, path: String, val title: EnJa) {
+    WOOD(Tiers.WOOD, 0.0F, "wooden_tool", EnJa("Wooden Tool", "木ツール")),
+    STONE(Tiers.STONE, 2.0F, "stone_tool", EnJa("Stone Tool", "石ツール")),
+    IRON(Tiers.IRON, 2.0F, "iron_tool", EnJa("Iron Tool", "鉄ツール")),
+    GOLD(Tiers.GOLD, 0.0F, "golden_tool", EnJa("Golden Tool", "金ツール")),
+    DIAMOND(Tiers.DIAMOND, 2.0F, "diamond_tool", EnJa("Diamond Tool", "ダイヤモンドツール")),
+    NETHERITE(Tiers.NETHERITE, 3.0F, "netherite_tool", EnJa("Netherite Tool", "ネザライトツール")),
 
     COPPER(FairyToolMaterials.COPPER, "copper_tool", EnJa("Copper Tool", "銅ツール")),
     GLASS(FairyToolMaterials.GLASS, "glass_tool", EnJa("Glass Tool", "ガラスツール")),
@@ -134,6 +122,8 @@ enum class ToolMaterialCard(val toolMaterial: Tier, path: String, val title: EnJ
 
     NEUTRONIUM(FairyToolMaterials.NEUTRONIUM, "neutronium_tool", EnJa("Neutronium Tool", "ニュートロニウムツール")),
     ;
+
+    constructor(fairyToolMaterials: FairyToolMaterials, path: String, title: EnJa) : this(fairyToolMaterials, fairyToolMaterials.axeAttackDamage, path, title)
 
     val identifier = MirageFairy2024.identifier(path)
     val tag = identifier.toItemTag()
