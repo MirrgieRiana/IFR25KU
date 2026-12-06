@@ -52,9 +52,32 @@ idea {
     }
 }
 
+val clientTestSourceSet = sourceSets.named("clientTest").get()
+val clientMixinTestRuntime = configurations.create("clientMixinTestRuntime") {
+    isCanBeConsumed = false
+}
+
+// Fabric Loader 0.16.13 は日本語のクラスファイル名をディレクトリの URL から解決できないので、テストを jar からロードするのだ～🌱
+val clientTestJar = tasks.register<Jar>("clientTestJar") {
+    destinationDirectory.set(layout.buildDirectory.dir("test-libs"))
+    archiveClassifier.set("client-test")
+    from(clientTestSourceSet.output)
+}
+
+val clientMixinTest = tasks.register<Test>("clientMixinTest") {
+    testClassesDirs = clientTestSourceSet.output.classesDirs
+    classpath = files(clientTestJar) + (clientTestSourceSet.runtimeClasspath - clientTestSourceSet.output) + clientMixinTestRuntime
+    filter.includeTestsMatching("*.ViewScreenTest")
+    // EMI の API 用 jar には Mod のメタデータが含まれるため、Fabric Loader による EMI 本体のロードを無効にするのだ～🌱
+    systemProperty("fabric.debug.disableModIds", "emi")
+    useJUnitPlatform()
+}
+
 tasks.register<Test>("clientTest") {
-    testClassesDirs = sourceSets.named("clientTest").get().output.classesDirs
-    classpath = sourceSets.named("clientTest").get().runtimeClasspath
+    dependsOn(clientMixinTest)
+    testClassesDirs = clientTestSourceSet.output.classesDirs
+    classpath = clientTestSourceSet.runtimeClasspath
+    filter.excludeTestsMatching("*.ViewScreenTest")
     useJUnitPlatform()
 }
 
@@ -124,6 +147,7 @@ dependencies {
 
     // テスト専用なのだ～🌱
     "clientTestImplementation"("org.mockito:mockito-core:${libs.versions.mockito.get()}")
+    "clientMixinTestRuntime"("net.fabricmc:fabric-loader-junit:${libs.versions.fabricLoader.get()}") { isTransitive = false }
 
 }
 configurations.named("architecturyTransformerClasspath") {

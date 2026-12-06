@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "miragefairy2024-client-test",
+  "version": "1",
+  "environment": "client",
+  "mixins": [
+    "miragefairy2024.client.mixins.json"
+  ]
+}
