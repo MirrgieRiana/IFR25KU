@@ -6,12 +6,13 @@ import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.tags.TagKey
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.context.ContextKeySet
+import net.minecraft.util.context.ContextMap
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import java.util.stream.Stream
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 data class IngredientStack(val ingredient: Ingredient, val count: Int) {
     companion object {
@@ -49,12 +50,13 @@ fun Iterable<ItemStack>.toIngredientStack(amount: Int = 1) = this.toIngredient()
 fun IngredientStack.toItemStacks(): List<ItemStack> = this.ingredient.items.map { it.copyWithCount(this.count) }
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+private val emptyDisplayContext: ContextMap = ContextMap.Builder().create(ContextKeySet.Builder().build())
+
 fun IngredientStack.toItemStacks(): List<ItemStack> {
     val customIngredient = this.ingredient.customIngredient
-    if (customIngredient is MatchingStacksIngredient) {
-        return customIngredient.getMatchingStacks().map { it.copyWithCount(this.count) }
+    if (customIngredient != null) {
+        return customIngredient.display().resolveForStacks(emptyDisplayContext).map { it.copyWithCount(this.count) }
     }
-    val itemStacks: Stream<ItemStack> = this.ingredient.items().map { ItemStack(it, this.count) }
-    return if (customIngredient != null) itemStacks.filter { customIngredient.test(it) }.toList() else itemStacks.toList()
+    return this.ingredient.items().map { ItemStack(it, this.count) }.toList()
 }
 // MIGRATION2612_0 +++++ ADD END +++++ */
