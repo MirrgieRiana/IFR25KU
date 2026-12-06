@@ -83,7 +83,16 @@ class ChaosCubeEntityRenderer(context: EntityRendererProvider.Context) : MobRend
 
     override fun extractRenderState(entity: ChaosCubeEntity, state: ChaosCubeRenderState, tickDelta: Float) {
         super.extractRenderState(entity, state, tickDelta)
-        state.extract(entity)
+        val delta = state.ageInTicks - entity.tickCount
+        entity.segments.forEachIndexed { i, segment ->
+            state.partIndices[i] = segment.partIndex
+            state.rotations[i].set(
+                Mth.lerp(delta, segment.prevRotation.x, segment.rotation.x),
+                Mth.lerp(delta, segment.prevRotation.y, segment.rotation.y),
+                Mth.lerp(delta, segment.prevRotation.z, segment.rotation.z),
+                Mth.lerp(delta, segment.prevRotation.w, segment.rotation.w),
+            )
+        }
     }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
@@ -97,19 +106,6 @@ class ChaosCubeRenderState : LivingEntityRenderState() {
 // MIGRATION2612_0 +++++ ADD END +++++ */
     val partIndices = IntArray(8) { it }
     val rotations = Array(8) { Quaternionf() }
-
-    fun extract(entity: ChaosCubeEntity) {
-        val delta = ageInTicks - entity.tickCount
-        entity.segments.forEachIndexed { i, segment ->
-            partIndices[i] = segment.partIndex
-            rotations[i].set(
-                Mth.lerp(delta, segment.prevRotation.x, segment.rotation.x),
-                Mth.lerp(delta, segment.prevRotation.y, segment.rotation.y),
-                Mth.lerp(delta, segment.prevRotation.z, segment.rotation.z),
-                Mth.lerp(delta, segment.prevRotation.w, segment.rotation.w),
-            )
-        }
-    }
 }
 
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -124,7 +120,16 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
 
     override fun setupAnim(entity: ChaosCubeEntity, limbAngle: Float, limbDistance: Float, animationProgress: Float, headYaw: Float, headPitch: Float) {
         renderState.ageInTicks = animationProgress
-        renderState.extract(entity)
+        val delta = renderState.ageInTicks - entity.tickCount
+        entity.segments.forEachIndexed { i, segment ->
+            renderState.partIndices[i] = segment.partIndex
+            renderState.rotations[i].set(
+                Mth.lerp(delta, segment.prevRotation.x, segment.rotation.x),
+                Mth.lerp(delta, segment.prevRotation.y, segment.rotation.y),
+                Mth.lerp(delta, segment.prevRotation.z, segment.rotation.z),
+                Mth.lerp(delta, segment.prevRotation.w, segment.rotation.w),
+            )
+        }
         val f = renderState.ageInTicks * 2 * Mth.PI / 100
         root.yRot = f
     }
