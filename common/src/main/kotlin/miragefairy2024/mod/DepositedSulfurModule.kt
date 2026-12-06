@@ -36,7 +36,7 @@ import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerOreLootTableGeneration
 import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.registerSingletonBlockStateGeneration
@@ -183,7 +183,7 @@ fun initDepositedSulfurModule() {
                 ).flatten().jsonArray,
             )
         }
-        card.block.registerModelDataModelGeneration {
+        card.block.registerModelGeneration {
             val texture = ("block/" * card.identifier).string
             ModelData(
                 textures = ModelTexturesData(
@@ -223,7 +223,7 @@ fun initDepositedSulfurModule() {
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
 
         card.block.registerSingletonBlockStateGeneration()
-        card.block.registerModelDataModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
+        card.block.registerModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
         card.item.registerGeneratedModelGeneration { "block/" * DepositedSulfurCard.identifier }
         card.item.registerColorProvider { _, _ -> 0xFFFFA500.toInt() }
 

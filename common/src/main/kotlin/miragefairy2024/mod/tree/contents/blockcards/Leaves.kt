@@ -7,7 +7,7 @@ import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.getIdentifier
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
 import miragefairy2024.util.string
 import miragefairy2024.util.times
@@ -18,12 +18,12 @@ class TreeLeavesBlockCard(configuration: TreeBlockConfiguration, sapling: () -> 
     override fun init() {
         super.init()
         block.registerSingletonBlockStateGeneration()
-        block.registerModelDataModelGeneration {
+        block.registerModelGeneration {
             ModelData(
                 parent = ResourceLocation("minecraft", "block/leaves"),
                 textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),
             )
         }
-        item.registerModelDataModelGeneration { ModelData(parent = "block/" * identifier) }
+        item.registerModelGeneration { ModelData(parent = "block/" * identifier) }
     }
 }

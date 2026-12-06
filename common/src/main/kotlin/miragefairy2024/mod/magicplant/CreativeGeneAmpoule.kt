@@ -21,7 +21,7 @@ import miragefairy2024.util.plus
 import miragefairy2024.util.register
 import miragefairy2024.util.registerColorProvider
 import miragefairy2024.util.registerItemGroup
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.string
 import miragefairy2024.util.style
@@ -62,7 +62,7 @@ fun initCreativeGeneAmpoule() {
                 card.item().createItemStack().also { it.setTraitStacks(TraitStacks.of(TraitStack(trait, 1))) }
             }
         }
-        card.item.registerModelDataModelGeneration { createCreativeGeneAmpouleModel() }
+        card.item.registerModelGeneration { createCreativeGeneAmpouleModel() }
         card.item.registerColorProvider { itemStack, tintIndex ->
             if (tintIndex == 1) {
                 argbOf(0xFF, itemStack.getTraitStacks().or { return@registerColorProvider 0xFFFFFFFF.toInt() }.traitStackList.firstOrNull().or { return@registerColorProvider 0xFFFFFFFF.toInt() }.trait.primaryEffect.color)

@@ -34,7 +34,7 @@ import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerFeature
 import miragefairy2024.util.registerItemGroup
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerOreLootTableGeneration
 import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.registerSingletonBlockStateGeneration
@@ -266,7 +266,7 @@ fun initOresModule() {
 
     Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("ore")) { OreBlock.CODEC }.register()
 
-    registerModelDataModelGeneration({ OreModelCard.identifier }) { createOreModel() }
+    registerModelGeneration({ OreModelCard.identifier }) { createOreModel() }
 
     OreCard.entries.forEach { card ->
 
@@ -276,7 +276,7 @@ fun initOresModule() {
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
 
         card.block.registerSingletonBlockStateGeneration()
-        card.block.registerModelDataModelGeneration {
+        card.block.registerModelGeneration {
             ModelData(
                 parent = OreModelCard.identifier,
                 textures = ModelTexturesData(

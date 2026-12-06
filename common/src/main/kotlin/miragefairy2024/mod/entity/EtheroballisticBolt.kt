@@ -12,7 +12,13 @@ import miragefairy2024.util.isServer
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.setValue
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.with
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.BuiltInRegistries
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.registries.Registries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.EntityDataSerializers
@@ -43,7 +49,12 @@ object EtheroballisticBoltCard {
     val entityType = Registration(BuiltInRegistries.ENTITY_TYPE, identifier) {
         EntityType.Builder.of({ entityType, level -> createEntity(entityType, level) }, spawnGroup)
             .sized(width, height)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             .build()
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            .build(Registries.ENTITY_TYPE with identifier)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     context(_: ModContext)
