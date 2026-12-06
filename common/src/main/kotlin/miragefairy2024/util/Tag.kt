@@ -144,13 +144,12 @@ fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(elementGetter: () -
     // MIGRATION2612_0 ----- DELETE START ----- //
     this.second.eventRegistry {
         it(this.first).add(elementGetter())
-    }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     this.second.eventRegistry { tagBuilder, keyOf ->
         tagBuilder(this.first).add(keyOf(elementGetter()))
-    }
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    }
 }
 
 context(_: ModContext)
@@ -170,13 +169,12 @@ fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(resourceKey: Resour
     // MIGRATION2612_0 ----- DELETE START ----- //
     this.second.eventRegistry {
         it(this.first).add(resourceKey)
-    }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     this.second.eventRegistry { tagBuilder, _ ->
         tagBuilder(this.first).add(resourceKey)
-    }
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    }
 }
 
 context(_: ModContext)
@@ -184,13 +182,12 @@ fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(tag: TagKey<T>) {
     // MIGRATION2612_0 ----- DELETE START ----- //
     this.second.eventRegistry {
         it(this.first).addOptionalTag(tag)
-    }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     this.second.eventRegistry { tagBuilder, _ ->
         tagBuilder(this.first).addOptionalTag(tag)
-    }
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    }
 }
 
 context(_: ModContext)
