@@ -18,36 +18,11 @@
   - 以下の削除マーカーによる行削除のみによって行います。
 - マイグレーション後リファクタリング
   - マイグレーション後に行う、マイグレーションだけのために退避させた部分を戻すリファクタリングです。
-  - ソースコード上に残っている MIGRATION2612 マーカー付きの識別子を探し、あるべき状態にします。
 
 ### ドキュメンテーション
 
 マイグレーション後にリファクタリングの必要があるような措置を行った場合は、当該セクションに記載しなければなりません。
 削除マーカーの行使によって完了し、それ以上の対処が必要ない場合は、何も行う必要がない旨を記載してはいけません。
-
-### マイグレーション後リファクタリング
-
-#### レジストリ内の値とホルダーの取得
-
-`Registry` と `DefaultedRegistry` の `get__MIGRATION2612_879_ReplaceMethod(identifier)` を `getValue(identifier)` に置き換えます。
-`Registry` の `getHolder__MIGRATION2612_879_ReplaceMethod(key)` を `get(key)` に置き換えます。
-呼び出し側の拡張関数の import と、拡張関数の定義 3 つを削除します。
-
-#### `MobEffects` の移行用オブジェクト
-
-`MobEffects__MIGRATION2612_893_Static` のプロパティ参照を、各ゲッターが参照する `MobEffects` の静的フィールドへの直接参照に置き換えます。
-呼び出し側の移行用オブジェクトの import と、移行用オブジェクトの定義を削除します。
-
-#### `TextureMapping.put` の移行用拡張関数
-
-`TextureMapping.put__MIGRATION2612_989_ReplaceMethod(slot, texture)` を `put(slot, Material(texture))` に置き換えます。
-呼び出し側では `net.minecraft.client.resources.model.sprite.Material` を import し、拡張関数の import を削除します。
-拡張関数の定義を削除します。
-
-#### `registerModelDataModelGeneration` の改名
-
-旧 `registerModelGeneration` の定義を削除した後、`registerModelDataModelGeneration` を `registerModelGeneration` に改名します。
-定義、呼び出し、および import を更新します。
 
 ### 削除マーカー
 
@@ -116,46 +91,19 @@ val a = sum(1, "abc")
 // MIGRATION2612_0 +++++ ADD END +++++ */
 ```
 
-### 旧マーカーフォーマット（削除予定のセクション）
+### Access Widener のマイグレーション
 
-旧マーカーは、削除マーカーに移行すべきです。
+以下は Access Widener 用の削除と追加のマーカーです。
+
+- `# MIGRATION2612_0 ----- DELETE START ----- #` - マイグレーション時に削除されるコードの開始を指定します。
+- `# MIGRATION2612_0 ----- DELETE END ----- #` - マイグレーション時に削除されるコードの終了を指定します。
+- `# MIGRATION2612_0 +++++ ADD +++++ # ...` - マイグレーション時に現れるコードの行を指定します。
+
+削除マーカーの挙動は通常版と同等ですが、追加マーカーは、右側の `#` の 1 個右のスペースまでが削除され、その右側の部分は残ります。
 
 ---
 
-マーカー本体は、次の形式です。
-
-```
-テンプレート：
-MIGRATION2612_${PR 番号}_${キャメルの任意の識別子}
-
-例：
-MIGRATION2612_123_FooBar
-```
-
-識別子に使用する場合は、`__` によって結合してください。
-
-```
-例：
-ExampleClass__MIGRATION2612_123_FooBar
-getExampleValue__MIGRATION2612_123_FooBar
-exampleValue__MIGRATION2612_123_FooBar
-```
-
-### PR 個別マーカー（旧フォーマット）（削除予定のセクション）
-
-このセクションの内容は、マイグレーション後リファクタリングに移行すべきです。
-
-#### メソッド変更マーカー
-
-単純なメソッド改名では、呼び出し名の末尾に `__MIGRATION2612_879_ReplaceMethod` などの接尾辞を付け、移行用の拡張関数を経由します。
-拡張関数には `/* MIGRATION2612_879_ReplaceMethod <移行先の式> */` を付けます。
-26.1.2 への移行時は、記録した式の `this` に元の呼び出しのレシーバーを、仮引数に対応する実引数を当てはめます。元のセーフコールは維持します。
-たとえば `Holder<*>.getId()` では、記録した式 `this.identifier()` に従い、`this.unwrapKey().getOrNull()?.location__MIGRATION2612_879_ReplaceMethod()?.string` を `this.unwrapKey().getOrNull()?.identifier()?.string` に置き換えます。
-呼び出しの置き換え後は、ヘルパーを除きます。
-比較元のソースを復元するときは、対象 PR の移行用の拡張関数を定義するファイルと、その拡張関数を import する行を除き、呼び出し名の接尾辞を取り除きます。
-
-マーカーの PR 番号は、対応する移行項目を導入した PR の番号です。既存のヘルパーを使うときは、その定義と同じ PR 番号を使います。
-たとえば `MIGRATION2612_886_ReplaceMethod` は、PR #886 の移行項目を示します。
+また、Access Widener ファイルの 1 行目の named を official します。
 
 ## ソースコードの入手
 

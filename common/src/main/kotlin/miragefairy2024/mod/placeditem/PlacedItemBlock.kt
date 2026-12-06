@@ -18,7 +18,7 @@ import miragefairy2024.util.get
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerRenderingProxyBlockEntityRendererFactory
 import miragefairy2024.util.registerSingletonBlockStateGeneration
 import miragefairy2024.util.toItemStack
@@ -74,7 +74,7 @@ fun initPlacedItemBlock() {
         card.blockEntityType.register()
 
         card.block.registerSingletonBlockStateGeneration()
-        card.block.registerModelDataModelGeneration { createEmptyModel(ResourceLocation("block/glass")) }
+        card.block.registerModelGeneration { createEmptyModel(ResourceLocation("block/glass")) }
         card.blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
 
         BlockTags.MINEABLE_WITH_HOE.generator.registerChild(card.block)
@@ -99,7 +99,12 @@ class PlacedItemBlock(settings: Properties) : Block(settings), EntityBlock {
     }
 
     // レンダリング
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getRenderShape(state: BlockState) = RenderShape.ENTITYBLOCK_ANIMATED
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getRenderShape(state: BlockState) = RenderShape.INVISIBLE
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
         val blockEntity = level.getBlockEntity(pos) as? PlacedItemBlockEntity ?: return Shapes.block()
         return blockEntity.shapeCache ?: Shapes.block()
@@ -139,24 +144,47 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
     var shapeCache: VoxelShape? = null
 
 
+    private class Data {
+        var itemStack = EMPTY_ITEM_STACK
+        var itemX = 0.0
+        var itemY = 0.0
+        var itemZ = 0.0
+        var itemRotateX = 0.0
+        var itemRotateY = 0.0
+    }
+
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        nbt.wrapper["ItemStack"].set(itemStack.toNbt(registries, ItemStack.OPTIONAL_CODEC))
-        nbt.wrapper["ItemX"].double.set(itemX)
-        nbt.wrapper["ItemY"].double.set(itemY)
-        nbt.wrapper["ItemZ"].double.set(itemZ)
-        nbt.wrapper["ItemRotateX"].double.set(itemRotateX)
-        nbt.wrapper["ItemRotateY"].double.set(itemRotateY)
+        val data = Data()
+        data.itemStack = itemStack
+        data.itemX = itemX
+        data.itemY = itemY
+        data.itemZ = itemZ
+        data.itemRotateX = itemRotateX
+        data.itemRotateY = itemRotateY
+        nbt.wrapper["ItemStack"].set(data.itemStack.toNbt(registries, ItemStack.OPTIONAL_CODEC))
+        nbt.wrapper["ItemX"].double.set(data.itemX)
+        nbt.wrapper["ItemY"].double.set(data.itemY)
+        nbt.wrapper["ItemZ"].double.set(data.itemZ)
+        nbt.wrapper["ItemRotateX"].double.set(data.itemRotateX)
+        nbt.wrapper["ItemRotateY"].double.set(data.itemRotateY)
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        itemStack = nbt.wrapper["ItemStack"].compound.get()?.toItemStack(registries, ItemStack.OPTIONAL_CODEC) ?: EMPTY_ITEM_STACK
-        itemX = nbt.wrapper["ItemX"].double.get() ?: 0.0
-        itemY = nbt.wrapper["ItemY"].double.get() ?: 0.0
-        itemZ = nbt.wrapper["ItemZ"].double.get() ?: 0.0
-        itemRotateX = nbt.wrapper["ItemRotateX"].double.get() ?: 0.0
-        itemRotateY = nbt.wrapper["ItemRotateY"].double.get() ?: 0.0
+        val data = Data()
+        data.itemStack = nbt.wrapper["ItemStack"].compound.get()?.toItemStack(registries, ItemStack.OPTIONAL_CODEC) ?: EMPTY_ITEM_STACK
+        data.itemX = nbt.wrapper["ItemX"].double.get() ?: 0.0
+        data.itemY = nbt.wrapper["ItemY"].double.get() ?: 0.0
+        data.itemZ = nbt.wrapper["ItemZ"].double.get() ?: 0.0
+        data.itemRotateX = nbt.wrapper["ItemRotateX"].double.get() ?: 0.0
+        data.itemRotateY = nbt.wrapper["ItemRotateY"].double.get() ?: 0.0
+        itemStack = data.itemStack
+        itemX = data.itemX
+        itemY = data.itemY
+        itemZ = data.itemZ
+        itemRotateX = data.itemRotateX
+        itemRotateY = data.itemRotateY
         updateShapeCache()
     }
 

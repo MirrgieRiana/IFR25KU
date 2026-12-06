@@ -162,7 +162,12 @@ abstract class FairyBuildingBlock(private val card: FairyBuildingCard<*, *, *>) 
     override fun hasAnalogOutputSignal(state: BlockState) = true
 
     @Suppress("OVERRIDE_DEPRECATION")
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getAnalogOutputSignal(state: BlockState, level: Level, pos: BlockPos) = card.blockEntityAccessor.castOrNull(level.getBlockEntity(pos))?.getComparatorOutput() ?: 0
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getAnalogOutputSignal(state: BlockState, level: Level, pos: BlockPos, direction: Direction) = card.blockEntityAccessor.castOrNull(level.getBlockEntity(pos))?.getComparatorOutput() ?: 0
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun isPathfindable(state: BlockState, pathComputationType: PathComputationType) = false

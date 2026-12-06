@@ -150,7 +150,7 @@ class MerrrriaBlock(settings: Properties) : SimpleMagicPlantBlock(MerrrriaCard, 
 
         // 3と4の間は昼と夜で繰り返す
         if (getAge(blockState) >= 3) {
-            val newBlockState = withAge(if (level.isNight) 4 else 3)
+            val newBlockState = withAge(if (!level.dimensionType().hasFixedTime() && level.skyDarken >= 4) 4 else 3)
             if (newBlockState != blockState) {
                 level.setBlock(blockPos, newBlockState, UPDATE_CLIENTS)
             }

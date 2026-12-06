@@ -122,9 +122,19 @@ class AdvancementCard(
 
         @JvmName("hasItemTag")
         fun hasItemTag(itemTagGetter: () -> TagKey<Item>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             return { _ ->
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            return { registries ->
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 val itemTag = itemTagGetter()
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Pair("has_${itemTag.location.path}", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(itemTag)))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Pair("has_${itemTag.location.path}", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(registries.lookupOrThrow(Registries.ITEM), itemTag)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
 
@@ -167,10 +177,20 @@ class AdvancementCard(
         }
 
         fun kill(entityType: () -> EntityType<*>): (HolderLookup.Provider) -> Pair<String, Criterion<*>> {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             return { _ ->
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            return { registries ->
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 Pair(
                     "kill_${BuiltInRegistries.ENTITY_TYPE.getKey(entityType()).path}",
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(entityType())),
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(registries.lookupOrThrow(Registries.ENTITY_TYPE), entityType())),
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                 )
             }
         }
