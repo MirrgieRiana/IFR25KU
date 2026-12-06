@@ -44,11 +44,11 @@ import miragefairy2024.mod.tree.contents.plastictreefamily.PlasticTreeFamilySapl
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.Registration
 import miragefairy2024.util.ResourceLocation
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.blockItemPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.itemPropertiesOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.register
 import miragefairy2024.util.registerBlockAndItemTagGeneration
 import miragefairy2024.util.registerChild
@@ -288,7 +288,7 @@ abstract class TreeBlockCard(val configuration: TreeBlockConfiguration) {
     val item = Registration(BuiltInRegistries.ITEM, identifier) { createItem(block.await(), Item.Properties()) }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { createItem(block.await(), itemPropertiesOf(identifier).useBlockDescriptionPrefix()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { createItem(block.await(), blockItemPropertiesOf(identifier)) }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
     context(_: ModContext)

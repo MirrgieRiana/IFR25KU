@@ -24,6 +24,9 @@ import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.blockItemPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.empty
 import miragefairy2024.util.enJa
@@ -31,9 +34,6 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.invoke
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.itemPropertiesOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.normal
 import miragefairy2024.util.red
 import miragefairy2024.util.register
@@ -112,7 +112,7 @@ class FairyStatueCard(
     val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyStatueBlockItem(this, block.await(), Item.Properties()) }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyStatueBlockItem(this, block.await(), itemPropertiesOf(identifier).useBlockDescriptionPrefix()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyStatueBlockItem(this, block.await(), blockItemPropertiesOf(identifier)) }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
     val formatTranslation = Translation({ identifier.toLanguageKey("block", "format") }, format)

@@ -18,6 +18,9 @@ import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
 import miragefairy2024.util.aboveLava
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.blockItemPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.checkType
 import miragefairy2024.util.count
 import miragefairy2024.util.createEmptyModel
@@ -25,9 +28,6 @@ import miragefairy2024.util.enJa
 import miragefairy2024.util.flower
 import miragefairy2024.util.generator
 import miragefairy2024.util.isIn
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.itemPropertiesOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.placeWhenVegetalDecoration
 import miragefairy2024.util.register
 import miragefairy2024.util.registerBlockGeneratedModelGeneration
@@ -112,7 +112,7 @@ object DepositedSulfurCard {
     val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), itemPropertiesOf(identifier).useBlockDescriptionPrefix()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), blockItemPropertiesOf(identifier)) }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
@@ -140,7 +140,7 @@ object SolfataraCard {
     val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), itemPropertiesOf(identifier).useBlockDescriptionPrefix()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), blockItemPropertiesOf(identifier)) }
     // MIGRATION2612_0 +++++ ADD END +++++ */
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType(::SolfataraBlockEntity, setOf(block.await())) }
 }

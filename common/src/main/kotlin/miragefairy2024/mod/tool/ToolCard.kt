@@ -60,7 +60,7 @@ import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.toBlockTag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.with
+import miragefairy2024.util.withId
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.helium.toUpperCamelCase
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
@@ -69,7 +69,6 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.core.registries.Registries
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BlockTags
@@ -581,7 +580,7 @@ class ToolCard(
 
             FairyToolProperties(Tool(rules, 1F, configuration.miningDamage))
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .setId(Registries.ITEM with identifier)
+                .withId(identifier)
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 .let { if (configuration.fireResistant) it.fireResistant() else it }
         })
