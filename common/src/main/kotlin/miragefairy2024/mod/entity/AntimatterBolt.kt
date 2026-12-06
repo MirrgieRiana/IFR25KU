@@ -127,9 +127,11 @@ class AntimatterBoltEntity(entityType: EntityType<out AntimatterBoltEntity>, lev
         if (hitResult.type != HitResult.Type.MISS) onHit(hitResult)
         if (isRemoved) return
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         checkInsideBlocks()
         if (isRemoved) return
 
+        // MIGRATION2612_0 ----- DELETE END ----- //
         val vec3d = deltaMovement
         val nextX = x + vec3d.x
         val nextY = y + vec3d.y
@@ -167,6 +169,9 @@ class AntimatterBoltEntity(entityType: EntityType<out AntimatterBoltEntity>, lev
         // 位置更新
         prevPos = position()
         setPos(nextX, nextY, nextZ)
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        applyEffectsFromBlocks()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
     }
 

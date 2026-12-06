@@ -129,9 +129,11 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
         if (hitResult.type != HitResult.Type.MISS) onHit(hitResult)
         if (isRemoved) return
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         checkInsideBlocks()
         if (isRemoved) return
 
+        // MIGRATION2612_0 ----- DELETE END ----- //
         val vec3d = deltaMovement
         val nextX = x + vec3d.x
         val nextY = y + vec3d.y
@@ -148,6 +150,10 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
         // 位置更新
         prevPos = position()
         setPos(nextX, nextY, nextZ)
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        applyEffectsFromBlocks()
+        if (isRemoved) return
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 向き更新
         if (xRotO == 0F && yRotO == 0F) {
