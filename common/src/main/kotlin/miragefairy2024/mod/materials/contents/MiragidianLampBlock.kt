@@ -29,7 +29,13 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.LevelAccessor
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.LevelReader
+import net.minecraft.world.level.ScheduledTickAccess
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.LevelEvent
@@ -108,7 +114,12 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
 
     // Remove
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun updateShape(state: BlockState, direction: Direction, neighborState: BlockState, level: LevelAccessor, pos: BlockPos, neighborPos: BlockPos): BlockState {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun updateShape(state: BlockState, level: LevelReader, ticks: ScheduledTickAccess, pos: BlockPos, direction: Direction, neighbourPos: BlockPos, neighborState: BlockState, random: RandomSource): BlockState {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val part = state[PART]
         if (direction in part.connections) {
             return if (neighborState isIn this && direction.opposite in neighborState[PART].connections) {
@@ -117,7 +128,12 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
                 Blocks.AIR.defaultBlockState()
             }
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return super.updateShape(state, direction, neighborState, level, pos, neighborPos)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return super.updateShape(state, level, ticks, pos, direction, neighbourPos, neighborState, random)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun playerWillDestroy(level: Level, pos: BlockPos, state: BlockState, player: Player): BlockState {

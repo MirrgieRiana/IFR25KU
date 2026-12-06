@@ -48,6 +48,9 @@ import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.tags.BlockTags
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.RandomSource
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
@@ -56,7 +59,13 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.LevelAccessor
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.LevelReader
+import net.minecraft.world.level.ScheduledTickAccess
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
@@ -257,7 +266,12 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
     // Remove
 
     @Suppress("OVERRIDE_DEPRECATION")
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun updateShape(state: BlockState, direction: Direction, neighborState: BlockState, level: LevelAccessor, pos: BlockPos, neighborPos: BlockPos): BlockState {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun updateShape(state: BlockState, level: LevelReader, ticks: ScheduledTickAccess, pos: BlockPos, direction: Direction, neighbourPos: BlockPos, neighborState: BlockState, random: RandomSource): BlockState {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val connectingDirection = when (state[HALF]) {
             DoubleBlockHalf.UPPER -> Direction.DOWN
             DoubleBlockHalf.LOWER -> Direction.UP
@@ -269,7 +283,12 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
                 Blocks.AIR.defaultBlockState()
             }
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return super.updateShape(state, direction, neighborState, level, pos, neighborPos)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return super.updateShape(state, level, ticks, pos, direction, neighbourPos, neighborState, random)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun playerWillDestroy(level: Level, pos: BlockPos, state: BlockState, player: Player): BlockState {
