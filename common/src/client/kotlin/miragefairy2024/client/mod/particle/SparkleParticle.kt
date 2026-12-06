@@ -141,7 +141,7 @@ fun createSparkleParticleFactory() = { spriteProvider: SpriteSet ->
             override fun render(buffer: VertexConsumer, camera: Camera, partialTicks: Float) {
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            override fun extract(renderState: QuadParticleRenderState, camera: Camera, partialTicks: Float) {
+            override fun extract(particleTypeRenderState: QuadParticleRenderState, camera: Camera, partialTickTime: Float) {
             // MIGRATION2612_0 +++++ ADD END +++++ */
                 /**
                  * @param spinTicks 負の値にすると、内側とは逆向きに回るのだ～🌱
@@ -150,13 +150,15 @@ fun createSparkleParticleFactory() = { spriteProvider: SpriteSet ->
                     // 表示サイズは getQuadSize が返すから、どのレイヤーを描いている最中かをそこへ伝えるのだ～🌱
                     layerScale = scale
                     val quaternion = Quaternionf()
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     facingCameraMode.setRotation(quaternion, camera, partialTicks)
                     quaternion.rotateZ((age.toFloat() + partialTicks) / spinTicks * Mth.TWO_PI)
-                    // MIGRATION2612_0 ----- DELETE START ----- //
                     renderRotatedQuad(buffer, camera, quaternion, partialTicks)
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    extractRotatedQuad(renderState, camera, quaternion, partialTicks)
+                    facingCameraMode.setRotation(quaternion, camera, partialTickTime)
+                    quaternion.rotateZ((age.toFloat() + partialTickTime) / spinTicks * Mth.TWO_PI)
+                    extractRotatedQuad(particleTypeRenderState, camera, quaternion, partialTickTime)
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                 }
 
