@@ -98,6 +98,9 @@ import net.minecraft.advancements.critereon.SingleComponentItemPredicate
 import net.minecraft.advancements.criterion.MinMaxBounds
 import net.minecraft.advancements.criterion.SingleComponentItemPredicate
 // MIGRATION2612_0 +++++ ADD END +++++ */
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.Holder
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.HolderSet
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.component.DataComponentType
@@ -108,9 +111,18 @@ import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemStackTemplate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.TooltipFlag
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.display.SlotDisplay
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 import java.math.BigInteger
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import java.util.stream.Stream
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import kotlin.math.log
 import kotlin.math.roundToInt
 
@@ -412,14 +424,26 @@ class FairyMotifIngredient(val motif: Motif) : CustomIngredient {
         val ID = MirageFairy2024.identifier("fairy_motif")
         val SERIALIZER = object : CustomIngredientSerializer<FairyMotifIngredient> {
             override fun getIdentifier() = ID
+            // MIGRATION2612_0 ----- DELETE START ----- //
             override fun getCodec(allowEmpty: Boolean): MapCodec<FairyMotifIngredient> = motifRegistry.byNameCodec().fieldOf("motif").xmap(::FairyMotifIngredient, FairyMotifIngredient::motif)
             override fun getPacketCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyMotifIngredient> = ByteBufCodecs.registry(motifRegistryKey).map(::FairyMotifIngredient, FairyMotifIngredient::motif)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            override fun getCodec(): MapCodec<FairyMotifIngredient> = motifRegistry.byNameCodec().fieldOf("motif").xmap(::FairyMotifIngredient, FairyMotifIngredient::motif)
+            override fun getStreamCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyMotifIngredient> = ByteBufCodecs.registry(motifRegistryKey).map(::FairyMotifIngredient, FairyMotifIngredient::motif)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
     override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyCard.item() && stack.getFairyMotif() == motif
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getMatchingStacks() = listOf(motif.createFairyItemStack())
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun items(): Stream<Holder<Item>> = Stream.of(FairyCard.item().builtInRegistryHolder())
+    override fun display() = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(motif.createFairyItemStack()))
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getSerializer() = SERIALIZER
 }
 
