@@ -77,14 +77,31 @@ object FairyForestBiomeCard : BiomeCard(
 
                 BiomeDefaultFeatures.caveSpawns(spawnSettings)
 
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                spawnSettings.addSpawn(MobCategory.CREATURE, MobSpawnSettings.SpawnerData(EntityType.RABBIT, 4, 2, 3))
+                spawnSettings.addSpawn(MobCategory.CREATURE, MobSpawnSettings.SpawnerData(EntityType.FOX, 8, 2, 4))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 spawnSettings.addSpawn(MobCategory.CREATURE, 4, MobSpawnSettings.SpawnerData(EntityType.RABBIT, 2, 3))
                 spawnSettings.addSpawn(MobCategory.CREATURE, 8, MobSpawnSettings.SpawnerData(EntityType.FOX, 2, 4))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
 
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                spawnSettings.addSpawn(MobCategory.MONSTER, MobSpawnSettings.SpawnerData(EntityType.ENDERMAN, 10, 1, 4))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 spawnSettings.addSpawn(MobCategory.MONSTER, 10, MobSpawnSettings.SpawnerData(EntityType.ENDERMAN, 1, 4))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
 
                 // River Mobs
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                spawnSettings.addSpawn(MobCategory.WATER_CREATURE, MobSpawnSettings.SpawnerData(EntityType.SQUID, 2, 1, 4))
+                spawnSettings.addSpawn(MobCategory.WATER_AMBIENT, MobSpawnSettings.SpawnerData(EntityType.SALMON, 5, 1, 5))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 spawnSettings.addSpawn(MobCategory.WATER_CREATURE, 2, MobSpawnSettings.SpawnerData(EntityType.SQUID, 1, 4))
                 spawnSettings.addSpawn(MobCategory.WATER_AMBIENT, 5, MobSpawnSettings.SpawnerData(EntityType.SALMON, 1, 5))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
 
             }.build())
             .generationSettings(BiomeGenerationSettings.Builder(placedFeatureLookup, configuredCarverLookup).also { lookupBackedBuilder ->

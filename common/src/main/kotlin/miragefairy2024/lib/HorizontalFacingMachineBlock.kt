@@ -3,7 +3,12 @@ package miragefairy2024.lib
 import miragefairy2024.util.checkType
 import miragefairy2024.util.getOrNull
 import miragefairy2024.util.immediateSuccessInteractionResultOf
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.isNotIn
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.withId
+// MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -26,7 +31,12 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
 
+// MIGRATION2612_0 ----- DELETE START ----- //
+abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, *>) : SimpleHorizontalFacingBlock(card.createBlockSettings()), EntityBlock {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, *>) : SimpleHorizontalFacingBlock(card.createBlockSettings().withId(card.identifier)), EntityBlock {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         fun getActualSide(blockState: BlockState, side: Direction): Direction {
             return when (side) {
@@ -51,6 +61,16 @@ abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, 
         return blockEntity.triggerEvent(type, data)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+    override fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState, moved: Boolean) {
+        if (state isNotIn newState.block) {
+            card.blockEntityAccessor.castOrNull(level.getBlockEntity(pos))?.dropItems()
+            super.onRemove(state, level, pos, newState, moved)
+        }
+    }
+
+    // MIGRATION2612_0 ----- DELETE END ----- //
 
     // Move
 

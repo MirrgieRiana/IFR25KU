@@ -40,6 +40,9 @@ import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemStackTemplate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.levelgen.structure.Structure
 import net.minecraft.world.level.storage.loot.LootTable
@@ -218,7 +221,12 @@ class AdvancementCard(
             val advancement = Advancement.Builder.advancement()
                 .let { if (context is Sub) it.parent(context.parent()) else it }
                 .display(
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    icon(),
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     ItemStackTemplate.fromNonEmptyStack(icon()),
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     text { nameTranslation() },
                     text { descriptionTranslation() },
                     if (context is Root) context.texture else null,

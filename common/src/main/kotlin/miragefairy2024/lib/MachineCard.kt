@@ -9,6 +9,9 @@ import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.Registration
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.blockItemPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.dummyUnitStreamCodec
 import miragefairy2024.util.enJa
 import miragefairy2024.util.register
@@ -88,7 +91,12 @@ abstract class MachineCard<B : Block, E : MachineBlockEntity<E>, H : MachineScre
 
     // Item
 
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), blockItemPropertiesOf(identifier)) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
 
     // ScreenHandler

@@ -5,20 +5,35 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.util.isIn
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.Holder
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.Item
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.alchemy.PotionContents
 import net.minecraft.world.item.alchemy.Potions
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import java.util.stream.Stream
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 object WaterBottleIngredient : CustomIngredient {
     val ID = MirageFairy2024.identifier("water_bottle")
     val SERIALIZER = object : CustomIngredientSerializer<WaterBottleIngredient> {
         override fun getIdentifier() = ID
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        override fun getCodec(allowEmpty: Boolean): MapCodec<WaterBottleIngredient> = MapCodec.unit(WaterBottleIngredient)
+        override fun getPacketCodec(): StreamCodec<RegistryFriendlyByteBuf, WaterBottleIngredient> = StreamCodec.unit(WaterBottleIngredient)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         override fun getCodec(): MapCodec<WaterBottleIngredient> = MapCodec.unit(WaterBottleIngredient)
         override fun getStreamCodec(): StreamCodec<RegistryFriendlyByteBuf, WaterBottleIngredient> = StreamCodec.unit(WaterBottleIngredient)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun requiresTesting() = true
@@ -33,8 +48,10 @@ object WaterBottleIngredient : CustomIngredient {
         return false
     }
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun items(): Stream<Holder<Item>> = Stream.of(Items.POTION.builtInRegistryHolder())
 
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun display() = SlotDisplay.ItemStackSlotDisplay(
         ItemStackTemplate(
             Items.POTION,

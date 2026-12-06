@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.renderer.RenderPipelines
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.sounds.SoundEvents
@@ -45,16 +46,24 @@ object ImageButtonViewRenderer : ViewRenderer<ImageButtonView, Unit> {
 
     private fun drawTexture(bounds: IntRectangle, graphics: GuiGraphicsExtractor, texture: ViewTexture) {
         graphics.blit(
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             RenderPipelines.GUI_TEXTURED,
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             texture.id,
             bounds.x,
             bounds.y,
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            texture.bounds.sizeX,
+            texture.bounds.sizeY,
+            // MIGRATION2612_0 ----- DELETE END ----- //
             texture.bounds.x.toFloat(),
             texture.bounds.y.toFloat(),
             texture.bounds.sizeX,
             texture.bounds.sizeY,
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             texture.bounds.sizeX,
             texture.bounds.sizeY,
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             texture.size.x,
             texture.size.y,
         )

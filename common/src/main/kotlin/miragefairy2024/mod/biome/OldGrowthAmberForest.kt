@@ -108,9 +108,16 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
             .mobSpawnSettings(MobSpawnSettings.Builder().also { spawnSettings ->
 
                 BiomeDefaultFeatures.farmAnimals(spawnSettings)
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                spawnSettings.addSpawn(MobCategory.CREATURE, MobSpawnSettings.SpawnerData(EntityType.WOLF, 8, 4, 4))
+                spawnSettings.addSpawn(MobCategory.CREATURE, MobSpawnSettings.SpawnerData(EntityType.RABBIT, 4, 2, 3))
+                spawnSettings.addSpawn(MobCategory.CREATURE, MobSpawnSettings.SpawnerData(EntityType.FOX, 8, 2, 4))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 spawnSettings.addSpawn(MobCategory.CREATURE, 8, MobSpawnSettings.SpawnerData(EntityType.WOLF, 4, 4))
                 spawnSettings.addSpawn(MobCategory.CREATURE, 4, MobSpawnSettings.SpawnerData(EntityType.RABBIT, 2, 3))
                 spawnSettings.addSpawn(MobCategory.CREATURE, 8, MobSpawnSettings.SpawnerData(EntityType.FOX, 2, 4))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 BiomeDefaultFeatures.commonSpawns(spawnSettings)
 
             }.build())

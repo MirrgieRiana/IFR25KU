@@ -21,6 +21,9 @@ import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
 import miragefairy2024.util.ResourceLocation
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.blockItemPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
 import miragefairy2024.util.nether
@@ -34,7 +37,7 @@ import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerFeature
 import miragefairy2024.util.registerItemGroup
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerOreLootTableGeneration
 import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.registerSingletonBlockStateGeneration
@@ -42,6 +45,9 @@ import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
 import miragefairy2024.util.uniformOre
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.withId
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags
@@ -250,9 +256,19 @@ enum class OreCard(
                 .requiresCorrectToolForDrops()
                 .strength(3.0F, 3.0F)
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        OreBlock(UniformInt.of(experience.first, experience.second), settings)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         OreBlock(UniformInt.of(experience.first, experience.second), settings.withId(identifier))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), blockItemPropertiesOf(identifier)) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val ore = Ore(Shape.ORE, material)
     val oreTexture = "block/" * MirageFairy2024.identifier(texturePath)
 }
@@ -266,7 +282,7 @@ fun initOresModule() {
 
     Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("ore")) { OreBlock.CODEC }.register()
 
-    registerModelDataModelGeneration({ OreModelCard.identifier }) { createOreModel() }
+    registerModelGeneration({ OreModelCard.identifier }) { createOreModel() }
 
     OreCard.entries.forEach { card ->
 
@@ -276,7 +292,7 @@ fun initOresModule() {
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
 
         card.block.registerSingletonBlockStateGeneration()
-        card.block.registerModelDataModelGeneration {
+        card.block.registerModelGeneration {
             ModelData(
                 parent = OreModelCard.identifier,
                 textures = ModelTexturesData(

@@ -18,6 +18,10 @@ import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
 import miragefairy2024.util.aboveLava
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.blockItemPropertiesOf
+import miragefairy2024.util.blockPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.checkType
 import miragefairy2024.util.count
 import miragefairy2024.util.createEmptyModel
@@ -36,7 +40,7 @@ import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerOreLootTableGeneration
 import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.registerSingletonBlockStateGeneration
@@ -56,7 +60,9 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.valueproviders.UniformInt
 import net.minecraft.world.item.BlockItem
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.Item
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -65,13 +71,18 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.MultifaceBlock
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.block.MultifaceSpreadeableBlock
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.MultifaceSpreader
 import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.block.state.BlockBehaviour
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.levelgen.feature.Feature
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext
@@ -85,7 +96,12 @@ object DepositedSulfurCard {
     val identifier = MirageFairy2024.identifier("deposited_sulfur")
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         DepositedSulfurBlock(
-            BlockBehaviour.Properties.of().withId(identifier)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            BlockBehaviour.Properties.of()
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            blockPropertiesOf(identifier)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
                 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -100,14 +116,24 @@ object DepositedSulfurCard {
                 .pushReaction(PushReaction.DESTROY),
         )
     }
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), blockItemPropertiesOf(identifier)) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 object SolfataraCard {
     val identifier = MirageFairy2024.identifier("solfatara")
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         SolfataraBlock(
-            BlockBehaviour.Properties.of().withId(identifier)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            BlockBehaviour.Properties.of()
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            blockPropertiesOf(identifier)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
                 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -123,7 +149,12 @@ object SolfataraCard {
                 .pushReaction(PushReaction.DESTROY),
         )
     }
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), blockItemPropertiesOf(identifier)) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType(::SolfataraBlockEntity, setOf(block.await())) }
 }
 
@@ -183,7 +214,7 @@ fun initDepositedSulfurModule() {
                 ).flatten().jsonArray,
             )
         }
-        if (isModelDataGeneration) card.block.registerModelDataModelGeneration {
+        card.block.registerModelGeneration {
             val texture = ("block/" * card.identifier).string
             ModelData(
                 textures = ModelTexturesData(
@@ -223,7 +254,7 @@ fun initDepositedSulfurModule() {
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
 
         card.block.registerSingletonBlockStateGeneration()
-        card.block.registerModelDataModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
+        card.block.registerModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
         card.item.registerGeneratedModelGeneration { "block/" * DepositedSulfurCard.identifier }
         card.item.registerColorProvider { _, _ -> 0xFFFFA500.toInt() }
 
@@ -248,7 +279,12 @@ fun initDepositedSulfurModule() {
  *
  * @see net.minecraft.world.level.block.GlowLichenBlock
  */
+// MIGRATION2612_0 ----- DELETE START ----- //
+class DepositedSulfurBlock(properties: Properties) : MultifaceBlock(properties) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 class DepositedSulfurBlock(properties: Properties) : MultifaceSpreadeableBlock(properties) {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         val CODEC: MapCodec<DepositedSulfurBlock> = simpleCodec(::DepositedSulfurBlock)
 

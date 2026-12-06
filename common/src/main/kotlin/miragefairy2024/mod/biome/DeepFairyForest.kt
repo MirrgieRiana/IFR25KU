@@ -77,14 +77,30 @@ object DeepFairyForestBiomeCard : BiomeCard(
             .mobSpawnSettings(MobSpawnSettings.Builder().also { spawnSettings ->
 
                 BiomeDefaultFeatures.commonSpawns(spawnSettings)
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                spawnSettings.addSpawn(MobCategory.MONSTER, MobSpawnSettings.SpawnerData(EntityType.WITCH, 100, 1, 4))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 spawnSettings.addSpawn(MobCategory.MONSTER, 100, MobSpawnSettings.SpawnerData(EntityType.WITCH, 1, 4))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
 
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                spawnSettings.addSpawn(MobCategory.CREATURE, MobSpawnSettings.SpawnerData(EntityType.WOLF, 8, 4, 4))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 spawnSettings.addSpawn(MobCategory.CREATURE, 8, MobSpawnSettings.SpawnerData(EntityType.WOLF, 4, 4))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
 
                 // TODO 地形生成バグが消えたのでこれも削除を検討
                 // River Mobs
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                spawnSettings.addSpawn(MobCategory.WATER_CREATURE, MobSpawnSettings.SpawnerData(EntityType.SQUID, 2, 1, 4))
+                spawnSettings.addSpawn(MobCategory.WATER_AMBIENT, MobSpawnSettings.SpawnerData(EntityType.SALMON, 5, 1, 5))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 spawnSettings.addSpawn(MobCategory.WATER_CREATURE, 2, MobSpawnSettings.SpawnerData(EntityType.SQUID, 1, 4))
                 spawnSettings.addSpawn(MobCategory.WATER_AMBIENT, 5, MobSpawnSettings.SpawnerData(EntityType.SALMON, 1, 5))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
 
             }.build())
             .generationSettings(BiomeGenerationSettings.Builder(placedFeatureLookup, configuredCarverLookup).also { lookupBackedBuilder ->

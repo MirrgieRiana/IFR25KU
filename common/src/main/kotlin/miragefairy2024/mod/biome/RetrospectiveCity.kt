@@ -66,7 +66,12 @@ object RetrospectiveCityBiomeCard : BiomeCard(
             )
             .mobSpawnSettings(MobSpawnSettings.Builder().also { spawnSettings ->
                 BiomeDefaultFeatures.plainsSpawns(spawnSettings)
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                spawnSettings.addSpawn(MobCategory.MONSTER, MobSpawnSettings.SpawnerData(ChaosCubeCard.entityType(), 2, 1, 4))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 spawnSettings.addSpawn(MobCategory.MONSTER, 2, MobSpawnSettings.SpawnerData(ChaosCubeCard.entityType(), 1, 4))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }.build())
             .generationSettings(BiomeGenerationSettings.Builder(placedFeatureLookup, configuredCarverLookup).also { lookupBackedBuilder ->
 

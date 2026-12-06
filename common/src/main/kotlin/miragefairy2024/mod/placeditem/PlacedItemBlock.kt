@@ -9,16 +9,21 @@ import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.Registration
 import miragefairy2024.util.ResourceLocation
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.blockPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.compound
 import miragefairy2024.util.createEmptyModel
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.double
 import miragefairy2024.util.generator
 import miragefairy2024.util.get
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.isNotIn
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerRenderingProxyBlockEntityRendererFactory
 import miragefairy2024.util.registerSingletonBlockStateGeneration
 import miragefairy2024.util.toItemStack
@@ -47,7 +52,9 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.entity.BlockEntity
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.block.state.BlockBehaviour
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.PushReaction
 import net.minecraft.world.phys.shapes.CollisionContext
@@ -60,7 +67,7 @@ object PlacedItemCard {
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(BlockBehaviour.Properties.of().noCollission().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(BlockBehaviour.Properties.of().withId(identifier).noCollision().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
+    val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(blockPropertiesOf(identifier).noCollision().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
     // MIGRATION2612_0 +++++ ADD END +++++ */
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType(::PlacedItemBlockEntity, setOf(block.await())) }
 }
@@ -74,7 +81,7 @@ fun initPlacedItemBlock() {
         card.blockEntityType.register()
 
         card.block.registerSingletonBlockStateGeneration()
-        if (isModelDataGeneration) card.block.registerModelDataModelGeneration { createEmptyModel(Identifier("block/glass")) }
+        card.block.registerModelGeneration { createEmptyModel(Identifier("block/glass")) }
         card.blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
 
         BlockTags.MINEABLE_WITH_HOE.generator.registerChild(card.block)
@@ -110,13 +117,24 @@ class PlacedItemBlock(settings: Properties) : Block(settings), EntityBlock {
         return blockEntity.shapeCache ?: Shapes.block()
     }
 
-    // 格納されているアイテムをドロップする
     // MIGRATION2612_0 ----- DELETE START ----- //
+    // 格納されているアイテムをドロップする
     override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack ?: EMPTY_ITEM_STACK
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState, includeData: Boolean) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack?.copy() ?: EMPTY_ITEM_STACK
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState, moved: Boolean) {
+        if (state isNotIn newState.block) run {
+            val blockEntity = level.getBlockEntity(pos) as? PlacedItemBlockEntity ?: return@run
+            popResource(level, pos, blockEntity.itemStack)
+        }
+        @Suppress("DEPRECATION")
+        super.onRemove(state, level, pos, newState, moved)
+    }
+
+    // MIGRATION2612_0 ----- DELETE END ----- //
 }
 
 // TODO 右クリックで立てたりする
@@ -135,12 +153,14 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
     var shapeCache: VoxelShape? = null
 
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
         super.preRemoveSideEffects(pos, state)
         val level = level ?: return
         Block.popResource(level, pos, itemStack)
     }
 
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
         output.store("ItemStack", ItemStack.OPTIONAL_CODEC, itemStack)

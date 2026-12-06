@@ -10008,7 +10008,7 @@
     }
   },
   "miragefairy2024:telescope": {
-    "class": "net.minecraft.world.item.BlockItem",
+    "class": "miragefairy2024.mod.TelescopeBlockItem",
     "components": {
       "minecraft:attribute_modifiers": {
         "modifiers": []

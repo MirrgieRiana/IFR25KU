@@ -10,9 +10,15 @@ import me.shedaniel.rei.api.common.display.basic.BasicDisplay
 import me.shedaniel.rei.api.common.entry.comparison.EntryComparator
 import me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry
 import me.shedaniel.rei.api.common.plugins.REIPlugin
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import me.shedaniel.rei.api.common.registry.display.ServerDisplayRegistry
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.ModContext
 import miragefairy2024.ReusableInitializationEventRegistry
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCardRecipeManagerBridge
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.recipeviewer.RecipeViewerEvents
 import miragefairy2024.util.toEntryIngredient
 import mirrg.kotlin.helium.Single
@@ -29,10 +35,15 @@ import net.minecraft.network.codec.StreamCodec
 import net.minecraft.resources.RegistryOps
 import net.minecraft.world.item.crafting.Recipe
 import net.minecraft.world.item.crafting.RecipeHolder
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.RecipeInput
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import java.util.Objects
 
 object ReiEvents {
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val onRegisterDisplays = ReusableInitializationEventRegistry<(ServerDisplayRegistry) -> Unit>()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val onRegisterDisplaySerializer = ReusableInitializationEventRegistry<(DisplaySerializerRegistry) -> Unit>()
     val onRegisterItemComparators = ReusableInitializationEventRegistry<(ItemComparatorRegistry) -> Unit>()
 }
@@ -48,10 +59,12 @@ fun hasRei(): Boolean {
 
 context(_: ModContext)
 fun initReiSupport() {
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     RecipeViewerEvents.recipeViewerCategoryCardRecipeManagerBridges.subscribe { bridge ->
         ReiEvents.onRegisterDisplays { registry -> registry.registerRecipeDisplays(bridge) }
     }
 
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     RecipeViewerEvents.recipeViewerCategoryCards.subscribe { card ->
         ReiEvents.onRegisterDisplaySerializer { registry ->
             ReiSupport.get(card).registerDisplaySerializer(registry)
@@ -157,6 +170,11 @@ class SupportedDisplay<R>(val support: ReiSupport<R>, val recipeEntry: RecipeVie
 }
 
 fun <R : Recipe<*>> ReiSupport<R>.createDisplay(recipeHolder: RecipeHolder<R>): SupportedDisplay<R> {
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), recipeHolder.id(), recipeHolder.value(), false)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), recipeHolder.id().identifier(), recipeHolder.value(), false)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     return SupportedDisplay(this, recipeEntry)
 }

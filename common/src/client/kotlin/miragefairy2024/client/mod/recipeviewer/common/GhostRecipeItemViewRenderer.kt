@@ -16,6 +16,9 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.screens.Screen
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.world.item.ItemStack
 
@@ -26,14 +29,12 @@ object GhostRecipeItemViewRenderer : ViewRenderer<GhostRecipeItemView, Double> {
 
     override fun render(view: GhostRecipeItemView, state: Slot<Double>, bounds: IntRectangle, graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, isHovered: Boolean, delta: Float, isFocused: Boolean) {
         val minecraft: Minecraft = Minecraft.getInstance()
-        val (leftControl, rightControl) = if (Util.getPlatform() == Util.OS.OSX) {
-            GLFW.GLFW_KEY_LEFT_SUPER to GLFW.GLFW_KEY_RIGHT_SUPER
-        } else {
-            GLFW.GLFW_KEY_LEFT_CONTROL to GLFW.GLFW_KEY_RIGHT_CONTROL
-        }
-        if (!InputConstants.isKeyDown(minecraft.window, leftControl) && !InputConstants.isKeyDown(minecraft.window, rightControl)) {
-            state.value += minecraft.deltaTracker.realtimeDeltaTicks
-        }
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        if (!Screen.hasControlDown()) state.value += minecraft.timer.realtimeDeltaTicks
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (!minecraft.hasControlDown()) state.value += minecraft.deltaTracker.gameTimeDeltaTicks
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         val itemStack = if (view.itemStacks.isEmpty()) ItemStack.EMPTY else view.itemStacks[(state.value / 30.0).toInt() % view.itemStacks.size]
         if (view.showOverlay) {
@@ -54,7 +55,12 @@ object GhostRecipeItemViewRenderer : ViewRenderer<GhostRecipeItemView, Double> {
             graphics.itemDecorations(minecraft.font, itemStack, bounds.x, bounds.y)
             // MIGRATION2612_0 +++++ ADD END +++++ */
             if (isHovered && itemStack.isNotEmpty) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                minecraft.screen?.setTooltipForNextRenderPass(Screen.getTooltipFromItem(minecraft, itemStack).map { it.visualOrderText })
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 graphics.setTooltipForNextFrame(minecraft.font, itemStack, mouseX, mouseY)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }

@@ -87,7 +87,12 @@ fun initFairyDreamContainer() {
         builder
             .then(
                 Commands.literal("dream")
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    .requires { it.hasPermission(2) }
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     .then(
                         Commands.literal("give")
                             .then(

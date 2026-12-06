@@ -159,11 +159,13 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
         }
     }
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
-        super.preRemoveSideEffects(pos, state)
+        // 親メソッドでは Container の全スロットをドロップする挙動なので、固有のドロップの動作で上書きしてドロップ抑制をするのだ～🌱
         dropItems()
     }
 
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     open fun dropItems() {
         val level = level ?: return
         inventorySlotAccessors.forEach {
