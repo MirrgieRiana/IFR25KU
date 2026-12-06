@@ -16,8 +16,6 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.input.MouseButtonInfo
-// MIGRATION2612_0 +++++ ADD END +++++ */
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import org.junit.jupiter.api.AfterEach
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Assertions
@@ -39,13 +37,12 @@ private fun Screen.pressKey(keyCode: Int) =
     this.keyPressed(KeyEvent(keyCode, 0, 0))
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
-private fun Screen.click(mouseX: Double, mouseY: Double, button: Int) =
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    this.mouseClicked(mouseX, mouseY, button)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    this.mouseClicked(MouseButtonEvent(mouseX, mouseY, MouseButtonInfo(button, 0)), false)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
+private fun Screen.click(mouseX: Double, mouseY: Double, button: Int) = this.mouseClicked(mouseX, mouseY, button)
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+private fun Screen.click(mouseX: Double, mouseY: Double, button: Int) = this.mouseClicked(MouseButtonEvent(mouseX, mouseY, MouseButtonInfo(button, 0)), false)
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 private class KeyboardViewScreen : ViewScreen(text { empty() }) {
     override fun createRootView(screenEventSource: ScreenEventSource) = EmptyView()
