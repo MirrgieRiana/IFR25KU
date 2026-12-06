@@ -1,14 +1,11 @@
 package miragefairy2024.mod.magicplant
 
 import com.mojang.serialization.Codec
-import com.mojang.serialization.DataResult
-import com.mojang.serialization.Dynamic
 import miragefairy2024.util.bitCount
 import miragefairy2024.util.list
 import miragefairy2024.util.toNbtList
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.ListTag
-import net.minecraft.nbt.NbtOps
 import net.minecraft.nbt.Tag
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
@@ -21,13 +18,7 @@ class TraitStacks private constructor(val traitStackMap: SortedMap<Trait, Int>) 
         val CODEC: Codec<TraitStacks> = TraitStack.CODEC.listOf().xmap({ of(it) }, { it.traitStackList })
 
         // 保存形式の Trait と Level を維持し、不明な特性は個別に読み飛ばすのだ～🌱
-        val LEGACY_NBT_CODEC: Codec<TraitStacks> = Codec.PASSTHROUGH.comapFlatMap(
-            { input ->
-                val list = input.convert(NbtOps.INSTANCE).value as? ListTag
-                if (list != null) DataResult.success(list.toTraitStacks()) else DataResult.error { "Expected a list tag for trait stacks" }
-            },
-            { Dynamic(NbtOps.INSTANCE, it.toNbt()) },
-        )
+        val LEGACY_NBT_CODEC: Codec<TraitStacks> = TraitStack.LEGACY_NBT_CODEC.listOf().promotePartial {}.xmap({ of(it) }, { it.traitStackList })
 
         val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, TraitStacks> = TraitStack.STREAM_CODEC.list().map({ of(it) }, { it.traitStackList })
 
