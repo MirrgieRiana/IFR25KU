@@ -167,7 +167,7 @@ class DebrisFeature(codec: Codec<Config>) : PlacedItemFeature<DebrisFeature.Conf
     override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStack.copy()
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStack.create()
+    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStack.create().takeUnless { it.isEmpty }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
