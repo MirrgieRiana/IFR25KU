@@ -27,7 +27,6 @@ import miragefairy2024.mod.recipeviewer.views.createView
 import miragefairy2024.mod.recipeviewer.views.margin
 import miragefairy2024.mod.recipeviewer.views.menuSlotView
 import miragefairy2024.mod.recipeviewer.views.plusAssign
-import miragefairy2024.util.itemProperties
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EMPTY_ITEM_STACK
@@ -43,6 +42,7 @@ import miragefairy2024.util.hasSameItemAndComponentsAndCount
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotEmpty
+import miragefairy2024.util.itemPropertiesOf
 import miragefairy2024.util.itemStacks
 import miragefairy2024.util.mergeTo
 import miragefairy2024.util.on
@@ -138,7 +138,7 @@ enum class BagCard(
     }
 
     val identifier = MirageFairy2024.identifier(path)
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BagItem(this, identifier.itemProperties().stacksTo(1)) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BagItem(this, itemPropertiesOf(identifier).stacksTo(1)) }
     val inventorySize = inventoryWidth * inventoryHeight
     fun isValid(itemStack: ItemStack) = filter(itemStack)
 }
@@ -198,8 +198,8 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
         return text { super.getName(stack) + (if (count > 0) " ($count / ${card.inventorySize})"() else ""()) }
     }
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, display, builder, tooltipFlag)
 
         val inventory = stack.getBagInventory() ?: return
         var first = true
@@ -213,12 +213,12 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
                 if (itemCount <= 10) {
                     if (first) {
                         first = false
-                        tooltipComponents.accept(text { ""() })
+                        builder.accept(text { ""() })
                     }
-                    tooltipComponents.accept(text { name + (if (count > 1) " x ${count}"() else ""()) })
+                    builder.accept(text { name + (if (count > 1) " x ${count}"() else ""()) })
                 }
             }
-        if (itemCount > 10) tooltipComponents.accept(text { "... ${itemCount - 10}"() })
+        if (itemCount > 10) builder.accept(text { "... ${itemCount - 10}"() })
     }
 
     override fun isBarVisible(stack: ItemStack): Boolean {

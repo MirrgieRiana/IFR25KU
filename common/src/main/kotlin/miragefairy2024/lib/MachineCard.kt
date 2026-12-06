@@ -5,11 +5,11 @@ import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
-import miragefairy2024.util.itemProperties
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.Registration
+import miragefairy2024.util.blockItemPropertiesOf
 import miragefairy2024.util.dummyUnitStreamCodec
 import miragefairy2024.util.enJa
 import miragefairy2024.util.register
@@ -78,7 +78,7 @@ abstract class MachineCard<B : Block, E : MachineBlockEntity<E>, H : MachineScre
 
     // Item
 
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), blockItemPropertiesOf(identifier)) }
 
 
     // ScreenHandler

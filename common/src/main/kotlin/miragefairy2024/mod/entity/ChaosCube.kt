@@ -29,7 +29,7 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isValid
-import miragefairy2024.util.itemProperties
+import miragefairy2024.util.itemPropertiesOf
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerGeneratedModelGeneration
@@ -87,9 +87,7 @@ object ChaosCubeCard {
             .sized(width, height)
             .build(Registries.ENTITY_TYPE with identifier)
     }
-    val spawnEggItem = (identifier * "_egg").let { id ->
-        Registration(BuiltInRegistries.ITEM, id) { SpawnEggItem(id.itemProperties().spawnEgg(entityType.await())) }
-    }
+    val spawnEggItem = Registration(BuiltInRegistries.ITEM, identifier * "_egg") { SpawnEggItem(itemPropertiesOf(identifier * "_egg").spawnEgg(entityType.await())) }
 
     val advancement = AdvancementCard(
         identifier = identifier,

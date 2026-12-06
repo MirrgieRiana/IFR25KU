@@ -16,7 +16,6 @@ import miragefairy2024.mod.poem
 import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
 import miragefairy2024.mod.text
-import miragefairy2024.util.itemProperties
 import miragefairy2024.util.withId
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EMPTY_ITEM_STACK
@@ -29,6 +28,8 @@ import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
+import miragefairy2024.util.blockItemPropertiesOf
+import miragefairy2024.util.blockPropertiesOf
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.empty
 import miragefairy2024.util.enJa
@@ -44,7 +45,7 @@ import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerRenderingProxyBlockEntityRendererFactory
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.sortedEntrySet
@@ -71,7 +72,6 @@ import net.minecraft.resources.Identifier
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.BlockItem
-import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.BlockGetter
@@ -81,7 +81,6 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.entity.BlockEntity
-import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.level.pathfinder.PathComputationType
@@ -106,9 +105,9 @@ class FairyStatueCard(
     mapColor: MapColor,
 ) {
     val identifier = MirageFairy2024.identifier(path)
-    val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueBlock(this, BlockBehaviour.Properties.of().withId(identifier).mapColor(mapColor).strength(0.5F).noOcclusion()) }
+    val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueBlock(this, blockPropertiesOf(identifier).mapColor(mapColor).strength(0.5F).noOcclusion()) }
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType({ pos, state -> FairyStatueBlockEntity(this, pos, state) }, setOf(block.await())) }
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyStatueBlockItem(this, block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyStatueBlockItem(this, block.await(), blockItemPropertiesOf(identifier)) }
 
     val formatTranslation = Translation({ identifier.toLanguageKey("block", "format") }, format)
     val poemList = PoemList(0)
@@ -166,7 +165,7 @@ fun initFairyStatue() {
 
         // レンダリング
         card.block.registerVariantsBlockStateGeneration { normal("block/" * card.block().getIdentifier()).withHorizontalRotation(HorizontalDirectionalBlock.FACING) }
-        if (isModelDataGeneration) card.block.registerModelDataModelGeneration {
+        card.block.registerModelGeneration {
             ModelData(
                 parent = MirageFairy2024.identifier("block/fairy_statue_template"),
                 textures = ModelTexturesData(
@@ -301,13 +300,13 @@ class FairyStatueBlockItem(private val card: FairyStatueCard, block: Block, sett
 
     override fun getName(stack: ItemStack) = stack.getFairyMotif()?.let { text { card.formatTranslation(it.displayName) } } ?: super.getName(stack).red
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, display, builder, tooltipFlag)
         val motif = stack.getFairyMotif() ?: return
         val fairyItemStack = motif.createFairyItemStack()
 
-        tooltipComponents.accept(text { empty() })
-        fairyItemStack.item.appendHoverText(fairyItemStack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
+        builder.accept(text { empty() })
+        fairyItemStack.item.appendHoverText(fairyItemStack, context, display, builder, tooltipFlag)
     }
 
     override fun getFairyDreamMotifs(itemStack: ItemStack) = itemStack.getFairyMotif()?.let { listOf(it) } ?: listOf()

@@ -19,6 +19,8 @@ import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
 import miragefairy2024.util.aboveLava
+import miragefairy2024.util.blockItemPropertiesOf
+import miragefairy2024.util.blockPropertiesOf
 import miragefairy2024.util.checkType
 import miragefairy2024.util.count
 import miragefairy2024.util.createEmptyModel
@@ -26,7 +28,6 @@ import miragefairy2024.util.enJa
 import miragefairy2024.util.flower
 import miragefairy2024.util.generator
 import miragefairy2024.util.isIn
-import miragefairy2024.util.itemProperties
 import miragefairy2024.util.placeWhenVegetalDecoration
 import miragefairy2024.util.register
 import miragefairy2024.util.registerBlockGeneratedModelGeneration
@@ -38,7 +39,7 @@ import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerOreLootTableGeneration
 import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.registerSingletonBlockStateGeneration
@@ -61,7 +62,6 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.valueproviders.UniformInt
 import net.minecraft.world.item.BlockItem
-import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -77,7 +77,6 @@ import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
-import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.levelgen.feature.Feature
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext
@@ -91,7 +90,7 @@ object DepositedSulfurCard {
     val identifier = MirageFairy2024.identifier("deposited_sulfur")
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         DepositedSulfurBlock(
-            BlockBehaviour.Properties.of().withId(identifier)
+            blockPropertiesOf(identifier)
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
                 .noCollision()
@@ -101,14 +100,14 @@ object DepositedSulfurCard {
                 .pushReaction(PushReaction.DESTROY),
         )
     }
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), blockItemPropertiesOf(identifier)) }
 }
 
 object SolfataraCard {
     val identifier = MirageFairy2024.identifier("solfatara")
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         SolfataraBlock(
-            BlockBehaviour.Properties.of().withId(identifier)
+            blockPropertiesOf(identifier)
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
                 .noCollision()
@@ -119,7 +118,7 @@ object SolfataraCard {
                 .pushReaction(PushReaction.DESTROY),
         )
     }
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), blockItemPropertiesOf(identifier)) }
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType(::SolfataraBlockEntity, setOf(block.await())) }
 }
 
@@ -179,7 +178,7 @@ fun initDepositedSulfurModule() {
                 ).flatten().jsonArray,
             )
         }
-        if (isModelDataGeneration) card.block.registerModelDataModelGeneration {
+        card.block.registerModelGeneration {
             val texture = ("block/" * card.identifier).string
             ModelData(
                 textures = ModelTexturesData(
@@ -219,7 +218,7 @@ fun initDepositedSulfurModule() {
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
 
         card.block.registerSingletonBlockStateGeneration()
-        card.block.registerModelDataModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
+        card.block.registerModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
         card.item.registerGeneratedModelGeneration { "block/" * DepositedSulfurCard.identifier }
         card.item.registerColorProvider { _, _ -> 0xFFFFA500.toInt() }
 

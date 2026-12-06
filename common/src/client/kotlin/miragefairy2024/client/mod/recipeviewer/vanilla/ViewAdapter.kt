@@ -18,8 +18,6 @@ import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.components.MultiLineEditBox
 import net.minecraft.client.gui.components.events.GuiEventListener
-import net.minecraft.client.gui.narration.NarratableEntry
-import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
@@ -43,7 +41,6 @@ interface ViewAdapterHost {
 
     fun init()
 
-    fun <T> addWidget(widget: T): Remover? where T : GuiEventListener, T : NarratableEntry = null
     fun addRenderableWidget(widget: AbstractWidget): Remover
     fun addRenderableOnly(widget: AbstractWidget): Remover
     fun registerMenuSlotPlacement(slotId: Int, clipBounds: () -> IntRectangle?): Remover
@@ -63,6 +60,8 @@ class ViewAdapter(val host: ViewAdapterHost) {
     private var isInitialized = false
     private var isOpened = false
     private var viewController: ViewController? = null
+
+    private var mouseClickConsumedByChild = false
 
     /**
      * 表示中は同じルート View を使い、現在の寸法で各ウィジェットを配置してホストへ登録するのだ～🌱
@@ -137,7 +136,26 @@ class ViewAdapter(val host: ViewAdapterHost) {
         }
     }
 
-    fun mouseClicked(mouseX: Double, mouseY: Double, clickedChild: Boolean) {
+    fun onChildMouseClickConsumed() {
+        mouseClickConsumedByChild = true
+    }
+
+    fun mouseClicked(mouseX: Double, mouseY: Double, dispatch: () -> Boolean): Boolean {
+        val oldMouseClickConsumedByChild = mouseClickConsumedByChild
+        mouseClickConsumedByChild = false
+        val handled: Boolean
+        val consumedByChild: Boolean
+        try {
+            handled = dispatch()
+            consumedByChild = mouseClickConsumedByChild
+        } finally {
+            mouseClickConsumedByChild = oldMouseClickConsumedByChild
+        }
+        updateFocusAfterMouseClick(mouseX, mouseY, consumedByChild)
+        return handled
+    }
+
+    private fun updateFocusAfterMouseClick(mouseX: Double, mouseY: Double, consumedByChild: Boolean) {
         val screen = host.getScreen() ?: return
         val focused = screen.focused ?: return
 
@@ -148,8 +166,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
             return
         }
 
-        // クリック対象の子がなければ、フォーカスの解除を検討するのだ～🌱
-        if (!clickedChild) {
+        if (!consumedByChild) {
 
             // クリックが発生した位置が実際にフォーカスされている要素の領域内だった場合はフォーカス解除を免除するのだ～🌱
             val hoveredActualFocused = focused.getActualFocused { container ->

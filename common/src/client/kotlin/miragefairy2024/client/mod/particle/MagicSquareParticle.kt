@@ -13,8 +13,8 @@ import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.particle.ParticleProvider
-import net.minecraft.client.particle.SpriteSet
 import net.minecraft.client.particle.SingleQuadParticle
+import net.minecraft.client.particle.SpriteSet
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState
 import net.minecraft.util.LightCoordsUtil
 import net.minecraft.util.Mth
@@ -46,8 +46,8 @@ fun createMagicSquareParticleFactory() = { spriteProvider: SpriteSet ->
 
 class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, private val targetPosition: Vec3, spriteProvider: SpriteSet) : SingleQuadParticle(level, x, y, z, spriteProvider.first()) {
 
-    private var layerLightCoords = 0
     private val sprites = (spriteProvider as FabricSpriteSet).sprites
+    private var layerLightCoords = 0
 
     var color1 = 0xFFF4D3
     var color2 = 0xFFB82C
@@ -92,7 +92,7 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
         bCol = color.blueOfRgb.toFloat() / 255F
     }
 
-    override fun extract(renderState: QuadParticleRenderState, camera: Camera, tickDelta: Float) {
+    override fun extract(particleTypeRenderState: QuadParticleRenderState, camera: Camera, tickDelta: Float) {
         (0 until LAYER_COUNT).forEach { layer ->
             val ticks = LAYER_TICKS[layer]
             val value = getValue(tickDelta, ticks)
@@ -110,12 +110,12 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
             }
             alpha = value
 
-            layerLightCoords = getLayerLightCoords(tickDelta, ticks)
-            extractLayers(renderState, camera, tickDelta)
+            layerLightCoords = getLayerLightColor(tickDelta, ticks)
+            extractLayer(particleTypeRenderState, camera, tickDelta)
         }
     }
 
-    private fun extractLayers(renderState: QuadParticleRenderState, camera: Camera, tickDelta: Float) {
+    private fun extractLayer(renderState: QuadParticleRenderState, camera: Camera, tickDelta: Float) {
 
         val offsetX = (targetPosition.x - x).toFloat()
         val offsetY = (targetPosition.y - y).toFloat()
@@ -125,8 +125,9 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
         val pitch = Mth.atan2(-offsetY.toDouble(), Mth.sqrt(offsetX * offsetX + offsetZ * offsetZ).toDouble()).toFloat()
 
         val quaternionf = Quaternionf().rotationYXZ(yaw, pitch, Mth.lerp(tickDelta, oRoll, roll))
+        // 26.1.2 のクワッドは UV と頂点の対応が左右逆なので、Y 軸で反転した面から追加するのだ～🌱
+        extractRotatedQuad(renderState, camera, Quaternionf(quaternionf).rotateY(-Mth.PI), tickDelta)
         extractRotatedQuad(renderState, camera, quaternionf, tickDelta)
-        extractRotatedQuad(renderState, camera, quaternionf.rotateY(-Mth.PI), tickDelta)
     }
 
     override fun getLightCoords(partialTick: Float) = layerLightCoords
@@ -143,7 +144,7 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
 
     override fun getQuadSize(tickDelta: Float) = quadSize * (1F - 0.2F * Mth.cos(((age.toFloat() + tickDelta) / 80F * Mth.TWO_PI).toDouble()))
 
-    private fun getLayerLightCoords(tint: Float, ticks: Array<Float>): Int {
+    private fun getLayerLightColor(tint: Float, ticks: Array<Float>): Int {
         val brightness = super.getLightCoords(tint)
         val oldSkyLight = LightCoordsUtil.sky(brightness)
         val oldBlockLight = LightCoordsUtil.block(brightness)
@@ -152,7 +153,7 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
         return LightCoordsUtil.pack(blockLight, skyLight)
     }
 
-    override fun getLayer() = Layer.TRANSLUCENT
+    override fun getLayer(): Layer = Layer.TRANSLUCENT
 
     companion object {
         /** 重ねる魔法陣の枚数なのだ～🌱 */

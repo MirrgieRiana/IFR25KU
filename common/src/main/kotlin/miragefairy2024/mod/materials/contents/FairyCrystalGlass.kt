@@ -66,7 +66,7 @@ class FairyCrystalGlassBlock(properties: Properties) : TransparentBlock(properti
             .with(BlockStateProperties.DOWN, context.level.getBlockState(context.clickedPos.below()) isIn this)
     }
 
-    override fun updateShape(state: BlockState, level: LevelReader, scheduledTickAccess: ScheduledTickAccess, pos: BlockPos, direction: Direction, neighborPos: BlockPos, neighborState: BlockState, random: RandomSource): BlockState {
+    override fun updateShape(state: BlockState, level: LevelReader, ticks: ScheduledTickAccess, pos: BlockPos, direction: Direction, neighbourPos: BlockPos, neighborState: BlockState, random: RandomSource): BlockState {
         return state.with(PipeBlock.PROPERTY_BY_DIRECTION[direction]!!, neighborState isIn this)
     }
 }

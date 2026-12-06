@@ -66,9 +66,9 @@ private class RecordingWidget(bounds: IntRectangle) : AbstractWidget(bounds.x, b
     override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
-                val mouseX = event.x()
-                val mouseY = event.y()
-                val button = event.button()
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val button = event.button()
         if (!isMouseOver(mouseX, mouseY) || button != 0) return false
         onClick()
         return true
@@ -344,10 +344,11 @@ class ViewAdapterTest {
         adapter.init()
         assertEquals(IntPoint(300, 80), size)
         assertEquals(listOf(0, 10), widgets.map { it.x })
-        assertFalse(adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_E, 0, 0)))
-        assertFalse(adapter.mouseDragged(MouseButtonEvent(0.0, 0.0, MouseButtonInfo(0, 0)), 1.0, 1.0))
-        assertFalse(adapter.mouseReleased(MouseButtonEvent(0.0, 0.0, MouseButtonInfo(0, 0))))
-        adapter.mouseClicked(0.0, 0.0, false)
+        assertFalse(adapter.pressKey(GLFW.GLFW_KEY_E))
+        val event = MouseButtonEvent(0.0, 0.0, MouseButtonInfo(0, 0))
+        assertFalse(adapter.mouseDragged(event, 1.0, 1.0))
+        assertFalse(adapter.mouseReleased(event))
+        assertFalse(adapter.mouseClicked(0.0, 0.0) { false })
         adapter.removeWidget(widgets[0])
 
         adapter.setOffset(IntPoint(30, 40))
@@ -512,8 +513,9 @@ class ViewAdapterTest {
         val fixture = AdapterFixture(TestView(true))
         fixture.widgets[0].onClick = { fixture.removers[0].remove() }
 
-        assertTrue(fixture.screen.mouseClicked(MouseButtonEvent(31.0, 41.0, MouseButtonInfo(0, 0)), false))
-        fixture.adapter.mouseClicked(31.0, 41.0, true)
+        assertTrue(fixture.adapter.mouseClicked(31.0, 41.0) {
+            fixture.screen.mouseClicked(MouseButtonEvent(31.0, 41.0, MouseButtonInfo(0, 0)), false)
+        })
 
         assertNull(fixture.screen.focused)
         assertFalse(fixture.screen.isDragging)

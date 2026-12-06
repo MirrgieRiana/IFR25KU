@@ -27,7 +27,7 @@ fun initSmelting() {
         drops.map {
             val input = SingleRecipeInput(it)
             val recipe = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, input, level).orNull ?: return@map it
-            val result = recipe.value.assemble(input)
+            val result: ItemStack = recipe.value.assemble(input)
             if (result.isEmpty) return@map it
             result.copyWithCount(it.count)
         }

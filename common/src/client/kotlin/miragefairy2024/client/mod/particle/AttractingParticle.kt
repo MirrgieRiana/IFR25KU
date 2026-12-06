@@ -30,7 +30,7 @@ class AttractingParticle internal constructor(
         setSprite(spriteProvider.get(random))
     }
 
-    override fun getLayer() = Layer.OPAQUE
+    override fun getLayer(): Layer = Layer.OPAQUE
 
     override fun move(dx: Double, dy: Double, dz: Double) {
         boundingBox = boundingBox.move(dx, dy, dz)

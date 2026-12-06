@@ -1,5 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
+import miragefairy2024.client.mixins.api.ChildMouseClickListener
 import miragefairy2024.client.mod.recipeviewer.renderingProxy
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.view.IntPoint
@@ -9,7 +10,6 @@ import miragefairy2024.util.Remover
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.events.GuiEventListener
-import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
@@ -17,7 +17,7 @@ import net.minecraft.network.chat.Component
 import org.lwjgl.glfw.GLFW
 
 /** 中身を View のツリーで構築する画面なのだ～🌱 */
-abstract class ViewScreen(title: Component) : Screen(title) {
+abstract class ViewScreen(title: Component) : Screen(title), ChildMouseClickListener {
 
     protected abstract fun createRootView(screenEventSource: ScreenEventSource): View
 
@@ -37,11 +37,6 @@ abstract class ViewScreen(title: Component) : Screen(title) {
         override fun setUiSize(uiSize: IntPoint) = Unit
 
         override fun init() = super@ViewScreen.init()
-
-        override fun <T> addWidget(widget: T): Remover where T : GuiEventListener, T : NarratableEntry {
-            this@ViewScreen.addWidget(widget)
-            return Remover { this@ViewScreen.removeWidget(widget) }
-        }
 
         override fun addRenderableWidget(widget: AbstractWidget): Remover {
             this@ViewScreen.addRenderableWidget(widget)
@@ -82,13 +77,14 @@ abstract class ViewScreen(title: Component) : Screen(title) {
         viewAdapter.removeWidget(listener)
     }
 
+    override fun `mirageFairy2024$onChildMouseClickConsumed`() = viewAdapter.onChildMouseClickConsumed()
+
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         val mouseX = event.x()
         val mouseY = event.y()
-        val clickedChild = getChildAt(mouseX, mouseY).isPresent
-        val handled = super.mouseClicked(event, doubleClick)
-        viewAdapter.mouseClicked(mouseX, mouseY, clickedChild)
-        return handled
+        return viewAdapter.mouseClicked(mouseX, mouseY) {
+            super.mouseClicked(event, doubleClick)
+        }
     }
 
     override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {

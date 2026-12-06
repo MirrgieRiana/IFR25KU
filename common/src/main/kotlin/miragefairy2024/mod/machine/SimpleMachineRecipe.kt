@@ -2,8 +2,10 @@ package miragefairy2024.mod.machine
 
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+import dev.architectury.platform.Platform
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
+import miragefairy2024.ModEvents
 import miragefairy2024.mod.common.CustomizedRemainderRegistry
 import miragefairy2024.util.RecipeGenerationSettings
 import miragefairy2024.util.Registration
@@ -19,6 +21,7 @@ import miragefairy2024.util.toNonNullList
 import miragefairy2024.util.with
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.min
+import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization
 import net.minecraft.advancements.AdvancementRequirements
 import net.minecraft.advancements.AdvancementRewards
 import net.minecraft.advancements.Criterion
@@ -70,6 +73,12 @@ abstract class SimpleMachineRecipeCard<R : SimpleMachineRecipe> {
     fun init() {
         Registration(BuiltInRegistries.RECIPE_TYPE, identifier) { type }.register()
         Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
+
+        ModEvents.onInitialize {
+            // PF-EMI は Fabric では IFR のシリアライザー登録前に同期対象を走査し、NeoForge ではデータパック同期時にレシピを送信するのだ～🌱
+            // PF-EMI のないサーバーが機械レシピだけを送ると、クライアントの PF-EMI がバニラレシピの代替表示をやめるのだ～🌱
+            if (Platform.isFabric() && Platform.isModLoaded("emi")) RecipeSynchronization.synchronizeRecipeSerializer(serializer)
+        }
     }
 
 }

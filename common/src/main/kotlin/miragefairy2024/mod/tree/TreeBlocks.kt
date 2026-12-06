@@ -41,11 +41,11 @@ import miragefairy2024.mod.tree.contents.plastictree.PLASTIC_TREE_CARD
 import miragefairy2024.mod.tree.contents.plastictree.PlasticTreeLeavesBlock
 import miragefairy2024.mod.tree.contents.plastictree.PlasticTreeLogBlock
 import miragefairy2024.mod.tree.contents.plastictreefamily.PlasticTreeFamilySaplingBlock
-import miragefairy2024.util.itemProperties
 import miragefairy2024.util.withId
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Identifier
+import miragefairy2024.util.blockItemPropertiesOf
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
 import miragefairy2024.util.register
@@ -278,7 +278,7 @@ abstract class TreeBlockCard(val configuration: TreeBlockConfiguration) {
     }
 
     open suspend fun createItem(block: Block, properties: Item.Properties) = BlockItem(block, properties)
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { createItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { createItem(block.await(), blockItemPropertiesOf(identifier)) }
 
     context(_: ModContext)
     open fun init() {

@@ -9,7 +9,6 @@ import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.common.rootAdvancement
 import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.mod.recipeviewer.registerIdentificationDataComponentTypes
-import miragefairy2024.util.itemProperties
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
@@ -23,12 +22,13 @@ import miragefairy2024.util.enJa
 import miragefairy2024.util.from
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
+import miragefairy2024.util.itemPropertiesOf
 import miragefairy2024.util.on
 import miragefairy2024.util.red
 import miragefairy2024.util.register
 import miragefairy2024.util.registerColorProvider
 import miragefairy2024.util.registerItemGroup
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.string
@@ -39,6 +39,7 @@ import mirrg.kotlin.hydrogen.argbOf
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
+import net.minecraft.core.Holder
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.RegistryFriendlyByteBuf
@@ -53,7 +54,6 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerLevelAccess
-import net.minecraft.core.Holder
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemStackTemplate
@@ -66,7 +66,7 @@ object FairyQuestCardCard {
     val enName = "Broken Fairy Quest Card"
     val jaName = "破損したフェアリークエストカード"
     val identifier = MirageFairy2024.identifier("fairy_quest_card")
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyQuestCardItem(identifier.itemProperties()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyQuestCardItem(itemPropertiesOf(identifier)) }
     val advancement = AdvancementCard(
         identifier = identifier,
         context = AdvancementCard.Sub { rootAdvancement.await() },
@@ -91,7 +91,7 @@ fun initFairyQuestCardItem() {
                 itemStack
             }
         }
-        card.item.registerModelDataModelGeneration { createFairyQuestCardModel() }
+        card.item.registerModelGeneration { createFairyQuestCardModel() }
         card.item.registerColorProvider { itemStack, tintIndex ->
             if (tintIndex == 0) {
                 itemStack.getFairyQuestRecipe()?.color?.let { argbOf(0xFF, it) } ?: 0xFFFF00FF.toInt()
@@ -121,16 +121,16 @@ class FairyQuestCardItem(settings: Properties) : Item(settings) {
         return text { fairyQuestCardFairyQuestTranslation(recipe.title) }
     }
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, display, builder, tooltipFlag)
         val recipe = stack.getFairyQuestRecipe()
         if (recipe == null) {
-            tooltipComponents.accept(text { "null"() })
+            builder.accept(text { "null"() })
         } else {
             if (fairyQuestRecipeRegistry.contains(recipe)) {
                 // nop
             } else {
-                tooltipComponents.accept(text { fairyQuestRecipeRegistry.getKey(recipe)!!.string() })
+                builder.accept(text { fairyQuestRecipeRegistry.getKey(recipe)!!.string() })
             }
         }
     }

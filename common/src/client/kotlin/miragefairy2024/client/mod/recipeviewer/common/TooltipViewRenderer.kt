@@ -5,6 +5,7 @@ import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.TooltipView
 import mirrg.kotlin.helium.Slot
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner
 
 object TooltipViewRenderer : ViewRenderer<TooltipView, Unit> {
     override fun createState(view: TooltipView) = Unit

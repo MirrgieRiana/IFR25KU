@@ -94,10 +94,10 @@ open class UncreationRodItem(toolMaterial: ToolMaterial, private val range: Int,
         val DESCRIPTION_SNEAKING_USE_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("uncreation_rod").toLanguageKey()}.description.sneaking_use" }, "While sneaking: Ignore block states", "スニーク中は状態の違いを無視")
     }
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
-        tooltipComponents.accept(text { DESCRIPTION_TRANSLATION().yellow })
-        tooltipComponents.accept(text { DESCRIPTION_SNEAKING_USE_TRANSLATION().yellow })
+    override fun appendHoverText(itemStack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(itemStack, context, display, builder, tooltipFlag)
+        builder.accept(text { DESCRIPTION_TRANSLATION().yellow })
+        builder.accept(text { DESCRIPTION_SNEAKING_USE_TRANSLATION().yellow })
     }
 
     /**

@@ -73,7 +73,6 @@ fun initReiClientSupport() {
             ReiClientSupport.get(card).registerScreens(registry)
         }
     }
-
 }
 
 class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {

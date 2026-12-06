@@ -12,6 +12,8 @@ import mirrg.kotlin.helium.Slot
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.util.Util
+import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner
 import net.minecraft.world.item.ItemStack
 import org.lwjgl.glfw.GLFW
 
@@ -22,14 +24,7 @@ object GhostRecipeItemViewRenderer : ViewRenderer<GhostRecipeItemView, Double> {
 
     override fun render(view: GhostRecipeItemView, state: Slot<Double>, bounds: IntRectangle, graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, isHovered: Boolean, delta: Float, isFocused: Boolean) {
         val minecraft: Minecraft = Minecraft.getInstance()
-        val (leftControl, rightControl) = if (Util.getPlatform() == Util.OS.OSX) {
-            GLFW.GLFW_KEY_LEFT_SUPER to GLFW.GLFW_KEY_RIGHT_SUPER
-        } else {
-            GLFW.GLFW_KEY_LEFT_CONTROL to GLFW.GLFW_KEY_RIGHT_CONTROL
-        }
-        if (!InputConstants.isKeyDown(minecraft.window, leftControl) && !InputConstants.isKeyDown(minecraft.window, rightControl)) {
-            state.value += minecraft.deltaTracker.realtimeDeltaTicks
-        }
+        if (!minecraft.hasControlDown()) state.value += minecraft.deltaTracker.gameTimeDeltaTicks
 
         val itemStack = if (view.itemStacks.isEmpty()) ItemStack.EMPTY else view.itemStacks[(state.value / 30.0).toInt() % view.itemStacks.size]
         if (view.showOverlay) {

@@ -20,9 +20,10 @@ import miragefairy2024.util.EnJa
 import miragefairy2024.util.HumidityCategory
 import miragefairy2024.util.Registration
 import miragefairy2024.util.TemperatureCategory
+import miragefairy2024.util.blockPropertiesOf
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
-import miragefairy2024.util.itemProperties
+import miragefairy2024.util.itemPropertiesOf
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerComposterInput
@@ -41,8 +42,7 @@ import net.minecraft.world.level.material.PushReaction
 
 @Suppress("LeakingThis") // ブートストラップ問題のため解決不可能なので妥協する
 abstract class MagicPlantCard<B : MagicPlantBlock> {
-    protected fun createCommonSettings(): BlockBehaviour.Properties =
-        BlockBehaviour.Properties.of().withId(blockIdentifier).noCollision().randomTicks().pushReaction(PushReaction.DESTROY)
+    protected fun createCommonSettings(): BlockBehaviour.Properties = blockPropertiesOf(blockIdentifier).noCollision().randomTicks().pushReaction(PushReaction.DESTROY)
 
     abstract fun getBlockPath(): String
     val blockIdentifier = MirageFairy2024.identifier(getBlockPath())
@@ -56,7 +56,7 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
     abstract fun getItemPath(): String
     val itemIdentifier = MirageFairy2024.identifier(getItemPath())
     abstract val itemName: EnJa
-    val item = Registration(BuiltInRegistries.ITEM, itemIdentifier) { MagicPlantSeedItem(block.await(), itemIdentifier.itemProperties()) }
+    val item = Registration(BuiltInRegistries.ITEM, itemIdentifier) { MagicPlantSeedItem(block.await(), itemPropertiesOf(itemIdentifier)) }
 
     private fun createBlockEntity(blockPos: BlockPos, blockState: BlockState) = MagicPlantBlockEntity(this, blockPos, blockState)
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, blockIdentifier) { BlockEntityType(::createBlockEntity, setOf(block.await())) }

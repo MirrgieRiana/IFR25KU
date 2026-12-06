@@ -23,7 +23,9 @@ fun Block.getIdentifier() = BuiltInRegistries.BLOCK.getKey(this)
 
 fun Identifier.toBlock(): Block = BuiltInRegistries.BLOCK.getValue(this)
 
-fun BlockBehaviour.Properties.withId(identifier: Identifier) = this.setId(Registries.BLOCK with identifier)
+fun BlockBehaviour.Properties.withId(identifier: Identifier): BlockBehaviour.Properties = this.setId(Registries.BLOCK with identifier)
+
+fun blockPropertiesOf(identifier: Identifier) = BlockBehaviour.Properties.of().withId(identifier)
 
 context(_: ModContext)
 fun (() -> Block).registerFlammable(burn: Int, spread: Int) = ModEvents.onInitialize {

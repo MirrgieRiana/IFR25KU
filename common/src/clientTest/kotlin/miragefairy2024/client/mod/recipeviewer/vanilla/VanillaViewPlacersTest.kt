@@ -886,8 +886,8 @@ class VanillaViewPlacersTest {
     fun `トーストは非表示アニメーション中も View を描画し破棄しないのだ`() {
         val minecraft = Mockito.mock(Minecraft::class.java)
         Mockito.`when`(minecraft.deltaTracker).thenReturn(DeltaTracker.ZERO)
-        val toastComponent = Mockito.mock(ToastManager::class.java)
-        Mockito.`when`(toastComponent.notificationDisplayTimeMultiplier).thenReturn(1.0)
+        val toastManager = Mockito.mock(ToastManager::class.java)
+        Mockito.`when`(toastManager.notificationDisplayTimeMultiplier).thenReturn(1.0)
         val graphics = Mockito.mock(GuiGraphicsExtractor::class.java)
         val view = PlacerTestView()
 
@@ -896,13 +896,13 @@ class VanillaViewPlacersTest {
             val toast = ViewToast(view)
 
             val font = Mockito.mock(Font::class.java)
-            toast.update(toastComponent, 4999L)
+            toast.update(toastManager, 4999L)
             Assertions.assertEquals(Toast.Visibility.SHOW, toast.wantedVisibility)
             toast.extractRenderState(graphics, font, 4999L)
-            toast.update(toastComponent, 5000L)
+            toast.update(toastManager, 5000L)
             Assertions.assertEquals(Toast.Visibility.HIDE, toast.wantedVisibility)
             toast.extractRenderState(graphics, font, 5000L)
-            toast.update(toastComponent, 5001L)
+            toast.update(toastManager, 5001L)
             Assertions.assertEquals(Toast.Visibility.HIDE, toast.wantedVisibility)
             toast.extractRenderState(graphics, font, 5001L)
         }

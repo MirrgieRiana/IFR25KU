@@ -12,6 +12,7 @@ import miragefairy2024.util.isServer
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.setValue
+import miragefairy2024.util.with
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
@@ -44,7 +45,7 @@ object EtheroballisticBoltCard {
     val entityType = Registration(BuiltInRegistries.ENTITY_TYPE, identifier) {
         EntityType.Builder.of({ entityType, level -> createEntity(entityType, level) }, spawnGroup)
             .sized(width, height)
-            .build(ResourceKey.create(Registries.ENTITY_TYPE, identifier))
+            .build(Registries.ENTITY_TYPE with identifier)
     }
 
     context(_: ModContext)

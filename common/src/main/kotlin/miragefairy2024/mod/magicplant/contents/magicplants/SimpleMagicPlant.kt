@@ -8,10 +8,10 @@ import miragefairy2024.mod.magicplant.MutableTraitEffects
 import miragefairy2024.mod.magicplant.Trait
 import miragefairy2024.mod.magicplant.TraitStacks
 import miragefairy2024.mod.magicplant.contents.TraitEffectKeyCard
-import miragefairy2024.util.itemProperties
 import miragefairy2024.util.Registration
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
+import miragefairy2024.util.itemPropertiesOf
 import miragefairy2024.util.normal
 import miragefairy2024.util.randomInt
 import miragefairy2024.util.register
@@ -56,9 +56,7 @@ abstract class SimpleMagicPlantCard<B : SimpleMagicPlantBlock> : MagicPlantCard<
     open fun getRareDrops(count: Int, random: RandomSource): List<ItemStack> = listOf()
     open fun getSpecialDrops(count: Int, random: RandomSource): List<ItemStack> = listOf()
 
-    val iconItem = (blockIdentifier * "_icon").let { identifier ->
-        Registration(BuiltInRegistries.ITEM, identifier) { Item(identifier.itemProperties()) }
-    }
+    val iconItem = Registration(BuiltInRegistries.ITEM, blockIdentifier * "_icon") { Item(itemPropertiesOf(blockIdentifier * "_icon")) }
 
     context(_: ModContext)
     override fun init() {

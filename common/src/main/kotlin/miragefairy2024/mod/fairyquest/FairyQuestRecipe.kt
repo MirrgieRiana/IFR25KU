@@ -406,7 +406,6 @@ private fun String.formatFairyQuest(): String {
     return lines.joinToString("\n") { it.trim() }
 }
 
-
 val FAIRY_QUEST_CARD_FEATURE = FairyQuestCardFeature(NoneFeatureConfiguration.CODEC)
 
 context(_: ModContext)

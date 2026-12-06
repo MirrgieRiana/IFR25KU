@@ -4,8 +4,8 @@ import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import net.minecraft.client.Camera
 import net.minecraft.client.particle.ParticleProvider
-import net.minecraft.client.particle.SpriteSet
 import net.minecraft.client.particle.SingleQuadParticle
+import net.minecraft.client.particle.SpriteSet
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState
 import net.minecraft.core.particles.SimpleParticleType
 import net.minecraft.util.LightCoordsUtil
@@ -86,23 +86,23 @@ fun createSparkleParticleFactory() = { spriteProvider: SpriteSet ->
 
             /**
              * 同じテクスチャを、大きさと回転の向きだけを変えて 2 枚重ねるのだ～🌱
-             * [net.minecraft.client.particle.SingleQuadParticle.extract] は 1 枚しか描かないから、レイヤーごとに向きを組み立てて描くのだ～🌱
+             * バニラの既定の実装は 1 枚だけを描画するため、レイヤーごとに向きを組み立てるのだ～🌱
              */
-            override fun extract(renderState: QuadParticleRenderState, camera: Camera, partialTicks: Float) {
+            override fun extract(particleTypeRenderState: QuadParticleRenderState, camera: Camera, partialTickTime: Float) {
                 /**
                  * @param spinTicks 負の値にすると、内側とは逆向きに回るのだ～🌱
                  */
-                fun renderLayer(scale: Float, spinTicks: Float) {
+                fun addLayer(scale: Float, spinTicks: Float) {
                     // 表示サイズは getQuadSize が返すから、どのレイヤーを描いている最中かをそこへ伝えるのだ～🌱
                     layerScale = scale
                     val quaternion = Quaternionf()
-                    facingCameraMode.setRotation(quaternion, camera, partialTicks)
-                    quaternion.rotateZ((age.toFloat() + partialTicks) / spinTicks * Mth.TWO_PI)
-                    extractRotatedQuad(renderState, camera, quaternion, partialTicks)
+                    facingCameraMode.setRotation(quaternion, camera, partialTickTime)
+                    quaternion.rotateZ((age.toFloat() + partialTickTime) / spinTicks * Mth.TWO_PI)
+                    extractRotatedQuad(particleTypeRenderState, camera, quaternion, partialTickTime)
                 }
 
-                renderLayer(INNER_LAYER_SCALE, INNER_LAYER_SPIN_TICKS)
-                renderLayer(OUTER_LAYER_SCALE, OUTER_LAYER_SPIN_TICKS)
+                addLayer(INNER_LAYER_SCALE, INNER_LAYER_SPIN_TICKS)
+                addLayer(OUTER_LAYER_SCALE, OUTER_LAYER_SPIN_TICKS)
             }
 
             override fun tick() {

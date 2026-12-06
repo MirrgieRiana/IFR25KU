@@ -163,7 +163,7 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
     }
 
     override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
-        super.preRemoveSideEffects(pos, state)
+        // 親メソッドでは Container の全スロットをドロップする挙動なので、固有のドロップの動作で上書きしてドロップ抑制をするのだ～🌱
         dropItems()
     }
 

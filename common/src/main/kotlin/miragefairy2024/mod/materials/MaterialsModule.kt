@@ -52,7 +52,6 @@ import miragefairy2024.mod.stickyMiningStatusEffect
 import miragefairy2024.mod.structure.WeatheredAncientRemnantsCard
 import miragefairy2024.mod.translation
 import miragefairy2024.mod.tree.contents.haimeviska.haimeviskaAdvancement
-import miragefairy2024.util.itemProperties
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
@@ -67,6 +66,7 @@ import miragefairy2024.util.from
 import miragefairy2024.util.generator
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotEmpty
+import miragefairy2024.util.itemPropertiesOf
 import miragefairy2024.util.modId
 import miragefairy2024.util.on
 import miragefairy2024.util.pull
@@ -1653,7 +1653,7 @@ class MaterialCard(
 
     val identifier = MirageFairy2024.identifier(path)
     val item = Registration(BuiltInRegistries.ITEM, identifier) {
-        identifier.itemProperties()
+        itemPropertiesOf(identifier)
             .let { foodComponentCreator?.invoke(it) ?: it }
             .let { if (recipeRemainder != null) it.craftRemainder(recipeRemainder) else it }
             .let { if (fireResistant) it.fireResistant() else it }

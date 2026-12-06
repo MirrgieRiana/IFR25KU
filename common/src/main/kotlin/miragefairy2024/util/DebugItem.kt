@@ -34,7 +34,7 @@ context(_: ModContext)
 fun registerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTextureSource(), color: Int = 0xFF888888.toInt(), action: (Level, Player, InteractionHand, ItemStack) -> Unit) {
     val identifier = MirageFairy2024.identifier(path)
     val item = Registration(BuiltInRegistries.ITEM, identifier) {
-        object : Item(identifier.itemProperties()) {
+        object : Item(itemPropertiesOf(identifier)) {
             override fun getName(stack: ItemStack) = text { path.toUpperCamelCase(afterDelimiter = " ")() }
             override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
                 action(level, user, hand, user.getItemInHand(hand))

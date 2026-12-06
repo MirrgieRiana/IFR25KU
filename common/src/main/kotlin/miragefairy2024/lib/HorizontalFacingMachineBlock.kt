@@ -4,7 +4,6 @@ import miragefairy2024.util.withId
 import miragefairy2024.util.checkType
 import miragefairy2024.util.getOrNull
 import miragefairy2024.util.immediateSuccessInteractionResultOf
-import miragefairy2024.util.isNotIn
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction

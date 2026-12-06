@@ -10,7 +10,6 @@ import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModRecipeProvider
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
-import miragefairy2024.fabric.mixins.mixin.BlockFamilyProviderAccessor
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.string
@@ -52,9 +51,10 @@ import net.minecraft.data.advancements.AdvancementProvider
 import net.minecraft.data.advancements.AdvancementSubProvider
 import net.minecraft.data.info.BlockListReport
 import net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.client.data.models.model.ItemModelUtils
+import net.minecraft.client.resources.model.sprite.Material
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.data.registries.VanillaRegistries
-import net.minecraft.client.resources.model.sprite.Material
 import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.Identifier
 import net.minecraft.world.level.biome.FeatureSorter
@@ -162,7 +162,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                             TextureMapping().put(TextureSlot.ALL, Material(fullBlock))
                         }
                         val blockFamilyProvider = blockStateModelGenerator.BlockFamilyProvider(textureMapping)
-                        (blockFamilyProvider as BlockFamilyProviderAccessor).`miragefairy2024$setFullBlock`(Variant(fullBlock))
+                        blockFamilyProvider.fullBlock = Variant(fullBlock)
                         blockFamilyProvider.generateFor(family)
                     }
                     DataGenerationEvents.onGenerateLogWithHorizontalBlockModel.fire {
@@ -176,7 +176,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     DataGenerationEvents.onGenerateBlockState.fire {
                         it { block, creator ->
                             blockStateModelGenerator.blockStateOutput.accept(object : BlockModelDefinitionGenerator {
-                                override fun create() = BlockStateModelDispatcher.CODEC.parse(JsonOps.INSTANCE, creator()).getOrThrow()
+                                override fun create(): BlockStateModelDispatcher = BlockStateModelDispatcher.CODEC.parse(JsonOps.INSTANCE, creator()).getOrThrow()
                                 override fun block() = block
                             })
                         }
@@ -184,11 +184,18 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 }
 
                 override fun generateItemModels(itemModelGenerator: ItemModelGenerators) {
+                    DataGenerationEvents.onGenerateItemModel.fire {
+                        val (item, creator) = it()
+                        val modelIdentifier = "item/" * item.getIdentifier()
+                        itemModelGenerator.modelOutput.accept(modelIdentifier) { creator() }
+                        itemModelGenerator.itemModelOutput.accept(item, ItemModelUtils.plainModel(modelIdentifier))
+                    }
                     DataGenerationEvents.onGenerateFlatItemModel.fire {
                         val (item, texture) = it()
-                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put(TextureSlot.LAYER0, Material(texture)), itemModelGenerator.modelOutput)
+                        val modelIdentifier = "item/" * item.getIdentifier()
+                        ModelTemplates.FLAT_ITEM.create(modelIdentifier, TextureMapping().put(TextureSlot.LAYER0, Material(texture)), itemModelGenerator.modelOutput)
+                        itemModelGenerator.itemModelOutput.accept(item, ItemModelUtils.plainModel(modelIdentifier))
                     }
-                    DataGenerationEvents.onGenerateItemModel.fire { it(itemModelGenerator) }
                 }
             }
         }

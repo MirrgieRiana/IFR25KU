@@ -103,9 +103,9 @@ open class ShootingStaffItem(toolMaterial: ToolMaterial, private val basePower: 
         const val BASE_EXPERIENCE_COST = 2
     }
 
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipDisplay: TooltipDisplay, tooltipComponents: Consumer<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag)
-        tooltipComponents.accept(text { DESCRIPTION_TRANSLATION().yellow })
+    override fun appendHoverText(itemStack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(itemStack, context, display, builder, tooltipFlag)
+        builder.accept(text { DESCRIPTION_TRANSLATION().yellow })
     }
 
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {

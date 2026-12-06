@@ -9,4 +9,9 @@ import net.minecraft.world.item.Item
 fun Item.getIdentifier() = BuiltInRegistries.ITEM.getKey(this)
 
 fun Identifier.toItem(): Item = BuiltInRegistries.ITEM.getValue(this)
-fun Identifier.itemProperties() = Item.Properties().setId(Registries.ITEM with this)
+
+fun Item.Properties.withId(identifier: Identifier): Item.Properties = this.setId(Registries.ITEM with identifier)
+
+fun itemPropertiesOf(identifier: Identifier) = Item.Properties().withId(identifier)
+
+fun blockItemPropertiesOf(identifier: Identifier): Item.Properties = itemPropertiesOf(identifier).useBlockDescriptionPrefix()

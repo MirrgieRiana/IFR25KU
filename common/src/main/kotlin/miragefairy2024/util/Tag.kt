@@ -20,7 +20,6 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.dimension.DimensionType
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature
 import net.minecraft.world.level.levelgen.structure.Structure
-import java.util.IdentityHashMap
 import java.util.concurrent.CompletableFuture
 
 fun <T : Any> Identifier.toTag(registry: ResourceKey<Registry<T>>): TagKey<T> = TagKey.create(registry, this)
@@ -40,36 +39,58 @@ val TagKey<EntityType<*>>.generator @JvmName("getEntityTypeGenerator") get() = P
 val TagKey<DamageType>.generator @JvmName("getDamageTypeGenerator") get() = Pair(this, TagGenerator.DAMAGE_TYPE)
 val TagKey<Enchantment>.generator @JvmName("getEnchantmentGenerator") get() = Pair(this, TagGenerator.ENCHANTMENT)
 
-class TagGenerator<T : Any>(private val registryKey: ResourceKey<out Registry<T>>) {
+class TagGenerator<T : Any>(
+    private val registryKey: ResourceKey<out Registry<T>>,
+    private val providerFactory: (TagGenerator<T>.(FabricPackOutput, CompletableFuture<HolderLookup.Provider>) -> FabricTagsProvider<T>)? = null,
+) {
     companion object {
         val entries = mutableListOf<TagGenerator<*>>()
         private operator fun <T : Any> TagGenerator<T>.not() = this.also { entries.add(it) }
 
-        val BLOCK = !TagGenerator(Registries.BLOCK)
-        val ITEM = !TagGenerator(Registries.ITEM)
+        val BLOCK = !TagGenerator(Registries.BLOCK) { output, registriesFuture ->
+            object : FabricTagsProvider.BlockTagsProvider(output, registriesFuture) {
+                override fun addTags(registries: HolderLookup.Provider) {
+                    eventRegistry.fire {
+                        it({ tag -> builder(tag) }, { tag -> valueLookupBuilder(tag) })
+                    }
+                }
+            }
+        }
+        val ITEM = !TagGenerator(Registries.ITEM) { output, registriesFuture ->
+            object : FabricTagsProvider.ItemTagsProvider(output, registriesFuture) {
+                override fun addTags(registries: HolderLookup.Provider) {
+                    eventRegistry.fire {
+                        it({ tag -> builder(tag) }, { tag -> valueLookupBuilder(tag) })
+                    }
+                }
+            }
+        }
         val BIOME = !TagGenerator(Registries.BIOME)
         val DIMENSION_TYPE = !TagGenerator(Registries.DIMENSION_TYPE)
         val CONFIGURED_FEATURE = !TagGenerator(Registries.CONFIGURED_FEATURE)
         val STRUCTURE = !TagGenerator(Registries.STRUCTURE)
-        val ENTITY_TYPE = !TagGenerator(Registries.ENTITY_TYPE)
+        val ENTITY_TYPE = !TagGenerator(Registries.ENTITY_TYPE) { output, registriesFuture ->
+            object : FabricTagsProvider.EntityTypeTagsProvider(output, registriesFuture) {
+                override fun addTags(registries: HolderLookup.Provider) {
+                    eventRegistry.fire {
+                        it({ tag -> builder(tag) }, { tag -> valueLookupBuilder(tag) })
+                    }
+                }
+            }
+        }
         val DAMAGE_TYPE = !TagGenerator(Registries.DAMAGE_TYPE)
         val ENCHANTMENT = !TagGenerator(Registries.ENCHANTMENT)
     }
 
-    val eventRegistry = InitializationEventRegistry<((TagKey<T>) -> TagAppender<ResourceKey<T>, T>, (T) -> ResourceKey<T>) -> Unit>()
+    val eventRegistry = InitializationEventRegistry<((TagKey<T>) -> TagAppender<ResourceKey<T>, T>, (TagKey<T>) -> TagAppender<T, T>) -> Unit>()
 
     fun createProvider(output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider>): FabricTagsProvider<T> {
-        return object : FabricTagsProvider<T>(output, registryKey, registriesFuture) {
-            override fun addTags(arg: HolderLookup.Provider) {
-                val keysByValue by lazy {
-                    IdentityHashMap<T, ResourceKey<T>>().apply {
-                        arg.lookupOrThrow(registryKey).listElements().forEach { holder ->
-                            put(holder.value(), holder.key())
-                        }
-                    }
-                }
-                eventRegistry.fire { generate ->
-                    generate({ tag -> builder(tag) }, { value -> keysByValue.getValue(value) })
+        return if (providerFactory != null) {
+            providerFactory(this, output, registriesFuture)
+        } else object : FabricTagsProvider<T>(output, registryKey, registriesFuture) {
+            override fun addTags(registries: HolderLookup.Provider) {
+                eventRegistry.fire {
+                    it({ tag -> builder(tag) }, { throw UnsupportedOperationException("Adding tag elements by value is not supported for $registryKey") })
                 }
             }
         }
@@ -79,8 +100,8 @@ class TagGenerator<T : Any>(private val registryKey: ResourceKey<out Registry<T>
 
 context(_: ModContext)
 fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(elementGetter: () -> T) {
-    this.second.eventRegistry { tagBuilder, keyOf ->
-        tagBuilder(this.first).add(keyOf(elementGetter()))
+    this.second.eventRegistry { _, valueLookupBuilder ->
+        valueLookupBuilder(this.first).add(elementGetter())
     }
 }
 
