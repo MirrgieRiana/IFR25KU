@@ -20,7 +20,7 @@ class TraitStacks private constructor(val traitStackMap: SortedMap<Trait, Int>) 
     companion object {
         val CODEC: Codec<TraitStacks> = TraitStack.CODEC.listOf().xmap({ of(it) }, { it.traitStackList })
 
-        // 保存形式の Trait と Level を維持し、不明な特性は個別に読み飛ばすのだ～🌱
+        // 古いキー名を維持し、不明な特性は個別に読み飛ばすのだ～🌱
         val LEGACY_NBT_CODEC: Codec<TraitStacks> = TraitStack.LEGACY_NBT_CODEC.listOf().promotePartial { message ->
             traitStacksLogger.warn("Tried to load invalid magic plant traits: {}", message)
         }.xmap({ of(it) }, { it.traitStackList })
