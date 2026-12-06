@@ -161,7 +161,7 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
 
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
-        // 親メソッドは Container の全スロットをドロップするため、機械固有のドロップ設定を使うのだ～🌱
+        // 親メソッドでは Container の全スロットをドロップする挙動なので、固有のドロップの動作で上書きしてドロップ抑制をするのだ～🌱
         dropItems()
     }
 
