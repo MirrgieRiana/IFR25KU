@@ -27,7 +27,6 @@ import miragefairy2024.util.isNotEmpty
 import miragefairy2024.util.plus
 import miragefairy2024.util.plusAssign
 import miragefairy2024.util.text
-import miragefairy2024.util.toItemStacks
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.stripTrailingZeros
 import mirrg.kotlin.hydrogen.argbOf
@@ -40,7 +39,7 @@ abstract class SimpleMachineRecipeViewerCategoryCard<R : SimpleMachineRecipe> : 
     override fun getIcon() = getRecipeCard().getIcon()
     override fun getWorkstations() = listOf(getMachineCard().item().createItemStack())
     override fun getRecipeCodec(registryAccess: RegistryAccess): Codec<R> = getRecipeCard().serializer.codec().codec()
-    override fun getInputs(recipeEntry: RecipeEntry<R>) = recipeEntry.recipe.inputs.map { input -> Input(input.ingredientStack.toItemStacks(), false) }
+    override fun getInputs(recipeEntry: RecipeEntry<R>) = recipeEntry.recipe.inputs.map { input -> Input(input.ingredientStack, false) }
     override fun getOutputs(recipeEntry: RecipeEntry<R>): List<ItemStack> {
         val remainingItemStacks = mutableListOf<ItemStack>()
         recipeEntry.recipe.inputs.forEach { input ->

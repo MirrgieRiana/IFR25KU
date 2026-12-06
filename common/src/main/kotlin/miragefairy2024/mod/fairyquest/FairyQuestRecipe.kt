@@ -54,7 +54,6 @@ import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.text
 import miragefairy2024.util.toIngredientStack
-import miragefairy2024.util.toItemStacks
 import miragefairy2024.util.weightedRandom
 import mirrg.kotlin.helium.join
 import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder
@@ -563,7 +562,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
     override fun getInputs(recipeEntry: RecipeEntry<FairyQuestRecipe>): List<Input> {
         return listOf(
             Input(listOf(FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(recipeEntry.recipe) }), true),
-            *recipeEntry.recipe.inputs.map { input -> Input(input().toItemStacks(), false) }.toTypedArray<Input>(),
+            *recipeEntry.recipe.inputs.map { input -> Input(input(), false) }.toTypedArray<Input>(),
         )
     }
 
