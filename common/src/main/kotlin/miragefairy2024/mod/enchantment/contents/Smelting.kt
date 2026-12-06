@@ -20,11 +20,12 @@ fun initSmelting() {
             val input = SingleRecipeInput(it)
             // MIGRATION2612_0 ----- DELETE START ----- //
             val recipe = level.recipeManager.getRecipeFor(RecipeType.SMELTING, input, level).orNull ?: return@map it
+            val result = recipe.value.assemble(input, level.registryAccess())
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             val recipe = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, input, level).orNull ?: return@map it
+            val result = recipe.value.assemble(input)
             // MIGRATION2612_0 +++++ ADD END +++++ */
-            val result = recipe.value.assemble(input, level.registryAccess())
             if (result.isEmpty) return@map it
             result.copyWithCount(it.count)
         }
