@@ -45,6 +45,9 @@ import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
 import miragefairy2024.util.uniformOre
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.withId
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags
@@ -253,7 +256,12 @@ enum class OreCard(
                 .requiresCorrectToolForDrops()
                 .strength(3.0F, 3.0F)
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         OreBlock(UniformInt.of(experience.first, experience.second), settings)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        OreBlock(UniformInt.of(experience.first, experience.second), settings.withId(identifier))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
     // MIGRATION2612_0 ----- DELETE START ----- //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }

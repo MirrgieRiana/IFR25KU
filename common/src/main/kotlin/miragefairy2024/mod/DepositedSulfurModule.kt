@@ -20,6 +20,7 @@ import miragefairy2024.util.Registration
 import miragefairy2024.util.aboveLava
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.blockItemPropertiesOf
+import miragefairy2024.util.blockPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.checkType
 import miragefairy2024.util.count
@@ -79,7 +80,9 @@ import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.block.state.BlockBehaviour
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.levelgen.feature.Feature
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext
@@ -93,7 +96,12 @@ object DepositedSulfurCard {
     val identifier = MirageFairy2024.identifier("deposited_sulfur")
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         DepositedSulfurBlock(
+            // MIGRATION2612_0 ----- DELETE START ----- //
             BlockBehaviour.Properties.of()
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            blockPropertiesOf(identifier)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
                 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -120,7 +128,12 @@ object SolfataraCard {
     val identifier = MirageFairy2024.identifier("solfatara")
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         SolfataraBlock(
+            // MIGRATION2612_0 ----- DELETE START ----- //
             BlockBehaviour.Properties.of()
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            blockPropertiesOf(identifier)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
                 // MIGRATION2612_0 ----- DELETE START ----- //

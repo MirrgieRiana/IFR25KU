@@ -23,6 +23,7 @@ import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.blockItemPropertiesOf
+import miragefairy2024.util.blockPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
@@ -84,7 +85,9 @@ import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.SoundType
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.block.state.BlockBehaviour
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.level.pathfinder.PathComputationType
@@ -101,7 +104,12 @@ import java.util.Optional
 
 object TelescopeCard {
     val identifier = MirageFairy2024.identifier("telescope")
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { TelescopeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(0.5F).noOcclusion()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val block = Registration(BuiltInRegistries.BLOCK, identifier) { TelescopeBlock(blockPropertiesOf(identifier).mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(0.5F).noOcclusion()) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     // MIGRATION2612_0 ----- DELETE START ----- //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { TelescopeBlockItem(block.await(), Item.Properties()) }
     // MIGRATION2612_0 ----- DELETE END ----- //
