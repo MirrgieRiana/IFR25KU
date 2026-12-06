@@ -12,7 +12,9 @@ import miragefairy2024.util.invoke
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.isIn
 // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.isNotIn
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.isServer
 import miragefairy2024.util.orEmpty
 import miragefairy2024.util.randomInt
@@ -373,6 +375,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
         return itemStacks
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     /** 破壊時、経験値をドロップする。 */
     // 経験値のドロップを onStacksDropped で行うと BlockEntity が得られないためこちらで実装する
     @Suppress("OVERRIDE_DEPRECATION")
@@ -389,6 +392,16 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
         @Suppress("DEPRECATION")
         super.onRemove(state, level, pos, newState, moved)
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    fun dropExperienceOnRemoval(level: ServerLevel, blockPos: BlockPos, blockState: BlockState, blockEntity: MagicPlantBlockEntity) {
+        if (!canPick(blockState)) return
+        val traitStacks = blockEntity.getTraitStacks() ?: return
+        val traitEffects = calculateTraitEffects(level, blockPos, blockEntity, traitStacks)
+        val experience = level.random.randomInt(traitEffects[TraitEffectKeyCard.EXPERIENCE_PRODUCTION.traitEffectKey])
+        if (experience > 0) popExperience(level, blockPos, experience)
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
 
     // Visual
