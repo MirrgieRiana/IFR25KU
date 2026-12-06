@@ -179,13 +179,7 @@ abstract class VanillaScrollContainerViewWidget(
         return super.getChildAt(mouseX, mouseY)
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        val graphics = guiGraphics
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 子要素の描画なのだ～🌱
         val xMin = x

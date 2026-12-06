@@ -32,10 +32,10 @@ class LayeredImageButton(
     var selected = false
 
     // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick)
-        if (backgroundSprites != null) guiGraphics.blitSprite(backgroundSprites.get(selected, isHoveredOrFocused), x, y, width, height)
-        if (foregroundSprites != null) guiGraphics.blitSprite(foregroundSprites.get(selected, isHoveredOrFocused), x, y, width, height)
+    override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+        super.renderWidget(graphics, mouseX, mouseY, partialTick)
+        if (backgroundSprites != null) graphics.blitSprite(backgroundSprites.get(selected, isHoveredOrFocused), x, y, width, height)
+        if (foregroundSprites != null) graphics.blitSprite(foregroundSprites.get(selected, isHoveredOrFocused), x, y, width, height)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun extractContents(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {

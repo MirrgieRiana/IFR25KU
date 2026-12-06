@@ -17,13 +17,7 @@ class MessageViewScreen<T>(private val parent: Screen?, private val definition: 
 
     override fun createRootView(screenEventSource: ScreenEventSource) = definition.rootViewFactory(screenEventSource, state)
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun renderBackground(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        val graphics = guiGraphics
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun renderBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (definition.transparentBackground) {
             renderTransparentBackground(graphics)
         } else {
