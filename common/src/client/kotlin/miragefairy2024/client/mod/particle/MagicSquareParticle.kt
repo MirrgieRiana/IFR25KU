@@ -130,7 +130,7 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
     override fun render(vertexConsumer: VertexConsumer, camera: Camera, tickDelta: Float) {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun extract(renderState: QuadParticleRenderState, camera: Camera, tickDelta: Float) {
+    override fun extract(particleTypeRenderState: QuadParticleRenderState, camera: Camera, tickDelta: Float) {
     // MIGRATION2612_0 +++++ ADD END +++++ */
         (0 until LAYER_COUNT).forEach { layer ->
             val ticks = LAYER_TICKS[layer]
@@ -156,7 +156,7 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             layerLightCoords = getLayerLightColor(tickDelta, ticks)
-            extractLayers(renderState, camera, tickDelta)
+            extractLayers(particleTypeRenderState, camera, tickDelta)
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
@@ -261,7 +261,7 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
     override fun getRenderType(): ParticleRenderType = ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun getLayer() = Layer.TRANSLUCENT
+    override fun getLayer(): Layer = Layer.TRANSLUCENT
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
     companion object {
