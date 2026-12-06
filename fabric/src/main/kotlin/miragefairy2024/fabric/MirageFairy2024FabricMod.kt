@@ -5,10 +5,18 @@ import kotlinx.coroutines.runBlocking
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import miragefairy2024.Modules
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.mod.machine.AthanorRecipeCard
+import miragefairy2024.mod.machine.AuraReflectorFurnaceRecipeCard
+import miragefairy2024.mod.machine.FermentationBarrelRecipeCard
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.platformProxy
 import miragefairy2024.util.Registration
 import miragefairy2024.util.RegistryEvents
 import net.fabricmc.api.ModInitializer
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.Registry
 
 object MirageFairy2024FabricMod : ModInitializer {
@@ -21,6 +29,12 @@ object MirageFairy2024FabricMod : ModInitializer {
 
         initializeRegistrationsIfNeeded()
 
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        RecipeSynchronization.synchronizeRecipeSerializer(AthanorRecipeCard.serializer)
+        RecipeSynchronization.synchronizeRecipeSerializer(AuraReflectorFurnaceRecipeCard.serializer)
+        RecipeSynchronization.synchronizeRecipeSerializer(FermentationBarrelRecipeCard.serializer)
+
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         ModEvents.onConstruction.fire { it() }
 
         ModEvents.onInitialize.fire { it() }
