@@ -156,7 +156,7 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             layerLightCoords = getLayerLightColor(tickDelta, ticks)
-            extractLayers(particleTypeRenderState, camera, tickDelta)
+            extractLayer(particleTypeRenderState, camera, tickDelta)
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
@@ -165,7 +165,7 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
     private fun buildGeometry(vertexConsumer: VertexConsumer, camera: Camera, tickDelta: Float, flip: Boolean, brightness: Int) {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    private fun extractLayers(renderState: QuadParticleRenderState, camera: Camera, tickDelta: Float) {
+    private fun extractLayer(renderState: QuadParticleRenderState, camera: Camera, tickDelta: Float) {
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
         val offsetX = (targetPosition.x - x).toFloat()
