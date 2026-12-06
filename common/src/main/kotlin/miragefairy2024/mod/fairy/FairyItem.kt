@@ -45,6 +45,7 @@ import miragefairy2024.util.BIG_INTEGER_CODEC
 import miragefairy2024.util.BIG_INTEGER_STREAM_CODEC
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemGroupCard
+import miragefairy2024.util.MatchingStacksIngredient
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
@@ -82,7 +83,6 @@ import miragefairy2024.util.toHolderSetCodec
 import miragefairy2024.util.yellow
 import mirrg.kotlin.hydrogen.argbOf
 import mirrg.kotlin.hydrogen.formatAs
-import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.advancements.critereon.InventoryChangeTrigger
@@ -100,8 +100,6 @@ import net.minecraft.advancements.critereon.SingleComponentItemPredicate
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.advancements.criterion.MinMaxBounds
 import net.minecraft.advancements.criterion.SingleComponentItemPredicate
-// MIGRATION2612_0 +++++ ADD END +++++ */
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.core.Holder
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.HolderSet
@@ -436,7 +434,7 @@ class FairyRareItemSubPredicate(val rare: MinMaxBounds.Ints) : SingleComponentIt
 }
 
 
-class FairyMotifIngredient(val motif: Motif) : CustomIngredient {
+class FairyMotifIngredient(val motif: Motif) : MatchingStacksIngredient {
     companion object {
         val ID = MirageFairy2024.identifier("fairy_motif")
         val SERIALIZER = object : CustomIngredientSerializer<FairyMotifIngredient> {
@@ -457,9 +455,7 @@ class FairyMotifIngredient(val motif: Motif) : CustomIngredient {
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun items(): Stream<Holder<Item>> = Stream.of(FairyCard.item().builtInRegistryHolder())
     // MIGRATION2612_0 +++++ ADD END +++++ */
-    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getMatchingStacks() = listOf(motif.createFairyItemStack())
-    // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun display(): SlotDisplay = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(motif.createFairyItemStack()))
     // MIGRATION2612_0 +++++ ADD END +++++ */
