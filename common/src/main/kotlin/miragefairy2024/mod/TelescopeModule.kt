@@ -194,6 +194,84 @@ private val HOURS_TRANSLATION = Translation({ "item.${identifier.toLanguageKey()
 private val MINUTES_TRANSLATION = Translation({ "item.${identifier.toLanguageKey()}.minutes" }, "%s minutes", "%s 分")
 private val SECONDS_TRANSLATION = Translation({ "item.${identifier.toLanguageKey()}.seconds" }, "%s seconds", "%s 秒")
 
+private interface TelescopeActions {
+    val texts: List<Component>
+    val actions: List<() -> Unit>
+}
+
+private val Duration.text
+    get() = text {
+        val millis = toMillis()
+        when {
+            millis >= 1000 * 60 * 60 * 24 -> DAYS_TRANSLATION((millis / (1000 * 60 * 60 * 24).toDouble()) formatAs "%.2f")
+            millis >= 1000 * 60 * 60 -> HOURS_TRANSLATION((millis / (1000 * 60 * 60).toDouble()) formatAs "%.2f")
+            millis >= 1000 * 60 -> MINUTES_TRANSLATION((millis / (1000 * 60).toDouble()) formatAs "%.2f")
+            else -> SECONDS_TRANSLATION((millis / (1000).toDouble()) formatAs "%.2f")
+        }
+    }
+
+private fun calculateTelescopeActions(now: Instant, player: Player): TelescopeActions {
+    val texts = mutableListOf<Component>()
+    val actions = mutableListOf<() -> Unit>()
+
+    val lastUsedInstant = player.telescopeMission.getOrDefault().lastUsedTime
+    if (lastUsedInstant == null) {
+
+        texts += text { FIRST_TRANSLATION() + ": "() + FIRST_GAIN_TRANSLATION(1000).green }
+        actions += { player.obtain(MaterialCard.JEWEL_100.item().createItemStack(10)) }
+
+    } else {
+
+        fun f(
+            startOfPeriodOfLastUsedTime: LocalDateTime,
+            nextPeriodStartGetter: (LocalDateTime) -> LocalDateTime,
+            countOfJewel100: Int,
+            translation: Translation,
+        ) {
+            val endOfPeriodOfLastUsedTime = nextPeriodStartGetter(startOfPeriodOfLastUsedTime)
+            val remainingDuration = endOfPeriodOfLastUsedTime.toInstant(ZONE_OFFSET).toEpochMilli() - now.toEpochMilli()
+            if (remainingDuration <= 0) {
+                texts += text { translation() + ": "() + AVAILABLE_TRANSLATION().green }
+                actions += { player.obtain(MaterialCard.JEWEL_100.item().createItemStack(countOfJewel100)) }
+            } else {
+                texts += text { translation() + ": "() + RECEIVED_TRANSLATION().gray + " ("() + REUSE_TRANSLATION(Duration.ofMillis(remainingDuration).text) + ")"() }
+            }
+        }
+
+        val lastUsedTime = LocalDateTime.ofInstant(lastUsedInstant, ZONE_OFFSET)
+
+        // Daily
+        f(
+            startOfPeriodOfLastUsedTime = lastUsedTime.toLocalDate().atStartOfDay(),
+            nextPeriodStartGetter = { it.plusDays(1) },
+            countOfJewel100 = 2, // 100 * 2 * 30 = 6000
+            translation = DAILY_TRANSLATION,
+        )
+
+        // Weekly
+        f(
+            startOfPeriodOfLastUsedTime = lastUsedTime.toLocalDate().minusDays((lastUsedTime.dayOfWeek.value - DAY_OF_WEEK_ORIGIN.value floorMod 7).toLong()).atStartOfDay(),
+            nextPeriodStartGetter = { it.plusDays(7) },
+            countOfJewel100 = 5, // 100 * 5 * 4 = 2000
+            translation = WEEKLY_TRANSLATION,
+        )
+
+        // Monthly
+        f(
+            startOfPeriodOfLastUsedTime = lastUsedTime.toLocalDate().withDayOfMonth(1).atStartOfDay(),
+            nextPeriodStartGetter = { it.plusMonths(1) },
+            countOfJewel100 = 20, // 100 * 20 * 1 = 2000
+            translation = MONTHLY_TRANSLATION,
+        )
+
+    }
+
+    return object : TelescopeActions {
+        override val texts = texts
+        override val actions = actions
+    }
+}
+
 class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(settings) {
     companion object {
         val CODEC: MapCodec<TelescopeBlock> = simpleCodec(::TelescopeBlock)
@@ -266,95 +344,14 @@ class TelescopeBlockItem(telescope: TelescopeBlock, settings: Properties) : Bloc
         val player = clientProxy?.getClientPlayer() ?: return
 
         val now = Instant.now()
-        val texts = calculateTelescopeActions(now, player).texts
+        val result = calculateTelescopeActions(now, player)
 
-        if (texts.isNotEmpty()) {
+        if (result.texts.isNotEmpty()) {
             tooltipComponents += text { ""() }
-            tooltipComponents += texts
+            tooltipComponents += result.texts
         }
     }
 }
-
-
-private fun calculateTelescopeActions(now: Instant, player: Player): TelescopeActions {
-    val texts = mutableListOf<Component>()
-    val actions = mutableListOf<() -> Unit>()
-
-    val lastUsedInstant = player.telescopeMission.getOrDefault().lastUsedTime
-    if (lastUsedInstant == null) {
-
-        texts += text { FIRST_TRANSLATION() + ": "() + FIRST_GAIN_TRANSLATION(1000).green }
-        actions += { player.obtain(MaterialCard.JEWEL_100.item().createItemStack(10)) }
-
-    } else {
-
-        fun f(
-            startOfPeriodOfLastUsedTime: LocalDateTime,
-            nextPeriodStartGetter: (LocalDateTime) -> LocalDateTime,
-            countOfJewel100: Int,
-            translation: Translation,
-        ) {
-            val endOfPeriodOfLastUsedTime = nextPeriodStartGetter(startOfPeriodOfLastUsedTime)
-            val remainingDuration = endOfPeriodOfLastUsedTime.toInstant(ZONE_OFFSET).toEpochMilli() - now.toEpochMilli()
-            if (remainingDuration <= 0) {
-                texts += text { translation() + ": "() + AVAILABLE_TRANSLATION().green }
-                actions += { player.obtain(MaterialCard.JEWEL_100.item().createItemStack(countOfJewel100)) }
-            } else {
-                texts += text { translation() + ": "() + RECEIVED_TRANSLATION().gray + " ("() + REUSE_TRANSLATION(Duration.ofMillis(remainingDuration).text) + ")"() }
-            }
-        }
-
-        val lastUsedTime = LocalDateTime.ofInstant(lastUsedInstant, ZONE_OFFSET)
-
-        // Daily
-        f(
-            startOfPeriodOfLastUsedTime = lastUsedTime.toLocalDate().atStartOfDay(),
-            nextPeriodStartGetter = { it.plusDays(1) },
-            countOfJewel100 = 2, // 100 * 2 * 30 = 6000
-            translation = DAILY_TRANSLATION,
-        )
-
-        // Weekly
-        f(
-            startOfPeriodOfLastUsedTime = lastUsedTime.toLocalDate().minusDays((lastUsedTime.dayOfWeek.value - DAY_OF_WEEK_ORIGIN.value floorMod 7).toLong()).atStartOfDay(),
-            nextPeriodStartGetter = { it.plusDays(7) },
-            countOfJewel100 = 5, // 100 * 5 * 4 = 2000
-            translation = WEEKLY_TRANSLATION,
-        )
-
-        // Monthly
-        f(
-            startOfPeriodOfLastUsedTime = lastUsedTime.toLocalDate().withDayOfMonth(1).atStartOfDay(),
-            nextPeriodStartGetter = { it.plusMonths(1) },
-            countOfJewel100 = 20, // 100 * 20 * 1 = 2000
-            translation = MONTHLY_TRANSLATION,
-        )
-
-    }
-
-    return object : TelescopeActions {
-        override val texts = texts
-        override val actions = actions
-    }
-}
-
-
-private interface TelescopeActions {
-    val texts: List<Component>
-    val actions: List<() -> Unit>
-}
-
-
-private val Duration.text
-    get() = text {
-        val millis = toMillis()
-        when {
-            millis >= 1000 * 60 * 60 * 24 -> DAYS_TRANSLATION((millis / (1000 * 60 * 60 * 24).toDouble()) formatAs "%.2f")
-            millis >= 1000 * 60 * 60 -> HOURS_TRANSLATION((millis / (1000 * 60 * 60).toDouble()) formatAs "%.2f")
-            millis >= 1000 * 60 -> MINUTES_TRANSLATION((millis / (1000 * 60).toDouble()) formatAs "%.2f")
-            else -> SECONDS_TRANSLATION((millis / (1000).toDouble()) formatAs "%.2f")
-        }
-    }
 
 
 val TELESCOPE_MISSION_ATTACHMENT_TYPE: AttachmentType<TelescopeMission> = AttachmentRegistry.create(MirageFairy2024.identifier("telescope_mission")) {
