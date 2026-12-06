@@ -177,7 +177,7 @@ fun <T : RecipeBuilder> registerRecipeGeneration(
         builder.save(recipeOutput, identifier)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        builder.save(recipeOutput, ResourceKey.create(Registries.RECIPE, identifier))
+        builder.save(recipeOutput, Registries.RECIPE with identifier)
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
     return settings
