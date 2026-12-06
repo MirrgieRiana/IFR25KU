@@ -25,6 +25,8 @@ class AntimatterBoltEntityRenderer(context: EntityRendererProvider.Context) : En
 
     private val texture = "textures/entity/" * AntimatterBoltCard.identifier * ".png"
 
+    private val renderState = BoltRenderState()
+
     private val model = object : HierarchicalModel<AntimatterBoltEntity>() {
         private val modelPart: ModelPart = context.bakeLayer(MAIN.entityModelLayer)
         override fun setupAnim(entity: AntimatterBoltEntity, limbAngle: Float, limbDistance: Float, animationProgress: Float, headYaw: Float, headPitch: Float) = Unit
@@ -34,9 +36,12 @@ class AntimatterBoltEntityRenderer(context: EntityRendererProvider.Context) : En
     override fun getTextureLocation(entity: AntimatterBoltEntity) = texture
 
     override fun render(entity: AntimatterBoltEntity, yaw: Float, tickDelta: Float, matrices: PoseStack, vertexConsumers: MultiBufferSource, light: Int) {
+        renderState.yRotation = (Mth.lerp(tickDelta, entity.yRotO, entity.yRot) - 90.0F) / 180F * Mth.PI
+        renderState.zRotation = Mth.lerp(tickDelta, entity.xRotO, entity.xRot) / 180F * Mth.PI
+
         matrices.stack {
-            matrices.mulPose(Axis.YP.rotation((Mth.lerp(tickDelta, entity.yRotO, entity.yRot) - 90.0F) / 180F * Mth.PI))
-            matrices.mulPose(Axis.ZP.rotation(Mth.lerp(tickDelta, entity.xRotO, entity.xRot) / 180F * Mth.PI))
+            matrices.mulPose(Axis.YP.rotation(renderState.yRotation))
+            matrices.mulPose(Axis.ZP.rotation(renderState.zRotation))
 
             model.setupAnim(entity, tickDelta, 0.0F, -0.1F, 0.0F, 0.0F)
             val vertexConsumer = vertexConsumers.getBuffer(model.renderType(texture))
