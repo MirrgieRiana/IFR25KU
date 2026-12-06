@@ -48,7 +48,9 @@ object AuraReflectorFurnaceRecipeViewerCategoryCard : SimpleMachineRecipeViewerC
             view += createInputSlot(recipeEntry, 0, IntPoint(29, 17) - p)
             view += createInputSlot(recipeEntry, 1, IntPoint(47, 17) - p)
             view += createInputSlot(recipeEntry, 2, IntPoint(65, 17) - p)
-            view += CatalystSlotView(getFuelIngredientStack(level)).noBackground().noMargin().configure {
+            val fuelIngredientStack = getFuelIngredientStack(level)
+            val fuelItemStacks = fuelIngredientStack.ingredient.items.map { it.copyWithCount(fuelIngredientStack.count) }
+            view += CatalystSlotView(fuelItemStacks).noBackground().noMargin().configure {
                 position = AbsoluteView.Offset(IntPoint(47, 53) - p)
             }
             view += BlueFuelView().configure {

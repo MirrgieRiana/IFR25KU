@@ -102,7 +102,11 @@ abstract class FairyDreamRecipeRecipeViewerCategoryCard<T : Any> : RecipeViewerC
     abstract fun getTypeCodec(): Codec<T>
     override fun getRecipeCodec(registryAccess: RegistryAccess) = pairCodecOf(motifRegistry.byNameCodec(), getTypeCodec().listOf())
     abstract fun getIngredientStack(keys: List<T>): IngredientStack?
-    override fun getInputs(recipeEntry: RecipeEntry<Pair<Motif, List<T>>>) = getIngredientStack(recipeEntry.recipe.second)?.let { listOf(Input(it, true)) } ?: listOf()
+    override fun getInputs(recipeEntry: RecipeEntry<Pair<Motif, List<T>>>): List<Input> {
+        val ingredientStack = getIngredientStack(recipeEntry.recipe.second) ?: return listOf()
+        val itemStacks = ingredientStack.ingredient.items.map { it.copyWithCount(ingredientStack.count) }
+        return listOf(Input(itemStacks, true))
+    }
     override fun getOutputs(recipeEntry: RecipeEntry<Pair<Motif, List<T>>>) = listOf(recipeEntry.recipe.first.createFairyItemStack())
 
     abstract fun getFairyDreamTable(): FairyDreamTable<T>
@@ -124,7 +128,8 @@ abstract class FairyDreamRecipeRecipeViewerCategoryCard<T : Any> : RecipeViewerC
                 .let { if (!gained) it.darkRed else it }
             val ingredientStack = getIngredientStack(recipeEntry.recipe.second)
             if (ingredientStack != null) {
-                view += CatalystSlotView(ingredientStack).noBackground()
+                val itemStacks = ingredientStack.ingredient.items.map { it.copyWithCount(ingredientStack.count) }
+                view += CatalystSlotView(itemStacks).noBackground()
                 view += XSpaceView(2)
             }
             view += TextView(text).configure {

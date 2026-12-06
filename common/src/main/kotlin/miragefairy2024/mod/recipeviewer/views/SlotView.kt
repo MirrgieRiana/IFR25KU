@@ -27,7 +27,5 @@ fun <V : SlotView> V.margin(margin: Int) = this.apply { this.margin = margin }
 fun <V : SlotView> V.noMargin() = this.margin(0)
 
 class InputSlotView(val ingredientStack: IngredientStack?) : SlotView()
-class CatalystSlotView(val itemStacks: List<ItemStack>) : SlotView() {
-    constructor(ingredientStack: IngredientStack) : this(ingredientStack.ingredient.items.map { it.copyWithCount(ingredientStack.count) })
-}
+class CatalystSlotView(val itemStacks: List<ItemStack>) : SlotView()
 class OutputSlotView(val itemStack: ItemStack) : SlotView()
