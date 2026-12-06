@@ -5,13 +5,22 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.util.isIn
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.Holder
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.Item
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.alchemy.PotionContents
 import net.minecraft.world.item.alchemy.Potions
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import java.util.stream.Stream
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 object WaterBottleIngredient : CustomIngredient {
     val ID = MirageFairy2024.identifier("water_bottle")
@@ -39,6 +48,10 @@ object WaterBottleIngredient : CustomIngredient {
         return false
     }
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun items(): Stream<Holder<Item>> = Stream.of(Items.POTION.builtInRegistryHolder())
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getMatchingStacks() = listOf(PotionContents.createItemStack(Items.POTION, Potions.WATER))
     override fun getSerializer() = SERIALIZER
 }
