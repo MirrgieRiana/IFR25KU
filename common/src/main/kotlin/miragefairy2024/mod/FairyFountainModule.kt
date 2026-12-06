@@ -21,6 +21,9 @@ import miragefairy2024.util.CondensedItem
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.blockPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.filled
@@ -46,9 +49,6 @@ import miragefairy2024.util.text
 import miragefairy2024.util.times
 import miragefairy2024.util.weightedRandom
 import miragefairy2024.util.withHorizontalRotation
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.withId
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.helium.Single
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
@@ -76,7 +76,9 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.block.state.BlockBehaviour
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.level.pathfinder.PathComputationType
@@ -90,7 +92,7 @@ object FairyStatueFountainCard {
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueFountainBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.0F).noOcclusion()) }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueFountainBlock(BlockBehaviour.Properties.of().withId(identifier).mapColor(MapColor.STONE).strength(1.0F).noOcclusion()) }
+    val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueFountainBlock(blockPropertiesOf(identifier).mapColor(MapColor.STONE).strength(1.0F).noOcclusion()) }
     // MIGRATION2612_0 +++++ ADD END +++++ */
     val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
     val advancement = AdvancementCard(

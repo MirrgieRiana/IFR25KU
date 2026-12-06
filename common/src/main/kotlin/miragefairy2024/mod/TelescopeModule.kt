@@ -21,6 +21,9 @@ import miragefairy2024.util.INSTANT_CODEC
 import miragefairy2024.util.INSTANT_STREAM_CODEC
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.blockPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
@@ -50,9 +53,6 @@ import miragefairy2024.util.times
 import miragefairy2024.util.toTextureSource
 import miragefairy2024.util.with
 import miragefairy2024.util.withHorizontalRotation
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.withId
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.hydrogen.formatAs
 import mirrg.kotlin.java.hydrogen.floorMod
 import mirrg.kotlin.java.hydrogen.orNull
@@ -84,7 +84,9 @@ import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.SoundType
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.block.state.BlockBehaviour
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.level.pathfinder.PathComputationType
@@ -105,7 +107,7 @@ object TelescopeCard {
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { TelescopeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(0.5F).noOcclusion()) }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val block = Registration(BuiltInRegistries.BLOCK, identifier) { TelescopeBlock(BlockBehaviour.Properties.of().withId(identifier).mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(0.5F).noOcclusion()) }
+    val block = Registration(BuiltInRegistries.BLOCK, identifier) { TelescopeBlock(blockPropertiesOf(identifier).mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(0.5F).noOcclusion()) }
     // MIGRATION2612_0 +++++ ADD END +++++ */
     val item = Registration(BuiltInRegistries.ITEM, identifier) { TelescopeBlockItem(block.await(), Item.Properties()) }
     val advancement = AdvancementCard(

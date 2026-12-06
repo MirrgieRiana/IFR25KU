@@ -37,6 +37,8 @@ fun Identifier.toBlock(): Block = BuiltInRegistries.BLOCK.get(this)
 fun Identifier.toBlock(): Block = BuiltInRegistries.BLOCK.getValue(this)
 
 fun BlockBehaviour.Properties.withId(identifier: Identifier): BlockBehaviour.Properties = this.setId(Registries.BLOCK with identifier)
+
+fun blockPropertiesOf(identifier: Identifier): BlockBehaviour.Properties = BlockBehaviour.Properties.of().withId(identifier)
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
 context(_: ModContext)
