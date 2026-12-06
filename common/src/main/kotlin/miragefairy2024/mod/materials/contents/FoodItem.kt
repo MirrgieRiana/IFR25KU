@@ -13,10 +13,12 @@ import net.minecraft.util.StringUtil
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
+import java.util.function.Consumer
 
 open class FoodItem(settings: Properties) : Item(settings) {
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+        val builder = Consumer<Component> { tooltipComponents += it }
         run {
             val foodComponent = stack[DataComponents.FOOD] ?: return@run
             foodComponent.effects.forEach { entry ->
@@ -25,7 +27,7 @@ open class FoodItem(settings: Properties) : Item(settings) {
                 if (!entry.effect.effect.value().isInstantenous) text = text { text + " (${StringUtil.formatTickDuration(entry.effect.duration, context.tickRate())}"() + ")"() }
                 if (entry.probability != 1.0F) text = text { text + " (${entry.probability * 100 formatAs "%.0f"}%)"() }
                 text = if (entry.effect.effect.value().isBeneficial) text.blue else text.red
-                tooltipComponents += text
+                builder.accept(text)
             }
         }
     }

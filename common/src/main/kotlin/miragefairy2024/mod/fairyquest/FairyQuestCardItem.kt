@@ -10,7 +10,6 @@ import miragefairy2024.mod.recipeviewer.registerIdentificationDataComponentTypes
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.Model
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
@@ -31,6 +30,7 @@ import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.string
 import miragefairy2024.util.text
+import miragefairy2024.util.times
 import mirrg.kotlin.helium.unit
 import mirrg.kotlin.hydrogen.argbOf
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
@@ -40,6 +40,9 @@ import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as 
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
+// MIGRATION2612_0 +++++ ADD END +++++ */
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.Holder
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.registries.BuiltInRegistries
@@ -69,6 +72,10 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.Level
+import java.util.function.Consumer
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import java.util.stream.Stream
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 object FairyQuestCardCard {
     val enName = "Broken Fairy Quest Card"
@@ -99,7 +106,7 @@ fun initFairyQuestCardItem() {
                 itemStack
             }
         }
-        card.item.registerModelGeneration(createFairyQuestCardModel())
+        card.item.registerModelGeneration { createFairyQuestCardModel() }
         card.item.registerColorProvider { itemStack, tintIndex ->
             if (tintIndex == 0) {
                 itemStack.getFairyQuestRecipe()?.color?.let { argbOf(0xFF, it) } ?: 0xFFFF00FF.toInt()
@@ -131,14 +138,15 @@ class FairyQuestCardItem(settings: Properties) : Item(settings) {
 
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+        val builder = Consumer<Component> { tooltipComponents += it }
         val recipe = stack.getFairyQuestRecipe()
         if (recipe == null) {
-            tooltipComponents += text { "null"() }
+            builder.accept(text { "null"() })
         } else {
             if (fairyQuestRecipeRegistry.contains(recipe)) {
                 // nop
             } else {
-                tooltipComponents += text { fairyQuestRecipeRegistry.getKey(recipe)!!.string() }
+                builder.accept(text { fairyQuestRecipeRegistry.getKey(recipe)!!.string() })
             }
         }
     }
@@ -189,8 +197,8 @@ val FAIRY_QUEST_RECIPE_DATA_COMPONENT_TYPE: DataComponentType<FairyQuestRecipe> 
 fun ItemStack.getFairyQuestRecipe() = this.get(FAIRY_QUEST_RECIPE_DATA_COMPONENT_TYPE)
 fun ItemStack.setFairyQuestRecipe(recipe: FairyQuestRecipe) = unit { this.set(FAIRY_QUEST_RECIPE_DATA_COMPONENT_TYPE, recipe) }
 
-private fun createFairyQuestCardModel() = Model {
-    ModelData(
+private fun createFairyQuestCardModel(): ModelData {
+    return ModelData(
         parent = ResourceLocation("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/fairy_quest_card_background").string,
@@ -203,13 +211,23 @@ object FairyQuestCardIngredient : CustomIngredient {
     val ID = MirageFairy2024.identifier("fairy_quest_card")
     val SERIALIZER = object : CustomIngredientSerializer<FairyQuestCardIngredient> {
         override fun getIdentifier() = ID
+        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun getCodec(allowEmpty: Boolean): MapCodec<FairyQuestCardIngredient> = MapCodec.unit(FairyQuestCardIngredient)
         override fun getPacketCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyQuestCardIngredient> = StreamCodec.unit(FairyQuestCardIngredient)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        override fun getCodec(): MapCodec<FairyQuestCardIngredient> = MapCodec.unit(FairyQuestCardIngredient)
+        override fun getStreamCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyQuestCardIngredient> = StreamCodec.unit(FairyQuestCardIngredient)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyQuestCardCard.item()
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun items(): Stream<Holder<Item>> = Stream.of(FairyQuestCardCard.item().builtInRegistryHolder())
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getMatchingStacks(): List<ItemStack> {
         return fairyQuestRecipeRegistry.sortedEntrySet.map {
             val itemStack = FairyQuestCardCard.item().createItemStack()

@@ -56,6 +56,7 @@ import net.minecraft.world.level.block.CaveVines
 import net.minecraft.world.level.block.SweetBerryBushBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
+import java.util.function.Consumer
 
 open class FairyScytheConfiguration(
     override val toolMaterialCard: ToolMaterialCard,
@@ -116,7 +117,8 @@ open class ScytheItem(material: Tier, attackDamage: Float, attackSpeed: Float, p
 
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
-        tooltipComponents += text { DESCRIPTION_TRANSLATION(range.toRomanText()).yellow }
+        val builder = Consumer<Component> { tooltipComponents += it }
+        builder.accept(text { DESCRIPTION_TRANSLATION(range.toRomanText()).yellow })
     }
 
     private fun getHarvestHandler(level: Level, blockPos: BlockPos): ((Player, ItemStack, BlockHitResult) -> Boolean)? {

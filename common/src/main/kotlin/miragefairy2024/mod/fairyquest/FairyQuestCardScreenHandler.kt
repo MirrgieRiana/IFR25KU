@@ -72,7 +72,12 @@ import net.minecraft.world.item.ItemStack
 
 val fairyQuestCardScreenHandlerType = Registration(BuiltInRegistries.MENU, MirageFairy2024.identifier("fairy_quest_card")) {
     ExtendedMenuType({ syncId, playerInventory, buf ->
+        // MIGRATION2612_0 ----- DELETE START ----- //
         FairyQuestCardScreenHandler(syncId, playerInventory, fairyQuestRecipeRegistry.get(buf)!!, ContainerLevelAccess.NULL)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        FairyQuestCardScreenHandler(syncId, playerInventory, fairyQuestRecipeRegistry.getValue(buf)!!, ContainerLevelAccess.NULL)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }, Identifier.STREAM_CODEC)
 }
 

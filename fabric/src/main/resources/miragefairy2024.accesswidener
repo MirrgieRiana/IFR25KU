@@ -2,4 +2,7 @@ accessWidener v2 named
 
 accessible class net/minecraft/world/item/enchantment/EnchantmentHelper$EnchantmentVisitor
 accessible class net/minecraft/world/item/enchantment/EnchantmentHelper$EnchantmentInSlotVisitor
+# MIGRATION2612_0 ----- DELETE START ----- #
 accessible field net/minecraft/data/models/BlockModelGenerators$BlockFamilyProvider fullBlock Lnet/minecraft/resources/ResourceLocation;
+# MIGRATION2612_0 ----- DELETE END ----- #
+# MIGRATION2612_0 +++++ ADD +++++ # accessible field net/minecraft/client/data/models/BlockModelGenerators$BlockFamilyProvider fullBlock Lnet/minecraft/client/renderer/block/dispatch/Variant;
