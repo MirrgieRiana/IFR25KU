@@ -904,8 +904,8 @@ class VanillaViewPlacersTest {
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         Mockito.`when`(minecraft.deltaTracker).thenReturn(DeltaTracker.ZERO)
         // MIGRATION2612_0 +++++ ADD END +++++ */
-        val toastComponent = Mockito.mock(ToastManager::class.java)
-        Mockito.`when`(toastComponent.notificationDisplayTimeMultiplier).thenReturn(1.0)
+        val toastManager = Mockito.mock(ToastManager::class.java)
+        Mockito.`when`(toastManager.notificationDisplayTimeMultiplier).thenReturn(1.0)
         val graphics = Mockito.mock(GuiGraphicsExtractor::class.java)
         val view = PlacerTestView()
 
@@ -914,19 +914,19 @@ class VanillaViewPlacersTest {
             val toast = ViewToast(view)
 
             // MIGRATION2612_0 ----- DELETE START ----- //
-            Assertions.assertEquals(Toast.Visibility.SHOW, toast.render(graphics, toastComponent, 4999L))
-            Assertions.assertEquals(Toast.Visibility.HIDE, toast.render(graphics, toastComponent, 5000L))
-            Assertions.assertEquals(Toast.Visibility.HIDE, toast.render(graphics, toastComponent, 5001L))
+            Assertions.assertEquals(Toast.Visibility.SHOW, toast.render(graphics, toastManager, 4999L))
+            Assertions.assertEquals(Toast.Visibility.HIDE, toast.render(graphics, toastManager, 5000L))
+            Assertions.assertEquals(Toast.Visibility.HIDE, toast.render(graphics, toastManager, 5001L))
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             val font = Mockito.mock(Font::class.java)
-            toast.update(toastComponent, 4999L)
+            toast.update(toastManager, 4999L)
             Assertions.assertEquals(Toast.Visibility.SHOW, toast.wantedVisibility)
             toast.extractRenderState(graphics, font, 4999L)
-            toast.update(toastComponent, 5000L)
+            toast.update(toastManager, 5000L)
             Assertions.assertEquals(Toast.Visibility.HIDE, toast.wantedVisibility)
             toast.extractRenderState(graphics, font, 5000L)
-            toast.update(toastComponent, 5001L)
+            toast.update(toastManager, 5001L)
             Assertions.assertEquals(Toast.Visibility.HIDE, toast.wantedVisibility)
             toast.extractRenderState(graphics, font, 5001L)
             // MIGRATION2612_0 +++++ ADD END +++++ */
