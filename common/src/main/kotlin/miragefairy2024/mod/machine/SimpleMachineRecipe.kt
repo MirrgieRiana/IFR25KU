@@ -91,7 +91,8 @@ abstract class SimpleMachineRecipeCard<R : SimpleMachineRecipe> {
 
         ModEvents.onInitialize {
             // PF-EMI は Fabric では IFR のシリアライザー登録前に同期対象を走査し、NeoForge ではデータパック同期時にレシピを送信するのだ～🌱
-            if (Platform.isFabric()) RecipeSynchronization.synchronizeRecipeSerializer(serializer)
+            // PF-EMI のないサーバーが機械レシピだけを送ると、クライアントの PF-EMI がバニラレシピの代替表示をやめるのだ～🌱
+            if (Platform.isFabric() && Platform.isModLoaded("emi")) RecipeSynchronization.synchronizeRecipeSerializer(serializer)
         }
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
