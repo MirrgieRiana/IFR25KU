@@ -78,6 +78,9 @@ import miragefairy2024.util.times
 import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toItemTag
 import miragefairy2024.util.with
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.withId
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.gson.hydrogen.jsonArray
 import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
@@ -1033,7 +1036,12 @@ open class BlockMaterialCard(
 
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         val properties = blockPropertiesConverters.fold(createBlockProperties()) { properties, converter -> converter(properties) }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         createBlock(properties)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        createBlock(properties.withId(identifier))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     val itemPropertiesConverters = mutableListOf<(Item.Properties) -> Item.Properties>()

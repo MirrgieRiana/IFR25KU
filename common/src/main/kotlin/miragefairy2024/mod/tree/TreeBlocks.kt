@@ -52,6 +52,9 @@ import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.string
 import miragefairy2024.util.toBlockTag
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.withId
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -277,7 +280,12 @@ abstract class TreeBlockCard(val configuration: TreeBlockConfiguration) {
     open fun createSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of()
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         val initial: suspend (BlockBehaviour.Properties) -> Block = { it: BlockBehaviour.Properties -> Block(it) }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         configuration.blockCreatorConverters.fold(initial) { a, b -> b(a) }(createSettings())
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        configuration.blockCreatorConverters.fold(initial) { a, b -> b(a) }(createSettings().withId(identifier))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     open suspend fun createItem(block: Block, properties: Item.Properties) = BlockItem(block, properties)
