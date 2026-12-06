@@ -27,6 +27,9 @@ import miragefairy2024.util.registerComposterInput
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.withId
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -44,14 +47,14 @@ import net.minecraft.world.level.material.PushReaction
 
 @Suppress("LeakingThis") // ブートストラップ問題のため解決不可能なので妥協する
 abstract class MagicPlantCard<B : MagicPlantBlock> {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     companion object {
-        // MIGRATION2612_0 ----- DELETE START ----- //
         fun createCommonSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().noCollission().randomTicks().pushReaction(PushReaction.DESTROY)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        fun createCommonSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().noCollision().randomTicks().pushReaction(PushReaction.DESTROY)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    protected fun createCommonSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().withId(blockIdentifier).noCollision().randomTicks().pushReaction(PushReaction.DESTROY)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     abstract fun getBlockPath(): String
     val blockIdentifier = MirageFairy2024.identifier(getBlockPath())

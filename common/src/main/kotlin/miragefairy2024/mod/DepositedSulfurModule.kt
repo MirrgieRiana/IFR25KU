@@ -45,6 +45,9 @@ import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
 import miragefairy2024.util.with
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.withId
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.gson.hydrogen.jsonArray
 import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
@@ -89,6 +92,9 @@ object DepositedSulfurCard {
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         DepositedSulfurBlock(
             BlockBehaviour.Properties.of()
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                .withId(identifier)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
                 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -111,6 +117,9 @@ object SolfataraCard {
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         SolfataraBlock(
             BlockBehaviour.Properties.of()
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                .withId(identifier)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 .mapColor(MapColor.COLOR_YELLOW)
                 .replaceable()
                 // MIGRATION2612_0 ----- DELETE START ----- //

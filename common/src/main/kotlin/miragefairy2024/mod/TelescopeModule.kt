@@ -50,6 +50,9 @@ import miragefairy2024.util.times
 import miragefairy2024.util.toTextureSource
 import miragefairy2024.util.with
 import miragefairy2024.util.withHorizontalRotation
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.withId
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.hydrogen.formatAs
 import mirrg.kotlin.java.hydrogen.floorMod
 import mirrg.kotlin.java.hydrogen.orNull
@@ -98,7 +101,12 @@ import java.util.Optional
 
 object TelescopeCard {
     val identifier = MirageFairy2024.identifier("telescope")
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { TelescopeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(0.5F).noOcclusion()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val block = Registration(BuiltInRegistries.BLOCK, identifier) { TelescopeBlock(BlockBehaviour.Properties.of().withId(identifier).mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(0.5F).noOcclusion()) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val item = Registration(BuiltInRegistries.ITEM, identifier) { TelescopeBlockItem(block.await(), Item.Properties()) }
     val advancement = AdvancementCard(
         identifier = identifier,
