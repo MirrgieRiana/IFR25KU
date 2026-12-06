@@ -87,6 +87,9 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.level.pathfinder.PathComputationType
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
@@ -201,7 +204,12 @@ fun initFairyStatue() {
             LootTable(
                 LootPool(ItemLootPoolEntry(card.item())) {
                     setRolls(ConstantValue.exactly(1.0F))
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(FAIRY_MOTIF_DATA_COMPONENT_TYPE))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(FAIRY_MOTIF_DATA_COMPONENT_TYPE))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     provider.applyExplosionCondition(card.item(), this)
                 },
             )
