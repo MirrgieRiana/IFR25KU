@@ -84,7 +84,7 @@ class EtheroballisticBoltEntityRenderer(context: EntityRendererProvider.Context)
         poseStack.stack {
             poseStack.mulPose(Axis.YP.rotation(state.yRotation))
             poseStack.mulPose(Axis.ZP.rotation(state.zRotation))
-            submitNodeCollector.submitModelPart(modelPart, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, null)
+            submitNodeCollector.submitModelPart(modelPart, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, null, false, false, -1, null, state.outlineColor)
         }
         super.submit(state, poseStack, submitNodeCollector, camera)
     }
