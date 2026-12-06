@@ -66,11 +66,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
     private var isOpened = false
     private var viewController: ViewController? = null
 
-    private class MouseClick {
-        var consumedByChild = false
-    }
-
-    private var mouseClick: MouseClick? = null
+    private var mouseClickConsumedByChild: Boolean? = null
 
     private class MouseClickSentinel : GuiEventListener, NarratableEntry {
 
@@ -192,19 +188,21 @@ class ViewAdapter(val host: ViewAdapterHost) {
     }
 
     fun onChildMouseClickConsumed() {
-        mouseClick?.consumedByChild = true
+        if (mouseClickConsumedByChild != null) mouseClickConsumedByChild = true
     }
 
     fun mouseClicked(mouseX: Double, mouseY: Double, dispatch: () -> Boolean): Boolean {
-        val previousMouseClick = mouseClick
-        val currentMouseClick = MouseClick()
-        mouseClick = currentMouseClick
-        val handled = try {
-            dispatch()
+        val previousConsumedByChild = mouseClickConsumedByChild
+        mouseClickConsumedByChild = false
+        val handled: Boolean
+        val consumedByChild: Boolean
+        try {
+            handled = dispatch()
+            consumedByChild = mouseClickConsumedByChild == true
         } finally {
-            mouseClick = previousMouseClick
+            mouseClickConsumedByChild = previousConsumedByChild
         }
-        updateFocusAfterMouseClick(mouseX, mouseY, currentMouseClick.consumedByChild)
+        updateFocusAfterMouseClick(mouseX, mouseY, consumedByChild)
         return handled
     }
 
