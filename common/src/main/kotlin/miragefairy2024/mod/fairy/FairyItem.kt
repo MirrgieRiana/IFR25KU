@@ -444,7 +444,7 @@ class FairyMotifIngredient(val motif: Motif) : CustomIngredient {
     override fun getMatchingStacks() = listOf(motif.createFairyItemStack())
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun display() = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(motif.createFairyItemStack()))
+    override fun display(): SlotDisplay = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(motif.createFairyItemStack()))
     // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getSerializer() = SERIALIZER
 }

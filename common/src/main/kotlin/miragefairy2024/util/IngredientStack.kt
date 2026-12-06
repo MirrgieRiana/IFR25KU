@@ -47,16 +47,16 @@ fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIn
 fun Iterable<ItemStack>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
 // MIGRATION2612_0 ----- DELETE START ----- //
-fun IngredientStack.toItemStacks(): List<ItemStack> = ingredient.items.map { it.copyWithCount(count) }
+fun IngredientStack.toItemStacks(): List<ItemStack> = this.ingredient.items.map { it.copyWithCount(this.count) }
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-private val emptyDisplayContext = ContextMap.Builder().create(ContextKeySet.Builder().build())
+private val emptyDisplayContext: ContextMap = ContextMap.Builder().create(ContextKeySet.Builder().build())
 
 fun IngredientStack.toItemStacks(): List<ItemStack> {
-    val customIngredient = ingredient.customIngredient
+    val customIngredient = this.ingredient.customIngredient
     if (customIngredient != null) {
-        return customIngredient.display().resolveForStacks(emptyDisplayContext).map { it.copyWithCount(count) }
+        return customIngredient.display().resolveForStacks(emptyDisplayContext).map { it.copyWithCount(this.count) }
     }
-    return ingredient.items().map { ItemStack(it, count) }.toList()
+    return this.ingredient.items().map { ItemStack(it, this.count) }.toList()
 }
 // MIGRATION2612_0 +++++ ADD END +++++ */

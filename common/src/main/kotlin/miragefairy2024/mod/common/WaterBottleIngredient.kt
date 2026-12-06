@@ -61,12 +61,14 @@ object WaterBottleIngredient : CustomIngredient {
     override fun getMatchingStacks() = listOf(PotionContents.createItemStack(Items.POTION, Potions.WATER))
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun display() = SlotDisplay.ItemStackSlotDisplay(
-        ItemStackTemplate(
-            Items.POTION,
-            DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, PotionContents(Potions.WATER)).build(),
-        ),
-    )
+    override fun display(): SlotDisplay {
+        return SlotDisplay.ItemStackSlotDisplay(
+            ItemStackTemplate(
+                Items.POTION,
+                DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, PotionContents(Potions.WATER)).build(),
+            ),
+        )
+    }
     // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getSerializer() = SERIALIZER
 }

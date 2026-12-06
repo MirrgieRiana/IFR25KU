@@ -238,7 +238,7 @@ object FairyQuestCardIngredient : CustomIngredient {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun display(): SlotDisplay {
-        val displays = fairyQuestRecipeRegistry.sortedEntrySet.map {
+        val displays: List<SlotDisplay> = fairyQuestRecipeRegistry.sortedEntrySet.map {
     // MIGRATION2612_0 +++++ ADD END +++++ */
             val itemStack = FairyQuestCardCard.item().createItemStack()
             itemStack.setFairyQuestRecipe(it.value)
