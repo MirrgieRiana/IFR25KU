@@ -394,12 +394,12 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
     }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    fun dropExperienceOnRemoval(level: ServerLevel, pos: BlockPos, state: BlockState, blockEntity: MagicPlantBlockEntity) {
-        if (!canPick(state)) return
+    fun dropExperienceOnRemoval(level: ServerLevel, blockPos: BlockPos, blockState: BlockState, blockEntity: MagicPlantBlockEntity) {
+        if (!canPick(blockState)) return
         val traitStacks = blockEntity.getTraitStacks() ?: return
-        val traitEffects = calculateTraitEffects(level, pos, blockEntity, traitStacks)
+        val traitEffects = calculateTraitEffects(level, blockPos, blockEntity, traitStacks)
         val experience = level.random.randomInt(traitEffects[TraitEffectKeyCard.EXPERIENCE_PRODUCTION.traitEffectKey])
-        if (experience > 0) popExperience(level, pos, experience)
+        if (experience > 0) popExperience(level, blockPos, experience)
     }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
