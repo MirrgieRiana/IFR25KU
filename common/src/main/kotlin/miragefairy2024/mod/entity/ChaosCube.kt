@@ -103,10 +103,7 @@ object ChaosCubeCard {
     val spawnEggItem = Registration(BuiltInRegistries.ITEM, identifier * "_egg") { SpawnEggItem(entityType.await(), 0xFFFFFF, 0xFFFFFF, Item.Properties()) }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val spawnEggItem = run {
-        val id = identifier * "_egg"
-        Registration(BuiltInRegistries.ITEM, id) { SpawnEggItem(itemPropertiesOf(id).spawnEgg(entityType.await())) }
-    }
+    val spawnEggItem = Registration(BuiltInRegistries.ITEM, identifier * "_egg") { SpawnEggItem(itemPropertiesOf(identifier * "_egg").spawnEgg(entityType.await())) }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
     val advancement = AdvancementCard(

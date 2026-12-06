@@ -61,10 +61,7 @@ abstract class SimpleMagicPlantCard<B : SimpleMagicPlantBlock> : MagicPlantCard<
     val iconItem = Registration(BuiltInRegistries.ITEM, blockIdentifier * "_icon") { Item(Item.Properties()) }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val iconItem = run {
-        val identifier = blockIdentifier * "_icon"
-        Registration(BuiltInRegistries.ITEM, identifier) { Item(itemPropertiesOf(identifier)) }
-    }
+    val iconItem = Registration(BuiltInRegistries.ITEM, blockIdentifier * "_icon") { Item(itemPropertiesOf(blockIdentifier * "_icon")) }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
     context(_: ModContext)
