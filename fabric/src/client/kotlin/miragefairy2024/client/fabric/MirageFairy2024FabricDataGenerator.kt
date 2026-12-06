@@ -295,7 +295,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         ModelTemplates.FLAT_ITEM.create(modelIdentifier, TextureMapping().put(TextureSlot.LAYER0, texture), itemModelGenerator.output)
                         // MIGRATION2612_0 ----- DELETE END ----- //
                         /* MIGRATION2612_0 +++++ ADD START +++++ //
-                        val modelIdentifier = ModelTemplates.FLAT_ITEM.create(modelIdentifier, TextureMapping().put(TextureSlot.LAYER0, Material(texture)), itemModelGenerator.modelOutput)
+                        ModelTemplates.FLAT_ITEM.create(modelIdentifier, TextureMapping().put(TextureSlot.LAYER0, Material(texture)), itemModelGenerator.modelOutput)
                         itemModelGenerator.itemModelOutput.accept(item, ItemModelUtils.plainModel(modelIdentifier))
                         // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
