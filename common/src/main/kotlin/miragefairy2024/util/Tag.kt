@@ -159,14 +159,14 @@ fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(elementGetter: () -
 }
 
 context(_: ModContext)
-fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(resourceLocation: Identifier) {
+fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(identifier: Identifier) {
     // MIGRATION2612_0 ----- DELETE START ----- //
     this.second.eventRegistry {
-        it(this.first).add(resourceLocation)
+        it(this.first).add(identifier)
     }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    this.registerChild(ResourceKey.create(this.first.registry(), resourceLocation))
+    this.registerChild(ResourceKey.create(this.first.registry(), identifier))
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
