@@ -48,7 +48,7 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.itemProperties
+import miragefairy2024.util.itemPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.modId
 import miragefairy2024.util.on
@@ -1046,7 +1046,7 @@ open class BlockMaterialCard(
         val properties = itemPropertiesConverters.fold(Item.Properties()) { properties, converter -> converter(properties) }
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val properties = itemPropertiesConverters.fold(identifier.itemProperties().useBlockDescriptionPrefix()) { properties, converter -> converter(properties) }
+        val properties = itemPropertiesConverters.fold(itemPropertiesOf(identifier).useBlockDescriptionPrefix()) { properties, converter -> converter(properties) }
         // MIGRATION2612_0 +++++ ADD END +++++ */
         BlockItem(block.await(), properties)
     }

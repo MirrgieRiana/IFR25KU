@@ -18,7 +18,7 @@ import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.invoke
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.itemProperties
+import miragefairy2024.util.itemPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.plus
 import miragefairy2024.util.register
@@ -56,7 +56,7 @@ object CreativeGeneAmpouleCard {
     val item = Registration(BuiltInRegistries.ITEM, identifier) { CreativeGeneAmpouleItem(Item.Properties().stacksTo(1)) }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { CreativeGeneAmpouleItem(identifier.itemProperties().stacksTo(1)) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { CreativeGeneAmpouleItem(itemPropertiesOf(identifier).stacksTo(1)) }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 

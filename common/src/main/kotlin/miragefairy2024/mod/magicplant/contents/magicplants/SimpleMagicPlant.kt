@@ -12,7 +12,7 @@ import miragefairy2024.util.Registration
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.itemProperties
+import miragefairy2024.util.itemPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.normal
 import miragefairy2024.util.randomInt
@@ -63,7 +63,7 @@ abstract class SimpleMagicPlantCard<B : SimpleMagicPlantBlock> : MagicPlantCard<
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     val iconItem = run {
         val identifier = blockIdentifier * "_icon"
-        Registration(BuiltInRegistries.ITEM, identifier) { Item(identifier.itemProperties()) }
+        Registration(BuiltInRegistries.ITEM, identifier) { Item(itemPropertiesOf(identifier)) }
     }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 

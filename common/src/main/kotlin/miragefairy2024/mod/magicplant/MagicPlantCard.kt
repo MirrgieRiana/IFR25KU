@@ -22,7 +22,7 @@ import miragefairy2024.util.TemperatureCategory
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.itemProperties
+import miragefairy2024.util.itemPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
@@ -74,7 +74,7 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
     val item = Registration(BuiltInRegistries.ITEM, itemIdentifier) { MagicPlantSeedItem(block.await(), Item.Properties()) }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val item = Registration(BuiltInRegistries.ITEM, itemIdentifier) { MagicPlantSeedItem(block.await(), itemIdentifier.itemProperties()) }
+    val item = Registration(BuiltInRegistries.ITEM, itemIdentifier) { MagicPlantSeedItem(block.await(), itemPropertiesOf(itemIdentifier)) }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
     private fun createBlockEntity(blockPos: BlockPos, blockState: BlockState) = MagicPlantBlockEntity(this, blockPos, blockState)

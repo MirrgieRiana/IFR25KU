@@ -31,7 +31,7 @@ import miragefairy2024.util.gray
 import miragefairy2024.util.green
 import miragefairy2024.util.invoke
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.itemProperties
+import miragefairy2024.util.itemPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.mutate
 import miragefairy2024.util.normal
@@ -106,7 +106,7 @@ object TelescopeCard {
     val item = Registration(BuiltInRegistries.ITEM, identifier) { TelescopeBlockItem(block.await(), Item.Properties()) }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { TelescopeBlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { TelescopeBlockItem(block.await(), itemPropertiesOf(identifier).useBlockDescriptionPrefix()) }
     // MIGRATION2612_0 +++++ ADD END +++++ */
     val advancement = AdvancementCard(
         identifier = identifier,

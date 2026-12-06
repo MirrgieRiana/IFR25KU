@@ -64,7 +64,7 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotEmpty
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.itemProperties
+import miragefairy2024.util.itemPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.modId
 import miragefairy2024.util.on
@@ -1619,7 +1619,7 @@ class MaterialCard(
         Item.Properties()
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        identifier.itemProperties()
+        itemPropertiesOf(identifier)
         // MIGRATION2612_0 +++++ ADD END +++++ */
             .let { foodComponentCreator?.let { c -> it.food(c()) } ?: it }
             .let { if (recipeRemainder != null) it.craftRemainder(recipeRemainder) else it }

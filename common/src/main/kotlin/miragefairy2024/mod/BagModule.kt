@@ -40,7 +40,7 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotEmpty
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.itemProperties
+import miragefairy2024.util.itemPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.itemStacks
 import miragefairy2024.util.mergeTo
@@ -152,7 +152,7 @@ enum class BagCard(
     val item = Registration(BuiltInRegistries.ITEM, identifier) { BagItem(this, Item.Properties().stacksTo(1)) }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BagItem(this, identifier.itemProperties().stacksTo(1)) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BagItem(this, itemPropertiesOf(identifier).stacksTo(1)) }
     // MIGRATION2612_0 +++++ ADD END +++++ */
     val inventorySize = inventoryWidth * inventoryHeight
     fun isValid(itemStack: ItemStack) = filter(itemStack)

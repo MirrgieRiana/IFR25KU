@@ -29,7 +29,7 @@ import miragefairy2024.util.get
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isValid
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.itemProperties
+import miragefairy2024.util.itemPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
@@ -105,7 +105,7 @@ object ChaosCubeCard {
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     val spawnEggItem = run {
         val id = identifier * "_egg"
-        Registration(BuiltInRegistries.ITEM, id) { SpawnEggItem(id.itemProperties().spawnEgg(entityType.await())) }
+        Registration(BuiltInRegistries.ITEM, id) { SpawnEggItem(itemPropertiesOf(id).spawnEgg(entityType.await())) }
     }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 

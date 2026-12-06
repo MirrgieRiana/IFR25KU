@@ -46,7 +46,7 @@ fun registerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTextureSo
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     val identifier = MirageFairy2024.identifier(path)
     val item = Registration(BuiltInRegistries.ITEM, identifier) {
-        object : Item(identifier.itemProperties()) {
+        object : Item(itemPropertiesOf(identifier)) {
     // MIGRATION2612_0 +++++ ADD END +++++ */
             override fun getName(stack: ItemStack) = text { path.toUpperCamelCase(afterDelimiter = " ")() }
             // MIGRATION2612_0 ----- DELETE START ----- //
