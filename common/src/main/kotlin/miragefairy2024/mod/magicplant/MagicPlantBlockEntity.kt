@@ -120,7 +120,8 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
     override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
         super.preRemoveSideEffects(pos, state)
         val level = level as? ServerLevel ?: return
-        (state.block as? MagicPlantBlock)?.dropExperienceOnRemoval(level, pos, state, this)
+        val block = state.block as? MagicPlantBlock ?: return
+        block.dropExperienceOnRemoval(level, pos, state, this)
     }
 
     // MIGRATION2612_0 +++++ ADD END +++++ */
