@@ -3,7 +3,9 @@ package miragefairy2024.lib
 import miragefairy2024.util.checkType
 import miragefairy2024.util.getOrNull
 import miragefairy2024.util.immediateSuccessInteractionResultOf
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.isNotIn
+// MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.withId
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -59,6 +61,7 @@ abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, 
         return blockEntity.triggerEvent(type, data)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState, moved: Boolean) {
         if (state isNotIn newState.block) {
@@ -67,6 +70,7 @@ abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, 
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
 
     // Move
 
