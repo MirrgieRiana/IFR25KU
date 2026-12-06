@@ -172,7 +172,13 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
 
     // カーソルをインベントリ画面での位置に戻す
     private var isFirst = true
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun render(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+        val graphics = guiGraphics
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (isFirst) {
             isFirst = false
             val mousePosition = lastMousePositionInInventory
@@ -185,7 +191,7 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
-        super.render(guiGraphics, mouseX, mouseY, partialTick)
+        super.render(graphics, mouseX, mouseY, partialTick)
     }
 
     // キー入力で閉じる

@@ -142,7 +142,12 @@ class VanillaScrollContainerViewWidgetTest {
                 var releasedInput: Triple<Double, Double, Int>? = null
                 registry.register { childContext, _: ScrollContainerTestView, bounds ->
                     child = object : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                         override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
                         override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int) = button == 0 && isMouseOver(mouseX, mouseY)
                         override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
@@ -208,7 +213,12 @@ class VanillaScrollContainerViewWidgetTest {
             registry.register { childContext, _: ScrollContainerTestView, bounds ->
                 val index = children.size
                 val child = object : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         renderedChildren += index
                     }
 
@@ -273,7 +283,12 @@ class VanillaScrollContainerViewWidgetTest {
             registry.register { childContext, _: ScrollContainerTestView, bounds ->
                 val index = children.size
                 val child = object : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         renderedChildren += index
                     }
 
@@ -386,7 +401,12 @@ class VanillaScrollContainerViewWidgetTest {
             val registry = ViewPlacerRegistry<VanillaViewPlacerContext>()
             registry.register { childContext, _: ScrollContainerTestView, bounds ->
                 val child = object : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
                 }
                 val remover = childContext.addRenderable(WidgetRegistration(child, true) { RenderOverflow.UNBOUNDED })
@@ -440,7 +460,12 @@ class VanillaScrollContainerViewWidgetTest {
             val children = mutableListOf<AbstractWidget>()
             registry.register { childContext, _: ScrollContainerTestView, bounds ->
                 val child: AbstractWidget = object : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
                 }
                 children += child

@@ -77,22 +77,28 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
 
     // 描画なのだ～🌱
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     final override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        renderScrollbar(guiGraphics)
+        val graphics = guiGraphics
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    final override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+        renderScrollbar(graphics)
         if (isActive && isFocused && !view.isAttachment && width > 0 && height > 0) {
             val range = evaluateScrollRange()
             if (range.start < range.endInclusive) {
                 // MIGRATION2612_0 ----- DELETE START ----- //
-                guiGraphics.renderOutline(x, y, width, height, 0xFFFFFFFF.toInt())
+                graphics.renderOutline(x, y, width, height, 0xFFFFFFFF.toInt())
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                guiGraphics.outline(x, y, width, height, 0xFFFFFFFF.toInt())
+                graphics.outline(x, y, width, height, 0xFFFFFFFF.toInt())
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }
 
-    protected abstract fun renderScrollbar(guiGraphics: GuiGraphicsExtractor)
+    protected abstract fun renderScrollbar(graphics: GuiGraphicsExtractor)
 
 
     // スクロール操作なのだ～🌱

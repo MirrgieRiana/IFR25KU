@@ -179,14 +179,20 @@ abstract class VanillaScrollContainerViewWidget(
         return super.getChildAt(mouseX, mouseY)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+        val graphics = guiGraphics
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 子要素の描画なのだ～🌱
         val xMin = x
         val xMax = xMin + width
         val yMin = y
         val yMax = yMin + height
-        guiGraphics.enableScissor(xMin, yMin, xMax, yMax)
+        graphics.enableScissor(xMin, yMin, xMax, yMax)
         try {
             widgetRegistrations.forEach skip@{ widgetRegistration ->
                 val widget = widgetRegistration.widget
@@ -217,18 +223,18 @@ abstract class VanillaScrollContainerViewWidget(
 
                 }
 
-                widget.render(guiGraphics, mouseX, mouseY, partialTick)
+                widget.render(graphics, mouseX, mouseY, partialTick)
             }
         } finally {
-            guiGraphics.disableScissor()
+            graphics.disableScissor()
         }
 
         if (isActive && isFocused && focused == null && width > 0 && height > 0) {
             // MIGRATION2612_0 ----- DELETE START ----- //
-            guiGraphics.renderOutline(x, y, width, height, 0xFFFFFFFF.toInt())
+            graphics.renderOutline(x, y, width, height, 0xFFFFFFFF.toInt())
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            guiGraphics.outline(x, y, width, height, 0xFFFFFFFF.toInt())
+            graphics.outline(x, y, width, height, 0xFFFFFFFF.toInt())
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 

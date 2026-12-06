@@ -20,14 +20,14 @@ import kotlin.math.roundToInt
 
 abstract class VanillaInventoryScrollbarViewWidget(view: InventoryScrollbarView, bounds: IntRectangle) : VanillaScrollbarViewWidget<InventoryScrollbarView>(view, bounds) {
 
-    protected fun renderVerticalScrollbar(guiGraphics: GuiGraphicsExtractor, x: Int, y: Int) {
+    protected fun renderVerticalScrollbar(graphics: GuiGraphicsExtractor, x: Int, y: Int) {
         val range = evaluateScrollRange()
         val scrollable = range.start < range.endInclusive
         val start = evaluateThumbPosition().roundToInt()
         val length = evaluateThumbLength()
 
         // 背景の描画
-        guiGraphics.drawNinePatchImage(IntRectangle(x, y, scrollbarThickness, scrollbarLength), NinePatchTextureCard.INVENTORY_SCROLLBAR_BACKGROUND)
+        graphics.drawNinePatchImage(IntRectangle(x, y, scrollbarThickness, scrollbarLength), NinePatchTextureCard.INVENTORY_SCROLLBAR_BACKGROUND)
 
         // つまみの描画
         val ninePatchTextureCard = if (scrollable) NinePatchTextureCard.INVENTORY_SCROLLBAR_SCROLLER else NinePatchTextureCard.INVENTORY_SCROLLBAR_SCROLLER_DISABLED
@@ -37,7 +37,7 @@ abstract class VanillaInventoryScrollbarViewWidget(view: InventoryScrollbarView,
         val thumbHeight = length - 2
         // 狭すぎる場合はつまみを描画しないのだ～🌱
         if (thumbWidth >= 4 && thumbHeight >= 4) {
-            guiGraphics.drawNinePatchImage(IntRectangle(thumbX, thumbY, thumbWidth, thumbHeight), ninePatchTextureCard)
+            graphics.drawNinePatchImage(IntRectangle(thumbX, thumbY, thumbWidth, thumbHeight), ninePatchTextureCard)
         }
 
     }
@@ -63,13 +63,13 @@ class VanillaXInventoryScrollbarViewWidget(view: XInventoryScrollbarView, bounds
     // 横方向の入力がない場合は、縦方向のホイール入力で横スクロールするのだ～🌱
     override fun getScrollAmount(scrollX: Double, scrollY: Double) = if (scrollX != 0.0) scrollX else scrollY
 
-    override fun renderScrollbar(guiGraphics: GuiGraphicsExtractor) {
+    override fun renderScrollbar(graphics: GuiGraphicsExtractor) {
         if (scrollbarThickness < 2 || scrollbarLength < 2) return
-        val pose: PoseStack = guiGraphics.pose()
+        val pose: PoseStack = graphics.pose()
         pose.stack {
             pose.translate(x.toFloat(), (y + height).toFloat(), 0F)
             pose.mulPose(Axis.ZN.rotationDegrees(90F))
-            renderVerticalScrollbar(guiGraphics, 0, 0)
+            renderVerticalScrollbar(graphics, 0, 0)
         }
     }
 
@@ -92,9 +92,9 @@ class VanillaYInventoryScrollbarViewWidget(view: YInventoryScrollbarView, bounds
     override fun getDragAmount(dragX: Double, dragY: Double) = dragY
     override fun getScrollAmount(scrollX: Double, scrollY: Double) = scrollY
 
-    override fun renderScrollbar(guiGraphics: GuiGraphicsExtractor) {
+    override fun renderScrollbar(graphics: GuiGraphicsExtractor) {
         if (scrollbarThickness < 2 || scrollbarLength < 2) return
-        renderVerticalScrollbar(guiGraphics, x, y)
+        renderVerticalScrollbar(graphics, x, y)
     }
 
 }

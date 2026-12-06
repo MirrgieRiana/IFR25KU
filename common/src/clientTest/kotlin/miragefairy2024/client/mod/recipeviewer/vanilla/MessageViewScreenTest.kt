@@ -96,7 +96,7 @@ class MessageViewScreenTest {
             val screenEventSources = mutableListOf<ScreenEventSource>()
             val calls = mutableListOf<String>()
             val tab = DynamicView(EmptyView())
-            val guiGraphics = Mockito.mock(GuiGraphicsExtractor::class.java)
+            val graphics = Mockito.mock(GuiGraphicsExtractor::class.java)
             val definition = MessageViewScreenDefinition(text { empty() }, { Unit }) { screenEventSource, _ ->
                 screenEventSources += screenEventSource
                 externalEvent.observe(screenEventSource.onDisposing) {
@@ -120,19 +120,19 @@ class MessageViewScreenTest {
             try {
                 screen.init(minecraft, 200, 200)
                 externalEvent.fire()
-                screen.render(guiGraphics, 0, 0, 0.0F)
+                screen.render(graphics, 0, 0, 0.0F)
                 tab.content.value = EmptyView()
                 screen.resize(minecraft, 300, 240)
                 externalEvent.fire()
                 screen.tick()
-                screen.render(guiGraphics, 0, 0, 0.0F)
+                screen.render(graphics, 0, 0, 0.0F)
                 screen.removed()
                 externalEvent.fire()
 
                 screen.init(minecraft, 300, 240)
                 externalEvent.fire()
                 screen.tick()
-                screen.render(guiGraphics, 0, 0, 0.0F)
+                screen.render(graphics, 0, 0, 0.0F)
                 screen.removed()
                 externalEvent.fire()
             } finally {
