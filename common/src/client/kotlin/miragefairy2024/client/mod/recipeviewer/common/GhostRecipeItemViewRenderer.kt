@@ -16,6 +16,9 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.screens.Screen
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.world.item.ItemStack
 
@@ -47,7 +50,14 @@ object GhostRecipeItemViewRenderer : ViewRenderer<GhostRecipeItemView, Double> {
             graphics.itemDecorations(minecraft.font, itemStack, bounds.x, bounds.y)
             // MIGRATION2612_0 +++++ ADD END +++++ */
             if (isHovered && itemStack.isNotEmpty) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 minecraft.screen?.setTooltipForNextRenderPass(Screen.getTooltipFromItem(minecraft, itemStack).map { it.visualOrderText })
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                if (minecraft.screen != null) {
+                    graphics.setTooltipForNextFrame(minecraft.font, Screen.getTooltipFromItem(minecraft, itemStack).map { it.visualOrderText }, DefaultTooltipPositioner.INSTANCE, mouseX, mouseY, true)
+                }
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }
