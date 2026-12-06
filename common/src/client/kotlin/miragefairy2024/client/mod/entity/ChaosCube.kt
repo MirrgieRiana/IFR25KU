@@ -39,6 +39,25 @@ class ChaosCubeEntityRenderer(context: EntityRendererProvider.Context) : MobRend
     override fun getTextureLocation(entity: ChaosCubeEntity) = texture
 }
 
+private class ChaosCubeRenderState {
+    var ageInTicks = 0F
+    val partIndices = IntArray(8) { it }
+    val rotations = Array(8) { Quaternionf() }
+
+    fun extract(entity: ChaosCubeEntity) {
+        val delta = ageInTicks - entity.tickCount
+        entity.segments.forEachIndexed { i, segment ->
+            partIndices[i] = segment.partIndex
+            rotations[i].set(
+                Mth.lerp(delta, segment.prevRotation.x, segment.rotation.x),
+                Mth.lerp(delta, segment.prevRotation.y, segment.rotation.y),
+                Mth.lerp(delta, segment.prevRotation.z, segment.rotation.z),
+                Mth.lerp(delta, segment.prevRotation.w, segment.rotation.w),
+            )
+        }
+    }
+}
+
 class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeEntity>() {
     companion object {
         private val ROLL = atan(sqrt(2.0F) / 2.0F)
@@ -46,22 +65,13 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
     }
 
     private val parts = (0 until 8).map { root.getChild("part$it") }.toTypedArray()
-    private var segments: Array<ChaosCubeEntity.Segment>? = null
-    private val rotations = (0 until 8).map { Quaternionf() }.toTypedArray()
+    private val renderState = ChaosCubeRenderState()
 
     override fun setupAnim(entity: ChaosCubeEntity, limbAngle: Float, limbDistance: Float, animationProgress: Float, headYaw: Float, headPitch: Float) {
-        val delta = animationProgress - entity.tickCount
-
-        val f = animationProgress * 2 * Mth.PI / 100
+        renderState.ageInTicks = animationProgress
+        renderState.extract(entity)
+        val f = renderState.ageInTicks * 2 * Mth.PI / 100
         root.yRot = f
-
-        segments = entity.segments
-        repeat(8) { i ->
-            rotations[i].x = Mth.lerp(delta, entity.segments[i].prevRotation.x, entity.segments[i].rotation.x)
-            rotations[i].y = Mth.lerp(delta, entity.segments[i].prevRotation.y, entity.segments[i].rotation.y)
-            rotations[i].z = Mth.lerp(delta, entity.segments[i].prevRotation.z, entity.segments[i].rotation.z)
-            rotations[i].w = Mth.lerp(delta, entity.segments[i].prevRotation.w, entity.segments[i].rotation.w)
-        }
     }
 
     override fun renderToBuffer(matrices: PoseStack, vertices: VertexConsumer, light: Int, overlay: Int, color: Int) {
@@ -72,10 +82,9 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
             matrices.mulPose(Quaternionf().rotateZYX(ROLL, 0F, PITCH))
 
             repeat(8) { i ->
-                val segment = segments!![i]
                 matrices.stack {
-                    matrices.mulPose(rotations[i])
-                    parts[segment.partIndex].render(matrices, vertices, light, overlay, color)
+                    matrices.mulPose(renderState.rotations[i])
+                    parts[renderState.partIndices[i]].render(matrices, vertices, light, overlay, color)
                 }
             }
         }
