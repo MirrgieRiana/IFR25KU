@@ -89,9 +89,9 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
                     TraitStacks.LEGACY_NBT_CODEC.optionalFieldOf("TraitStacks").orElse(Optional.empty()).forGetter { it.traitStacks },
                     Codec.BOOL.optionalFieldOf("Rare", false).orElse(false).forGetter { it.isRare },
                     Codec.BOOL.optionalFieldOf("Natural", false).orElse(false).forGetter { it.isNatural },
-                ).apply(instance) { traits, isRare, isNatural ->
+                ).apply(instance) { traitStacks, isRare, isNatural ->
                     val data = Data()
-                    data.traitStacks = traits
+                    data.traitStacks = traitStacks
                     data.isRare = isRare
                     data.isNatural = isNatural
                     data
