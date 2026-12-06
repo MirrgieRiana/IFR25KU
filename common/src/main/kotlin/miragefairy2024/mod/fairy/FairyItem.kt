@@ -63,6 +63,9 @@ import miragefairy2024.util.gray
 import miragefairy2024.util.green
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.itemPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.join
 import miragefairy2024.util.plus
 import miragefairy2024.util.red
@@ -116,10 +119,12 @@ import net.minecraft.world.item.ItemStackTemplate
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.component.TooltipDisplay
 import net.minecraft.world.item.crafting.display.SlotDisplay
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 import java.math.BigInteger
+import java.util.function.Consumer
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import java.util.stream.Stream
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -130,7 +135,12 @@ object FairyCard {
     val enName = "Mirage Fairy"
     val jaName = "妖精"
     val identifier = MirageFairy2024.identifier("fairy")
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyItem(Item.Properties().fireResistant()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyItem(itemPropertiesOf(identifier).fireResistant()) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 private val identifier = MirageFairy2024.identifier("fairy")
@@ -241,8 +251,15 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
         return if (condensation != BigInteger.ONE) text { originalName + " x$condensation"() } else originalName
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+        val builder = Consumer<Component> { tooltipComponents += it }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, display, builder, tooltipFlag)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val player = clientProxy?.getClientPlayer()
         val motif = stack.getFairyMotif() ?: return
 
@@ -278,7 +295,7 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
         val mana = level * (1.0 + manaBoost)
 
         // 魔力・個数
-        tooltipComponents += text {
+        builder.accept(text {
             listOf(
                 MANA_TRANSLATION(),
                 ": "(),
@@ -287,10 +304,10 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
                 "  "(),
                 "(x${count formatAs "%.0f"})"(),
             ).join().aqua
-        }
+        })
 
         // レベル・凝縮数
-        tooltipComponents += text {
+        builder.accept(text {
             listOf(
                 LEVEL_TRANSLATION(),
                 ": "(),
@@ -304,28 +321,28 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
                     "  (History: ${player?.fairyHistoryContainer?.getOrDefault()?.get(motif) ?: BigInteger.ZERO}, Dream: ${player?.fairyDreamContainer?.getOrDefault()?.entries?.size ?: 0})"(), // TODO もっといい表示に
                 ) else listOf()).toTypedArray()
             ).join().green
-        }
+        })
 
         // レア・ID
-        tooltipComponents += text {
+        builder.accept(text {
             listOf(
                 RARE_TRANSLATION(),
                 ": ${motif.rare}"(),
                 "  "(),
                 motif.getIdentifier()!!.path(),
             ).join().green
-        }
+        })
 
         // 機能説明
-        tooltipComponents += text { CONDENSATION_RECIPE_TRANSLATION().yellow }
+        builder.accept(text { CONDENSATION_RECIPE_TRANSLATION().yellow })
 
         // パッシブスキル
         if (motif.passiveSkillSpecifications.isNotEmpty()) {
 
-            tooltipComponents += text { empty() }
+            builder.accept(text { empty() })
 
             val isEffectiveItemStack = status == PassiveSkillStatus.EFFECTIVE || status == PassiveSkillStatus.SUPPORTING
-            tooltipComponents += text { (PASSIVE_SKILL_TRANSLATION() + ": "() + status.description.let { if (!isEffectiveItemStack) it.red else it }).let { if (isEffectiveItemStack) it.gold else it.gray } }
+            builder.accept(text { (PASSIVE_SKILL_TRANSLATION() + ": "() + status.description.let { if (!isEffectiveItemStack) it.red else it }).let { if (isEffectiveItemStack) it.gold else it.gray } })
             val passiveSkillContext = player?.let { PassiveSkillContext(it.level(), it.eyeBlockPos, it) }
             motif.passiveSkillSpecifications.forEach { specification ->
                 fun <T : Any> getSpecificationText(specification: PassiveSkillSpecification<T>): Component {
@@ -347,7 +364,7 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
                         texts.join()
                     }.let { if (isAvailableSpecification) if (isEffectiveItemStack) it.gold else it.gray else it.darkGray }
                 }
-                tooltipComponents += getSpecificationText(specification)
+                builder.accept(getSpecificationText(specification))
             }
         }
     }

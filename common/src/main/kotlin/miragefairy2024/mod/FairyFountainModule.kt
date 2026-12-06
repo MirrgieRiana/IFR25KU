@@ -21,6 +21,10 @@ import miragefairy2024.util.CondensedItem
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.blockItemPropertiesOf
+import miragefairy2024.util.blockPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.filled
@@ -67,13 +71,17 @@ import net.minecraft.world.ItemInteractionResult
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.BlockItem
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.Item
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.block.state.BlockBehaviour
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.level.pathfinder.PathComputationType
@@ -83,8 +91,18 @@ import net.minecraft.world.phys.shapes.VoxelShape
 
 object FairyStatueFountainCard {
     val identifier = MirageFairy2024.identifier("fairy_statue_fountain")
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueFountainBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.0F).noOcclusion()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueFountainBlock(blockPropertiesOf(identifier).mapColor(MapColor.STONE).strength(1.0F).noOcclusion()) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), blockItemPropertiesOf(identifier)) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val advancement = AdvancementCard(
         identifier = identifier,
         context = AdvancementCard.Sub { FairyQuestCardCard.advancement.await() },

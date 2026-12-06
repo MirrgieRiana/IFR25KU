@@ -63,6 +63,9 @@ import miragefairy2024.util.from
 import miragefairy2024.util.generator
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotEmpty
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.itemPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.modId
 import miragefairy2024.util.on
 import miragefairy2024.util.pull
@@ -1612,7 +1615,12 @@ class MaterialCard(
 
     val identifier = MirageFairy2024.identifier(path)
     val item = Registration(BuiltInRegistries.ITEM, identifier) {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Item.Properties()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        itemPropertiesOf(identifier)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             .let { foodComponentCreator?.let { c -> it.food(c()) } ?: it }
             .let { if (recipeRemainder != null) it.craftRemainder(recipeRemainder) else it }
             .let { if (fireResistant) it.fireResistant() else it }
