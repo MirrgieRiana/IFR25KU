@@ -297,15 +297,15 @@ class FairyStatueBlockEntity(card: FairyStatueCard, pos: BlockPos, state: BlockS
 
 
     private class Data {
-        var motif: Optional<String> = Optional.empty()
+        var motifId: Optional<String> = Optional.empty()
 
         companion object {
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
-                    Codec.STRING.optionalFieldOf("Motif").orElse(Optional.empty()).forGetter { it.motif },
+                    Codec.STRING.optionalFieldOf("Motif").orElse(Optional.empty()).forGetter { it.motifId },
                 ).apply(instance) { motifId ->
                     val data = Data()
-                    data.motif = motifId
+                    data.motifId = motifId
                     data
                 }
             }
@@ -315,14 +315,14 @@ class FairyStatueBlockEntity(card: FairyStatueCard, pos: BlockPos, state: BlockS
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
         val data = Data()
-        data.motif = getMotif()?.getIdentifier()?.string.toOptional()
+        data.motifId = getMotif()?.getIdentifier()?.string.toOptional()
         nbt.store(Data.CODEC, data, registries)
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
         val data = nbt.read(Data.CODEC, registries)
-        setMotif(data.motif.getOrNull()?.toIdentifier()?.toFairyMotif())
+        setMotif(data.motifId.getOrNull()?.toIdentifier()?.toFairyMotif())
     }
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag = saveWithoutMetadata(registries)
