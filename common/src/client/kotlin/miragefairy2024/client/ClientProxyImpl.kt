@@ -18,8 +18,14 @@ import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry
 import net.minecraft.client.Minecraft
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.color.block.BlockTintSource
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.screens.MenuScreens
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.renderer.BiomeColors
@@ -29,6 +35,9 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
 import net.minecraft.client.resources.model.ModelResourceLocation
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.BlockPos
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -36,6 +45,7 @@ import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
+import net.minecraft.util.ARGB
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.entity.player.Player
@@ -44,12 +54,20 @@ import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.BlockAndTintGetter
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.block.BlockAndTintGetter
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.FoliageColor
 import net.minecraft.world.level.GrassColor
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.block.state.BlockState
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 class ClientProxyImpl : ClientProxy<Screen> {
     override fun registerItemTooltipCallback(block: (stack: ItemStack, context: Item.TooltipContext, lines: MutableList<Component>) -> Unit) {
@@ -72,14 +90,28 @@ class ClientProxyImpl : ClientProxy<Screen> {
 
     override fun getBlockColorProvider(block: Block): BlockColorProvider {
         return BlockColorProvider { blockState, level, blockPos, tintIndex ->
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Minecraft.getInstance().blockColors.getColor(blockState, level as BlockAndTintGetter?, blockPos, tintIndex)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val source = Minecraft.getInstance().blockColors.getTintSource(blockState, tintIndex) ?: return@BlockColorProvider -1
+            if (level == null || blockPos == null) source.color(blockState) else source.colorInWorld(blockState, level as BlockAndTintGetter, blockPos)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
     override fun registerBlockColorProvider(block: () -> Block, provider: BlockColorProvider) {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         ColorProviderRegistry.BLOCK.register({ blockState, world, blockPos, tintIndex ->
             provider(blockState, world, blockPos, tintIndex)
         }, block())
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        BlockColorRegistry.register(listOf(object : BlockTintSource {
+            override fun color(state: BlockState) = ARGB.opaque(provider(state, null, null, 0))
+            override fun colorInWorld(state: BlockState, level: BlockAndTintGetter, pos: BlockPos) = ARGB.opaque(provider(state, level, pos, 0))
+        }), block())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun getGrassBlockColorProvider() = BlockColorProvider { _, level, blockPos, _ ->
