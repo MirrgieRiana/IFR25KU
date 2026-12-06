@@ -99,6 +99,7 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.util.Optional
+import java.util.function.Consumer
 
 
 object TelescopeCard {
@@ -353,14 +354,17 @@ class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(setting
 class TelescopeBlockItem(telescope: TelescopeBlock, settings: Properties) : BlockItem(telescope, settings) {
     override fun appendHoverText(stack: ItemStack, context: Item.TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+        val builder = Consumer<Component> { tooltipComponents += it }
         val player = clientProxy?.getClientPlayer() ?: return
 
         val now = Instant.now()
         val result = calculateTelescopeActions(now, player)
 
         if (result.texts.isNotEmpty()) {
-            tooltipComponents += text { ""() }
-            tooltipComponents += result.texts
+            builder.accept(text { ""() })
+            result.texts.forEach {
+                builder.accept(it)
+            }
         }
     }
 }

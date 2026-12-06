@@ -91,6 +91,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.component.ItemContainerContents
 import net.minecraft.world.level.Level
+import java.util.function.Consumer
 import kotlin.math.roundToInt
 
 enum class BagCard(
@@ -207,6 +208,7 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
 
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+        val builder = Consumer<Component> { tooltipComponents += it }
 
         val inventory = stack.getBagInventory() ?: return
         var first = true
@@ -220,12 +222,12 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
                 if (itemCount <= 10) {
                     if (first) {
                         first = false
-                        tooltipComponents += text { ""() }
+                        builder.accept(text { ""() })
                     }
-                    tooltipComponents += text { name + (if (count > 1) " x ${count}"() else ""()) }
+                    builder.accept(text { name + (if (count > 1) " x ${count}"() else ""()) })
                 }
             }
-        if (itemCount > 10) tooltipComponents += text { "... ${itemCount - 10}"() }
+        if (itemCount > 10) builder.accept(text { "... ${itemCount - 10}"() })
     }
 
     override fun isBarVisible(stack: ItemStack): Boolean {

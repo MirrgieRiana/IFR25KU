@@ -57,6 +57,7 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
+import java.util.function.Consumer
 
 open class FairyBuildersRodConfiguration(
     override val toolMaterialCard: ToolMaterialCard,
@@ -112,7 +113,8 @@ open class BuildersRodItem(toolMaterial: Tier, private val range: Int, settings:
 
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
-        tooltipComponents += text { DESCRIPTION_TRANSLATION().yellow }
+        val builder = Consumer<Component> { tooltipComponents += it }
+        builder.accept(text { DESCRIPTION_TRANSLATION().yellow })
     }
 
     fun getDestinationBlockPoses(level: Level, player: Player, usedHand: InteractionHand, toolItemStack: ItemStack, blockItemStack: ItemStack, blockHitResult: BlockHitResult, maxCount: Int?): Sequence<BlockPos> {

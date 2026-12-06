@@ -34,6 +34,7 @@ import net.minecraft.world.item.ItemUseAnimation
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.gameevent.GameEvent
+import java.util.function.Consumer
 
 class DrinkItem(settings: Properties, private val flaming: Int? = null) : FoodItem(settings) {
     companion object {
@@ -42,8 +43,9 @@ class DrinkItem(settings: Properties, private val flaming: Int? = null) : FoodIt
 
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+        val builder = Consumer<Component> { tooltipComponents += it }
 
-        if (flaming != null) tooltipComponents += text { (FLAMING_TRANSLATION() + " (${StringUtil.formatTickDuration(flaming * 20, context.tickRate())}"() + ")"()).red }
+        if (flaming != null) builder.accept(text { (FLAMING_TRANSLATION() + " (${StringUtil.formatTickDuration(flaming * 20, context.tickRate())}"() + ")"()).red })
     }
 
     override fun finishUsingItem(stack: ItemStack, level: Level, user: LivingEntity): ItemStack {

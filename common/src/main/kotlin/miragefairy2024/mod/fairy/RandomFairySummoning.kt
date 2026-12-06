@@ -57,6 +57,7 @@ import net.minecraft.world.item.ItemUseAnimation
 import net.minecraft.world.level.Level
 import java.math.BigInteger
 import java.math.RoundingMode
+import java.util.function.Consumer
 import kotlin.math.pow
 
 private val identifier = MirageFairy2024.identifier("mirage_flour")
@@ -73,9 +74,10 @@ fun initRandomFairySummoning() {
 class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Properties) : Item(settings) {
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
-        tooltipComponents += text { (APPEARANCE_RATE_BONUS_TRANSLATION() + ": x"() + (appearanceRateBonus formatAs "%.3f").replace("""\.?0+$""".toRegex(), "")()).blue }
-        tooltipComponents += text { MIRAGE_FLOUR_DESCRIPTION_USE_TRANSLATION().yellow }
-        tooltipComponents += text { MIRAGE_FLOUR_DESCRIPTION_SNEAKING_USE_TRANSLATION().yellow }
+        val builder = Consumer<Component> { tooltipComponents += it }
+        builder.accept(text { (APPEARANCE_RATE_BONUS_TRANSLATION() + ": x"() + (appearanceRateBonus formatAs "%.3f").replace("""\.?0+$""".toRegex(), "")()).blue })
+        builder.accept(text { MIRAGE_FLOUR_DESCRIPTION_USE_TRANSLATION().yellow })
+        builder.accept(text { MIRAGE_FLOUR_DESCRIPTION_SNEAKING_USE_TRANSLATION().yellow })
     }
 
     override fun getUseAnimation(stack: ItemStack) = ItemUseAnimation.BOW
