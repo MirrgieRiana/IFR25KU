@@ -99,9 +99,16 @@ fun initCommonModule() {
 
     rootAdvancement.init()
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     platformProxy!!.registerModifyItemEnchantmentsHandler { itemStack, mutableItemEnchantments, enchantmentLookup ->
         val item = itemStack.item as? ModifyItemEnchantmentsHandler ?: return@registerModifyItemEnchantmentsHandler
         item.modifyItemEnchantments(itemStack, mutableItemEnchantments, enchantmentLookup)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    platformProxy!!.registerModifyItemEnchantmentsHandler { itemInstance, mutableItemEnchantments, enchantmentLookup ->
+        val item = itemInstance.item as? ModifyItemEnchantmentsHandler ?: return@registerModifyItemEnchantmentsHandler
+        item.modifyItemEnchantments(itemInstance, mutableItemEnchantments, enchantmentLookup)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     registerClientDebugItem("dump_biome_attributes", Blocks.OAK_SAPLING.toTextureSource(), 0xFFFF00FF.toInt()) { level, player, _, _ ->

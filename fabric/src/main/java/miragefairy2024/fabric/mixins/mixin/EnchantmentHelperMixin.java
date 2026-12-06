@@ -8,6 +8,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemInstance;
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -33,7 +36,12 @@ public class EnchantmentHelperMixin {
         method = "getItemEnchantmentLevel",
         at = @At(
             value = "INVOKE_ASSIGN",
+            // MIGRATION2612_0 ----- DELETE START ----- //
             target = "Lnet/minecraft/world/item/ItemStack;getOrDefault(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;",
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            target = "Lnet/minecraft/world/item/ItemInstance;getOrDefault(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;",
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             ordinal = 0,
             shift = At.Shift.BY,
             by = 2
@@ -41,11 +49,21 @@ public class EnchantmentHelperMixin {
     )
     private static void getItemEnchantmentLevel(
         Holder<Enchantment> enchantment,
+        // MIGRATION2612_0 ----- DELETE START ----- //
         ItemStack stack,
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        ItemInstance itemInstance,
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         CallbackInfoReturnable<Integer> cir,
         @Local(ordinal = 0) LocalRef<ItemEnchantments> itemEnchantments
     ) {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         itemEnchantments.set(ItemEnchantmentsConverterHelper.convertItemEnchantments(stack, itemEnchantments.get()));
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        itemEnchantments.set(ItemEnchantmentsConverterHelper.convertItemEnchantments(itemInstance, itemEnchantments.get()));
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     @Inject(
