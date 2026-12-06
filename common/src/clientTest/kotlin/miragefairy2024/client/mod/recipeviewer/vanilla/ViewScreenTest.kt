@@ -14,8 +14,8 @@ import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.Screen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
-// MIGRATION2612_0 +++++ ADD END +++++ */
-/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.MouseButtonInfo
 import org.junit.jupiter.api.AfterEach
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Assertions
@@ -36,6 +36,13 @@ private fun Screen.pressKey(keyCode: Int) =
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     this.keyPressed(KeyEvent(keyCode, 0, 0))
     // MIGRATION2612_0 +++++ ADD END +++++ */
+
+// MIGRATION2612_0 ----- DELETE START ----- //
+private fun Screen.click(mouseX: Double, mouseY: Double, button: Int) = this.mouseClicked(mouseX, mouseY, button)
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+private fun Screen.click(mouseX: Double, mouseY: Double, button: Int) = this.mouseClicked(MouseButtonEvent(mouseX, mouseY, MouseButtonInfo(button, 0)), false)
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 private class KeyboardViewScreen : ViewScreen(text { empty() }) {
     override fun createRootView(screenEventSource: ScreenEventSource) = EmptyView()
@@ -73,24 +80,60 @@ class ViewScreenTest {
     fun `未消費の欄外クリックだけで入力欄のフォーカスを外すのだ`() {
         Mockito.mockStatic(Screen::class.java).use {
             val screen = KeyboardViewScreen()
-            val editBox: EditBox = EditBox(null, 80, 80, 40, 20, text { empty() })
-            val consumingWidget: EditBox = object : EditBox(null, 140, 80, 40, 20, text { empty() }) {
-                override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int) = mouseX == 130.0 && mouseY == 90.0 && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
+            val font: Font = Mockito.mock(Font::class.java)
+            val editBox: EditBox = EditBox(font, 80, 80, 40, 20, text { empty() })
+            val consumingWidget: EditBox = object : EditBox(font, 140, 80, 40, 20, text { empty() }) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                override fun isMouseOver(mouseX: Double, mouseY: Double) = mouseX == 130.0 && mouseY == 90.0
+                override fun shouldTakeFocusAfterInteraction() = false
+
+                override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+                    val mouseX = event.x()
+                    val mouseY = event.y()
+                    val button = event.button()
+                // MIGRATION2612_0 +++++ ADD END +++++ */
+                    if (mouseX != 130.0 || mouseY != 90.0 || button != GLFW.GLFW_MOUSE_BUTTON_LEFT) return false
+                    // このテストの実行時は Mixin が適用されないため、子が消費したことを直接通知するのだ～🌱
+                    screen.`mirageFairy2024$onChildMouseClickConsumed`()
+                    return true
+                }
             }
             screen.initialize()
             screen.register(editBox)
             screen.register(consumingWidget)
             try {
                 screen.focused = editBox
-                Assertions.assertFalse(screen.mouseClicked(90.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT))
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                Assertions.assertFalse(screen.click(90.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(screen.click(90.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertSame(editBox, screen.focused)
-                Assertions.assertFalse(screen.mouseClicked(20.0, 20.0, GLFW.GLFW_MOUSE_BUTTON_LEFT))
+                Assertions.assertFalse(screen.click(20.0, 20.0, GLFW.GLFW_MOUSE_BUTTON_LEFT))
                 Assertions.assertNull(screen.focused)
                 Assertions.assertFalse(editBox.isFocused)
 
-                screen.focused = consumingWidget
-                Assertions.assertTrue(screen.mouseClicked(130.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_LEFT))
+                screen.focused = editBox
+                Assertions.assertTrue(screen.click(130.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_LEFT))
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertSame(consumingWidget, screen.focused)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertSame(editBox, screen.focused)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
+
+                screen.focused = editBox
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                Assertions.assertFalse(screen.click(130.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(screen.click(130.0, 90.0, GLFW.GLFW_MOUSE_BUTTON_RIGHT))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
+                Assertions.assertNull(screen.focused)
             } finally {
                 screen.removed()
             }

@@ -1,5 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
+import miragefairy2024.client.mixins.api.ChildMouseClickListener
 import miragefairy2024.client.mod.recipeviewer.renderingProxy
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.view.IntPoint
@@ -24,7 +25,7 @@ import net.minecraft.network.chat.Component
 import org.lwjgl.glfw.GLFW
 
 /** 中身を View のツリーで構築する画面なのだ～🌱 */
-abstract class ViewScreen(title: Component) : Screen(title) {
+abstract class ViewScreen(title: Component) : Screen(title), ChildMouseClickListener {
 
     protected abstract fun createRootView(screenEventSource: ScreenEventSource): View
 
@@ -89,11 +90,25 @@ abstract class ViewScreen(title: Component) : Screen(title) {
         viewAdapter.removeWidget(listener)
     }
 
+    override fun `mirageFairy2024$onChildMouseClickConsumed`() = viewAdapter.onChildMouseClickConsumed()
+
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         viewAdapter.beforeMouseClicked()
-        val handled = super.mouseClicked(mouseX, mouseY, button)
-        viewAdapter.mouseClicked(mouseX, mouseY)
-        return handled
+        return viewAdapter.mouseClicked(mouseX, mouseY) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            super.mouseClicked(mouseX, mouseY, button)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            super.mouseClicked(event, doubleClick)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+        }
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
