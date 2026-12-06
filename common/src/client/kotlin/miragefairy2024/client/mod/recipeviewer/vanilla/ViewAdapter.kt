@@ -73,6 +73,20 @@ class ViewAdapter(val host: ViewAdapterHost) {
     private var mouseClick: MouseClick? = null
 
     private class MouseClickSentinel : GuiEventListener, NarratableEntry {
+
+        var clicked = false
+
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        // MIGRATION2612_0 +++++ ADD END +++++ */
+            clicked = true
+            // true にすると、番兵がフォーカスを受け取っちゃう上に、スロット処理も飛ばされちゃうのだ～🌱
+            return false
+        }
+
         override fun isFocused() = false
         override fun setFocused(focused: Boolean) = Unit
         override fun isActive() = false
@@ -166,6 +180,7 @@ class ViewAdapter(val host: ViewAdapterHost) {
 
     fun beforeMouseClicked() {
         val screen = host.getScreen() ?: return
+        mouseClickSentinel.clicked = false
         if (mouseClickSentinelRemover == null) {
             mouseClickSentinelRemover = host.addWidget(mouseClickSentinel)
         } else {
