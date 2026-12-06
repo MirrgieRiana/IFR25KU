@@ -31,6 +31,9 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.invoke
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.itemProperties
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.normal
 import miragefairy2024.util.red
 import miragefairy2024.util.register
@@ -67,7 +70,9 @@ import net.minecraft.resources.Identifier
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.BlockItem
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.Item
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.BlockGetter
@@ -103,7 +108,12 @@ class FairyStatueCard(
     val identifier = MirageFairy2024.identifier(path)
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueBlock(this, BlockBehaviour.Properties.of().mapColor(mapColor).strength(0.5F).noOcclusion()) }
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType({ pos, state -> FairyStatueBlockEntity(this, pos, state) }, setOf(block.await())) }
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyStatueBlockItem(this, block.await(), Item.Properties()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyStatueBlockItem(this, block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     val formatTranslation = Translation({ identifier.toLanguageKey("block", "format") }, format)
     val poemList = PoemList(0)

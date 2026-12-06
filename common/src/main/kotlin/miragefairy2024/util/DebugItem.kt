@@ -39,8 +39,15 @@ fun Identifier.toTextureSource() = TextureSource { this }
 
 context(_: ModContext)
 fun registerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTextureSource(), color: Int = 0xFF888888.toInt(), action: (Level, Player, InteractionHand, ItemStack) -> Unit) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val item = Registration(BuiltInRegistries.ITEM, MirageFairy2024.identifier(path)) {
         object : Item(Properties()) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val identifier = MirageFairy2024.identifier(path)
+    val item = Registration(BuiltInRegistries.ITEM, identifier) {
+        object : Item(identifier.itemProperties()) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
             override fun getName(stack: ItemStack) = text { path.toUpperCamelCase(afterDelimiter = " ")() }
             // MIGRATION2612_0 ----- DELETE START ----- //
             override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {

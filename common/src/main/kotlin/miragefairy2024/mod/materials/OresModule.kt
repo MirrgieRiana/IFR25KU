@@ -23,6 +23,9 @@ import miragefairy2024.util.Registration
 import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.itemProperties
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.nether
 import miragefairy2024.util.overworld
 import miragefairy2024.util.plus
@@ -252,7 +255,12 @@ enum class OreCard(
         }
         OreBlock(UniformInt.of(experience.first, experience.second), settings)
     }
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), identifier.itemProperties().useBlockDescriptionPrefix()) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val ore = Ore(Shape.ORE, material)
     val oreTexture = "block/" * MirageFairy2024.identifier(texturePath)
 }

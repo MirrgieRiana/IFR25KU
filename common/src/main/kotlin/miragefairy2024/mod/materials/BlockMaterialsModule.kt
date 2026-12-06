@@ -47,6 +47,9 @@ import miragefairy2024.util.from
 import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.itemProperties
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.modId
 import miragefairy2024.util.on
 import miragefairy2024.util.propertiesOf
@@ -1039,7 +1042,12 @@ open class BlockMaterialCard(
     val itemPropertiesConverters = mutableListOf<(Item.Properties) -> Item.Properties>()
 
     val item = Registration(BuiltInRegistries.ITEM, identifier) {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val properties = itemPropertiesConverters.fold(Item.Properties()) { properties, converter -> converter(properties) }
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val properties = itemPropertiesConverters.fold(identifier.itemProperties().useBlockDescriptionPrefix()) { properties, converter -> converter(properties) }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         BlockItem(block.await(), properties)
     }
 

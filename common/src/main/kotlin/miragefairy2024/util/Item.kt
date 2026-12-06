@@ -5,6 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.registries.Registries
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Item
@@ -17,4 +18,8 @@ fun Identifier.toItem(): Item = BuiltInRegistries.ITEM.get(this)
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 fun Identifier.toItem(): Item = BuiltInRegistries.ITEM.getValue(this)
+// MIGRATION2612_0 +++++ ADD END +++++ */
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+
+fun Identifier.itemProperties(): Item.Properties = Item.Properties().setId(Registries.ITEM with this)
 // MIGRATION2612_0 +++++ ADD END +++++ */
