@@ -82,9 +82,19 @@ fun initEmiClientSupport() {
         EmiClientEvents.onRegisterGeneral { registry ->
             fun <I : RecipeInput, R : Recipe<I>> f(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
                 val support = EmiClientSupport.get(bridge.card)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 registry.recipeManager.getAllRecipesFor(bridge.recipeType).forEach { holder ->
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                registry.recipeMap.byType(bridge.recipeType).forEach { holder ->
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                     if (bridge.recipeClass.isInstance(holder.value())) {
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(Minecraft.getInstance().level!!.registryAccess(), holder.id(), holder.value(), false)
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(Minecraft.getInstance().level!!.registryAccess(), holder.id().identifier(), holder.value(), false)
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                         registry.addRecipe(SupportedEmiRecipe(support, recipeEntry))
                     }
                 }

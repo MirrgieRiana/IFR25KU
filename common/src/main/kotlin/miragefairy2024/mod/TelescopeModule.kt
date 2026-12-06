@@ -22,6 +22,7 @@ import miragefairy2024.util.INSTANT_STREAM_CODEC
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.blockItemPropertiesOf
 import miragefairy2024.util.blockPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.createItemStack
@@ -79,6 +80,9 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.TooltipFlag
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.component.TooltipDisplay
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -110,7 +114,12 @@ object TelescopeCard {
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { TelescopeBlock(blockPropertiesOf(identifier).mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(0.5F).noOcclusion()) }
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { TelescopeBlockItem(block.await(), Item.Properties()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { TelescopeBlockItem(block.await(), blockItemPropertiesOf(identifier)) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val advancement = AdvancementCard(
         identifier = identifier,
         context = AdvancementCard.Sub { MaterialCard.FAIRY_CRYSTAL.advancement!!.await() },
@@ -352,9 +361,15 @@ class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(setting
 }
 
 class TelescopeBlockItem(telescope: TelescopeBlock, settings: Properties) : BlockItem(telescope, settings) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun appendHoverText(stack: ItemStack, context: Item.TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
         val builder = Consumer<Component> { tooltipComponents += it }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun appendHoverText(itemStack: ItemStack, context: Item.TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(itemStack, context, display, builder, tooltipFlag)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val player = clientProxy?.getClientPlayer() ?: return
 
         val now = Instant.now()

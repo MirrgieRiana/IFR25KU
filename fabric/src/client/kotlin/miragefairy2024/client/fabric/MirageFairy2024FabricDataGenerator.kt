@@ -277,13 +277,25 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 }
 
                 override fun generateItemModels(itemModelGenerator: ItemModelGenerators) {
-                    DataGenerationEvents.onGenerateFlatItemModel.fire {
-                        val (item, texture) = it()
+                    DataGenerationEvents.onGenerateItemModel.fire {
+                        val (item, creator) = it()
+                        val modelIdentifier = "item/" * item.getIdentifier()
                         // MIGRATION2612_0 ----- DELETE START ----- //
-                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put(TextureSlot.LAYER0, texture), itemModelGenerator.output)
+                        itemModelGenerator.output.accept(modelIdentifier) { creator() }
                         // MIGRATION2612_0 ----- DELETE END ----- //
                         /* MIGRATION2612_0 +++++ ADD START +++++ //
-                        val modelIdentifier = ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put(TextureSlot.LAYER0, Material(texture)), itemModelGenerator.modelOutput)
+                        itemModelGenerator.modelOutput.accept(modelIdentifier) { creator() }
+                        itemModelGenerator.itemModelOutput.accept(item, ItemModelUtils.plainModel(modelIdentifier))
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
+                    }
+                    DataGenerationEvents.onGenerateFlatItemModel.fire {
+                        val (item, texture) = it()
+                        val modelIdentifier = "item/" * item.getIdentifier()
+                        // MIGRATION2612_0 ----- DELETE START ----- //
+                        ModelTemplates.FLAT_ITEM.create(modelIdentifier, TextureMapping().put(TextureSlot.LAYER0, texture), itemModelGenerator.output)
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        ModelTemplates.FLAT_ITEM.create(modelIdentifier, TextureMapping().put(TextureSlot.LAYER0, Material(texture)), itemModelGenerator.modelOutput)
                         itemModelGenerator.itemModelOutput.accept(item, ItemModelUtils.plainModel(modelIdentifier))
                         // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
