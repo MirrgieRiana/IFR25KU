@@ -24,13 +24,6 @@
 マイグレーション後にリファクタリングの必要があるような措置を行った場合は、当該セクションに記載しなければなりません。
 削除マーカーの行使によって完了し、それ以上の対処が必要ない場合は、何も行う必要がない旨を記載してはいけません。
 
-### マイグレーション後リファクタリング
-
-#### `registerModelDataModelGeneration` の改名
-
-旧 `registerModelGeneration` の定義を削除した後、`registerModelDataModelGeneration` を `registerModelGeneration` に改名します。
-定義、呼び出し、および import を更新します。
-
 ### 削除マーカー
 
 以下の文字列を含む行は、マイグレーション時に、丸ごと削除されます。

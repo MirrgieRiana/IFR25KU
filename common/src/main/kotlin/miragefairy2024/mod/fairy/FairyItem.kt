@@ -70,7 +70,7 @@ import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerColorProvider
 import miragefairy2024.util.registerItemGroup
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.string
 import miragefairy2024.util.text
@@ -141,7 +141,7 @@ fun initFairyItem() {
             motifRegistry.sortedEntrySet.map { it.value.createFairyItemStack() }
         }
 
-        card.item.registerModelDataModelGeneration { createFairyModel() }
+        card.item.registerModelGeneration { createFairyModel() }
         card.item.registerColorProvider { itemStack, tintIndex ->
             if (tintIndex == 4) {
                 val condensation = itemStack.getFairyCondensation()

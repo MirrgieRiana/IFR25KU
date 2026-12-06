@@ -65,7 +65,7 @@ import miragefairy2024.util.registerFlammable
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
@@ -554,7 +554,7 @@ open class BlockMaterialCard(
             MapColor.COLOR_BLACK, -1.0F, 3600000.0F,
         ) {
             override suspend fun createBlock(properties: BlockBehaviour.Properties) = LocalVacuumDecayBlock(properties)
-            context(_: ModContext) override fun initModelGeneration() = block.registerModelDataModelGeneration { createLocalVacuumDecayModel(block()) }
+            context(_: ModContext) override fun initModelGeneration() = block.registerModelGeneration { createLocalVacuumDecayModel(block()) }
         }.cutout().sound(SoundType.SLIME_BLOCK).invincible().speed(0.5F)
         val AURA_STONE = !BlockMaterialCard(
             "aura_stone", EnJa("Aura Stone", "霊氣石"),
@@ -609,9 +609,9 @@ open class BlockMaterialCard(
             context(_: ModContext) override fun initModelGeneration() = Unit
         }.cutout().sound(SoundType.GLASS).needTool(ToolType.PICKAXE, ToolLevel.STONE).soulStream().beaconBase().noSpawn().tag(BlockTags.IMPERMEABLE).init {
             // インベントリ内のモデル
-            registerModelDataModelGeneration({ "block/" * identifier }) { createFairyCrystalGlassBlockModel("block/" * identifier * "_frame") }
+            registerModelGeneration({ "block/" * identifier }) { createFairyCrystalGlassBlockModel("block/" * identifier * "_frame") }
             // 枠パーツモデル
-            registerModelDataModelGeneration({ "block/" * identifier * "_frame" }) { createFairyCrystalGlassFrameBlockModel("block/" * identifier * "_frame") }
+            registerModelGeneration({ "block/" * identifier * "_frame" }) { createFairyCrystalGlassFrameBlockModel("block/" * identifier * "_frame") }
 
             registerCompressionRecipeGeneration(MaterialCard.FAIRY_CRYSTAL.item, { MaterialCard.FAIRY_CRYSTAL.ore!!.ingredient }, item, { ore!!.ingredient })
         }
@@ -682,7 +682,7 @@ open class BlockMaterialCard(
 
             context(_: ModContext)
             override fun initModelGeneration() {
-                block.registerModelDataModelGeneration {
+                block.registerModelGeneration {
                     ModelData(
                         parent = ResourceLocation("minecraft", "block/dragon_egg"),
                         ambientOcclusion = false,
@@ -788,7 +788,7 @@ open class BlockMaterialCard(
 
                 context(_: ModContext)
                 override fun initModelGeneration() {
-                    block.registerModelDataModelGeneration {
+                    block.registerModelGeneration {
                         // バニラのハチミツブロックのモデルは、外枠の立方体と1ピクセル内側の立方体の2重構造で、中身が沈んで見えるのだ～🌱
                         ModelData(
                             parent = ResourceLocation("block/honey_block"),
@@ -1090,7 +1090,7 @@ open class BlockMaterialCard(
 
     context(_: ModContext)
     open fun initModelGeneration() {
-        block.registerModelDataModelGeneration {
+        block.registerModelGeneration {
             ModelData(
                 parent = ResourceLocation("minecraft", "block/cube_all"),
                 textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),
