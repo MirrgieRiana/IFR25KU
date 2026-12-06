@@ -277,6 +277,17 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 }
 
                 override fun generateItemModels(itemModelGenerator: ItemModelGenerators) {
+                    DataGenerationEvents.onGenerateItemModel.fire {
+                        val (item, creator) = it()
+                        val modelIdentifier = "item/" * item.getIdentifier()
+                        // MIGRATION2612_0 ----- DELETE START ----- //
+                        itemModelGenerator.output.accept(modelIdentifier) { creator() }
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        itemModelGenerator.modelOutput.accept(modelIdentifier) { creator() }
+                        itemModelGenerator.itemModelOutput.accept(item, ItemModelUtils.plainModel(modelIdentifier))
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
+                    }
                     DataGenerationEvents.onGenerateFlatItemModel.fire {
                         val (item, texture) = it()
                         // MIGRATION2612_0 ----- DELETE START ----- //
