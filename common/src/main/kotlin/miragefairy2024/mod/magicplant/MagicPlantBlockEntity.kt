@@ -6,14 +6,15 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.util.Chance
 import miragefairy2024.util.compressWeight
 import miragefairy2024.util.filled
-import miragefairy2024.util.read
 import miragefairy2024.util.store
 import miragefairy2024.util.weightedRandom
 import mirrg.kotlin.helium.Single
 import mirrg.kotlin.java.hydrogen.toOptional
+import mirrg.kotlin.slf4j.hydrogen.getLogger
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtOps
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
@@ -26,6 +27,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 import kotlin.math.pow
 import kotlin.math.sqrt
+
+private val magicPlantBlockEntityLogger = getLogger(MagicPlantBlockEntity::class.java)
 
 class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, state: BlockState) : BlockEntity(card.blockEntityType(), pos, state) {
 
@@ -86,7 +89,7 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
         companion object {
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
-                    TraitStacks.LEGACY_NBT_CODEC.optionalFieldOf("TraitStacks").orElse(Optional.empty()).forGetter { it.traitStacks },
+                    TraitStacks.LEGACY_NBT_CODEC.optionalFieldOf("TraitStacks").forGetter { it.traitStacks },
                     Codec.BOOL.optionalFieldOf("Rare", false).orElse(false).forGetter { it.isRare },
                     Codec.BOOL.optionalFieldOf("Natural", false).orElse(false).forGetter { it.isNatural },
                 ).apply(instance) { traitStacks, isRare, isNatural ->
@@ -111,7 +114,9 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = nbt.read(Data.CODEC, registries)
+        val data = Data.CODEC.codec().parse(registries.createSerializationContext(NbtOps.INSTANCE), nbt).resultOrPartial { message ->
+            magicPlantBlockEntityLogger.warn("Tried to load invalid magic plant traits: {}", message)
+        }.orElseThrow()
         traitStacks = data.traitStacks.getOrNull()
         isRare = data.isRare
         isNatural = data.isNatural
