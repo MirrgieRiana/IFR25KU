@@ -179,8 +179,8 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (!level.isDebug) {
-            level.updateNeighborsAt(newPoleBlockPos, this, null)
-            level.updateNeighborsAt(newHeadBlockPos, this, null)
+            level.updateNeighborsAt(newPoleBlockPos, this)
+            level.updateNeighborsAt(newHeadBlockPos, this)
         }
         // MIGRATION2612_0 +++++ ADD END +++++ */
         level.gameEvent(player, GameEvent.BLOCK_CHANGE, newPoleBlockPos)
