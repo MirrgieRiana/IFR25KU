@@ -203,8 +203,14 @@ object FairyQuestCardIngredient : CustomIngredient {
     val ID = MirageFairy2024.identifier("fairy_quest_card")
     val SERIALIZER = object : CustomIngredientSerializer<FairyQuestCardIngredient> {
         override fun getIdentifier() = ID
+        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun getCodec(allowEmpty: Boolean): MapCodec<FairyQuestCardIngredient> = MapCodec.unit(FairyQuestCardIngredient)
         override fun getPacketCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyQuestCardIngredient> = StreamCodec.unit(FairyQuestCardIngredient)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        override fun getCodec(): MapCodec<FairyQuestCardIngredient> = MapCodec.unit(FairyQuestCardIngredient)
+        override fun getStreamCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyQuestCardIngredient> = StreamCodec.unit(FairyQuestCardIngredient)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun requiresTesting() = true

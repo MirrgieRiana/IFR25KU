@@ -17,8 +17,14 @@ object WaterBottleIngredient : CustomIngredient {
     val ID = MirageFairy2024.identifier("water_bottle")
     val SERIALIZER = object : CustomIngredientSerializer<WaterBottleIngredient> {
         override fun getIdentifier() = ID
+        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun getCodec(allowEmpty: Boolean): MapCodec<WaterBottleIngredient> = MapCodec.unit(WaterBottleIngredient)
         override fun getPacketCodec(): StreamCodec<RegistryFriendlyByteBuf, WaterBottleIngredient> = StreamCodec.unit(WaterBottleIngredient)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        override fun getCodec(): MapCodec<WaterBottleIngredient> = MapCodec.unit(WaterBottleIngredient)
+        override fun getStreamCodec(): StreamCodec<RegistryFriendlyByteBuf, WaterBottleIngredient> = StreamCodec.unit(WaterBottleIngredient)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun requiresTesting() = true
