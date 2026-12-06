@@ -73,9 +73,13 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemStackTemplate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
+import net.minecraft.world.item.crafting.display.SlotDisplay
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 import java.util.function.Consumer
@@ -245,12 +249,26 @@ object FairyQuestCardIngredient : CustomIngredient {
     override fun items(): Stream<Holder<Item>> = Stream.of(FairyQuestCardCard.item().builtInRegistryHolder())
 
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getMatchingStacks(): List<ItemStack> {
         return fairyQuestRecipeRegistry.sortedEntrySet.map {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun display(): SlotDisplay {
+        val displays: List<SlotDisplay> = fairyQuestRecipeRegistry.sortedEntrySet.map {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
             val itemStack = FairyQuestCardCard.item().createItemStack()
             itemStack.setFairyQuestRecipe(it.value)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             itemStack
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(itemStack))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return SlotDisplay.Composite(displays)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun getSerializer() = SERIALIZER
