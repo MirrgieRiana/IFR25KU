@@ -95,10 +95,11 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.util.Optional
 
+
 object TelescopeCard {
     val identifier = MirageFairy2024.identifier("telescope")
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { TelescopeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(0.5F).noOcclusion()) }
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { TelescopeBlockItem(block.await(), Item.Properties()) }
     val advancement = AdvancementCard(
         identifier = identifier,
         context = AdvancementCard.Sub { MaterialCard.FAIRY_CRYSTAL.advancement!!.await() },
@@ -176,6 +177,7 @@ fun initTelescopeModule() {
     }
 
 }
+
 
 private val ZONE_OFFSET: ZoneOffset = ZoneOffset.ofHours(0)
 private val DAY_OF_WEEK_ORIGIN = DayOfWeek.SUNDAY
@@ -272,6 +274,7 @@ private fun calculateTelescopeActions(now: Instant, player: Player): TelescopeAc
     }
 }
 
+
 class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(settings) {
     companion object {
         val CODEC: MapCodec<TelescopeBlock> = simpleCodec(::TelescopeBlock)
@@ -284,19 +287,6 @@ class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(setting
     }
 
     override fun codec() = CODEC
-
-    override fun appendHoverText(stack: ItemStack, context: Item.TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
-        val player = clientProxy?.getClientPlayer() ?: return
-
-        val now = Instant.now()
-        val result = calculateTelescopeActions(now, player)
-
-        if (result.texts.isNotEmpty()) {
-            tooltipComponents += text { ""() }
-            tooltipComponents += result.texts
-        }
-    }
 
     override fun getStateForPlacement(context: BlockPlaceContext): BlockState = defaultBlockState().with(FACING, context.horizontalDirection)
 
@@ -348,6 +338,21 @@ class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(setting
         }
     }
 
+}
+
+class TelescopeBlockItem(telescope: TelescopeBlock, settings: Properties) : BlockItem(telescope, settings) {
+    override fun appendHoverText(stack: ItemStack, context: Item.TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+        val player = clientProxy?.getClientPlayer() ?: return
+
+        val now = Instant.now()
+        val result = calculateTelescopeActions(now, player)
+
+        if (result.texts.isNotEmpty()) {
+            tooltipComponents += text { ""() }
+            tooltipComponents += result.texts
+        }
+    }
 }
 
 
