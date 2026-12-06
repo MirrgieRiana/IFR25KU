@@ -437,11 +437,13 @@ class FairyMotifIngredient(val motif: Motif) : CustomIngredient {
 
     override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyCard.item() && stack.getFairyMotif() == motif
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun items(): Stream<Holder<Item>> = Stream.of(FairyCard.item().builtInRegistryHolder())
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getMatchingStacks() = listOf(motif.createFairyItemStack())
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun items(): Stream<Holder<Item>> = Stream.of(FairyCard.item().builtInRegistryHolder())
     override fun display() = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(motif.createFairyItemStack()))
     // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getSerializer() = SERIALIZER

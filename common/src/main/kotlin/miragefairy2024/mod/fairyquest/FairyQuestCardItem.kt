@@ -228,13 +228,15 @@ object FairyQuestCardIngredient : CustomIngredient {
     override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyQuestCardCard.item()
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun items(): Stream<Holder<Item>> = Stream.of(FairyQuestCardCard.item().builtInRegistryHolder())
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getMatchingStacks(): List<ItemStack> {
         return fairyQuestRecipeRegistry.sortedEntrySet.map {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun items(): Stream<Holder<Item>> = Stream.of(FairyQuestCardCard.item().builtInRegistryHolder())
-
     override fun display(): SlotDisplay {
         val displays = fairyQuestRecipeRegistry.sortedEntrySet.map {
     // MIGRATION2612_0 +++++ ADD END +++++ */

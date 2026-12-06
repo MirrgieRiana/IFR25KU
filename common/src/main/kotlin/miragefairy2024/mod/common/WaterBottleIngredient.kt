@@ -53,12 +53,14 @@ object WaterBottleIngredient : CustomIngredient {
         return false
     }
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun items(): Stream<Holder<Item>> = Stream.of(Items.POTION.builtInRegistryHolder())
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getMatchingStacks() = listOf(PotionContents.createItemStack(Items.POTION, Potions.WATER))
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun items(): Stream<Holder<Item>> = Stream.of(Items.POTION.builtInRegistryHolder())
-
     override fun display() = SlotDisplay.ItemStackSlotDisplay(
         ItemStackTemplate(
             Items.POTION,

@@ -65,6 +65,9 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.MultifaceBlock
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.block.MultifaceSpreadeableBlock
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.MultifaceSpreader
 import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.SoundType
@@ -248,7 +251,12 @@ fun initDepositedSulfurModule() {
  *
  * @see net.minecraft.world.level.block.GlowLichenBlock
  */
+// MIGRATION2612_0 ----- DELETE START ----- //
 class DepositedSulfurBlock(properties: Properties) : MultifaceBlock(properties) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+class DepositedSulfurBlock(properties: Properties) : MultifaceSpreadeableBlock(properties) {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         val CODEC: MapCodec<DepositedSulfurBlock> = simpleCodec(::DepositedSulfurBlock)
 
