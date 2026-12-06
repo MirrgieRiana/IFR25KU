@@ -132,6 +132,11 @@ class SupportedDisplay<R>(val support: ReiSupport<R>, val recipeEntry: RecipeVie
 }
 
 fun <R : Recipe<*>> ReiSupport<R>.createDisplay(recipeHolder: RecipeHolder<R>): SupportedDisplay<R> {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), recipeHolder.id(), recipeHolder.value(), false)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val recipeEntry = RecipeViewerCategoryCard.RecipeEntry(BasicDisplay.registryAccess(), recipeHolder.id().identifier(), recipeHolder.value(), false)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     return SupportedDisplay(this, recipeEntry)
 }
