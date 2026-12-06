@@ -6,6 +6,9 @@ import miragefairy2024.mod.enchantment.EnchantmentCard
 import miragefairy2024.util.get
 import mirrg.kotlin.java.hydrogen.orNull
 import net.minecraft.core.registries.Registries
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemStack
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.item.crafting.SingleRecipeInput
 import net.minecraft.world.item.enchantment.EnchantmentHelper
@@ -24,7 +27,7 @@ fun initSmelting() {
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             val recipe = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, input, level).orNull ?: return@map it
-            val result = recipe.value.assemble(input)
+            val result: ItemStack = recipe.value.assemble(input)
             // MIGRATION2612_0 +++++ ADD END +++++ */
             if (result.isEmpty) return@map it
             result.copyWithCount(it.count)
