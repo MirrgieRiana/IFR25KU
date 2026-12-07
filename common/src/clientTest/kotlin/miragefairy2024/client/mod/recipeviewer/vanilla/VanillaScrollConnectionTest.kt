@@ -54,7 +54,12 @@ class VanillaScrollConnectionTest {
                     Assertions.assertTrue(scroll.mouseScrolled(50.0, 50.0, 0.0, 1.0))
                     Assertions.assertEquals(105.5, scrollView.scrollOffsetY.value)
                     Assertions.assertEquals(IntPoint(10, -86), childOffset)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     bar.render(environment.graphics, 0, 0, 0.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    bar.extractRenderState(environment.graphics, 0, 0, 0.0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertEquals(IntRectangle(250, 55, 5, 65), environment.fills.last())
 
                     Assertions.assertTrue(bar.mouseClicked(252.0, 60.0, 0))
@@ -71,7 +76,12 @@ class VanillaScrollConnectionTest {
                     Assertions.assertTrue(scroll.mouseScrolled(50.0, 50.0, 0.0, -1.0))
                     Assertions.assertTrue(bar.mouseScrolled(252.0, 50.0, 0.0, 1.0))
                     Assertions.assertEquals(IntPoint(10, -50), childOffset)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     bar.render(environment.graphics, 0, 0, 0.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    bar.extractRenderState(environment.graphics, 0, 0, 0.0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertEquals(IntRectangle(250, 33, 5, 67), environment.fills.last())
                     Assertions.assertEquals(70.25, scrollView.scrollOffsetY.value)
                     Assertions.assertEquals(40.25, barView.scrollOffset.value)

@@ -120,19 +120,34 @@ class MessageViewScreenTest {
             try {
                 screen.init(minecraft, 200, 200)
                 externalEvent.fire()
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 screen.render(guiGraphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                screen.extractRenderState(guiGraphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 tab.content.value = EmptyView()
                 screen.resize(minecraft, 300, 240)
                 externalEvent.fire()
                 screen.tick()
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 screen.render(guiGraphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                screen.extractRenderState(guiGraphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 screen.removed()
                 externalEvent.fire()
 
                 screen.init(minecraft, 300, 240)
                 externalEvent.fire()
                 screen.tick()
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 screen.render(guiGraphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                screen.extractRenderState(guiGraphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 screen.removed()
                 externalEvent.fire()
             } finally {

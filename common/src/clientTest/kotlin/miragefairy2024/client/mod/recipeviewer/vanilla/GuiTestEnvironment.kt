@@ -47,7 +47,12 @@ internal class GuiTestEnvironment : AutoCloseable {
     var render: (GuiGraphicsExtractor, Int, Int, Float) -> Unit = { _, _, _, _ -> }
 
     val screen: Screen = object : Screen(text { empty() }) {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun render(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             this@GuiTestEnvironment.render(guiGraphics, mouseX, mouseY, partialTick)
             events += "screen-end"
         }

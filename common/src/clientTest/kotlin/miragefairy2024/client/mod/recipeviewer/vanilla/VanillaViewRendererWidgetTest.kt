@@ -137,18 +137,33 @@ class VanillaViewRendererWidgetTest {
             val bounds = IntRectangle(10, 20, 100, 50)
             val widget = VanillaViewRendererWidget(ClickableViewRenderer, view, bounds)
 
+            // MIGRATION2612_0 ----- DELETE START ----- //
             widget.render(environment.graphics, 30, 40, 0F)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            widget.extractRenderState(environment.graphics, 30, 40, 0F)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertTrue(widget.isHovered)
             Assertions.assertTrue(environment.outlines.isEmpty())
 
             val path = checkNotNull(widget.nextFocusPath(FocusNavigationEvent.TabNavigation(true)))
             path.applyFocus(true)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             widget.render(environment.graphics, 30, 40, 0F)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            widget.extractRenderState(environment.graphics, 30, 40, 0F)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertEquals(listOf(GuiTestEnvironment.Outline(bounds, 0xFFFFFFFF.toInt())), environment.outlines)
 
             environment.outlines.clear()
             path.applyFocus(false)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             widget.render(environment.graphics, 30, 40, 0F)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            widget.extractRenderState(environment.graphics, 30, 40, 0F)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertTrue(environment.outlines.isEmpty())
         }
     }

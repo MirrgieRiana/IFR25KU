@@ -158,7 +158,12 @@ class VanillaViewPlacersTest {
         }
         VANILLA_VIEW_PLACER_REGISTRY.register { context, view: PlacerTestView, bounds ->
             val widget: AbstractWidget = object : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                     view.renders += 1
                 }
                 override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
@@ -300,13 +305,23 @@ class VanillaViewPlacersTest {
                 screen.init(minecraft, 100, 100)
                 listOf(IntPoint(-17, 0), IntPoint(32, 0), IntPoint(0, -17), IntPoint(0, 32)).forEach { (x, y) ->
                     screen.setClip(x, y)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     screen.render(graphics, 0, 0, 0.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    screen.extractRenderState(graphics, 0, 0, 0.0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                 }
                 Mockito.verify(graphics, Mockito.never()).renderItem(Mockito.eq(stack), Mockito.eq(slot.x), Mockito.eq(slot.y), Mockito.anyInt())
 
                 listOf(IntPoint(-16, 0), IntPoint(31, 0), IntPoint(0, -16), IntPoint(0, 31)).forEachIndexed { index, (x, y) ->
                     screen.setClip(x, y)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     screen.render(graphics, 0, 0, 0.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    screen.extractRenderState(graphics, 0, 0, 0.0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Mockito.verify(graphics, Mockito.times(index + 1)).renderItem(Mockito.eq(stack), Mockito.eq(slot.x), Mockito.eq(slot.y), Mockito.anyInt())
                 }
 
@@ -316,7 +331,12 @@ class VanillaViewPlacersTest {
                 val incompatibleStack = ItemStack(Items.DIRT)
                 slot.set(incompatibleStack)
                 screen.setClip(0, 32)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 screen.render(graphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                screen.extractRenderState(graphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
 
                 Assertions.assertEquals(slots.drop(1).toSet(), screen.quickCraftingTargets())
                 val (x, y, width, height) = view.clipBounds
@@ -699,8 +719,14 @@ class VanillaViewPlacersTest {
                                 Assertions.assertEquals(if (horizontal) IntPoint(0, 20) else IntPoint(10, 10), IntPoint(child.x, child.y))
                                 Assertions.assertTrue(viewport.mouseScrolled(25.0, 30.0, 0.0, -1.0))
                                 Assertions.assertEquals(25.0, barOffset.value)
+                                // MIGRATION2612_0 ----- DELETE START ----- //
                                 viewport.render(environment.graphics, 25, 30, 0.0F)
                                 scrollbar.render(environment.graphics, 25, 30, 0.0F)
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                viewport.extractRenderState(environment.graphics, 25, 30, 0.0F)
+                                scrollbar.extractRenderState(environment.graphics, 25, 30, 0.0F)
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
                                 Assertions.assertTrue(environment.fills.isNotEmpty())
                                 val mouseX = scrollbar.x + 1.0
                                 val mouseY = scrollbar.y + 1.0
@@ -764,7 +790,12 @@ class VanillaViewPlacersTest {
                 try {
                     Assertions.assertEquals(100, bar.contentLength)
                     content.content.value = SpaceView(IntPoint(25, 25))
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     widget.render(environment.graphics, 20, 30, 0.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    widget.extractRenderState(environment.graphics, 20, 30, 0.0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertEquals(100, bar.contentLength)
                     context.screenEventSource.onBeforeRender.fire()
                     Assertions.assertEquals(25, bar.contentLength)
@@ -865,7 +896,12 @@ class VanillaViewPlacersTest {
                 fun assertColor(at: Long, color: Int, thumbY: Int) {
                     now = at
                     Mockito.clearInvocations(graphics)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     scrollbarWidget.render(graphics, 50, 25, 0.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    scrollbarWidget.extractRenderState(graphics, 50, 25, 0.0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Mockito.verify(graphics).fill(200, thumbY, 205, thumbY + 33, color)
                 }
 

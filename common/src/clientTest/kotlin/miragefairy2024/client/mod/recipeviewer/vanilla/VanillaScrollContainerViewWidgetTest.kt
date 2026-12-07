@@ -142,7 +142,12 @@ class VanillaScrollContainerViewWidgetTest {
                 var releasedInput: Triple<Double, Double, Int>? = null
                 registry.register { childContext, _: ScrollContainerTestView, bounds ->
                     child = object : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                         override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
                         override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int) = button == 0 && isMouseOver(mouseX, mouseY)
                         override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
@@ -168,7 +173,12 @@ class VanillaScrollContainerViewWidgetTest {
                 Assertions.assertEquals(Triple(109.0, 119.0, 0), releasedInput)
                 Assertions.assertTrue(widget.mouseScrolled(109.0, 119.0, 0.0, -1.0))
                 Assertions.assertEquals(if (horizontal) IntPoint(-5, 20) else IntPoint(10, 5), IntPoint(child.x, child.y))
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 109, 119, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 109, 119, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertTrue(environment.fills.isEmpty())
                 widget.dispose()
                 Assertions.assertTrue(disposed)
@@ -208,7 +218,12 @@ class VanillaScrollContainerViewWidgetTest {
             registry.register { childContext, _: ScrollContainerTestView, bounds ->
                 val index = children.size
                 val child = object : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         renderedChildren += index
                     }
 
@@ -226,27 +241,52 @@ class VanillaScrollContainerViewWidgetTest {
                 children.zip(cases).forEach { (child, case) ->
                     child.setPosition(case.first.x, case.first.y)
                 }
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(cases.mapIndexedNotNull { index, case -> if (case.third) index else null }, renderedChildren)
 
                 val child = children.first()
                 child.setPosition(10, 20)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 12, 22, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 12, 22, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertTrue(child.isHovered)
 
                 renderedChildren.clear()
                 child.setPosition(0, 25)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 12, 22, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 12, 22, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertTrue(0 in renderedChildren)
                 Assertions.assertFalse(child.isHovered)
 
                 renderedChildren.clear()
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 12, 22, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 12, 22, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertFalse(0 in renderedChildren)
 
                 renderedChildren.clear()
                 renderOverflows[0] = RenderOverflow(0, 1, 0, 0)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 12, 22, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 12, 22, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertTrue(0 in renderedChildren)
             } finally {
                 widget.dispose()
@@ -273,7 +313,12 @@ class VanillaScrollContainerViewWidgetTest {
             registry.register { childContext, _: ScrollContainerTestView, bounds ->
                 val index = children.size
                 val child = object : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         renderedChildren += index
                     }
 
@@ -293,33 +338,63 @@ class VanillaScrollContainerViewWidgetTest {
             }
             val widget = VanillaYScrollContainerViewWidget(view, IntRectangle(10, 20, 20, 20), context, registry)
             try {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(listOf(0, 1, 3), renderedChildren)
 
                 renderedChildren.clear()
                 view.scrollOffsetY.value = 10.0
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(listOf(0, 1, 2, 3), renderedChildren)
 
                 renderedChildren.clear()
                 view.scrollOffsetY.value = 11.0
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 0, 0, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(listOf(1, 2, 3), renderedChildren)
 
                 listOf(IntPoint(0, 20), IntPoint(20, 0)).forEach { size ->
                     widget.setSize(20, 20)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     widget.render(environment.graphics, 10, 30, 0.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    widget.extractRenderState(environment.graphics, 10, 30, 0.0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertTrue(children[2].isHovered)
 
                     renderedChildren.clear()
                     environment.renderSystem.clearInvocations()
                     widget.setSize(size.x, size.y)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     widget.render(environment.graphics, 10, 30, 0.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    widget.extractRenderState(environment.graphics, 10, 30, 0.0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertEquals(listOf(2), renderedChildren)
                     Assertions.assertFalse(children[2].isHovered)
 
                     renderedChildren.clear()
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     widget.render(environment.graphics, 10, 30, 0.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    widget.extractRenderState(environment.graphics, 10, 30, 0.0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertTrue(renderedChildren.isEmpty())
                     environment.renderSystem.verify({
                         RenderSystem.enableScissor(10, 280 - size.y, size.x, size.y)
@@ -386,7 +461,12 @@ class VanillaScrollContainerViewWidgetTest {
             val registry = ViewPlacerRegistry<VanillaViewPlacerContext>()
             registry.register { childContext, _: ScrollContainerTestView, bounds ->
                 val child = object : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
                 }
                 val remover = childContext.addRenderable(WidgetRegistration(child, true) { RenderOverflow.UNBOUNDED })
@@ -440,7 +520,12 @@ class VanillaScrollContainerViewWidgetTest {
             val children = mutableListOf<AbstractWidget>()
             registry.register { childContext, _: ScrollContainerTestView, bounds ->
                 val child: AbstractWidget = object : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
                 }
                 children += child

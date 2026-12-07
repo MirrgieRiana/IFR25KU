@@ -80,7 +80,12 @@ private class TestView(val interactive: Boolean, val beforeRender: (() -> Unit)?
 private class RecordingWidget(bounds: IntRectangle) : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, Component.empty()) {
     var onClick: () -> Unit = { }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
 
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -226,7 +231,12 @@ class ViewAdapterTest {
         var consume = true
         fun widget(label: String, x: Int, handles: () -> Boolean): AbstractWidget {
             return object : AbstractWidget(x, 40, 20, 20, text { empty() }) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
                 override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
                     Assertions.assertEquals(listOf(35.0, 45.0, 2.0, -3.0), listOf(mouseX, mouseY, scrollX, scrollY))
@@ -282,7 +292,12 @@ class ViewAdapterTest {
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val container: AbstractContainerWidget = object : AbstractContainerWidget(0, 0, 100, 100, text { empty() }) {
             override fun children() = listOf(editBox)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
         }
         container.focused = editBox
@@ -614,7 +629,12 @@ class ViewAdapterTest {
         fun wrap(child: GuiEventListener): AbstractContainerWidget {
             return object : AbstractContainerWidget(0, 0, 100, 100, text { empty() }) {
                 override fun children() = listOf(child)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
             }.also {
                 it.focused = child
@@ -720,7 +740,12 @@ class ViewAdapterTest {
         var releases = 0
         val widget: AbstractWidget = object : AbstractWidget(0, 0, 10, 10, text { empty() }), MouseCaptureContainer {
             override fun hasMouseCapture(button: Int) = captured && button == 1
+            // MIGRATION2612_0 ----- DELETE START ----- //
             override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
             // MIGRATION2612_0 ----- DELETE START ----- //
             override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {

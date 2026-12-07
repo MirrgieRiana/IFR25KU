@@ -43,7 +43,12 @@ class TooltipViewRendererTest {
                 environment.render = { graphics, mouseX, mouseY, partialTick ->
                     graphics.enableScissor(10, 20, 50, 60)
                     try {
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         widget.render(graphics, mouseX, mouseY, partialTick)
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        widget.extractRenderState(graphics, mouseX, mouseY, partialTick)
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                         Assertions.assertTrue(environment.tooltips.isEmpty())
                     } finally {
                         graphics.disableScissor()
