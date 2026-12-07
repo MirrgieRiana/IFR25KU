@@ -40,6 +40,9 @@ import net.minecraft.client.gui.components.ImageButton
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -189,12 +192,23 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
     }
 
     // キー入力で閉じる
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
         if (soulStreamKeyMappingCard.keyMapping.matches(keyCode, scanCode)) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun keyPressed(event: KeyEvent): Boolean {
+        if (soulStreamKeyMappingCard.keyMapping.matches(event)) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
             onClose()
             return true
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return super.keyPressed(keyCode, scanCode, modifiers)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return super.keyPressed(event)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 }
