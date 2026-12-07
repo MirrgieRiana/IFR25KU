@@ -622,7 +622,12 @@ class VanillaViewPlacersTest {
                 Assertions.assertTrue(widget.mouseClicked(42.0, 62.0, 0))
                 Assertions.assertTrue(widget.hasMouseCapture(0))
                 widget.isFocused = true
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             } finally {
                 controller.dispose()
                 controller.detach()
@@ -636,8 +641,18 @@ class VanillaViewPlacersTest {
             val newWidget = widgets.single() as VanillaInventoryScrollbarViewWidget
             try {
                 newWidget.isFocused = true
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertFalse(newWidget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertFalse(newWidget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(newWidget.keyPressed(GLFW.GLFW_KEY_HOME, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(newWidget.keyPressed(KeyEvent(GLFW.GLFW_KEY_HOME, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             } finally {
                 newController.dispose()
                 newController.detach()
