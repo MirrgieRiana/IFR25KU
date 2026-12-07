@@ -189,7 +189,12 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
         // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!user.isCreative) user.giveExperiencePoints(-experienceCost)
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         user.cooldowns.addCooldown(this, level.random.randomInt(10.0 / frequency))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        user.cooldowns.addCooldown(itemStack, level.random.randomInt(10.0 / frequency))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 統計
         user.awardStat(Stats.ITEM_USED.get(this))
