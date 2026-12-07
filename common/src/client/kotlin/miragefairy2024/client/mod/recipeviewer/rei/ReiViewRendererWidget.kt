@@ -1,5 +1,8 @@
 package miragefairy2024.client.mod.recipeviewer.rei
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import me.shedaniel.rei.api.client.gui.compat.GuiGraphics
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import me.shedaniel.rei.api.client.gui.widgets.WidgetWithBounds
 import miragefairy2024.client.mod.recipeviewer.ViewRenderer
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
@@ -9,9 +12,6 @@ import mirrg.kotlin.helium.Slot
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 // MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.gui.GuiGraphicsExtractor
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.events.GuiEventListener
 
 class ReiViewRendererWidget<V : PlaceableView, S>(private val renderer: ViewRenderer<V, S>, private val view: V, private val bounds2: IntRectangle) : WidgetWithBounds() {
@@ -26,6 +26,6 @@ class ReiViewRendererWidget<V : PlaceableView, S>(private val renderer: ViewRend
     override fun render(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) = renderer.render(view, state, bounds2, context, mouseX, mouseY, containsMouse(mouseX, mouseY), delta, false)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun extractRenderState(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) = renderer.render(view, state, bounds2, context, mouseX, mouseY, containsMouse(mouseX, mouseY), delta, false)
+    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) = renderer.render(view, state, bounds2, graphics, mouseX, mouseY, containsMouse(mouseX, mouseY), delta, false)
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
