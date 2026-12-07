@@ -179,7 +179,12 @@ abstract class VanillaScrollContainerViewWidget(
         return super.getChildAt(mouseX, mouseY)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 子要素の描画なのだ～🌱
         val xMin = x
@@ -217,7 +222,12 @@ abstract class VanillaScrollContainerViewWidget(
 
                 }
 
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(guiGraphics, mouseX, mouseY, partialTick)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         } finally {
             guiGraphics.disableScissor()

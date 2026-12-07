@@ -77,7 +77,12 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
 
     // 描画なのだ～🌱
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     final override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    final override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         renderScrollbar(guiGraphics)
         if (isActive && isFocused && !view.isAttachment && width > 0 && height > 0) {
             val range = evaluateScrollRange()
