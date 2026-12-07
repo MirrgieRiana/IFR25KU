@@ -97,7 +97,12 @@ object RetrospectiveCityBiomeCard : BiomeCard(
                 BiomeDefaultFeatures.addPlainVegetation(lookupBackedBuilder)
                 lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_DEAD_BUSH)
                 BiomeDefaultFeatures.addDefaultMushrooms(lookupBackedBuilder)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 BiomeDefaultFeatures.addDefaultExtraVegetation(lookupBackedBuilder)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                BiomeDefaultFeatures.addDefaultExtraVegetation(lookupBackedBuilder, true)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
 
             }.build()).build()
     }

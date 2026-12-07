@@ -127,7 +127,12 @@ object FairyForestBiomeCard : BiomeCard(
                 BiomeDefaultFeatures.addMeadowVegetation(lookupBackedBuilder)
                 BiomeDefaultFeatures.addTaigaGrass(lookupBackedBuilder)
                 BiomeDefaultFeatures.addDefaultMushrooms(lookupBackedBuilder)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 BiomeDefaultFeatures.addDefaultExtraVegetation(lookupBackedBuilder)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                BiomeDefaultFeatures.addDefaultExtraVegetation(lookupBackedBuilder, true)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 BiomeDefaultFeatures.addCommonBerryBushes(lookupBackedBuilder)
 
                 lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, AquaticPlacements.SEAGRASS_RIVER)

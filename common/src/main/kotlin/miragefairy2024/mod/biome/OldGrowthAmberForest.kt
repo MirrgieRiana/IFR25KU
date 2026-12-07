@@ -150,7 +150,12 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
                 lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, deadBushPlacedFeatureKey)
                 lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, dayflowerPlacedFeatureKey)
                 lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, nectarflowerPlacedFeatureKey)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 BiomeDefaultFeatures.addDefaultExtraVegetation(lookupBackedBuilder)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                BiomeDefaultFeatures.addDefaultExtraVegetation(lookupBackedBuilder, true)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
 
             }.build()).build()
     }
