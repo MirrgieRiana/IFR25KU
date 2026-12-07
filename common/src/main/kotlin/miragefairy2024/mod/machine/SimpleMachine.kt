@@ -27,6 +27,9 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.server.level.ServerLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.Containers
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.RecipeType
@@ -63,7 +66,12 @@ abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockE
 
     abstract val recipeType: RecipeType<R>
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     fun match(level: Level, inventory: SimpleMachineRecipeInput) = level.recipeManager.getRecipeFor(recipeType, inventory, level).getOrNull()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    fun match(level: Level, inventory: SimpleMachineRecipeInput) = (level as? ServerLevel)?.recipeAccess()?.getRecipeFor(recipeType, inventory, level)?.getOrNull()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     context(_: ModContext)
     override fun init() {
