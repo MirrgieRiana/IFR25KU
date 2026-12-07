@@ -13,6 +13,7 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.input.CharacterEvent
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
 // me.shedaniel.rei.impl.client.gui.widget.MergedWidget
@@ -101,9 +102,19 @@ class ReiContainerWidget : Widget() {
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun charTyped(codePoint: Char, modifiers: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun charTyped(event: CharacterEvent): Boolean {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         return widgets.toList().any {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             it.charTyped(codePoint, modifiers)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            it.charTyped(event)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

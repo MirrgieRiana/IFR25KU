@@ -39,6 +39,9 @@ import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.screens.Screen
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.CharacterEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.lwjgl.glfw.GLFW
 import java.util.Optional
 import kotlin.math.roundToInt
@@ -465,11 +468,21 @@ abstract class VanillaScrollContainerViewWidget(
         return listener.keyReleased(keyCode, scanCode, modifiers)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun charTyped(codePoint: Char, modifiers: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun charTyped(event: CharacterEvent): Boolean {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!isActive) return false
         if (!isFocused) return false
         val listener = focused ?: return false
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return listener.charTyped(codePoint, modifiers)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return listener.charTyped(event)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 
