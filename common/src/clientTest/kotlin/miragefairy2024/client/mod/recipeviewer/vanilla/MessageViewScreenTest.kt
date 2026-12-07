@@ -30,6 +30,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.Screen
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito
@@ -217,30 +220,60 @@ class MessageViewScreenTest {
                 val screen: MessageViewScreen<Unit> = Mockito.spy(MessageViewScreen(parent, definition))
                 screen.init(minecraft, 200, 200)
                 try {
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertFalse(screen.keyPressed(70, 10, 2))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Assertions.assertFalse(screen.keyPressed(KeyEvent(70, 10, 2)))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
 
                     definition.additionalCloseKey = KeyMappingType.OPEN_TOOLTIP_VIEWER
                     val editBox: EditBox = object : EditBox(null, 80, 80, 40, 20, text { empty() }) {
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int) = true
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        override fun keyPressed(event: KeyEvent) = true
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
                     Mockito.doReturn(listOf(editBox)).`when`(screen).children()
                     screen.focused = editBox
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertTrue(screen.keyPressed(70, 10, 2))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Assertions.assertTrue(screen.keyPressed(KeyEvent(70, 10, 2)))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     keyMappings.verifyNoInteractions()
                     Mockito.verifyNoInteractions(additionalCloseKey)
                     Mockito.verify(minecraft, Mockito.never()).setScreen(parent)
 
                     screen.focused = null
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertFalse(screen.keyPressed(71, 11, 3))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Assertions.assertFalse(screen.keyPressed(KeyEvent(71, 11, 3)))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Mockito.verify(additionalCloseKey).matches(71, 11)
 
                     definition.additionalCloseKey = null
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertFalse(screen.keyPressed(70, 10, 2))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Assertions.assertFalse(screen.keyPressed(KeyEvent(70, 10, 2)))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Mockito.verifyNoMoreInteractions(additionalCloseKey)
                     Mockito.verify(minecraft, Mockito.never()).setScreen(parent)
 
                     definition.additionalCloseKey = KeyMappingType.OPEN_TOOLTIP_VIEWER
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertTrue(screen.keyPressed(70, 10, 2))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Assertions.assertTrue(screen.keyPressed(KeyEvent(70, 10, 2)))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     keyMappings.verify({ getKeyMapping(KeyMappingType.OPEN_TOOLTIP_VIEWER) }, Mockito.times(2))
                     Mockito.verify(additionalCloseKey).matches(70, 10)
                     Mockito.verify(minecraft).setScreen(parent)

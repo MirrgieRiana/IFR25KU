@@ -256,7 +256,13 @@ fun registerSpecialRecipe(
     val identifier = MirageFairy2024.identifier(path)
     lateinit var serializer: RecipeSerializer<*>
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     class SpecialCraftingRecipeImpl(category: CraftingBookCategory) : CustomRecipe(category) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    class SpecialCraftingRecipeImpl(private val category: CraftingBookCategory) : CustomRecipe() {
+        override fun category() = category
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         override fun matches(input: CraftingInput, level: Level) = matcher(input) != null
         override fun assemble(input: CraftingInput, registries: HolderLookup.Provider) = matcher(input)?.craft() ?: EMPTY_ITEM_STACK
         // MIGRATION2612_0 ----- DELETE START ----- //

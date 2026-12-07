@@ -39,6 +39,9 @@ import net.minecraft.util.RandomSource
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.entity.InsideBlockEffectApplier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
@@ -92,8 +95,13 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
     override fun mayPlaceOn(state: BlockState, level: BlockGetter, pos: BlockPos) = level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP, SupportType.CENTER) || super.mayPlaceOn(state, level, pos) || state isIn BlockTags.SUPPORTS_CROPS
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     @Suppress("OVERRIDE_DEPRECATION")
     override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity, effectApplier: InsideBlockEffectApplier, isPrecise: Boolean) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (entity !is LivingEntity) return
         val blockEntity = level.getMagicPlantBlockEntity(pos)
         val traitStacks = blockEntity?.getTraitStacks() ?: return
@@ -133,7 +141,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
     final override fun setPlacedBy(level: Level, pos: BlockPos, state: BlockState, placer: LivingEntity?, itemStack: ItemStack) {
         super.setPlacedBy(level, pos, state, placer, itemStack)
         run {
-            if (level.isClientSide) return@run
+            if (level.isClientSide()) return@run
             val blockEntity = level.getBlockEntity(pos) as? MagicPlantBlockEntity ?: return@run
             val traitStacks = itemStack.getTraitStacks() ?: return@run
             blockEntity.setTraitStacks(traitStacks)
@@ -315,7 +323,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
     @Suppress("OVERRIDE_DEPRECATION")
     final override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hitResult: BlockHitResult): InteractionResult {
         if (player.isShiftKeyDown) {
-            if (level.isClientSide) {
+            if (level.isClientSide()) {
                 return InteractionResult.SUCCESS
             } else {
                 val traitStacks = run {
@@ -335,7 +343,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
             }
         }
         if (!tryPick(level, pos, player, player.mainHandItem, true, true)) return InteractionResult.PASS
-        return immediateSuccessInteractionResultOf(level.isClientSide)
+        return immediateSuccessInteractionResultOf(level.isClientSide())
     }
 
     /** 中央クリックをした際は、この植物の本来の種子を返す。 */
