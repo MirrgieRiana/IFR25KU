@@ -307,7 +307,7 @@ fun registerSpecialRecipe(
     // MIGRATION2612_0 +++++ ADD END +++++ */
     Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
     DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
-        SpecialRecipeBuilder.special(::SpecialCraftingRecipeImpl).save(recipeOutput, identifier.string)
+        SpecialRecipeBuilder.special { SpecialCraftingRecipeImpl(CraftingBookCategory.MISC) }.save(recipeOutput, identifier.string)
     }
 }
 
