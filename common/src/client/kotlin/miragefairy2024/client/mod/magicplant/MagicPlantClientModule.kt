@@ -17,7 +17,9 @@ import net.minecraft.client.Minecraft
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.renderer.RenderPipelines
 // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.RenderType
+// MIGRATION2612_0 ----- DELETE END ----- //
 
 context(_: ModContext)
 fun initMagicPlantClientModule() {
@@ -53,7 +55,12 @@ fun initMagicPlantClientModule() {
         val minusBitCount = (otherTraitStacks - traitStacks).positiveBitCount + (traitStacks - otherTraitStacks).negativeBitCount
 
         graphics.pose().stack {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             graphics.fill(RenderType.guiOverlay(), x, y, x + 16, y + 8, 0x888B8B8B.toInt())
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            graphics.fill(x, y, x + 16, y + 8, 0x888B8B8B.toInt())
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             graphics.pose().translate(0.0F, 0.0F, 200.0F)
             // MIGRATION2612_0 ----- DELETE START ----- //
             if (plusBitCount > 0) graphics.drawString(font, "$plusBitCount", x, y, argbOf(0xFF, ChatFormatting.GREEN.color!!), false)
