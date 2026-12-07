@@ -254,7 +254,7 @@ fun registerSpecialRecipe(
     matcher: (CraftingInput) -> SpecialRecipeResult?,
 ) {
     val identifier = MirageFairy2024.identifier(path)
-    lateinit var serializer: RecipeSerializer<*>
+    lateinit var serializer: RecipeSerializer<out CustomRecipe>
 
     // MIGRATION2612_0 ----- DELETE START ----- //
     class SpecialCraftingRecipeImpl(category: CraftingBookCategory) : CustomRecipe(category) {
