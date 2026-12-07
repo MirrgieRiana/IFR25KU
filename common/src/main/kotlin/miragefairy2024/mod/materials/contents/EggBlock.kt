@@ -33,7 +33,12 @@ class EggBlock(settings: Properties) : FallingBlock(settings) {
 
     override fun codec() = CODEC
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getDustColor(state: BlockState, level: BlockGetter, pos: BlockPos) = 0xFF000000.toInt()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getDustColor(blockState: BlockState, level: BlockGetter, pos: BlockPos) = 0xFF000000.toInt()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) = SHAPE
 
