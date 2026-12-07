@@ -14,6 +14,7 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.input.CharacterEvent
+import net.minecraft.client.input.KeyEvent
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
 // me.shedaniel.rei.impl.client.gui.widget.MergedWidget
@@ -85,20 +86,40 @@ class ReiContainerWidget : Widget() {
     }
 
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun keyPressed(event: KeyEvent): Boolean {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val mouse: Point = Widget.mouse()
         return widgets.toList().any {
             if (it.containsMouse(mouse)) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 it.keyPressed(keyCode, scanCode, modifiers)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                it.keyPressed(event)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             } else {
                 false
             }
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun keyReleased(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun keyReleased(event: KeyEvent): Boolean {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         return widgets.toList().any {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             it.keyReleased(keyCode, scanCode, modifiers)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            it.keyReleased(event)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

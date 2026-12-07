@@ -41,6 +41,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.screens.Screen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.CharacterEvent
+import net.minecraft.client.input.KeyEvent
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import org.lwjgl.glfw.GLFW
 import java.util.Optional
@@ -441,11 +442,22 @@ abstract class VanillaScrollContainerViewWidget(
     protected abstract val backwardKey: Int
     protected abstract val forwardKey: Int
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun keyPressed(event: KeyEvent): Boolean {
+        val keyCode = event.key()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!isActive) return false
         if (!isFocused) return false
         val listener = focused
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (listener != null && listener.keyPressed(keyCode, scanCode, modifiers)) return true
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (listener != null && listener.keyPressed(event)) return true
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         // 子が選択されている間は、矢印キーをスクロールで消費せず、Screen のフォーカス移動へ渡すのだ～🌱
         if (listener != null && (keyCode == backwardKey || keyCode == forwardKey)) return false
         val handled = when (keyCode) {
@@ -461,11 +473,21 @@ abstract class VanillaScrollContainerViewWidget(
         return handled
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun keyReleased(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun keyReleased(event: KeyEvent): Boolean {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!isActive) return false
         if (!isFocused) return false
         val listener = focused ?: return false
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return listener.keyReleased(keyCode, scanCode, modifiers)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return listener.keyReleased(event)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //

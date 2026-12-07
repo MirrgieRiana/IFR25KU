@@ -81,6 +81,9 @@ import net.minecraft.client.gui.components.toasts.ToastComponent as ToastManager
 import net.minecraft.client.gui.components.toasts.ToastManager
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.narration.NarrationElementOutput
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
@@ -878,10 +881,20 @@ class VanillaViewPlacersTest {
                     assertColor(2250L, 0x00FFFFFF, 20)
 
                     scrollWidget.isFocused = true
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertTrue(scrollWidget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Assertions.assertTrue(scrollWidget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     assertColor(2250L, scrollbarView.scrollbarColor, 87)
                     assertColor(3500L, 0x00FFFFFF, 87)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertTrue(scrollWidget.keyPressed(GLFW.GLFW_KEY_HOME, 0, 0))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Assertions.assertTrue(scrollWidget.keyPressed(KeyEvent(GLFW.GLFW_KEY_HOME, 0, 0)))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     assertColor(3500L, scrollbarView.scrollbarColor, 20)
                 } finally {
                     scrollbarController.dispose()
