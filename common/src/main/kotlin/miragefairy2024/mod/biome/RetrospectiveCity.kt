@@ -17,6 +17,9 @@ import net.minecraft.core.HolderGetter
 import net.minecraft.data.worldgen.BiomeDefaultFeatures
 import net.minecraft.data.worldgen.placement.VegetationPlacements
 import net.minecraft.tags.BiomeTags
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.attribute.EnvironmentAttributes
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.level.WorldGenLevel
 import net.minecraft.world.level.biome.Biome
@@ -54,12 +57,19 @@ object RetrospectiveCityBiomeCard : BiomeCard(
             .hasPrecipitation(true)
             .temperature(0.4F)
             .downfall(0.4F)
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, 0x1E2123)
+            .setAttribute(EnvironmentAttributes.FOG_COLOR, 0xC0D8FF)
+            .setAttribute(EnvironmentAttributes.SKY_COLOR, 0x78A7FF)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             .specialEffects(
                 BiomeSpecialEffects.Builder()
                     .waterColor(0x5D7C8C)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     .waterFogColor(0x1E2123)
                     .fogColor(0xC0D8FF)
                     .skyColor(0x78A7FF)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
                     .grassColorOverride(0xCCA672)
                     .foliageColorOverride(0x9E6045)
                     .build()

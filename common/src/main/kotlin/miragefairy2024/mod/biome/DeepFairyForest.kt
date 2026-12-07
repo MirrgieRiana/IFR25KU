@@ -24,6 +24,9 @@ import net.minecraft.data.worldgen.placement.AquaticPlacements
 import net.minecraft.data.worldgen.placement.PlacementUtils
 import net.minecraft.data.worldgen.placement.VegetationPlacements
 import net.minecraft.tags.BiomeTags
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.attribute.EnvironmentAttributes
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.level.biome.Biome
@@ -64,12 +67,19 @@ object DeepFairyForestBiomeCard : BiomeCard(
             .hasPrecipitation(true)
             .temperature(0.4F)
             .downfall(0.6F)
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, 0xD1FCFF)
+            .setAttribute(EnvironmentAttributes.FOG_COLOR, 0xB7C9FF)
+            .setAttribute(EnvironmentAttributes.SKY_COLOR, 0x87A9FF)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             .specialEffects(
                 BiomeSpecialEffects.Builder()
                     .waterColor(0xD1FCFF)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     .waterFogColor(0xD1FCFF)
                     .fogColor(0xB7C9FF)
                     .skyColor(0x87A9FF)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
                     .grassColorOverride(0x31EDCD)
                     .foliageColorOverride(0xB2A8FF)
                     .build()
