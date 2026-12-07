@@ -29,7 +29,12 @@ private val DISABLED_THUMB_TEXTURE = MirageFairy2024.identifier("textures/gui/in
 private class ScrollbarGraphics(val draws: MutableList<GuiTestEnvironment.TexturedDraw>) : GuiGraphicsExtractor(Minecraft.getInstance(), null) {
     val outlines = mutableListOf<GuiTestEnvironment.Outline>()
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun renderOutline(x: Int, y: Int, width: Int, height: Int, color: Int) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun outline(x: Int, y: Int, width: Int, height: Int, color: Int) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         Assertions.assertTrue(pose().clear())
         outlines += GuiTestEnvironment.Outline(IntRectangle(x, y, width, height), color)
     }

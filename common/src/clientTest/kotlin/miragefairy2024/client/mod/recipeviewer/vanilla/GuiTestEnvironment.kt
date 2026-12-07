@@ -59,7 +59,12 @@ internal class GuiTestEnvironment : AutoCloseable {
             events += "fill"
         }
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun renderOutline(x: Int, y: Int, width: Int, height: Int, color: Int) {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        override fun outline(x: Int, y: Int, width: Int, height: Int, color: Int) {
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             outlines += Outline(IntRectangle(x, y, width, height), color)
         }
 
