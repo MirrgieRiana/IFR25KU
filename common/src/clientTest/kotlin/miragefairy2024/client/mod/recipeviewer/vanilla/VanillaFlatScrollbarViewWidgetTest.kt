@@ -331,6 +331,7 @@ class VanillaFlatScrollbarViewWidgetTest {
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
                 // MIGRATION2612_0 +++++ ADD END +++++ */
+
                 widget.render(environment.graphics, 50, 50, 0.0F)
                 Assertions.assertEquals(if (horizontal) IntRectangle(77, 200, 33, 5) else IntRectangle(200, 87, 5, 33), environment.fills.last())
                 view.contentLength = 150
@@ -351,6 +352,7 @@ class VanillaFlatScrollbarViewWidgetTest {
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_PAGE_UP, 0, 0)))
                 // MIGRATION2612_0 +++++ ADD END +++++ */
+
                 widget.render(environment.graphics, 50, 50, 0.0F)
                 Assertions.assertEquals(if (horizontal) IntRectangle(65, 200, 45, 5) else IntRectangle(200, 75, 5, 45), environment.fills.last())
                 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -424,6 +426,7 @@ class VanillaFlatScrollbarViewWidgetTest {
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_PAGE_DOWN, 0, 0)))
                 // MIGRATION2612_0 +++++ ADD END +++++ */
+
                 widget.render(environment.graphics, 50, 50, 0.0F)
                 Assertions.assertEquals(if (horizontal) IntRectangle(63, 200, 67, 5) else IntRectangle(200, 73, 5, 67), environment.fills.last())
                 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -432,6 +435,7 @@ class VanillaFlatScrollbarViewWidgetTest {
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_PAGE_UP, 0, 0)))
                 // MIGRATION2612_0 +++++ ADD END +++++ */
+
                 widget.render(environment.graphics, 50, 50, 0.0F)
                 Assertions.assertEquals(if (horizontal) IntRectangle(10, 200, 67, 5) else IntRectangle(200, 20, 5, 67), environment.fills.last())
                 val mouseX = if (horizontal) 80.0 else 202.0

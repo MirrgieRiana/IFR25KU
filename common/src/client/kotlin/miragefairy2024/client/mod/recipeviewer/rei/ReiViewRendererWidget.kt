@@ -29,5 +29,6 @@ class ReiViewRendererWidget<V : PlaceableView, S>(private val renderer: ViewRend
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun keyPressed(event: KeyEvent) = renderer.keyPressed(view, state, bounds2, event.key(), event.scancode(), event.modifiers())
     // MIGRATION2612_0 +++++ ADD END +++++ */
+
     override fun render(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) = renderer.render(view, state, bounds2, context, mouseX, mouseY, containsMouse(mouseX, mouseY), delta, false)
 }
