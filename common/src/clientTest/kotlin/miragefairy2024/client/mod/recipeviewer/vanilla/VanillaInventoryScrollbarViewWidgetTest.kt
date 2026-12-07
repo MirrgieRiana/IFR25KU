@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.input.KeyEvent
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Assertions
@@ -113,7 +114,12 @@ class VanillaInventoryScrollbarViewWidgetTest {
                 assertScrollbar(5, false)
 
                 widget.isFocused = true
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.keyPressed(if (horizontal) GLFW.GLFW_KEY_RIGHT else GLFW.GLFW_KEY_DOWN, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.keyPressed(KeyEvent(if (horizontal) GLFW.GLFW_KEY_RIGHT else GLFW.GLFW_KEY_DOWN, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(30.0, scrollOffset.value)
                 assertScrollbar(10, true)
 

@@ -20,6 +20,9 @@ import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.narration.NarratedElementType
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.lwjgl.glfw.GLFW
 import kotlin.math.roundToInt
 
@@ -222,7 +225,13 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
     protected abstract val backwardKey: Int
     protected abstract val forwardKey: Int
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun keyPressed(event: KeyEvent): Boolean {
+        val keyCode = event.key()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!isActive) return false
         if (!isFocused) return false
         val offset = when (keyCode) {

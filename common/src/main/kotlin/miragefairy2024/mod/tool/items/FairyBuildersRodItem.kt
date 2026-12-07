@@ -263,10 +263,10 @@ open class BuildersRodItem(toolMaterial: Tier, private val range: Int, settings:
         }
 
         // MIGRATION2612_0 ----- DELETE START ----- //
-        return if (count > 0) InteractionResultHolder(lazySuccessInteractionResultOf(level.isClientSide), toolItemStack) else InteractionResultHolder.fail(toolItemStack)
+        return if (count > 0) InteractionResultHolder(lazySuccessInteractionResultOf(level.isClientSide()), toolItemStack) else InteractionResultHolder.fail(toolItemStack)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        return if (count > 0) lazySuccessInteractionResultOf(level.isClientSide) else InteractionResult.FAIL
+        return if (count > 0) lazySuccessInteractionResultOf(level.isClientSide()) else InteractionResult.FAIL
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 

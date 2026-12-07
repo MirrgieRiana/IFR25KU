@@ -14,6 +14,9 @@ import net.minecraft.util.Util
 import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito
@@ -95,9 +98,19 @@ class VanillaFlatScrollbarViewWidgetTest {
                     Assertions.assertTrue(firstWidget.mouseScrolled(if (horizontal) 50.0 else 202.0, if (horizontal) 202.0 else 50.0, 0.0, -0.25))
                     Assertions.assertEquals(154.5, scrollOffsetValue.value)
                     firstWidget.isFocused = true
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertTrue(firstWidget.keyPressed(GLFW.GLFW_KEY_HOME, 0, 0))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Assertions.assertTrue(firstWidget.keyPressed(KeyEvent(GLFW.GLFW_KEY_HOME, 0, 0)))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertEquals(0.0, scrollOffsetValue.value)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertTrue(firstWidget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Assertions.assertTrue(firstWidget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertEquals(200.0, scrollOffsetValue.value)
                 } finally {
                     firstWidget.dispose()
@@ -171,8 +184,18 @@ class VanillaFlatScrollbarViewWidgetTest {
                     val path = widget.nextFocusPath(FocusNavigationEvent.TabNavigation(true))
                     Assertions.assertNotNull(path)
                     path!!.applyFocus(true)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_HOME, 0, 0))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_HOME, 0, 0)))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertTrue(widget.mouseScrolled(mouseX, mouseY, 0.0, -1.0))
                     // MIGRATION2612_0 ----- DELETE START ----- //
                     widget.render(graphics, mouseX.toInt(), mouseY.toInt(), 0.0F)
@@ -287,7 +310,12 @@ class VanillaFlatScrollbarViewWidgetTest {
                     try {
                         assertColor(1000L, 0x00FFFFFF)
                         widget.isFocused = true
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         Assertions.assertFalse(widget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        Assertions.assertFalse(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                         assertColor(1500L, view.scrollbarColor)
                         assertColor(1875L, 0x50FFFFFF)
                         assertColor(2250L, 0x00FFFFFF)
@@ -330,8 +358,18 @@ class VanillaFlatScrollbarViewWidgetTest {
                 widget.extractRenderState(environment.graphics, 10, 20, 0F)
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertTrue(environment.outlines.isEmpty())
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_HOME, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_HOME, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 widget.dispose()
             }
         }
@@ -347,7 +385,12 @@ class VanillaFlatScrollbarViewWidgetTest {
                 val bounds = if (horizontal) IntRectangle(10, 200, 100, 5) else IntRectangle(200, 20, 5, 100)
                 val widget = if (horizontal) VanillaXFlatScrollbarViewWidget(view as XFlatScrollbarView, bounds) else VanillaYFlatScrollbarViewWidget(view as YFlatScrollbarView, bounds)
                 widget.isFocused = true
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
 
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 50, 50, 0.0F)
@@ -372,8 +415,18 @@ class VanillaFlatScrollbarViewWidgetTest {
                 widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(if (horizontal) IntRectangle(77, 200, 33, 5) else IntRectangle(200, 87, 5, 33), environment.fills.last())
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertFalse(widget.keyPressed(GLFW.GLFW_KEY_PAGE_DOWN, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertFalse(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_PAGE_DOWN, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_PAGE_UP, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_PAGE_UP, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
 
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 50, 50, 0.0F)
@@ -382,7 +435,12 @@ class VanillaFlatScrollbarViewWidgetTest {
                 widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(if (horizontal) IntRectangle(65, 200, 45, 5) else IntRectangle(200, 75, 5, 45), environment.fills.last())
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_HOME, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_HOME, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 environment.fills.clear()
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 50, 50, 0.0F)
@@ -414,7 +472,12 @@ class VanillaFlatScrollbarViewWidgetTest {
                 val bounds = if (horizontal) IntRectangle(10, 200, 100, 5) else IntRectangle(200, 20, 5, 100)
                 val widget = if (horizontal) VanillaXFlatScrollbarViewWidget(view as XFlatScrollbarView, bounds) else VanillaYFlatScrollbarViewWidget(view as YFlatScrollbarView, bounds)
                 widget.isFocused = true
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 view.contentLength = 150
 
                 val mouseX = if (horizontal) 85.0 else 202.0
@@ -462,7 +525,12 @@ class VanillaFlatScrollbarViewWidgetTest {
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(listOf(if (horizontal) IntRectangle(10, 200, 67, 5) else IntRectangle(200, 20, 5, 67)), environment.fills)
                 widget.isFocused = true
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_PAGE_DOWN, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_PAGE_DOWN, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
 
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 50, 50, 0.0F)
@@ -471,7 +539,12 @@ class VanillaFlatScrollbarViewWidgetTest {
                 widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(if (horizontal) IntRectangle(63, 200, 67, 5) else IntRectangle(200, 73, 5, 67), environment.fills.last())
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_PAGE_UP, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_PAGE_UP, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
 
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 50, 50, 0.0F)
@@ -574,8 +647,18 @@ class VanillaFlatScrollbarViewWidgetTest {
             Assertions.assertTrue(widget.mouseReleased(202.0, 110.0, 0))
             Assertions.assertFalse(widget.mouseScrolled(202.0, 25.0, 0.0, -1.0))
             widget.isFocused = true
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_HOME, 0, 0))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_HOME, 0, 0)))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_DOWN, 0, 0))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_DOWN, 0, 0)))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertEquals(15.0, view.scrollOffset.value)
             // MIGRATION2612_0 ----- DELETE START ----- //
             widget.render(environment.graphics, 202, 25, 0.0F)

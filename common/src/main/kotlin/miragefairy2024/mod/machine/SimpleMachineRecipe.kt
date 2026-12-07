@@ -142,7 +142,12 @@ open class SimpleMachineRecipe(
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getGroup() = group
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun group() = group
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     interface MatchResult {
         fun craft(random: RandomSource?, isSimulating: Boolean): CraftResult
@@ -232,8 +237,11 @@ open class SimpleMachineRecipe(
         return craftResult.remainingItemStacks.toNonNullList()
     }
 
-    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun assemble(inventory: SimpleMachineRecipeInput, registries: HolderLookup.Provider): ItemStack = outputs.first().copy()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun assemble(input: SimpleMachineRecipeInput): ItemStack = outputs.first().copy()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun canCraftInDimensions(width: Int, height: Int) = width * height >= inputs.size
     override fun getResultItem(registries: HolderLookup.Provider) = outputs.first()
     override fun getToastSymbol() = card.getIcon()

@@ -75,7 +75,7 @@ abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, 
     // Move
 
     override fun <T : BlockEntity> getTicker(level: Level, state: BlockState, type: BlockEntityType<T>): BlockEntityTicker<T>? {
-        return if (level.isClientSide) {
+        return if (level.isClientSide()) {
             checkType(type, card.blockEntityType()) { level2, pos, state2, blockEntity ->
                 blockEntity.clientTick(level2, pos, state2)
             }
@@ -95,11 +95,11 @@ abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hitResult: BlockHitResult): InteractionResult {
         openMenu(level, pos, player)
-        return immediateSuccessInteractionResultOf(level.isClientSide)
+        return immediateSuccessInteractionResultOf(level.isClientSide())
     }
 
     protected fun openMenu(level: Level, pos: BlockPos, player: Player) {
-        if (level.isClientSide) return
+        if (level.isClientSide()) return
         val blockEntity = card.blockEntityAccessor.castOrNull(level.getBlockEntity(pos)) ?: return
         player.openMenu(object : ExtendedMenuProvider<Unit> {
             override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player) = blockEntity.createMenu(syncId, playerInventory, player)
