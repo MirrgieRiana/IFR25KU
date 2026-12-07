@@ -148,6 +148,7 @@ open class SimpleMachineRecipe(
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun group() = group
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    override fun showNotification() = true
 
     interface MatchResult {
         fun craft(random: RandomSource?, isSimulating: Boolean): CraftResult
