@@ -175,7 +175,7 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
         val entity = AntimatterBoltEntity(AntimatterBoltCard.entityType(), level)
         entity.setPos(user.x, user.eyeY - 0.3, user.z)
         entity.shootFromRotation(user, user.xRot, user.yRot, 0.0F, speed, 1.0F)
-        entity.owner = user
+        entity.setOwner(user)
         entity.damage = damage
         entity.maxDistance = maxDistance
         level.addFreshEntity(entity)
