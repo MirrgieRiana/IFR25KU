@@ -110,8 +110,16 @@ fun initSoulStreamClientModule() {
             }
             updatePosition()
 
+            // MIGRATION2612_0 ----- DELETE START ----- //
             ScreenMouseEvents.afterMouseClick(screen).register { _, _, _, _ ->
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            ScreenMouseEvents.afterMouseClick(screen).register { _, _, consumed ->
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 updatePosition()
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                consumed
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
 
         }
