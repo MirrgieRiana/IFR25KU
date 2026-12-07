@@ -193,8 +193,8 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
         }
     }
 
-    open fun onRecipeCheck(level: Level, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
-        listeners += checkRecipe(level as ServerLevel) ?: return false
+    open fun onRecipeCheck(level: ServerLevel, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
+        listeners += checkRecipe(level) ?: return false
         return true
     }
 
@@ -212,7 +212,7 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
         // クラフトが開始されていなければ、開始を試みる
         if (progressMax == 0) run {
             val listeners = mutableListOf<() -> Unit>()
-            if (!onRecipeCheck(level, pos, state, listeners)) return@run
+            if (!onRecipeCheck(level as ServerLevel, pos, state, listeners)) return@run
             listeners.forEach {
                 it()
             }
