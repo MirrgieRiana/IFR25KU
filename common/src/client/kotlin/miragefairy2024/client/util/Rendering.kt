@@ -25,6 +25,9 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.Mth
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import org.joml.Matrix3x2fStack
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.joml.Matrix4f
 import org.joml.Vector3f
 import kotlin.math.PI
@@ -40,6 +43,17 @@ inline fun <T> PoseStack.stack(block: () -> T): T {
         this.popPose()
     }
 }
+
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+inline fun <T> Matrix3x2fStack.stack(block: () -> T): T {
+    this.pushMatrix()
+    try {
+        return block()
+    } finally {
+        this.popMatrix()
+    }
+}
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 /** 単一行の本文が幅を超える場合、省略記号の実測幅を確保して文字単位で切り詰めるのだ～🌱 */
 fun Font.ellipsize(text: FormattedText, maxWidth: Int, ellipsis: FormattedText): FormattedCharSequence {
