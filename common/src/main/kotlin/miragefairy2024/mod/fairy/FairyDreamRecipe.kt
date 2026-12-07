@@ -160,7 +160,12 @@ object ItemFairyDreamRecipeRecipeViewerCategoryCard : FairyDreamRecipeRecipeView
     override fun getTypeCodec(): Codec<Item> = BuiltInRegistries.ITEM.byNameCodec()
     override fun getIngredientStack(keys: List<Item>) = keys.toIngredientStack()
     override fun getFairyDreamTable() = FairyDreamRecipes.ITEM
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getName(key: Item): Component = key.description
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getName(key: Item): Component = text { translate(key.descriptionId) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 object BlockFairyDreamRecipeRecipeViewerCategoryCard : FairyDreamRecipeRecipeViewerCategoryCard<Block>() {
