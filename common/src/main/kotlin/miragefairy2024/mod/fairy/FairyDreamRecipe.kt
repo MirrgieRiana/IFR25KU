@@ -48,9 +48,6 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import kotlin.jvm.optionals.getOrNull
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 interface FairyDreamProviderItem {
     fun getFairyDreamMotifs(itemStack: ItemStack): List<Motif>
@@ -111,7 +108,7 @@ abstract class FairyDreamRecipeRecipeViewerCategoryCard<T : Any> : RecipeViewerC
     override fun getWorkstations() = MIRAGE_FLOUR_TAG.toIngredient().items.toList()
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun getWorkstations() = BuiltInRegistries.ITEM.get(MIRAGE_FLOUR_TAG).getOrNull()?.map { it.value().createItemStack() }.orEmpty()
+    override fun getWorkstations() = BuiltInRegistries.ITEM.getTagOrEmpty(MIRAGE_FLOUR_TAG).map { it.value().createItemStack() }
     // MIGRATION2612_0 +++++ ADD END +++++ */
     abstract fun getTypeCodec(): Codec<T>
     override fun getRecipeCodec(registryAccess: RegistryAccess) = pairCodecOf(motifRegistry.byNameCodec(), getTypeCodec().listOf())
