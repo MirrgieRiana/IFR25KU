@@ -91,6 +91,9 @@ import net.minecraft.server.Bootstrap
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.Container
 import net.minecraft.world.SimpleContainer
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.entity.EntityEquipment
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -290,7 +293,12 @@ class VanillaViewPlacersTest {
                 override fun quickMoveStack(player: Player, index: Int) = ItemStack.EMPTY
                 override fun stillValid(player: Player) = true
             }
+            // MIGRATION2612_0 ----- DELETE START ----- //
             val inventory = Inventory(Mockito.mock(Player::class.java))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val inventory = Inventory(Mockito.mock(Player::class.java), EntityEquipment())
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             val screen: ClippedSlotTestScreen = ClippedSlotTestScreen(menu, inventory, view)
             val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
             Mockito.`when`(graphics.pose()).thenReturn(PoseStack())
