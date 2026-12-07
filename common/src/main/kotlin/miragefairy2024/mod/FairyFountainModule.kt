@@ -196,7 +196,7 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
             if (level.isServer) player.displayClientMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) })
+            if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(translate(MaterialCard.JEWEL_100.item().descriptionId)) })
             // MIGRATION2612_0 +++++ ADD END +++++ */
             // MIGRATION2612_0 ----- DELETE START ----- //
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION // なぜかFAILにすると後続のイベントがキャンセルされない
@@ -210,7 +210,7 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
             if (level.isServer) player.displayClientMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) })
+            if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(translate(MaterialCard.JEWEL_100.item().descriptionId)) })
             // MIGRATION2612_0 +++++ ADD END +++++ */
             // MIGRATION2612_0 ----- DELETE START ----- //
             return ItemInteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
@@ -293,7 +293,7 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
             if (level.isServer) player.displayClientMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) })
+            if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(translate(MaterialCard.JEWEL_100.item().descriptionId)) })
             // MIGRATION2612_0 +++++ ADD END +++++ */
             return InteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
         }
