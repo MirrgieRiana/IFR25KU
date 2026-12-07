@@ -43,10 +43,10 @@ abstract class DrippingLogBlock(settings: Properties) : SimpleHorizontalFacingBl
     override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): InteractionResult {
     // MIGRATION2612_0 +++++ ADD END +++++ */
         // MIGRATION2612_0 ----- DELETE START ----- //
-        if (level.isClientSide) return ItemInteractionResult.SUCCESS
+        if (level.isClientSide()) return ItemInteractionResult.SUCCESS
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        if (level.isClientSide) return InteractionResult.SUCCESS
+        if (level.isClientSide()) return InteractionResult.SUCCESS
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val direction = state[FACING]
 

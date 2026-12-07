@@ -258,7 +258,7 @@ class FairyStatueBlock(private val card: FairyStatueCard, settings: Properties) 
 
     override fun setPlacedBy(level: Level, pos: BlockPos, state: BlockState, placer: LivingEntity?, itemStack: ItemStack) {
         super.setPlacedBy(level, pos, state, placer, itemStack)
-        if (level.isClientSide) return
+        if (level.isClientSide()) return
         val blockEntity = level.getBlockEntity(pos) as? FairyStatueBlockEntity ?: return
         blockEntity.setMotif(itemStack.getFairyMotif())
     }

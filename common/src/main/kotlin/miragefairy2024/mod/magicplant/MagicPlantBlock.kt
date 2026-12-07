@@ -133,7 +133,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
     final override fun setPlacedBy(level: Level, pos: BlockPos, state: BlockState, placer: LivingEntity?, itemStack: ItemStack) {
         super.setPlacedBy(level, pos, state, placer, itemStack)
         run {
-            if (level.isClientSide) return@run
+            if (level.isClientSide()) return@run
             val blockEntity = level.getBlockEntity(pos) as? MagicPlantBlockEntity ?: return@run
             val traitStacks = itemStack.getTraitStacks() ?: return@run
             blockEntity.setTraitStacks(traitStacks)
@@ -315,7 +315,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
     @Suppress("OVERRIDE_DEPRECATION")
     final override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hitResult: BlockHitResult): InteractionResult {
         if (player.isShiftKeyDown) {
-            if (level.isClientSide) {
+            if (level.isClientSide()) {
                 return InteractionResult.SUCCESS
             } else {
                 val traitStacks = run {
@@ -335,7 +335,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
             }
         }
         if (!tryPick(level, pos, player, player.mainHandItem, true, true)) return InteractionResult.PASS
-        return immediateSuccessInteractionResultOf(level.isClientSide)
+        return immediateSuccessInteractionResultOf(level.isClientSide())
     }
 
     /** 中央クリックをした際は、この植物の本来の種子を返す。 */
