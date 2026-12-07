@@ -142,7 +142,12 @@ open class SimpleMachineRecipe(
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getGroup() = group
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun group() = group
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     interface MatchResult {
         fun craft(random: RandomSource?, isSimulating: Boolean): CraftResult
