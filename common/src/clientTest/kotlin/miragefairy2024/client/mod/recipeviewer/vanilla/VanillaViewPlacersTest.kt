@@ -345,7 +345,7 @@ class VanillaViewPlacersTest {
             override fun addRenderable(registration: WidgetRegistration) = throw AssertionError("No widget should be registered")
             override fun registerMenuSlotPlacement(slotId: Int, clipBounds: () -> IntRectangle?) = throw UnsupportedOperationException("Menu slots cannot be registered in this context")
         }
-        val slot = Slot(null, 0, 11, 22)
+        val slot = Slot(SimpleContainer(1), 0, 11, 22)
         val view = MenuSlotView(slot)
         view.initSizeCalculation(PLACER_RENDERING_PROXY, { 100 }, { 100 })
 
@@ -412,7 +412,7 @@ class VanillaViewPlacersTest {
         }
         listOf(false, true).forEach { horizontal ->
             listOf(false, true).forEach { nested ->
-                val slot = Slot(null, 0, 11, 22)
+                val slot = Slot(SimpleContainer(1), 0, 11, 22)
                 val view = if (horizontal) XScrollContainerView() else YScrollContainerView()
                 view += YListView().also { list ->
                     if (nested) {
