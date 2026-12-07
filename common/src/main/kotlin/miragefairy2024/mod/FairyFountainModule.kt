@@ -239,7 +239,7 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
 
         // エフェクト
         if (level.isServer) level.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.1F, (level.random.nextFloat() - level.random.nextFloat()) * 0.35F + 0.9F)
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             // TODO サーバーサイドで発火して、全プレイヤーの画面に表示する
             repeat(3) {
                 level.addParticle(
@@ -258,14 +258,14 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
         return ItemInteractionResult.SUCCESS
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        return lazySuccessInteractionResultOf(level.isClientSide)
+        return lazySuccessInteractionResultOf(level.isClientSide())
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hitResult: BlockHitResult): InteractionResult {
         if (player.isShiftKeyDown) {
-            if (level.isClientSide) return InteractionResult.SUCCESS
+            if (level.isClientSide()) return InteractionResult.SUCCESS
 
             val chanceTable2 = getChanceTable()
             val chanceTable = chanceTable2.map {

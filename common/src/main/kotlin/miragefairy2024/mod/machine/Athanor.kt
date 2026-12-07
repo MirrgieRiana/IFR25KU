@@ -292,7 +292,7 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
     }
 
     override fun playerWillDestroy(level: Level, pos: BlockPos, state: BlockState, player: Player): BlockState {
-        if (!level.isClientSide && (player.isCreative || !player.hasCorrectToolForDrops(state))) {
+        if (!level.isClientSide() && (player.isCreative || !player.hasCorrectToolForDrops(state))) {
             if (state[HALF] == DoubleBlockHalf.UPPER) run {
                 val lowerPos = pos.below()
                 val lowerBlockState = level.getBlockState(lowerPos)
@@ -315,7 +315,7 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
             DoubleBlockHalf.LOWER -> pos
         }
         openMenu(level, actualPos, player)
-        return immediateSuccessInteractionResultOf(level.isClientSide)
+        return immediateSuccessInteractionResultOf(level.isClientSide())
     }
 
 
