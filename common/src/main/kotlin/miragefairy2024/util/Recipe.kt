@@ -258,7 +258,12 @@ fun registerSpecialRecipe(
 
     class SpecialCraftingRecipeImpl(category: CraftingBookCategory) : CustomRecipe(category) {
         override fun matches(input: CraftingInput, level: Level) = matcher(input) != null
+        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun assemble(input: CraftingInput, registries: HolderLookup.Provider) = matcher(input)?.craft() ?: EMPTY_ITEM_STACK
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        override fun assemble(input: CraftingInput) = matcher(input)?.craft() ?: EMPTY_ITEM_STACK
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         // MIGRATION2612_0 ----- DELETE START ----- //
         override fun getRemainingItems(input: CraftingInput) = matcher(input)?.getRemainder() ?: getDefaultRemainingItems(input) // interfaceのsuperを呼び出そうとするとNoSuchMethodErrorになる
         // MIGRATION2612_0 ----- DELETE END ----- //

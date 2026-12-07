@@ -232,8 +232,11 @@ open class SimpleMachineRecipe(
         return craftResult.remainingItemStacks.toNonNullList()
     }
 
-    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun assemble(inventory: SimpleMachineRecipeInput, registries: HolderLookup.Provider): ItemStack = outputs.first().copy()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun assemble(inventory: SimpleMachineRecipeInput): ItemStack = outputs.first().copy()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun canCraftInDimensions(width: Int, height: Int) = width * height >= inputs.size
     override fun getResultItem(registries: HolderLookup.Provider) = outputs.first()
     override fun getToastSymbol() = card.getIcon()
