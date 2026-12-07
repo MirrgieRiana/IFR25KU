@@ -41,7 +41,7 @@ object WaterBottleIngredient : CustomIngredient {
     override fun test(stack: ItemStack): Boolean {
         if (stack isIn Items.POTION) {
             val potionContents = stack.get(DataComponents.POTION_CONTENTS) ?: return false
-            if (potionContents isIn Potions.WATER) {
+            if (potionContents.`is`(Potions.WATER)) {
                 return true
             }
         }
