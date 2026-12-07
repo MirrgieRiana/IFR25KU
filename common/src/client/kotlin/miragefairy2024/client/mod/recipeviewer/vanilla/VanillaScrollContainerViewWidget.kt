@@ -183,7 +183,7 @@ abstract class VanillaScrollContainerViewWidget(
     override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 子要素の描画なのだ～🌱
@@ -191,7 +191,12 @@ abstract class VanillaScrollContainerViewWidget(
         val xMax = xMin + width
         val yMin = y
         val yMax = yMin + height
+        // MIGRATION2612_0 ----- DELETE START ----- //
         guiGraphics.enableScissor(xMin, yMin, xMax, yMax)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        graphics.enableScissor(xMin, yMin, xMax, yMax)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         try {
             widgetRegistrations.forEach skip@{ widgetRegistration ->
                 val widget = widgetRegistration.widget
@@ -226,11 +231,16 @@ abstract class VanillaScrollContainerViewWidget(
                 widget.render(guiGraphics, mouseX, mouseY, partialTick)
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)
+                widget.extractRenderState(graphics, mouseX, mouseY, partialTick)
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         } finally {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             guiGraphics.disableScissor()
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            graphics.disableScissor()
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
         if (isActive && isFocused && focused == null && width > 0 && height > 0) {
@@ -238,7 +248,7 @@ abstract class VanillaScrollContainerViewWidget(
             guiGraphics.renderOutline(x, y, width, height, 0xFFFFFFFF.toInt())
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            guiGraphics.outline(x, y, width, height, 0xFFFFFFFF.toInt())
+            graphics.outline(x, y, width, height, 0xFFFFFFFF.toInt())
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 

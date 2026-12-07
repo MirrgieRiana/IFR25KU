@@ -51,9 +51,14 @@ internal class GuiTestEnvironment : AutoCloseable {
         override fun render(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+        override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         // MIGRATION2612_0 +++++ ADD END +++++ */
+            // MIGRATION2612_0 ----- DELETE START ----- //
             this@GuiTestEnvironment.render(guiGraphics, mouseX, mouseY, partialTick)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            this@GuiTestEnvironment.render(graphics, mouseX, mouseY, partialTick)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             events += "screen-end"
         }
     }

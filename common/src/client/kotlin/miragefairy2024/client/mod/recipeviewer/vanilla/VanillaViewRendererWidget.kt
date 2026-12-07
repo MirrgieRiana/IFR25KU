@@ -35,7 +35,7 @@ class VanillaViewRendererWidget<V : PlaceableView, S>(private val renderer: View
     override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = renderer.render(view, state, bounds2, guiGraphics, mouseX, mouseY, isHovered, partialTick, isActive && isFocused)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = renderer.render(view, state, bounds2, guiGraphics, mouseX, mouseY, isHovered, partialTick, isActive && isFocused)
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = renderer.render(view, state, bounds2, graphics, mouseX, mouseY, isHovered, partialTick, isActive && isFocused)
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
