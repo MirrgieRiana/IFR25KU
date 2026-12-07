@@ -288,6 +288,7 @@ class VanillaFlatScrollbarViewWidgetTest {
                 val widget = if (horizontal) VanillaXFlatScrollbarViewWidget(view as XFlatScrollbarView, bounds) else VanillaYFlatScrollbarViewWidget(view as YFlatScrollbarView, bounds)
                 widget.isFocused = true
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
+
                 widget.render(environment.graphics, 50, 50, 0.0F)
                 Assertions.assertEquals(if (horizontal) IntRectangle(77, 200, 33, 5) else IntRectangle(200, 87, 5, 33), environment.fills.last())
                 view.contentLength = 150
@@ -298,6 +299,7 @@ class VanillaFlatScrollbarViewWidgetTest {
                 Assertions.assertEquals(if (horizontal) IntRectangle(77, 200, 33, 5) else IntRectangle(200, 87, 5, 33), environment.fills.last())
                 Assertions.assertFalse(widget.keyPressed(GLFW.GLFW_KEY_PAGE_DOWN, 0, 0))
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_PAGE_UP, 0, 0))
+
                 widget.render(environment.graphics, 50, 50, 0.0F)
                 Assertions.assertEquals(if (horizontal) IntRectangle(65, 200, 45, 5) else IntRectangle(200, 75, 5, 45), environment.fills.last())
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_HOME, 0, 0))
@@ -356,9 +358,11 @@ class VanillaFlatScrollbarViewWidgetTest {
                 Assertions.assertEquals(listOf(if (horizontal) IntRectangle(10, 200, 67, 5) else IntRectangle(200, 20, 5, 67)), environment.fills)
                 widget.isFocused = true
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_PAGE_DOWN, 0, 0))
+
                 widget.render(environment.graphics, 50, 50, 0.0F)
                 Assertions.assertEquals(if (horizontal) IntRectangle(63, 200, 67, 5) else IntRectangle(200, 73, 5, 67), environment.fills.last())
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_PAGE_UP, 0, 0))
+
                 widget.render(environment.graphics, 50, 50, 0.0F)
                 Assertions.assertEquals(if (horizontal) IntRectangle(10, 200, 67, 5) else IntRectangle(200, 20, 5, 67), environment.fills.last())
                 val mouseX = if (horizontal) 80.0 else 202.0
