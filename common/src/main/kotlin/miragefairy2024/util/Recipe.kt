@@ -12,14 +12,15 @@ import miragefairy2024.platformProxy
 import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents
-import net.fabricmc.fabric.api.registry.FuelRegistry
 // MIGRATION2612_0 ----- DELETE START ----- //
+import net.fabricmc.fabric.api.registry.FuelRegistry
 import net.minecraft.advancements.critereon.EnchantmentPredicate
 import net.minecraft.advancements.critereon.InventoryChangeTrigger
 import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate as EnchantmentsPredicate
 import net.minecraft.advancements.critereon.ItemPredicate
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.registry.FuelValueEvents
 import net.minecraft.advancements.criterion.EnchantmentPredicate
 import net.minecraft.advancements.criterion.InventoryChangeTrigger
 import net.minecraft.core.component.predicates.EnchantmentsPredicate
@@ -495,7 +496,15 @@ fun (() -> Item).registerComposterInput(chance: Float) {
 /** @param ticks coal is `200 * 8 = 1600` */
 context(_: ModContext)
 fun (() -> Item).registerFuel(ticks: Int) = ModEvents.onInitialize {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     FuelRegistry.INSTANCE.add(this(), ticks)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val item = this()
+    FuelValueEvents.BUILD.register { builder, _ ->
+        builder.add(item, ticks)
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 context(_: ModContext)
