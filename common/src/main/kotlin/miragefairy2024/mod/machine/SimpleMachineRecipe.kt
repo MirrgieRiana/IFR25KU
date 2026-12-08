@@ -338,7 +338,8 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
     override fun save(recipeOutput: RecipeOutput, recipeId: Identifier) {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun save(recipeOutput: RecipeOutput, recipeId: ResourceKey<Recipe<*>>) {
+    override fun save(recipeOutput: RecipeOutput, location: ResourceKey<Recipe<*>>) {
+        val recipeId = location
     // MIGRATION2612_0 +++++ ADD END +++++ */
         check(criteria.isNotEmpty()) { "No way of obtaining recipe $recipeId" }
         val advancementBuilder = recipeOutput.advancement()
