@@ -24,7 +24,9 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.immediateSuccessInteractionResultOf
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.int
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.normal
@@ -41,12 +43,18 @@ import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.with
 import miragefairy2024.util.withHorizontalRotation
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.wrapper
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.core.HolderLookup
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.registries.BuiltInRegistries
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.nbt.CompoundTag
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -83,6 +91,10 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf
 import net.minecraft.world.level.block.state.properties.EnumProperty
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.level.pathfinder.PathComputationType
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
@@ -363,11 +375,20 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     private class Data {
         var fuelMax = 0
         var fuel = 0
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        fuelMax = input.getIntOr("FuelMax", 0)
+        fuel = input.getIntOr("Fuel", 0)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
         val data = Data()
@@ -375,7 +396,15 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
         data.fuel = nbt.wrapper["Fuel"].int.get() ?: 0
         fuelMax = data.fuelMax
         fuel = data.fuel
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        output.putInt("FuelMax", fuelMax)
+        output.putInt("Fuel", fuel)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
+// MIGRATION2612_0 ----- DELETE START ----- //
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
@@ -385,6 +414,7 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
         nbt.wrapper["FuelMax"].int.set(data.fuelMax)
         nbt.wrapper["Fuel"].int.set(data.fuel)
     }
+// MIGRATION2612_0 ----- DELETE END ----- //
 
     override fun setChanged() {
         super.setChanged()
