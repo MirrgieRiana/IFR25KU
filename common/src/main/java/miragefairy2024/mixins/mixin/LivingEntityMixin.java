@@ -3,16 +3,22 @@ package miragefairy2024.mixins.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import miragefairy2024.mixins.api.DamageCallback;
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.mixins.api.EatFoodCallback;
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mixins.api.EquippedItemBrokenCallback;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.food.FoodProperties;
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.Item;
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.ItemStack;
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -25,11 +31,13 @@ public abstract class LivingEntityMixin extends Entity {
     public LivingEntityMixin(EntityType<?> type, Level level) {
         super(type, level);
     }
+    // MIGRATION2612_0 ----- DELETE START ----- //
 
     @Inject(method = "eat(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/food/FoodProperties;)Lnet/minecraft/world/item/ItemStack;", at = @At("HEAD"))
     private void eatFood(Level level, ItemStack stack, FoodProperties foodProperties, CallbackInfoReturnable<ItemStack> info) {
         EatFoodCallback.EVENT.invoker().eatFood((LivingEntity) (Object) this, level, stack, foodProperties);
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
 
     @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
     private void damage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir, @Local(ordinal = 0, argsOnly = true) LocalFloatRef amount2) {
