@@ -48,6 +48,7 @@ import miragefairy2024.util.ItemGroupCard
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
+import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.Translation
 import miragefairy2024.util.aqua
 import miragefairy2024.util.createItemStack
@@ -100,6 +101,8 @@ import net.minecraft.advancements.critereon.SingleComponentItemPredicate
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.advancements.criterion.MinMaxBounds
 import net.minecraft.advancements.criterion.SingleComponentItemPredicate
+// MIGRATION2612_0 +++++ ADD END +++++ */
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.core.Holder
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.HolderSet
@@ -113,12 +116,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.chat.Component
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
@@ -236,7 +233,7 @@ fun initFairyItem() {
 
 private fun createFairyModel(): ModelData {
     return ModelData(
-        parent = Identifier.withDefaultNamespace("item/generated"),
+        parent = ResourceLocation("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/fairy_skin").string,
             "layer1" to MirageFairy2024.identifier("item/fairy_front").string,

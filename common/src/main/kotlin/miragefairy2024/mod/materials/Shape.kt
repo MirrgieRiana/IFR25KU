@@ -1,14 +1,9 @@
 package miragefairy2024.mod.materials
 
 import miragefairy2024.util.EnJa
+import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.toItemTag
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 enum class Shape(val path: String, val title: EnJa) {
     TINY_DUST("tiny_dusts", EnJa("Tiny Dusts", "微粉")),
@@ -28,5 +23,5 @@ enum class Shape(val path: String, val title: EnJa) {
     STORAGE_BLOCK("storage_blocks", EnJa("Blocks", "ブロック")),
 }
 
-val Shape.tag get() = Identifier.fromNamespaceAndPath("c", this.path).toItemTag()
-val Shape.blockTag get() = Identifier.fromNamespaceAndPath("c", this.path).toBlockTag()
+val Shape.tag get() = ResourceLocation("c", this.path).toItemTag()
+val Shape.blockTag get() = ResourceLocation("c", this.path).toBlockTag()

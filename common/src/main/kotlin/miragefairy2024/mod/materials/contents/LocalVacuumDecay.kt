@@ -8,6 +8,7 @@ import miragefairy2024.util.ModelElementsData
 import miragefairy2024.util.ModelFaceData
 import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
+import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.isIn
 import miragefairy2024.util.string
@@ -15,12 +16,6 @@ import miragefairy2024.util.times
 import miragefairy2024.util.toBlockTag
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.RandomSource
 import net.minecraft.world.entity.Entity
@@ -64,7 +59,7 @@ class LocalVacuumDecayBlock(settings: Properties) : Block(settings) {
 
 fun createLocalVacuumDecayModel(block: Block): ModelData {
     return ModelData(
-        parent = Identifier.fromNamespaceAndPath("minecraft", "block/block"),
+        parent = ResourceLocation("minecraft", "block/block"),
         textures = ModelTexturesData(
             "particle" to ("block/" * block.getIdentifier() * "_base").string,
             "back" to ("block/" * block.getIdentifier() * "_base").string,

@@ -43,6 +43,7 @@ import miragefairy2024.mod.tree.contents.plastictree.PlasticTreeLogBlock
 import miragefairy2024.mod.tree.contents.plastictreefamily.PlasticTreeFamilySaplingBlock
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.Registration
+import miragefairy2024.util.ResourceLocation
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.blockItemPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -132,16 +133,16 @@ private fun TreeBlockConfiguration.leaves(sapling: () -> TreeBlockCard, extraDro
 private fun TreeBlockConfiguration.chargeableLeaves(sapling: () -> TreeBlockCard, extraDrop: (() -> Item)?) = this.leavesBase().let { TreeChargeableLeavesBlockCard(it, sapling, extraDrop) }
 private fun TreeBlockConfiguration.log() = this.logBase().let { TreeIncisableLogBlockCard(it) }
 private fun TreeBlockConfiguration.wood(log: () -> TreeBlockCard) = this.woodBase().block { { RotatedPillarBlock(it) } }.let { TreeWoodBlockCard(it, log) }
-private fun TreeBlockConfiguration.strippedLog(log: () -> TreeBlockCard) = this.woodBase().blockAndItemTag(Identifier.fromNamespaceAndPath("c", "stripped_logs").toBlockTag()).block { { RotatedPillarBlock(it) } }.let { TreeStrippedLogBlockCard(it, log) }
-private fun TreeBlockConfiguration.strippedWood(strippedLog: () -> TreeBlockCard, wood: () -> TreeBlockCard) = this.woodBase().blockAndItemTag(Identifier.fromNamespaceAndPath("c", "stripped_woods").toBlockTag()).block { { RotatedPillarBlock(it) } }.let { TreeStrippedWoodBlockCard(it, strippedLog, wood) }
+private fun TreeBlockConfiguration.strippedLog(log: () -> TreeBlockCard) = this.woodBase().blockAndItemTag(ResourceLocation("c", "stripped_logs").toBlockTag()).block { { RotatedPillarBlock(it) } }.let { TreeStrippedLogBlockCard(it, log) }
+private fun TreeBlockConfiguration.strippedWood(strippedLog: () -> TreeBlockCard, wood: () -> TreeBlockCard) = this.woodBase().blockAndItemTag(ResourceLocation("c", "stripped_woods").toBlockTag()).block { { RotatedPillarBlock(it) } }.let { TreeStrippedWoodBlockCard(it, strippedLog, wood) }
 private fun TreeBlockConfiguration.incisedLog(log: () -> TreeBlockCard) = this.logBase().let { TreeIncisedLogBlockCard(it, log) }
 private fun TreeBlockConfiguration.drippingLog(log: () -> TreeBlockCard, sap: () -> Item, rosin: () -> Item) = this.logBase().let { TreeDrippingLogBlockCard(it, log, sap, rosin) }
 private fun TreeBlockConfiguration.hollowLog(log: () -> TreeBlockCard, wisp: () -> Item) = this.logBase().let { TreeHollowLogBlockCard(it, log, wisp) }
 private fun TreeBlockConfiguration.planks(input: () -> TreeBlockCard) = this.blockAndItemTag(BlockTags.PLANKS).block { { Block(it) } }.let { TreePlanksBlockCard(it) { input().item() } }
 private fun TreeBlockConfiguration.slab(base: () -> TreeBlockCard) = this.blockAndItemTag(BlockTags.WOODEN_SLABS).block { { SlabBlock(it) } }.let { TreePlanksSlabBlockCard(it) { base().block } }
 private fun TreeBlockConfiguration.stairs(base: () -> TreeBlockCard) = this.blockAndItemTag(BlockTags.WOODEN_STAIRS).block { { StairBlock(base().block.await().defaultBlockState(), it) } }.let { TreePlanksStairsBlockCard(it) { base().block } }
-private fun TreeBlockConfiguration.fence(parent: () -> TreeBlockCard) = this.blockAndItemTag(BlockTags.WOODEN_FENCES).blockAndItemTag(Identifier.fromNamespaceAndPath("c", "fences/wooden").toBlockTag()).block { { FenceBlock(it) } }.let { TreePlanksFenceBlockCard(it) { parent().block() } }
-private fun TreeBlockConfiguration.fenceGate(parent: () -> TreeBlockCard) = this.blockAndItemTag(BlockTags.FENCE_GATES).blockAndItemTag(Identifier.fromNamespaceAndPath("c", "fence_gates/wooden").toBlockTag()).block { { FenceGateBlock(this.tree.getWoodType(), it) } }.let { TreePlanksFenceGateBlockCard(it) { parent().block() } }
+private fun TreeBlockConfiguration.fence(parent: () -> TreeBlockCard) = this.blockAndItemTag(BlockTags.WOODEN_FENCES).blockAndItemTag(ResourceLocation("c", "fences/wooden").toBlockTag()).block { { FenceBlock(it) } }.let { TreePlanksFenceBlockCard(it) { parent().block() } }
+private fun TreeBlockConfiguration.fenceGate(parent: () -> TreeBlockCard) = this.blockAndItemTag(BlockTags.FENCE_GATES).blockAndItemTag(ResourceLocation("c", "fence_gates/wooden").toBlockTag()).block { { FenceGateBlock(this.tree.getWoodType(), it) } }.let { TreePlanksFenceGateBlockCard(it) { parent().block() } }
 private fun TreeBlockConfiguration.button(parent: () -> TreeBlockCard) = this.blockAndItemTag(BlockTags.WOODEN_BUTTONS).block { { ButtonBlock(this.tree.getBlockSetType(), 30, it) } }.let { TreePlanksButtonBlockCard(it) { parent().block() } }
 private fun TreeBlockConfiguration.pressurePlate(parent: () -> TreeBlockCard) = this.blockAndItemTag(BlockTags.WOODEN_PRESSURE_PLATES).block { { PressurePlateBlock(this.tree.getBlockSetType(), it) } }.let { TreePlanksPressurePlateBlockCard(it) { parent().block() } }
 private fun TreeBlockConfiguration.door(parent: () -> TreeBlockCard) = this.blockAndItemTag(BlockTags.WOODEN_DOORS).block { { DoorBlock(this.tree.getBlockSetType(), it) } }.let { TreeDoorBlockCard(it) { parent().block() } }

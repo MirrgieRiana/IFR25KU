@@ -9,6 +9,7 @@ import miragefairy2024.mod.materials.Shape
 import miragefairy2024.mod.materials.tag
 import miragefairy2024.mod.materials.tagOf
 import miragefairy2024.util.EnJa
+import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
@@ -32,8 +33,8 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes
 
 enum class ItemTagCard(identifier: Identifier, val title: EnJa) {
-    ECHO_SHARDS(Identifier.fromNamespaceAndPath("c", "echo_shards"), EnJa("Echo Shards", "残響の欠片")),
-    PRISMARINE_SHARDS(Identifier.fromNamespaceAndPath("c", "prismarine_shards"), EnJa("Prismarine Shards", "プリズマリンの欠片")),
+    ECHO_SHARDS(ResourceLocation("c", "echo_shards"), EnJa("Echo Shards", "残響の欠片")),
+    PRISMARINE_SHARDS(ResourceLocation("c", "prismarine_shards"), EnJa("Prismarine Shards", "プリズマリンの欠片")),
     PLANT_TOOLS(MirageFairy2024.identifier("plant_tools"), EnJa("Plant Tools", "植物ツール")),
     SPIRITS(MirageFairy2024.identifier("spirits"), EnJa("Spirits", "蒸留酒")),
     SAP(MirageFairy2024.identifier("sap"), EnJa("Sap", "樹液")),

@@ -126,7 +126,7 @@ infix fun <T : RecipeBuilder> RecipeGenerationSettings<T>.on(tag: TagKey<Item>) 
 }
 
 infix fun <T> RecipeGenerationSettings<T>.modId(modId: String) = this.apply {
-    this.idModifiers += { Identifier.fromNamespaceAndPath(modId, it.path) }
+    this.idModifiers += { ResourceLocation(modId, it.path) }
 }
 
 @JvmName("fromItem")
@@ -506,7 +506,7 @@ fun (() -> Item).registerComposterInput(chance: Float) {
     DataGenerationEvents.onGenerateDataMap { it, _ ->
         it.accept(
             Registries.ITEM,
-            Identifier.fromNamespaceAndPath("neoforge", "compostables"),
+            ResourceLocation("neoforge", "compostables"),
             BuiltInRegistries.ITEM.getResourceKey(this()).get(),
             jsonObject(
                 "chance" to chance.jsonElement,
