@@ -21,6 +21,7 @@ import net.minecraft.client.GameNarrator
 import net.minecraft.client.InputType
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.Font
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -208,12 +209,25 @@ class MessageViewScreenTest {
 
     @Test
     fun `追加終了キーがある場合だけ未消費のキーを照合して閉じるのだ`() {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Mockito.mockStatic(Screen::class.java).use {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        Mockito.mockStatic(Minecraft::class.java).use { minecraftMock ->
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             Mockito.mockStatic(Class.forName("miragefairy2024.client.mod.CommonClientModuleKt")).use { keyMappings ->
                 val minecraft = createMinecraft()
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                minecraftMock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 val parent: Screen = Mockito.mock(Screen::class.java)
                 val additionalCloseKey: KeyMapping = Mockito.mock(KeyMapping::class.java)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Mockito.`when`(additionalCloseKey.matches(70, 10)).thenReturn(true)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Mockito.`when`(additionalCloseKey.matches(KeyEvent(70, 10, 2))).thenReturn(true)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 val definition = MessageViewScreenDefinition(text { empty() }, { Unit }) { _, _ -> EmptyView() }
                 definition.closeOnInventoryKey = false
                 keyMappings.`when`<KeyMapping> { getKeyMapping(KeyMappingType.OPEN_TOOLTIP_VIEWER) }.thenReturn(additionalCloseKey)
@@ -228,7 +242,7 @@ class MessageViewScreenTest {
                     // MIGRATION2612_0 +++++ ADD END +++++ */
 
                     definition.additionalCloseKey = KeyMappingType.OPEN_TOOLTIP_VIEWER
-                    val editBox: EditBox = object : EditBox(null, 80, 80, 40, 20, text { empty() }) {
+                    val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 80, 80, 40, 20, text { empty() }) {
                         // MIGRATION2612_0 ----- DELETE START ----- //
                         override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int) = true
                         // MIGRATION2612_0 ----- DELETE END ----- //
@@ -255,7 +269,12 @@ class MessageViewScreenTest {
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
                     Assertions.assertFalse(screen.keyPressed(KeyEvent(71, 11, 3)))
                     // MIGRATION2612_0 +++++ ADD END +++++ */
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Mockito.verify(additionalCloseKey).matches(71, 11)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Mockito.verify(additionalCloseKey).matches(KeyEvent(71, 11, 3))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
 
                     definition.additionalCloseKey = null
                     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -275,7 +294,12 @@ class MessageViewScreenTest {
                     Assertions.assertTrue(screen.keyPressed(KeyEvent(70, 10, 2)))
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                     keyMappings.verify({ getKeyMapping(KeyMappingType.OPEN_TOOLTIP_VIEWER) }, Mockito.times(2))
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Mockito.verify(additionalCloseKey).matches(70, 10)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Mockito.verify(additionalCloseKey).matches(KeyEvent(70, 10, 2))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Mockito.verify(minecraft).setScreen(parent)
                 } finally {
                     screen.removed()

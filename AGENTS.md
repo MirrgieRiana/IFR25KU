@@ -105,6 +105,22 @@ val a = sum(1, "abc")
 // MIGRATION2612_0 +++++ ADD END +++++ */
 ```
 
+---
+
+追加操作を行う削除マーカーは、追加対象に付随する空行も追加範囲に含めなければならないことに注意してください。
+
+```kotlin
+val a = 1
+
+val b = 2
+
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val c = 3
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
+val d = 4
+```
+
 ### Access Widener のマイグレーション
 
 以下は Access Widener 用の削除と追加のマーカーです。
