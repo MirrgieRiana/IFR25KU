@@ -273,10 +273,10 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
     // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStack = user.getItemInHand(hand)
         // MIGRATION2612_0 ----- DELETE START ----- //
-        if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+        if (level.isClientSide()) return InteractionResultHolder.success(itemStack)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        if (level.isClientSide) return InteractionResult.SUCCESS
+        if (level.isClientSide()) return InteractionResult.SUCCESS
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val slotIndex = if (hand == InteractionHand.MAIN_HAND) {
             // MIGRATION2612_0 ----- DELETE START ----- //
@@ -372,7 +372,7 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
 
     override fun onDestroyed(entity: ItemEntity) {
         val level = entity.level()
-        if (level.isClientSide) return
+        if (level.isClientSide()) return
         val bagInventory = entity.item.getBagInventory() ?: return
         bagInventory.items.forEach { itemStack ->
             level.addFreshEntity(ItemEntity(level, entity.x, entity.y, entity.z, itemStack))

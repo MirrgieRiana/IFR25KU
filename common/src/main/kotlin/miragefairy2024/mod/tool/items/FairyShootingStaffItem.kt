@@ -141,10 +141,10 @@ open class ShootingStaffItem(toolMaterial: ToolMaterial, private val basePower: 
     // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStack = user.getItemInHand(hand)
         // MIGRATION2612_0 ----- DELETE START ----- //
-        if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+        if (level.isClientSide()) return InteractionResultHolder.success(itemStack)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        if (level.isClientSide) return InteractionResult.SUCCESS
+        if (level.isClientSide()) return InteractionResult.SUCCESS
         // MIGRATION2612_0 +++++ ADD END +++++ */
 
         val damage = basePower + 0.5F * level.registryAccess()[Registries.ENCHANTMENT, EnchantmentCard.MAGIC_POWER.key].getLevel(itemStack).toFloat()
@@ -188,7 +188,12 @@ open class ShootingStaffItem(toolMaterial: ToolMaterial, private val basePower: 
         // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!user.isCreative) user.giveExperiencePoints(-experienceCost)
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        user.cooldowns.addCooldown(this, level.random.randomInt(10.0 / frequency))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         user.cooldowns.addCooldown(itemStack, level.random.randomInt(10.0 / frequency))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 統計
         user.awardStat(Stats.ITEM_USED.get(this))

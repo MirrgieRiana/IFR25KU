@@ -11,6 +11,9 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.server.level.ServerLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.RandomSource
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -104,7 +107,9 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
     }
 
     override fun getUpdatePacket(): Packet<ClientGamePacketListener>? = ClientboundBlockEntityDataPacket.create(this)
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
 
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 fun BlockGetter.getMagicPlantBlockEntity(blockPos: BlockPos) = this.getBlockEntity(blockPos) as? MagicPlantBlockEntity

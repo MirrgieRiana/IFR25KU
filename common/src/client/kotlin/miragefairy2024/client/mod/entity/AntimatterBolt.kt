@@ -6,40 +6,85 @@ import miragefairy2024.client.util.stack
 import miragefairy2024.mod.entity.AntimatterBoltCard
 import miragefairy2024.mod.entity.AntimatterBoltEntity
 import miragefairy2024.util.times
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.model.HierarchicalModel
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.model.geom.ModelPart
 import net.minecraft.client.model.geom.PartPose
 import net.minecraft.client.model.geom.builders.CubeListBuilder
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.MultiBufferSource
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.SubmitNodeCollector
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.renderer.entity.EntityRenderer
 import net.minecraft.client.renderer.entity.EntityRendererProvider
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.rendertype.RenderType
+import net.minecraft.client.renderer.rendertype.RenderTypes
+import net.minecraft.client.renderer.state.level.CameraRenderState
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.util.Mth
 
+// MIGRATION2612_0 ----- DELETE START ----- //
+class AntimatterBoltEntityRenderer(context: EntityRendererProvider.Context) : EntityRenderer<AntimatterBoltEntity>(context) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 class AntimatterBoltEntityRenderer(context: EntityRendererProvider.Context) : EntityRenderer<AntimatterBoltEntity, BoltRenderState>(context) {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         val MAIN = EntityModelLayerCard(AntimatterBoltCard.identifier, "main", 16, 16) {
             it.addOrReplaceChild("main", CubeListBuilder.create().texOffs(0, 0).addBox(-6F, -1F, -1F, 12F, 2F, 2F), PartPose.ZERO)
         }
     }
 
-    private val renderType = RenderTypes.entityCutout("textures/entity/" * AntimatterBoltCard.identifier * ".png")
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    private val renderState = BoltRenderState()
+
+    private val model = object : HierarchicalModel<AntimatterBoltEntity>() {
+        private val modelPart: ModelPart = context.bakeLayer(MAIN.entityModelLayer)
+        override fun setupAnim(entity: AntimatterBoltEntity, limbAngle: Float, limbDistance: Float, animationProgress: Float, headYaw: Float, headPitch: Float) = Unit
+        override fun root() = modelPart
+    }
+
+    override fun getTextureLocation(entity: AntimatterBoltEntity) = texture
+
+    override fun render(entity: AntimatterBoltEntity, yaw: Float, tickDelta: Float, matrices: PoseStack, vertexConsumers: MultiBufferSource, light: Int) {
+        renderState.yRotation = (Mth.lerp(tickDelta, entity.yRotO, entity.yRot) - 90.0F) / 180F * Mth.PI
+        renderState.zRotation = Mth.lerp(tickDelta, entity.xRotO, entity.xRot) / 180F * Mth.PI
+
+        matrices.stack {
+            matrices.mulPose(Axis.YP.rotation(renderState.yRotation))
+            matrices.mulPose(Axis.ZP.rotation(renderState.zRotation))
+
+            model.setupAnim(entity, tickDelta, 0.0F, -0.1F, 0.0F, 0.0F)
+            val vertexConsumer = vertexConsumers.getBuffer(model.renderType(texture))
+            model.renderToBuffer(matrices, vertexConsumer, light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF.toInt())
+        }
+        super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light)
+    }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    private val renderType: RenderType = RenderTypes.entityCutout("textures/entity/" * AntimatterBoltCard.identifier * ".png")
     private val modelPart: ModelPart = context.bakeLayer(MAIN.entityModelLayer)
 
     override fun createRenderState() = BoltRenderState()
 
-    override fun extractRenderState(entity: AntimatterBoltEntity, state: BoltRenderState, tickDelta: Float) {
-        super.extractRenderState(entity, state, tickDelta)
-        state.yRotation = (Mth.lerp(tickDelta, entity.yRotO, entity.yRot) - 90.0F) / 180F * Mth.PI
-        state.zRotation = Mth.lerp(tickDelta, entity.xRotO, entity.xRot) / 180F * Mth.PI
+    override fun extractRenderState(entity: AntimatterBoltEntity, state: BoltRenderState, partialTicks: Float) {
+        super.extractRenderState(entity, state, partialTicks)
+        state.yRotation = (Mth.lerp(partialTicks, entity.yRotO, entity.yRot) - 90.0F) / 180F * Mth.PI
+        state.zRotation = Mth.lerp(partialTicks, entity.xRotO, entity.xRot) / 180F * Mth.PI
     }
 
-    override fun submit(state: BoltRenderState, matrices: PoseStack, collector: SubmitNodeCollector, camera: CameraRenderState) {
-        matrices.stack {
-            matrices.mulPose(Axis.YP.rotation(state.yRotation))
-            matrices.mulPose(Axis.ZP.rotation(state.zRotation))
-            collector.submitModelPart(modelPart, matrices, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, null)
+    override fun submit(state: BoltRenderState, poseStack: PoseStack, submitNodeCollector: SubmitNodeCollector, camera: CameraRenderState) {
+        poseStack.stack {
+            poseStack.mulPose(Axis.YP.rotation(state.yRotation))
+            poseStack.mulPose(Axis.ZP.rotation(state.zRotation))
+            submitNodeCollector.submitModelPart(modelPart, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, null, false, false, -1, null, state.outlineColor)
         }
-        super.submit(state, matrices, collector, camera)
+        super.submit(state, poseStack, submitNodeCollector, camera)
     }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }

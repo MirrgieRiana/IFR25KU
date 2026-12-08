@@ -32,6 +32,9 @@ import miragefairy2024.util.createItemStack
 import miragefairy2024.util.flower
 import miragefairy2024.util.generator
 import miragefairy2024.util.invoke
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.notEmptyOrNull
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
 import miragefairy2024.util.register
@@ -59,6 +62,9 @@ import net.minecraft.util.valueproviders.IntProviders
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.valueproviders.UniformInt
 import net.minecraft.world.item.ItemStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemStackTemplate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext
@@ -118,7 +124,12 @@ fun initDebrisModule() {
 
     DebrisCard.entries.forEach { card ->
         DEBRIS_FEATURE.generator(card.identifier) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            registerConfiguredFeature { DebrisFeature.Config(UniformInt.of(card.count.first, card.count.last), card.itemStackGetter()) }.generator {
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             registerConfiguredFeature { DebrisFeature.Config(UniformInt.of(card.count.first, card.count.last), ItemStackTemplate.fromNonEmptyStack(card.itemStackGetter())) }.generator {
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 registerPlacedFeature {
                     per(card.perChunks) + flower(square, surface) + card.extraPlacementModifier(this)
                 }.placeWhenVegetalDecoration { +card.biomeCondition }
@@ -128,7 +139,12 @@ fun initDebrisModule() {
 }
 
 class DebrisFeature(codec: Codec<Config>) : PlacedItemFeature<DebrisFeature.Config>(codec) {
-    class Config(val count: IntProvider, val itemStack: ItemStackTemplate) : FeatureConfiguration {
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    class Config(val count: IntProvider, val itemStack: ItemStack) : FeatureConfiguration {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    class Config(val count: IntProvider, val itemStackTemplate: ItemStackTemplate) : FeatureConfiguration {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         companion object {
             val CODEC: Codec<Config> = RecordCodecBuilder.create { instance ->
                 instance.group(
@@ -138,14 +154,30 @@ class DebrisFeature(codec: Codec<Config>) : PlacedItemFeature<DebrisFeature.Conf
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
                     IntProviders.codec(1, 256).fieldOf("count").forGetter { it.count },
                     // MIGRATION2612_0 +++++ ADD END +++++ */
-                    ItemStackTemplate.CODEC.fieldOf("item").forGetter { it.itemStack },
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    ItemStack.CODEC.fieldOf("item").forGetter { it.itemStack },
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    ItemStackTemplate.CODEC.fieldOf("item").forGetter { it.itemStackTemplate },
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                 ).apply(instance, ::Config)
             }
         }
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+
+        private val itemStack by lazy { itemStackTemplate.create().notEmptyOrNull }
+
+        fun createItemStack() = itemStack?.copy()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun getCount(context: FeaturePlaceContext<Config>) = context.config().count.sample(context.random())
-    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStack.create()
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStack.copy()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().createItemStack()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 object DebrisRecipeViewerCategoryCard : RecipeViewerCategoryCard<DebrisCard>() {

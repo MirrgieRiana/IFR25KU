@@ -81,6 +81,9 @@ import net.minecraft.client.gui.components.toasts.ToastComponent as ToastManager
 import net.minecraft.client.gui.components.toasts.ToastManager
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.narration.NarrationElementOutput
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
@@ -88,6 +91,9 @@ import net.minecraft.server.Bootstrap
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.Container
 import net.minecraft.world.SimpleContainer
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.entity.EntityEquipment
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -158,7 +164,7 @@ class VanillaViewPlacersTest {
         }
         VANILLA_VIEW_PLACER_REGISTRY.register { context, view: PlacerTestView, bounds ->
             val widget: AbstractWidget = object : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
-                override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+                override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
                     view.renders += 1
                 }
                 override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
@@ -287,7 +293,12 @@ class VanillaViewPlacersTest {
                 override fun quickMoveStack(player: Player, index: Int) = ItemStack.EMPTY
                 override fun stillValid(player: Player) = true
             }
+            // MIGRATION2612_0 ----- DELETE START ----- //
             val inventory = Inventory(Mockito.mock(Player::class.java))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val inventory = Inventory(Mockito.mock(Player::class.java), EntityEquipment())
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             val screen: ClippedSlotTestScreen = ClippedSlotTestScreen(menu, inventory, view)
             val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
             Mockito.`when`(graphics.pose()).thenReturn(PoseStack())
@@ -342,7 +353,7 @@ class VanillaViewPlacersTest {
             override fun addRenderable(registration: WidgetRegistration) = throw AssertionError("No widget should be registered")
             override fun registerMenuSlotPlacement(slotId: Int, clipBounds: () -> IntRectangle?) = throw UnsupportedOperationException("Menu slots cannot be registered in this context")
         }
-        val slot = Slot(null, 0, 11, 22)
+        val slot = Slot(SimpleContainer(1), 0, 11, 22)
         val view = MenuSlotView(slot)
         view.initSizeCalculation(PLACER_RENDERING_PROXY, { 100 }, { 100 })
 
@@ -409,7 +420,7 @@ class VanillaViewPlacersTest {
         }
         listOf(false, true).forEach { horizontal ->
             listOf(false, true).forEach { nested ->
-                val slot = Slot(null, 0, 11, 22)
+                val slot = Slot(SimpleContainer(1), 0, 11, 22)
                 val view = if (horizontal) XScrollContainerView() else YScrollContainerView()
                 view += YListView().also { list ->
                     if (nested) {
@@ -619,7 +630,12 @@ class VanillaViewPlacersTest {
                 Assertions.assertTrue(widget.mouseClicked(42.0, 62.0, 0))
                 Assertions.assertTrue(widget.hasMouseCapture(0))
                 widget.isFocused = true
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             } finally {
                 controller.dispose()
                 controller.detach()
@@ -633,8 +649,18 @@ class VanillaViewPlacersTest {
             val newWidget = widgets.single() as VanillaInventoryScrollbarViewWidget
             try {
                 newWidget.isFocused = true
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertFalse(newWidget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertFalse(newWidget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(newWidget.keyPressed(GLFW.GLFW_KEY_HOME, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(newWidget.keyPressed(KeyEvent(GLFW.GLFW_KEY_HOME, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             } finally {
                 newController.dispose()
                 newController.detach()
@@ -878,10 +904,20 @@ class VanillaViewPlacersTest {
                     assertColor(2250L, 0x00FFFFFF, 20)
 
                     scrollWidget.isFocused = true
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertTrue(scrollWidget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Assertions.assertTrue(scrollWidget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     assertColor(2250L, scrollbarView.scrollbarColor, 87)
                     assertColor(3500L, 0x00FFFFFF, 87)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertTrue(scrollWidget.keyPressed(GLFW.GLFW_KEY_HOME, 0, 0))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Assertions.assertTrue(scrollWidget.keyPressed(KeyEvent(GLFW.GLFW_KEY_HOME, 0, 0)))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     assertColor(3500L, scrollbarView.scrollbarColor, 20)
                 } finally {
                     scrollbarController.dispose()

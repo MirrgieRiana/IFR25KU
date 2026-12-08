@@ -47,6 +47,7 @@ import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.util.RandomSource
@@ -292,7 +293,7 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
     }
 
     override fun playerWillDestroy(level: Level, pos: BlockPos, state: BlockState, player: Player): BlockState {
-        if (!level.isClientSide && (player.isCreative || !player.hasCorrectToolForDrops(state))) {
+        if (!level.isClientSide() && (player.isCreative || !player.hasCorrectToolForDrops(state))) {
             if (state[HALF] == DoubleBlockHalf.UPPER) run {
                 val lowerPos = pos.below()
                 val lowerBlockState = level.getBlockState(lowerPos)
@@ -315,7 +316,7 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
             DoubleBlockHalf.LOWER -> pos
         }
         openMenu(level, actualPos, player)
-        return immediateSuccessInteractionResultOf(level.isClientSide)
+        return immediateSuccessInteractionResultOf(level.isClientSide())
     }
 
 
@@ -407,7 +408,7 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
         // TODO state
     }
 
-    override fun onRecipeCheck(level: Level, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
+    override fun onRecipeCheck(level: ServerLevel, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
         if (!super.onRecipeCheck(level, pos, state, listeners)) return false
         if (fuel == 0) listeners += checkFuelInsert(level) ?: return false
         return true

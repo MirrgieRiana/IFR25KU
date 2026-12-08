@@ -39,7 +39,12 @@ val FAIRY_DECONDENSATION_RECIPE_DESCRIPTION_TRANSLATION = Translation(
 
 context(_: ModContext)
 fun initFairyCondensationRecipe() {
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    registerSpecialRecipe("fairy_condensation", minSlots = 2) { inventory ->
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     registerSpecialRecipe("fairy_condensation") { inventory ->
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStacks = inventory.items()
 
         // 空欄が入っていても無視
@@ -74,7 +79,12 @@ fun initFairyCondensationRecipe() {
         listOf(text { FAIRY_DECONDENSATION_RECIPE_DESCRIPTION_TRANSLATION() }),
         MirageFairy2024.identifier("/fairy_decondensation"),
     )
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    registerSpecialRecipe("fairy_decondensation", minSlots = 1) { inventory ->
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     registerSpecialRecipe("fairy_decondensation") { inventory ->
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStacks = inventory.items()
 
         // すべてのスロットは、空欄か木の棒か妖精でなければならない

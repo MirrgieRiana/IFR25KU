@@ -8,6 +8,7 @@ import miragefairy2024.mod.enchantment.contents.initMultiMine
 import miragefairy2024.mod.enchantment.contents.initSmelting
 import miragefairy2024.mod.enchantment.contents.initStickyMining
 import miragefairy2024.util.EnJa
+import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
 import miragefairy2024.util.registerChild
@@ -39,8 +40,17 @@ fun initEnchantmentModule() {
     BUILDERS_ROD_ITEM_TAG.enJa(EnJa("Builder's Rod", "ビルダーズロッド"))
     UNCREATION_ROD_ITEM_TAG.enJa(EnJa("Uncreation Rod", "アンクリエイションロッド"))
     NONE_ITEM_TAG.enJa(EnJa("None", "なし"))
-    TagGenerator.ITEM.eventRegistry { tagBuilder, _ -> tagBuilder(NONE_ITEM_TAG) }
     AREA_MINING_ENCHANTABLE_ITEM_TAG.enJa(EnJa("Area Mining Enchantable", "範囲採掘エンチャント可能"))
+
+    // これが無いと 26.1.2 環境でエラーになるのだ～🌱
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    TagGenerator.ITEM.eventRegistry { tagBuilder ->
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    TagGenerator.ITEM.eventRegistry { tagBuilder, _ ->
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+        tagBuilder(NONE_ITEM_TAG)
+    }
 
     ItemTags.SWORDS.generator.registerChild(SCYTHE_ITEM_TAG)
     ItemTags.MINING_LOOT_ENCHANTABLE.generator.registerChild(SCYTHE_ITEM_TAG)

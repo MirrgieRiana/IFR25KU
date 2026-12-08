@@ -26,10 +26,10 @@ class ReiTextWidget(private val offset: IntPoint, private val view: TextView) : 
 
     private val startNanoTime by lazy { System.nanoTime() }
 
-    override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
         val color = if (REIRuntime.getInstance().isDarkThemeEnabled) view.color.darkModeArgb else view.color.lightModeArgb
         if (view.scroll && font.width(view.text.value) > view.evaluateActualSizeX()) {
-            guiGraphics.drawScrollingString(
+            graphics.drawScrollingString(
                 font,
                 view.text.value,
                 offset.x,
@@ -48,7 +48,7 @@ class ReiTextWidget(private val offset: IntPoint, private val view: TextView) : 
                 Alignment.END -> offset.x + view.evaluateActualSizeX() - font.width(view.text.value)
             }
             // MIGRATION2612_0 ----- DELETE START ----- //
-            guiGraphics.drawString(
+            graphics.drawString(
                 font,
                 view.text.value,
                 x,
@@ -58,7 +58,7 @@ class ReiTextWidget(private val offset: IntPoint, private val view: TextView) : 
             )
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            guiGraphics.text(
+            graphics.text(
                 font,
                 view.text.value,
                 x,

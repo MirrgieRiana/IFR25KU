@@ -27,6 +27,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.Containers
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.RecipeType
@@ -63,7 +64,12 @@ abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockE
 
     abstract val recipeType: RecipeType<R>
 
-    fun match(level: Level, inventory: SimpleMachineRecipeInput) = (level as? ServerLevel)?.recipeAccess()?.getRecipeFor(recipeType, inventory, level)?.getOrNull()
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    fun match(level: ServerLevel, inventory: SimpleMachineRecipeInput) = level.recipeManager.getRecipeFor(recipeType, inventory, level).getOrNull()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    fun match(level: ServerLevel, inventory: SimpleMachineRecipeInput) = level.recipeAccess().getRecipeFor(recipeType, inventory, level).orNull
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     context(_: ModContext)
     override fun init() {
@@ -144,7 +150,7 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
     var progressMax = 0
     var progress = 0
 
-    fun checkRecipe(level: Level): (() -> Unit)? {
+    fun checkRecipe(level: ServerLevel): (() -> Unit)? {
         if (!shouldUpdateRecipe) return null
         shouldUpdateRecipe = false
 
@@ -166,7 +172,7 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
         }
     }
 
-    open fun onRecipeCheck(level: Level, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
+    open fun onRecipeCheck(level: ServerLevel, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
         listeners += checkRecipe(level) ?: return false
         return true
     }
@@ -185,7 +191,7 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
         // クラフトが開始されていなければ、開始を試みる
         if (progressMax == 0) run {
             val listeners = mutableListOf<() -> Unit>()
-            if (!onRecipeCheck(level, pos, state, listeners)) return@run
+            if (!onRecipeCheck(level as ServerLevel, pos, state, listeners)) return@run
             listeners.forEach {
                 it()
             }

@@ -226,7 +226,12 @@ val NbtProperty<Tag, Nothing>.boolean get() = NbtProperty<Boolean?, Nothing>({ t
 val NbtProperty<Tag?, Tag?>.map
     get() = NbtProperty<Map<String, Tag>?, Map<String, Tag>?>({
         val nbt = this.get()?.castOrNull<CompoundTag>() ?: return@NbtProperty null
-        nbt.keySet().associate { key -> key to nbt.get(key)!! }
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        nbt.allKeys.associate { key -> key!! to nbt[key]!! }
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        nbt.keySet().associate { key -> key to nbt[key]!! }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }, {
         this.set(it?.let { a ->
             CompoundTag().also { nbt ->

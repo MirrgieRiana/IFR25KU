@@ -20,6 +20,10 @@ import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.narration.NarratedElementType
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.lwjgl.glfw.GLFW
 import kotlin.math.roundToInt
 
@@ -77,22 +81,22 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
 
     // 描画なのだ～🌱
 
-    final override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        renderScrollbar(guiGraphics)
+    final override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+        renderScrollbar(graphics)
         if (isActive && isFocused && !view.isAttachment && width > 0 && height > 0) {
             val range = evaluateScrollRange()
             if (range.start < range.endInclusive) {
                 // MIGRATION2612_0 ----- DELETE START ----- //
-                guiGraphics.renderOutline(x, y, width, height, 0xFFFFFFFF.toInt())
+                graphics.renderOutline(x, y, width, height, 0xFFFFFFFF.toInt())
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                guiGraphics.outline(x, y, width, height, 0xFFFFFFFF.toInt())
+                graphics.outline(x, y, width, height, 0xFFFFFFFF.toInt())
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }
 
-    protected abstract fun renderScrollbar(guiGraphics: GuiGraphicsExtractor)
+    protected abstract fun renderScrollbar(graphics: GuiGraphicsExtractor)
 
 
     // スクロール操作なのだ～🌱
@@ -121,10 +125,15 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
 
     override fun hasMouseCapture(button: Int) = !disposed && button == 0 && draggingScrollbar
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         val mouseX = event.x()
         val mouseY = event.y()
         val button = event.button()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (button == 0) draggingScrollbar = false
         if (!isActive) return false
 
@@ -149,13 +158,23 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
         }
     }
 
-    override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
         val button = event.button()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (button == 0 && draggingScrollbar) {
             val remainingThumbLength = scrollbarLength - evaluateThumbLength()
             if (remainingThumbLength > 0) {
                 val range = evaluateScrollRange()
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 val scrollDelta = getDragAmount(dragX, dragY) * (range.endInclusive - range.start) / remainingThumbLength
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                val scrollDelta = getDragAmount(dx, dy) * (range.endInclusive - range.start) / remainingThumbLength
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 updateScroll(view.scrollOffset.value + scrollDelta)
             }
             return true
@@ -163,8 +182,13 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
         return false
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun mouseReleased(event: MouseButtonEvent): Boolean {
         val button = event.button()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (button == 0 && draggingScrollbar) {
             draggingScrollbar = false
             return true
@@ -217,8 +241,13 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
     protected abstract val backwardKey: Int
     protected abstract val forwardKey: Int
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun keyPressed(event: KeyEvent): Boolean {
         val keyCode = event.key()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!isActive) return false
         if (!isFocused) return false
         val offset = when (keyCode) {

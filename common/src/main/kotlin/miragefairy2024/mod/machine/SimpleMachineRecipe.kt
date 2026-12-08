@@ -44,6 +44,9 @@ import net.minecraft.core.HolderLookup
 import net.minecraft.core.NonNullList
 // MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.registries.BuiltInRegistries
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.registries.Registries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeBuilder
 import net.minecraft.data.recipes.RecipeCategory
 import net.minecraft.data.recipes.RecipeOutput
@@ -144,7 +147,12 @@ open class SimpleMachineRecipe(
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun getGroup() = group
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun group() = group
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun showNotification() = true
     override fun placementInfo() = PlacementInfo.create(inputs.map { it.ingredient })
     override fun recipeBookCategory() = RecipeBookCategories.CRAFTING_MISC
@@ -237,8 +245,16 @@ open class SimpleMachineRecipe(
         return craftResult.remainingItemStacks.toNonNullList()
     }
 
+    override fun assemble(inventory: SimpleMachineRecipeInput, registries: HolderLookup.Provider): ItemStack = outputs.first().copy()
     // MIGRATION2612_0 ----- DELETE END ----- //
-    override fun assemble(inventory: SimpleMachineRecipeInput): ItemStack = outputs.first().copy()
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun assemble(input: SimpleMachineRecipeInput): ItemStack = outputs.first().copy()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun canCraftInDimensions(width: Int, height: Int) = width * height >= inputs.size
+    override fun getResultItem(registries: HolderLookup.Provider) = outputs.first()
+    override fun getToastSymbol() = card.getIcon()
+    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun getSerializer() = card.serializer
     override fun getType() = card.type
 
@@ -278,11 +294,21 @@ fun <R : SimpleMachineRecipe> registerSimpleMachineRecipeGeneration(
 ): RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<R>> {
     require(outputs.isNotEmpty())
     val settings = RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<R>>()
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     DataGenerationEvents.onGenerateRecipe {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val builder = SimpleMachineRecipeJsonBuilder(card, RecipeCategory.MISC, inputs.map { input -> input(it.items) }, outputs.map { p -> p() }, duration)
         builder.group(outputs.first()().item)
         settings.listeners.forEach { listener ->
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            listener(builder)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             listener(builder, it.items)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         block(builder)
         val identifier = settings.idModifiers.fold(outputs.first()().item.getIdentifier()) { id, idModifier -> idModifier(id) }
@@ -309,16 +335,16 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
     override fun group(string: String?) = this.also { this.group = string ?: "" }
     override fun defaultId() = Registries.RECIPE with outputs.first().item.getIdentifier()
 
-    override fun save(recipeOutput: RecipeOutput, recipeId: ResourceKey<Recipe<*>>) {
-        check(criteria.isNotEmpty()) { "No way of obtaining recipe $recipeId" }
-        val advancementBuilder = recipeOutput.advancement()
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
-            .rewards(AdvancementRewards.Builder.recipe(recipeId))
+    override fun save(output: RecipeOutput, location: ResourceKey<Recipe<*>>) {
+        check(criteria.isNotEmpty()) { "No way of obtaining recipe $location" }
+        val advancementBuilder = output.advancement()
+            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(location))
+            .rewards(AdvancementRewards.Builder.recipe(location))
             .requirements(AdvancementRequirements.Strategy.OR)
         criteria.forEach {
             advancementBuilder.addCriterion(it.key, it.value)
         }
         val outputTemplates = outputs.map { ItemStackTemplate.fromNonEmptyStack(it) }
-        recipeOutput.accept(recipeId, card.createRecipe(group, inputs, outputTemplates, duration), advancementBuilder.build("recipes/${category.folderName}/" * recipeId.identifier()))
+        output.accept(location, card.createRecipe(group, inputs, outputTemplates, duration), advancementBuilder.build("recipes/${category.folderName}/" * location.identifier()))
     }
 }

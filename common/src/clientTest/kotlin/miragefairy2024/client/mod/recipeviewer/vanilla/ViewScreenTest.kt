@@ -74,8 +74,8 @@ class ViewScreenTest {
     fun closeMinecraftMock() {
         minecraftMock.close()
     }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     @Test
     fun `未消費の欄外クリックだけで入力欄のフォーカスを外すのだ`() {
         Mockito.mockStatic(Screen::class.java).use {

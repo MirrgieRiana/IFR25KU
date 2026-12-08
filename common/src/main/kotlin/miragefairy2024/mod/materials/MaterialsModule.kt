@@ -476,11 +476,11 @@ class MaterialCard(
                         .build(),
                     Consumables.defaultFood()
                         .consumeSeconds(0.8F)
-                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.REGENERATION, 20 * 3), 1.0F))
                     // MIGRATION2612_0 ----- DELETE START ----- //
                     .effect(MobEffectInstance(MobEffects.CONFUSION, 20 * 20), 0.01F)
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.REGENERATION, 20 * 3), 1.0F))
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.NAUSEA, 20 * 20), 0.01F))
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                         .build(),
@@ -1163,11 +1163,11 @@ class MaterialCard(
                         .saturationModifier(0.1F)
                         .build(),
                     Consumables.defaultFood()
-                        .hasConsumeParticles(false)
                     // MIGRATION2612_0 ----- DELETE START ----- //
                     .effect(MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 30), 1.0F)
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        .hasConsumeParticles(false)
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.SPEED, 20 * 30), 1.0F))
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                         .build(),
@@ -1223,13 +1223,13 @@ class MaterialCard(
                         .nutrition(6)
                         .saturationModifier(0.1F)
                         .build(),
-                    Consumables.defaultFood()
-                        .hasConsumeParticles(false)
                     // MIGRATION2612_0 ----- DELETE START ----- //
                     .effect(MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 60, 1), 1.0F)
                     .effect(MobEffectInstance(MobEffects.CONFUSION, 20 * 60), 0.1F)
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Consumables.defaultFood()
+                        .hasConsumeParticles(false)
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.STRENGTH, 20 * 60, 1), 1.0F))
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.NAUSEA, 20 * 60), 0.1F))
                     // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -1262,11 +1262,11 @@ class MaterialCard(
                         .saturationModifier(0.1F)
                         .build(),
                     Consumables.defaultFood()
-                        .hasConsumeParticles(false)
                     // MIGRATION2612_0 ----- DELETE START ----- //
                     .effect(MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60), 1.0F)
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        .hasConsumeParticles(false)
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60), 1.0F))
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                         .build(),
@@ -1299,14 +1299,14 @@ class MaterialCard(
                         .nutrition(6)
                         .saturationModifier(0.1F)
                         .build(),
-                    Consumables.defaultFood()
-                        .hasConsumeParticles(false)
                     // MIGRATION2612_0 ----- DELETE START ----- //
                     .effect(MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60, 1), 1.0F)
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
-                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 1), 1.0F))
+                    Consumables.defaultFood()
+                        .hasConsumeParticles(false)
                     // MIGRATION2612_0 +++++ ADD END +++++ */
+                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 1), 1.0F))
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.POISON, 20 * 60), 0.1F))
                         .build(),
                 )
@@ -1402,14 +1402,14 @@ class MaterialCard(
                         .nutrition(1)
                         .saturationModifier(0.1F)
                         .build(),
-                    Consumables.defaultFood()
-                        .hasConsumeParticles(false)
                     // MIGRATION2612_0 ----- DELETE START ----- //
                     .effect(MobEffectInstance(MobEffects.HARM, 1, 9), 1.0F)
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
-                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 9), 1.0F))
+                    Consumables.defaultFood()
+                        .hasConsumeParticles(false)
                     // MIGRATION2612_0 +++++ ADD END +++++ */
+                        .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 9), 1.0F))
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.WITHER, 20 * 60, 4), 1.0F))
                         .build(),
                 )
@@ -1771,7 +1771,12 @@ fun initMaterialsModule() {
     registerCompressionRecipeGeneration(MaterialCard.MINA_5000.item, { MaterialCard.MINA_5000.item().toIngredient() }, MaterialCard.MINA_10000.item, { MaterialCard.MINA_10000.item().toIngredient() }, 2)
 
     // ミーニャ⇔ミナ両替
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    registerSpecialRecipe("minia_from_mina", minSlots = 1) { inventory ->
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     registerSpecialRecipe("minia_from_mina") { inventory ->
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStacks = inventory.items().filter { it.isNotEmpty }.toMutableList()
         if (itemStacks.pull { it isIn MaterialCard.APOSTLE_WAND.item() } == null) return@registerSpecialRecipe null // 使徒のステッキ取得
         val itemStack = itemStacks.pull { true } ?: return@registerSpecialRecipe null // アイテム取得
@@ -1781,7 +1786,12 @@ fun initMaterialsModule() {
             override fun craft() = MotifCard.MINA.createFairyItemStack(condensation = item.mina)
         }
     }
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    registerSpecialRecipe("mina_from_minia", minSlots = 1) { inventory ->
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     registerSpecialRecipe("mina_from_minia") { inventory ->
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStacks = inventory.items().filter { it.isNotEmpty }.toMutableList()
         if (itemStacks.pull { it isIn MaterialCard.APOSTLE_WAND.item() } == null) return@registerSpecialRecipe null // 使徒のステッキ取得
         val fairyItemStack = itemStacks.pull { it isIn FairyCard.item() && it.getFairyMotif() == MotifCard.MINA } ?: return@registerSpecialRecipe null // ミーニャ取得

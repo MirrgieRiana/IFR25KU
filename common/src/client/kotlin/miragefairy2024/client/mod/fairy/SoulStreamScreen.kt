@@ -1,7 +1,9 @@
 package miragefairy2024.client.mod.fairy
 
 import com.mojang.blaze3d.platform.InputConstants
+// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.blaze3d.systems.RenderSystem
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.client.mixins.api.RenderingEvent
@@ -40,12 +42,17 @@ import net.minecraft.client.gui.components.ImageButton
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.renderer.RenderPipelines
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
+import net.minecraft.util.ARGB
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Inventory
 import org.lwjgl.glfw.GLFW
@@ -102,14 +109,22 @@ fun initSoulStreamClientModule() {
             // MIGRATION2612_0 +++++ ADD END +++++ */
 
             fun updatePosition() {
-                val offsetX = if ((screen as AbstractRecipeBookScreenAccessor).`mirageFairy2024$getRecipeBookComponent`().isVisible) 130 else 53
+                val recipeBookComponent = screen.children().filterIsInstance(RecipeBookComponent::class.java).firstOrNull()
+                val offsetX = if (recipeBookComponent?.isVisible == true) 130 else 53
                 button.setPosition(screen.width / 2 + offsetX, screen.height / 2 - 23)
             }
             updatePosition()
 
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            ScreenMouseEvents.afterMouseClick(screen).register { _, _, _, _ ->
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             ScreenMouseEvents.afterMouseClick(screen).register { _, _, consumed ->
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 updatePosition()
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 consumed
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
 
         }
@@ -140,7 +155,19 @@ fun initSoulStreamClientModule() {
 
         graphics.fill(x, y, x + 16, y + 16, 0x88FFFF00.toInt())
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        graphics.pose().pushPose()
+        graphics.pose().translate(0.0, 0.0, 200.0)
+        RenderSystem.enableBlend()
+        graphics.setColor(1f, 1f, 1f, alpha)
+        graphics.blit(FILTER_OVERLAY_TEXTURE, x, y, 0F, 0F, 16, 16, 16, 16)
+        graphics.setColor(1f, 1f, 1f, 1f)
+        RenderSystem.disableBlend()
+        graphics.pose().popPose()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         graphics.blit(RenderPipelines.GUI_TEXTURED, FILTER_OVERLAY_TEXTURE, x, y, 0F, 0F, 16, 16, 16, 16, ARGB.white(alpha))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 }
@@ -166,7 +193,7 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
 
     // カーソルをインベントリ画面での位置に戻す
     private var isFirst = true
-    override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         if (isFirst) {
             isFirst = false
             val mousePosition = lastMousePositionInInventory
@@ -179,16 +206,27 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick)
     }
 
     // キー入力で閉じる
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+        if (soulStreamKeyMappingCard.keyMapping.matches(keyCode, scanCode)) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun keyPressed(event: KeyEvent): Boolean {
         if (soulStreamKeyMappingCard.keyMapping.matches(event)) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
             onClose()
             return true
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        return super.keyPressed(keyCode, scanCode, modifiers)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return super.keyPressed(event)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 }
