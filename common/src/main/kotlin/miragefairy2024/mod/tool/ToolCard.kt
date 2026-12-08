@@ -64,6 +64,10 @@ import miragefairy2024.util.withId
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.helium.toUpperCamelCase
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.HolderGetter
+import net.minecraft.core.HolderSet
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.BuiltInRegistries
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -567,15 +571,35 @@ class ToolCard(
 
     val item = Registration(BuiltInRegistries.ITEM, identifier) {
         configuration.createItem(run {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             val miningSpeedMultiplier = configuration.miningSpeedMultiplierOverride ?: configuration.toolMaterialCard.toolMaterial.speed
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val miningSpeedMultiplier = configuration.miningSpeedMultiplierOverride ?: configuration.toolMaterialCard.toolMaterial.speed()
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val blocks: HolderGetter<Block> = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
             val rules = mutableListOf<Tool.Rule>()
 
+            // MIGRATION2612_0 ----- DELETE START ----- //
             rules += Tool.Rule.deniesDrops(configuration.toolMaterialCard.toolMaterial.incorrectBlocksForDrops) // ツールレベル不足で掘れない
             if (configuration.superEffectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(configuration.superEffectiveBlocks, miningSpeedMultiplier * 10F) // 剣の蜘蛛の巣特効とか
             if (configuration.effectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(configuration.effectiveBlocks, miningSpeedMultiplier) // 特別に対応してるブロック
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            rules += Tool.Rule.deniesDrops(blocks.getOrThrow(configuration.toolMaterialCard.toolMaterial.incorrectBlocksForDrops())) // ツールレベル不足で掘れない
+            if (configuration.superEffectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(HolderSet.direct(configuration.superEffectiveBlocks.map { it.builtInRegistryHolder() }), miningSpeedMultiplier * 10F) // 剣の蜘蛛の巣特効とか
+            if (configuration.effectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(HolderSet.direct(configuration.effectiveBlocks.map { it.builtInRegistryHolder() }), miningSpeedMultiplier) // 特別に対応してるブロック
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             configuration.effectiveBlockTags.forEach { // タグによる適正
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 rules += Tool.Rule.minesAndDrops(it, miningSpeedMultiplier)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                rules += Tool.Rule.minesAndDrops(blocks.getOrThrow(it), miningSpeedMultiplier)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
 
             FairyToolProperties(Tool(rules, 1F, configuration.miningDamage))
