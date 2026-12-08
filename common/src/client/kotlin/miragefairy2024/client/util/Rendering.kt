@@ -289,6 +289,6 @@ fun GuiGraphicsExtractor.drawNinePatchImage(bounds: IntRectangle, ninePatchTextu
     // MIGRATION2612_0 ----- DELETE START ----- //
 
     BufferUploader.drawWithShader(bufferBuilder.buildOrThrow())
-    // MIGRATION2612_0 ----- DELETE END ----- //
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
 }
