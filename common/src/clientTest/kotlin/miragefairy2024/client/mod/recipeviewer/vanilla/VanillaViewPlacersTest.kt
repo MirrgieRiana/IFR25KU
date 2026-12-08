@@ -3,6 +3,9 @@ package miragefairy2024.client.mod.recipeviewer.vanilla
 import com.mojang.blaze3d.vertex.PoseStack
 import miragefairy2024.MessageViewScreenDefinition
 import miragefairy2024.ModContext
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.mixins.api.ContainerScreenLayout
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.mixins.api.SlotPositionSetter
 import miragefairy2024.client.mod.recipeviewer.RenderOverflow
 import miragefairy2024.client.mod.recipeviewer.ViewRendererRegistry
@@ -117,7 +120,19 @@ private class ClippedSlotView(val slot: Slot) : FixedWidgetView(IntPoint(40, 40)
     var clipBounds = IntRectangle.ZERO
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 private class ClippedSlotTestScreen(menu: AbstractContainerMenu, inventory: Inventory, private val view: ClippedSlotView) : ViewContainerScreen<AbstractContainerMenu>(menu, inventory, text { empty() }) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+private class ClippedSlotTestScreen(menu: AbstractContainerMenu, inventory: Inventory, private val view: ClippedSlotView) : ViewContainerScreen<AbstractContainerMenu>(menu, inventory, text { empty() }), ContainerScreenLayout {
+    var configuredImageSize: IntPoint? = null
+        private set
+
+    override fun `mirageFairy2024$setImageSize`(width: Int, height: Int) {
+        configuredImageSize = IntPoint(width, height)
+    }
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
     override fun createRootView(screenEventSource: ScreenEventSource) = view
 
     fun setClip(offsetX: Int, offsetY: Int) {
@@ -306,6 +321,9 @@ class VanillaViewPlacersTest {
             minecraft.screen = screen
             try {
                 screen.init(minecraft, 100, 100)
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertEquals(IntPoint(40, 40), screen.configuredImageSize)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 listOf(IntPoint(-17, 0), IntPoint(32, 0), IntPoint(0, -17), IntPoint(0, 32)).forEach { (x, y) ->
                     screen.setClip(x, y)
                     // MIGRATION2612_0 ----- DELETE START ----- //

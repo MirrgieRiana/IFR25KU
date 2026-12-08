@@ -1,9 +1,9 @@
 package miragefairy2024.client.mod.recipeviewer.rei
 
+import me.shedaniel.rei.api.client.REIRuntime
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import me.shedaniel.rei.api.client.gui.compat.GuiGraphics
 // MIGRATION2612_0 +++++ ADD END +++++ */
-import me.shedaniel.rei.api.client.REIRuntime
 import me.shedaniel.rei.api.client.gui.widgets.WidgetWithBounds
 import miragefairy2024.client.util.drawScrollingString
 import miragefairy2024.mod.recipeviewer.view.Alignment

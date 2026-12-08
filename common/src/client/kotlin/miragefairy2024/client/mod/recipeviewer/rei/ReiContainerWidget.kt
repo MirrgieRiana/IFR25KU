@@ -1,9 +1,9 @@
 package miragefairy2024.client.mod.recipeviewer.rei
 
+import me.shedaniel.math.Point
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import me.shedaniel.rei.api.client.gui.compat.GuiGraphics
 // MIGRATION2612_0 +++++ ADD END +++++ */
-import me.shedaniel.math.Point
 import me.shedaniel.rei.api.client.gui.widgets.Widget
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.ViewController

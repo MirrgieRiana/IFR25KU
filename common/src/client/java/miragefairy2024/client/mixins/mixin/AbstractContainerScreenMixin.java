@@ -29,13 +29,6 @@ public class AbstractContainerScreenMixin implements SlotHovering {
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 public class AbstractContainerScreenMixin implements ContainerScreenLayout, SlotHovering {
-// MIGRATION2612_0 +++++ ADD END +++++ */
-    @ModifyReturnValue(method = "isHovering(Lnet/minecraft/world/inventory/Slot;DD)Z", at = @At("RETURN"))
-    private boolean isHovering(boolean hovering, Slot slot, double mouseX, double mouseY) {
-        return mirageFairy2024$isHovering(slot, mouseX, mouseY, hovering);
-    }
-
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     @Shadow
     @Final
     @Mutable
@@ -49,6 +42,13 @@ public class AbstractContainerScreenMixin implements ContainerScreenLayout, Slot
     @Shadow
     @Nullable
     protected Slot hoveredSlot;
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
+    @ModifyReturnValue(method = "isHovering(Lnet/minecraft/world/inventory/Slot;DD)Z", at = @At("RETURN"))
+    private boolean isHovering(boolean hovering, Slot slot, double mouseX, double mouseY) {
+        return mirageFairy2024$isHovering(slot, mouseX, mouseY, hovering);
+    }
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
 
     @Override
     public void mirageFairy2024$setImageSize(int width, int height) {

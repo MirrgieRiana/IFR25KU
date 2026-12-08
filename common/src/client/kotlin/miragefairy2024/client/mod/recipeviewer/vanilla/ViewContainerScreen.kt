@@ -175,11 +175,16 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         val clipBounds = getSlotClipBounds(slot)
         // ドラッグ配布中は、親の描画処理が配布先と残数も更新するのだ～🌱
         if (clipBounds != null && !isQuickCrafting && !isSlotVisible(slot, clipBounds)) return
-        withSlotClipBounds(graphics, clipBounds) { super.extractSlot(graphics, slot, mouseX, mouseY) }
+        withSlotClipBounds(graphics, clipBounds) {
+            super.extractSlot(graphics, slot, mouseX, mouseY)
+        }
     }
 
     override fun `mirageFairy2024$withSlotScissor`(graphics: GuiGraphicsExtractor, slot: Slot?, draw: Runnable) {
-        withSlotClipBounds(graphics, slot?.let(::getSlotClipBounds), draw::run)
+        val clipBounds = if (slot != null) getSlotClipBounds(slot) else null
+        withSlotClipBounds(graphics, clipBounds) {
+            draw.run()
+        }
     }
 
     private inline fun withSlotClipBounds(graphics: GuiGraphicsExtractor, clipBounds: IntRectangle?, draw: () -> Unit) {
@@ -287,14 +292,11 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         return clipBounds.contains(mouseX, mouseY)
     }
 
-    /** 枠の絵はViewのツリーが描くのだ～🌱 */
     // MIGRATION2612_0 ----- DELETE START ----- //
+    /** 枠の絵はViewのツリーが描くのだ～🌱 */
     override fun renderBg(guiGraphics: GuiGraphicsExtractor, partialTick: Float, mouseX: Int, mouseY: Int) = Unit
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     /** 題名とインベントリの名前もViewのツリーが描くのだ～🌱 */
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun renderLabels(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
