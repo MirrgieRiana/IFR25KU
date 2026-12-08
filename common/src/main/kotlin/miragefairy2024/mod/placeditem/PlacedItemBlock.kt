@@ -8,7 +8,6 @@ import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.blockPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -41,6 +40,12 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.Mth
 import net.minecraft.world.item.ItemStack
@@ -81,7 +86,7 @@ fun initPlacedItemBlock() {
         card.blockEntityType.register()
 
         card.block.registerSingletonBlockStateGeneration()
-        card.block.registerModelGeneration { createEmptyModel(ResourceLocation("block/glass")) }
+        card.block.registerModelGeneration { createEmptyModel(Identifier.withDefaultNamespace("block/glass")) }
         card.blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
 
         BlockTags.MINEABLE_WITH_HOE.generator.registerChild(card.block)

@@ -13,7 +13,6 @@ import miragefairy2024.util.ItemGroupCard
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.invoke
@@ -34,6 +33,12 @@ import mirrg.kotlin.helium.or
 import mirrg.kotlin.hydrogen.argbOf
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -157,7 +162,7 @@ class CreativeGeneAmpouleItem(settings: Properties) : Item(settings) {
 
 private fun createCreativeGeneAmpouleModel(): ModelData {
     return ModelData(
-        parent = ResourceLocation("item/generated"),
+        parent = Identifier.withDefaultNamespace("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/creative_gene_ampoule_casing").string,
             "layer1" to MirageFairy2024.identifier("item/creative_gene_ampoule_liquid").string,

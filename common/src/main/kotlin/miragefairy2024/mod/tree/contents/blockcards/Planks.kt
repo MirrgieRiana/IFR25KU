@@ -6,7 +6,6 @@ import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.mod.tree.createBaseWoodSetting
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.from
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.on
@@ -18,6 +17,12 @@ import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
 import miragefairy2024.util.string
 import miragefairy2024.util.times
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.state.BlockBehaviour
 
@@ -35,7 +40,7 @@ open class AbstractTreePlanksBlockCard(configuration: TreeBlockConfiguration) : 
         block.registerSingletonBlockStateGeneration()
         block.registerModelGeneration {
             ModelData(
-                parent = ResourceLocation("minecraft", "block/cube_all"),
+                parent = Identifier.fromNamespaceAndPath("minecraft", "block/cube_all"),
                 textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),
             )
         }

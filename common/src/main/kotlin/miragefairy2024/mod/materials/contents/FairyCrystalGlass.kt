@@ -7,7 +7,6 @@ import miragefairy2024.util.ModelElementsData
 import miragefairy2024.util.ModelFaceData
 import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.isIn
 import miragefairy2024.util.string
 import miragefairy2024.util.with
@@ -18,8 +17,6 @@ import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.util.RandomSource
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.context.BlockPlaceContext
@@ -89,7 +86,7 @@ class FairyCrystalGlassBlock(properties: Properties) : TransparentBlock(properti
 
 fun createFairyCrystalGlassFrameBlockModel(texture: Identifier): ModelData {
     return ModelData(
-        parent = ResourceLocation("block/block"),
+        parent = Identifier.withDefaultNamespace("block/block"),
         textures = ModelTexturesData(
             "particle" to texture.string,
             "texture" to texture.string,
@@ -123,7 +120,7 @@ fun createFairyCrystalGlassBlockModel(texture: Identifier): ModelData {
         ),
     )
     return ModelData(
-        parent = ResourceLocation("block/block"),
+        parent = Identifier.withDefaultNamespace("block/block"),
         textures = ModelTexturesData(
             "particle" to texture.string,
             "texture" to texture.string,

@@ -13,7 +13,6 @@ import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelDisplayData
 import miragefairy2024.util.ModelDisplayEntryData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.Translation
 import miragefairy2024.util.get
 import miragefairy2024.util.getLevel
@@ -33,8 +32,6 @@ import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.server.level.ServerLevel
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.sounds.SoundSource
@@ -227,7 +224,7 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
  */
 private fun createShootingStaffModel(texture: Identifier): ModelData {
     return ModelData(
-        parent = ResourceLocation("item/handheld"),
+        parent = Identifier.withDefaultNamespace("item/handheld"),
         textures = ModelTexturesData(
             "layer0" to texture.string,
         ),

@@ -6,11 +6,16 @@ import miragefairy2024.client.util.stack
 import miragefairy2024.mixin.client.api.RenderItemHandler
 import miragefairy2024.mod.fairyquest.FairyQuestCardCard
 import miragefairy2024.mod.fairyquest.getFairyQuestRecipe
-import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.isNotIn
 import net.minecraft.client.Minecraft
 import net.minecraft.client.resources.model.ModelResourceLocation
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.resources.ResourceLocation as Identifier
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.resources.Identifier
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.Mth
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.Items
@@ -26,7 +31,7 @@ fun initFairyQuestClientModule() {
             matrices.stack {
                 matrices.translate(0F, 1F / 16F, 0F)
                 matrices.scale(0.5F, 0.5F, 0.01F)
-                val resultModel = Minecraft.getInstance().modelManager.getModel(ModelResourceLocation(ResourceLocation("minecraft", "nether_portal"), "axis=x"))
+                val resultModel = Minecraft.getInstance().modelManager.getModel(ModelResourceLocation(Identifier.fromNamespaceAndPath("minecraft", "nether_portal"), "axis=x"))
                 Minecraft.getInstance().itemRenderer.render(Items.DIRT.createItemStack(), ItemDisplayContext.GUI, false, matrices, vertexConsumers, light, overlay, resultModel)
             }
 
