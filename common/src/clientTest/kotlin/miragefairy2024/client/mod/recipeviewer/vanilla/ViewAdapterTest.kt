@@ -56,14 +56,11 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Test
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import org.lwjgl.glfw.GLFW
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import org.mockito.MockedStatic
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import org.mockito.Mockito
-// MIGRATION2612_0 ----- DELETE START ----- //
-import org.lwjgl.glfw.GLFW
-// MIGRATION2612_0 ----- DELETE END ----- //
 
 private fun ViewAdapter.pressKey(keyCode: Int) =
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -228,7 +225,7 @@ class ViewAdapterTest {
 
     @BeforeEach
     fun mockMinecraft() {
-        val minecraft = Mockito.mock(Minecraft::class.java)
+        val minecraft: Minecraft = Mockito.mock(Minecraft::class.java)
         minecraftMock = Mockito.mockStatic(Minecraft::class.java)
         minecraftMock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
     }
@@ -295,7 +292,7 @@ class ViewAdapterTest {
         val container: AbstractContainerWidget = object : AbstractContainerWidget(0, 0, 100, 100, text { empty() }) {
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val editBox = Mockito.mock(MultiLineEditBox::class.java)
+        val editBox: MultiLineEditBox = Mockito.mock(MultiLineEditBox::class.java)
         Mockito.doAnswer { invocation ->
             keys += invocation.getArgument<KeyEvent>(0).key()
             consumeKeys
@@ -693,9 +690,7 @@ class ViewAdapterTest {
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             override fun keyPressed(event: KeyEvent): Boolean {
                 val keyCode = event.key()
-                val scanCode = event.scancode()
-                val modifiers = event.modifiers()
-                // MIGRATION2612_0 +++++ ADD END +++++ */
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 keyPresses += 1
                 return consumeEscape && keyCode == GLFW.GLFW_KEY_ESCAPE
             }
@@ -775,9 +770,7 @@ class ViewAdapterTest {
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             override fun keyPressed(event: KeyEvent): Boolean {
                 val keyCode = event.key()
-                val scanCode = event.scancode()
-                val modifiers = event.modifiers()
-                // MIGRATION2612_0 +++++ ADD END +++++ */
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 keys += keyCode
                 return true
             }
@@ -806,54 +799,41 @@ class ViewAdapterTest {
 
     @Test
     fun `未処理の Tab は Screen で前後へ移動し Escape は閉じるが消費済みなら実行しないのだ`() {
-        // MIGRATION2612_0 ----- DELETE START ----- //
         val fixture = AdapterFixture()
         val font: Font = Mockito.mock(Font::class.java)
         var consumeKeys = true
         val editBox: EditBox = object : EditBox(font, 10, 20, text { empty() }) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int) = consumeKeys
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            override fun keyPressed(event: KeyEvent) = consumeKeys
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         val nextEditBox = EditBox(font, 10, 50, text { empty() })
         val lastEditBox = EditBox(font, 10, 80, text { empty() })
         fixture.interactiveWidgets += listOf(editBox, nextEditBox, lastEditBox)
         fixture.screen.focused = editBox
+
         fun press(keyCode: Int, modifiers: Int) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Mockito.mockStatic(Screen::class.java).use { screenMock ->
                 screenMock.`when`<Boolean> { Screen.hasShiftDown() }.thenReturn(modifiers and GLFW.GLFW_MOD_SHIFT != 0)
                 if (!fixture.adapter.keyPressed(keyCode, 0, modifiers)) fixture.screen.keyPressed(keyCode, 0, modifiers)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        Mockito.mockStatic(Screen::class.java).use { screenMock ->
-            val fixture = AdapterFixture()
-            var consumeKeys = true
-            val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 10, 20, text { empty() }) {
-                override fun keyPressed(event: KeyEvent) = consumeKeys
-        // MIGRATION2612_0 +++++ ADD END +++++ */
             }
-        // MIGRATION2612_0 ----- DELETE START ----- //
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val event = KeyEvent(keyCode, 0, modifiers)
+            if (!fixture.adapter.keyPressed(event)) fixture.screen.keyPressed(event)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
+
         try {
             press(GLFW.GLFW_KEY_TAB, 0)
             Assertions.assertSame(editBox, fixture.screen.focused)
             press(GLFW.GLFW_KEY_ESCAPE, 0)
             Assertions.assertEquals(0, fixture.closes)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            val nextEditBox = EditBox(Mockito.mock(Font::class.java), 10, 50, text { empty() })
-            fixture.interactiveWidgets += editBox
-            fixture.interactiveWidgets += nextEditBox
-            fixture.screen.focused = editBox
-            fun press(keyCode: Int) {
-                if (!fixture.adapter.keyPressed(KeyEvent(keyCode, 0, 0))) fixture.screen.keyPressed(KeyEvent(keyCode, 0, 0))
-            }
-            try {
-                press(GLFW.GLFW_KEY_TAB)
-                Assertions.assertSame(editBox, fixture.screen.focused)
-                press(GLFW.GLFW_KEY_ESCAPE)
-                Assertions.assertEquals(0, fixture.closes)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
             consumeKeys = false
             press(GLFW.GLFW_KEY_TAB, 0)
             Assertions.assertSame(nextEditBox, fixture.screen.focused)
@@ -863,19 +843,6 @@ class ViewAdapterTest {
             Assertions.assertEquals(1, fixture.closes)
         } finally {
             fixture.adapter.removed()
-        // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-                consumeKeys = false
-                press(GLFW.GLFW_KEY_TAB)
-                Assertions.assertSame(nextEditBox, fixture.screen.focused)
-                press(GLFW.GLFW_KEY_TAB)
-                Assertions.assertSame(editBox, fixture.screen.focused)
-                press(GLFW.GLFW_KEY_ESCAPE)
-                Assertions.assertEquals(1, fixture.closes)
-            } finally {
-                fixture.adapter.removed()
-            }
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
@@ -899,9 +866,6 @@ class ViewAdapterTest {
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
-                val mouseX = event.x()
-                val mouseY = event.y()
-                val button = event.button()
             // MIGRATION2612_0 +++++ ADD END +++++ */
                 drags += 1
                 return true
@@ -912,10 +876,7 @@ class ViewAdapterTest {
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             override fun mouseReleased(event: MouseButtonEvent): Boolean {
-                val mouseX = event.x()
-                val mouseY = event.y()
-                val button = event.button()
-                // MIGRATION2612_0 +++++ ADD END +++++ */
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 captured = false
                 releases += 1
                 return true

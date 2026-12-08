@@ -3,9 +3,7 @@ package miragefairy2024.client.mod.recipeviewer.vanilla
 // MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.blaze3d.vertex.PoseStack
 // MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import kotlin.math.roundToInt
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.MessageViewScreenDefinition
 import miragefairy2024.ModContext
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -123,9 +121,6 @@ import org.lwjgl.glfw.GLFW
 import org.mockito.ArgumentCaptor
 import org.mockito.InOrder
 import org.mockito.Mockito
-// MIGRATION2612_0 ----- DELETE START ----- //
-import kotlin.math.roundToInt
-// MIGRATION2612_0 ----- DELETE END ----- //
 
 private class PlacerTestView : FixedWidgetView(IntPoint(100, 100)) {
     var renders = 0

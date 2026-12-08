@@ -1,8 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import kotlin.math.roundToInt
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.view.x2
@@ -26,9 +24,6 @@ import org.joml.Matrix3x2fStack
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.lwjgl.glfw.GLFW
-// MIGRATION2612_0 ----- DELETE START ----- //
-import kotlin.math.roundToInt
-// MIGRATION2612_0 ----- DELETE END ----- //
 
 private val BACKGROUND_TEXTURE = MirageFairy2024.identifier("textures/gui/inventory_scrollbar_background.png")
 private val THUMB_TEXTURE = MirageFairy2024.identifier("textures/gui/inventory_scrollbar_scroller.png")

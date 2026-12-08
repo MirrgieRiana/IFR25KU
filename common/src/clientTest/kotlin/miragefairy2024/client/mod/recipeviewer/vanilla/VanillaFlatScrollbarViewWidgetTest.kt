@@ -21,13 +21,8 @@ import net.minecraft.util.Util
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import org.lwjgl.glfw.GLFW
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.mockito.Mockito
-// MIGRATION2612_0 ----- DELETE START ----- //
-import org.lwjgl.glfw.GLFW
-// MIGRATION2612_0 ----- DELETE END ----- //
 
 class VanillaFlatScrollbarViewWidgetTest {
     @Test
