@@ -1,7 +1,9 @@
 package miragefairy2024.client.mod.fairy
 
 import com.mojang.blaze3d.platform.InputConstants
+// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.blaze3d.systems.RenderSystem
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.client.mixins.api.RenderingEvent
@@ -42,6 +44,7 @@ import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.renderer.RenderPipelines
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -49,6 +52,7 @@ import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
+import net.minecraft.util.ARGB
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Inventory
 import org.lwjgl.glfw.GLFW
@@ -150,6 +154,7 @@ fun initSoulStreamClientModule() {
 
         graphics.fill(x, y, x + 16, y + 16, 0x88FFFF00.toInt())
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         graphics.pose().pushPose()
         graphics.pose().translate(0.0, 0.0, 200.0)
         RenderSystem.enableBlend()
@@ -158,6 +163,10 @@ fun initSoulStreamClientModule() {
         graphics.setColor(1f, 1f, 1f, 1f)
         RenderSystem.disableBlend()
         graphics.pose().popPose()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        graphics.blit(RenderPipelines.GUI_TEXTURED, FILTER_OVERLAY_TEXTURE, x, y, 0F, 0F, 16, 16, 16, 16, ARGB.white(alpha))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 }
