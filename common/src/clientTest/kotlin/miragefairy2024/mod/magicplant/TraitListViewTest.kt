@@ -40,6 +40,9 @@ import net.minecraft.network.chat.Style
 import net.minecraft.resources.ResourceKey
 import net.minecraft.server.Bootstrap
 import net.minecraft.util.FormattedCharSequence
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.entity.EntityEquipment
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerLevelAccess
@@ -83,7 +86,12 @@ class TraitListViewTest {
         val player: Player = Mockito.mock(Player::class.java)
         val level: Level = Mockito.mock(Level::class.java)
         Mockito.`when`(player.level()).thenReturn(level)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val menu = TraitListScreenHandler(0, Inventory(player), ContainerLevelAccess.NULL, traitStacks, BlockPos.ZERO)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val menu = TraitListScreenHandler(0, Inventory(player, EntityEquipment()), ContainerLevelAccess.NULL, traitStacks, BlockPos.ZERO)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val state = menu.createScreenState()
         val rootView = menu.createRootView(text { "Traits"() }, text { "Inventory"() }, ScreenEventSource(), state)
         val proxy: RenderingProxy = object : RenderingProxy {
