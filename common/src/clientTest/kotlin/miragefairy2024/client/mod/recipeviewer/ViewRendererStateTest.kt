@@ -1,5 +1,8 @@
 package miragefairy2024.client.mod.recipeviewer
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.bootstrapMinecraftTestRegistries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.mod.recipeviewer.emi.EmiViewRendererWidget
 import miragefairy2024.client.mod.recipeviewer.rei.ReiViewRendererWidget
 import miragefairy2024.client.mod.recipeviewer.vanilla.GuiTestEnvironment
@@ -19,7 +22,13 @@ import net.minecraft.client.gui.navigation.FocusNavigationEvent
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
 // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.server.Bootstrap
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.MouseButtonInfo
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -35,7 +44,12 @@ class ViewRendererStateTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Bootstrap.bootStrap()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        bootstrapMinecraftTestRegistries()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     private fun checkState(createWidget: (ViewRenderer<StateTestView, Int>, StateTestView, IntRectangle, GuiGraphicsExtractor) -> RendererWidgetOperations) {
@@ -103,8 +117,14 @@ class ViewRendererStateTest {
         checkState { renderer, view, bounds, graphics ->
             val widget = VanillaViewRendererWidget(renderer, view, bounds)
             RendererWidgetOperations(
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 { widget.render(graphics, 30, 40, 0.0F) },
                 { widget.mouseClicked(30.0, 40.0, 0) },
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                { widget.extractRenderState(graphics, 30, 40, 0.0F) },
+                { widget.mouseClicked(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(0, 0)), false) },
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 { widget.keyPressed(32, 0, 0) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -120,8 +140,14 @@ class ViewRendererStateTest {
         checkState { renderer, view, bounds, graphics ->
             val widget = ReiViewRendererWidget(renderer, view, bounds)
             RendererWidgetOperations(
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 { widget.render(graphics, 30, 40, 0.0F) },
                 { widget.mouseClicked(30.0, 40.0, 0) },
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                { widget.extractRenderState(graphics, 30, 40, 0.0F) },
+                { widget.mouseClicked(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(0, 0)), false) },
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 { widget.keyPressed(32, 0, 0) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -137,7 +163,12 @@ class ViewRendererStateTest {
         checkState { renderer, view, bounds, graphics ->
             val widget = EmiViewRendererWidget(renderer, view, bounds)
             RendererWidgetOperations(
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 { widget.render(graphics, 30, 40, 0.0F) },
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                { widget.extractRenderState(graphics, 30, 40, 0.0F) },
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 { widget.mouseClicked(30, 40, 0) },
                 { widget.keyPressed(32, 0, 0) },
             )
@@ -165,7 +196,12 @@ class ViewRendererStateTest {
             }
             val widget = VanillaViewRendererWidget(renderer, StateTestView(10), IntRectangle(10, 20, 100, 100))
             widget.setPosition(20, 30)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             widget.render(environment.graphics, 30, 40, 0.0F)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            widget.extractRenderState(environment.graphics, 30, 40, 0.0F)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertNotNull(widget.nextFocusPath(FocusNavigationEvent.TabNavigation(true)))
             Assertions.assertEquals(2, observedStates.size)
             Assertions.assertSame(observedStates[0], observedStates[1])

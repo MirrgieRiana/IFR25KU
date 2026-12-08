@@ -38,7 +38,9 @@ import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.input.MouseButtonInfo
 // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.network.chat.Component
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.util.FormattedCharSequence
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -55,10 +57,13 @@ import org.junit.jupiter.api.BeforeEach
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Test
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import org.lwjgl.glfw.GLFW
 import org.mockito.MockedStatic
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import org.mockito.Mockito
+// MIGRATION2612_0 ----- DELETE START ----- //
 import org.lwjgl.glfw.GLFW
+// MIGRATION2612_0 ----- DELETE END ----- //
 
 private fun ViewAdapter.pressKey(keyCode: Int) =
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -77,10 +82,20 @@ private val ADAPTER_RENDERING_PROXY: RenderingProxy = object : RenderingProxy {
 
 private class TestView(val interactive: Boolean, val beforeRender: (() -> Unit)? = null) : FixedWidgetView(IntPoint(10, 20))
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 private class RecordingWidget(bounds: IntRectangle) : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, Component.empty()) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+private class RecordingWidget(bounds: IntRectangle) : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     var onClick: () -> Unit = { }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
 
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -106,7 +121,12 @@ private class AdapterFixture(vararg views: TestView) {
     var disposals = 0
     var removals = 0
     var closes = 0
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val screen: Screen = object : Screen(Component.empty()) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val screen: Screen = object : Screen(Mockito.mock(Minecraft::class.java), Mockito.mock(Font::class.java), text { empty() }) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         override fun children() = interactiveWidgets
         override fun onClose() {
             closes += 1
@@ -208,7 +228,7 @@ class ViewAdapterTest {
 
     @BeforeEach
     fun mockMinecraft() {
-        val minecraft: Minecraft = Mockito.mock(Minecraft::class.java)
+        val minecraft = Mockito.mock(Minecraft::class.java)
         minecraftMock = Mockito.mockStatic(Minecraft::class.java)
         minecraftMock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
     }
@@ -226,7 +246,12 @@ class ViewAdapterTest {
         var consume = true
         fun widget(label: String, x: Int, handles: () -> Boolean): AbstractWidget {
             return object : AbstractWidget(x, 40, 20, 20, text { empty() }) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
                 override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
                     Assertions.assertEquals(listOf(35.0, 45.0, 2.0, -3.0), listOf(mouseX, mouseY, scrollX, scrollY))
@@ -267,9 +292,10 @@ class ViewAdapterTest {
                 return consumeKeys
             }
         }
+        val container: AbstractContainerWidget = object : AbstractContainerWidget(0, 0, 100, 100, text { empty() }) {
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val editBox: MultiLineEditBox = Mockito.mock(MultiLineEditBox::class.java)
+        val editBox = Mockito.mock(MultiLineEditBox::class.java)
         Mockito.doAnswer { invocation ->
             keys += invocation.getArgument<KeyEvent>(0).key()
             consumeKeys
@@ -279,49 +305,87 @@ class ViewAdapterTest {
         Mockito.doCallRealMethod().`when`(editBox).isFocused = Mockito.anyBoolean()
         editBox.active = true
         editBox.visible = true
-        // MIGRATION2612_0 +++++ ADD END +++++ */
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        val container: AbstractContainerWidget = object : AbstractContainerWidget(0, 0, 100, 100, text { empty() }) {
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         val container: AbstractContainerWidget = object : AbstractContainerWidget(0, 0, 100, 100, text { empty() }, defaultSettings(1)) {
-            override fun contentHeight() = height
         // MIGRATION2612_0 +++++ ADD END +++++ */
             override fun children() = listOf(editBox)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            override fun contentHeight() = height
+            override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
         }
         container.focused = editBox
         fixture.interactiveWidgets += container
         fixture.screen.focused = container
         try {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertTrue(fixture.adapter.pressKey(GLFW.GLFW_KEY_E))
             Assertions.assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_TAB))
             Assertions.assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_ESCAPE))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertTrue(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_E, 0, 0)))
+            Assertions.assertFalse(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_TAB, 0, 0)))
+            Assertions.assertFalse(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_ESCAPE, 0, 0)))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertEquals(listOf(GLFW.GLFW_KEY_E, GLFW.GLFW_KEY_TAB, GLFW.GLFW_KEY_ESCAPE), keys)
 
             consumeKeys = true
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertTrue(fixture.adapter.pressKey(GLFW.GLFW_KEY_ESCAPE))
             Assertions.assertTrue(fixture.adapter.pressKey(GLFW.GLFW_KEY_TAB))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertTrue(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_ESCAPE, 0, 0)))
+            Assertions.assertTrue(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_TAB, 0, 0)))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertEquals(listOf(GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_KEY_TAB), keys.takeLast(2))
 
             consumeKeys = false
             editBox.active = false
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_E))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertFalse(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_E, 0, 0)))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             editBox.active = true
             editBox.visible = false
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_E))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertFalse(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_E, 0, 0)))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             editBox.visible = true
             editBox.isFocused = false
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_E))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertFalse(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_E, 0, 0)))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             editBox.isFocused = true
             keys.clear()
             container.active = false
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_E))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertFalse(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_E, 0, 0)))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertTrue(keys.isEmpty())
             container.active = true
             fixture.screen.focused = null
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_E))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertFalse(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_E, 0, 0)))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertTrue(keys.isEmpty())
         } finally {
             fixture.adapter.removed()
@@ -469,15 +533,15 @@ class ViewAdapterTest {
     fun `破棄の後始末から再入しても入力を消費しないのだ`() {
         val fixture = AdapterFixture(TestView(true))
         fixture.onDispose = {
-            assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_E))
             // MIGRATION2612_0 ----- DELETE START ----- //
+            assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_E))
             assertFalse(fixture.adapter.mouseDragged(10.0, 20.0, 0, 1.0, 2.0))
             assertFalse(fixture.adapter.mouseReleased(10.0, 20.0, 0))
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            val event = MouseButtonEvent(10.0, 20.0, MouseButtonInfo(0, 0))
-            assertFalse(fixture.adapter.mouseDragged(event, 1.0, 2.0))
-            assertFalse(fixture.adapter.mouseReleased(event))
+            assertFalse(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_E, 0, 0)))
+            assertFalse(fixture.adapter.mouseDragged(MouseButtonEvent(10.0, 20.0, MouseButtonInfo(0, 0)), 1.0, 2.0))
+            assertFalse(fixture.adapter.mouseReleased(MouseButtonEvent(10.0, 20.0, MouseButtonInfo(0, 0))))
             // MIGRATION2612_0 +++++ ADD END +++++ */
             assertThrows(IllegalStateException::class.java) { fixture.adapter.setOffset(IntPoint.ZERO) }
             fixture.adapter.removed()
@@ -576,7 +640,12 @@ class ViewAdapterTest {
     @Test
     fun `ホストの文字入力中は Escape と Tab 以外の未処理キーを消費するのだ`() {
         val fixture = AdapterFixture()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 10, 20, Component.empty()) {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 10, 20, text { empty() }) {
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             private var focused2 = false
             override fun setFocused(focused: Boolean) {
                 focused2 = focused
@@ -592,11 +661,23 @@ class ViewAdapterTest {
         fixture.interactiveWidgets += editBox
         fixture.screen.focused = editBox
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         assertTrue(fixture.adapter.pressKey(GLFW.GLFW_KEY_E))
         assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_ESCAPE))
         assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_TAB))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        assertTrue(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_E, 0, 0)))
+        assertFalse(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_ESCAPE, 0, 0)))
+        assertFalse(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_TAB, 0, 0)))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         editBox.setEditable(false)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_E))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        assertFalse(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_E, 0, 0)))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         fixture.adapter.removed()
     }
 
@@ -612,7 +693,9 @@ class ViewAdapterTest {
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             override fun keyPressed(event: KeyEvent): Boolean {
                 val keyCode = event.key()
-            // MIGRATION2612_0 +++++ ADD END +++++ */
+                val scanCode = event.scancode()
+                val modifiers = event.modifiers()
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 keyPresses += 1
                 return consumeEscape && keyCode == GLFW.GLFW_KEY_ESCAPE
             }
@@ -623,10 +706,15 @@ class ViewAdapterTest {
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             return object : AbstractContainerWidget(0, 0, 100, 100, text { empty() }, defaultSettings(1)) {
-                override fun contentHeight() = height
             // MIGRATION2612_0 +++++ ADD END +++++ */
                 override fun children() = listOf(child)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                override fun contentHeight() = height
+                override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
             }.also {
                 it.focused = child
@@ -635,18 +723,44 @@ class ViewAdapterTest {
         val container = wrap(wrap(editBox))
         fixture.interactiveWidgets += container
         fixture.screen.focused = container
+        // MIGRATION2612_0 ----- DELETE START ----- //
         assertTrue(fixture.adapter.pressKey(GLFW.GLFW_KEY_E))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        assertTrue(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_E, 0, 0)))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         assertEquals(1, keyPresses)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_TAB))
         assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_ESCAPE))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        assertFalse(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_TAB, 0, 0)))
+        assertFalse(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_ESCAPE, 0, 0)))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         consumeEscape = true
+        // MIGRATION2612_0 ----- DELETE START ----- //
         assertTrue(fixture.adapter.pressKey(GLFW.GLFW_KEY_ESCAPE))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        assertTrue(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_ESCAPE, 0, 0)))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         consumeEscape = false
         editBox.setEditable(false)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_E))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        assertFalse(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_E, 0, 0)))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         editBox.setEditable(true)
         container.active = false
+        // MIGRATION2612_0 ----- DELETE START ----- //
         assertFalse(fixture.adapter.pressKey(GLFW.GLFW_KEY_E))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        assertFalse(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_E, 0, 0)))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         fixture.adapter.removed()
     }
 
@@ -661,7 +775,9 @@ class ViewAdapterTest {
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             override fun keyPressed(event: KeyEvent): Boolean {
                 val keyCode = event.key()
-            // MIGRATION2612_0 +++++ ADD END +++++ */
+                val scanCode = event.scancode()
+                val modifiers = event.modifiers()
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 keys += keyCode
                 return true
             }
@@ -669,49 +785,75 @@ class ViewAdapterTest {
         fixture.interactiveWidgets += editBox
         fixture.screen.focused = editBox
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         assertTrue(fixture.adapter.pressKey(GLFW.GLFW_KEY_ESCAPE))
         assertTrue(fixture.adapter.pressKey(GLFW.GLFW_KEY_TAB))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        assertTrue(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_ESCAPE, 0, 0)))
+        assertTrue(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_TAB, 0, 0)))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         assertEquals(listOf(GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_KEY_TAB), keys)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         assertTrue(fixture.adapter.pressKey(GLFW.GLFW_KEY_E))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        assertTrue(fixture.adapter.keyPressed(KeyEvent(GLFW.GLFW_KEY_E, 0, 0)))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         assertEquals(listOf(GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_KEY_TAB, GLFW.GLFW_KEY_E), keys)
         fixture.adapter.removed()
     }
 
     @Test
     fun `未処理の Tab は Screen で前後へ移動し Escape は閉じるが消費済みなら実行しないのだ`() {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val fixture = AdapterFixture()
         val font: Font = Mockito.mock(Font::class.java)
         var consumeKeys = true
         val editBox: EditBox = object : EditBox(font, 10, 20, text { empty() }) {
-            // MIGRATION2612_0 ----- DELETE START ----- //
             override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int) = consumeKeys
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            override fun keyPressed(event: KeyEvent) = consumeKeys
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         val nextEditBox = EditBox(font, 10, 50, text { empty() })
         val lastEditBox = EditBox(font, 10, 80, text { empty() })
         fixture.interactiveWidgets += listOf(editBox, nextEditBox, lastEditBox)
         fixture.screen.focused = editBox
         fun press(keyCode: Int, modifiers: Int) {
-            // MIGRATION2612_0 ----- DELETE START ----- //
             Mockito.mockStatic(Screen::class.java).use { screenMock ->
                 screenMock.`when`<Boolean> { Screen.hasShiftDown() }.thenReturn(modifiers and GLFW.GLFW_MOD_SHIFT != 0)
                 if (!fixture.adapter.keyPressed(keyCode, 0, modifiers)) fixture.screen.keyPressed(keyCode, 0, modifiers)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        Mockito.mockStatic(Screen::class.java).use { screenMock ->
+            val fixture = AdapterFixture()
+            var consumeKeys = true
+            val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 10, 20, text { empty() }) {
+                override fun keyPressed(event: KeyEvent) = consumeKeys
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             }
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            val event = KeyEvent(keyCode, 0, modifiers)
-            if (!fixture.adapter.keyPressed(event)) fixture.screen.keyPressed(event)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
+        // MIGRATION2612_0 ----- DELETE START ----- //
         }
         try {
             press(GLFW.GLFW_KEY_TAB, 0)
             Assertions.assertSame(editBox, fixture.screen.focused)
             press(GLFW.GLFW_KEY_ESCAPE, 0)
             Assertions.assertEquals(0, fixture.closes)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val nextEditBox = EditBox(Mockito.mock(Font::class.java), 10, 50, text { empty() })
+            fixture.interactiveWidgets += editBox
+            fixture.interactiveWidgets += nextEditBox
+            fixture.screen.focused = editBox
+            fun press(keyCode: Int) {
+                if (!fixture.adapter.keyPressed(KeyEvent(keyCode, 0, 0))) fixture.screen.keyPressed(KeyEvent(keyCode, 0, 0))
+            }
+            try {
+                press(GLFW.GLFW_KEY_TAB)
+                Assertions.assertSame(editBox, fixture.screen.focused)
+                press(GLFW.GLFW_KEY_ESCAPE)
+                Assertions.assertEquals(0, fixture.closes)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
             consumeKeys = false
             press(GLFW.GLFW_KEY_TAB, 0)
             Assertions.assertSame(nextEditBox, fixture.screen.focused)
@@ -721,6 +863,19 @@ class ViewAdapterTest {
             Assertions.assertEquals(1, fixture.closes)
         } finally {
             fixture.adapter.removed()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+                consumeKeys = false
+                press(GLFW.GLFW_KEY_TAB)
+                Assertions.assertSame(nextEditBox, fixture.screen.focused)
+                press(GLFW.GLFW_KEY_TAB)
+                Assertions.assertSame(editBox, fixture.screen.focused)
+                press(GLFW.GLFW_KEY_ESCAPE)
+                Assertions.assertEquals(1, fixture.closes)
+            } finally {
+                fixture.adapter.removed()
+            }
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
@@ -732,13 +887,21 @@ class ViewAdapterTest {
         var releases = 0
         val widget: AbstractWidget = object : AbstractWidget(0, 0, 10, 10, text { empty() }), MouseCaptureContainer {
             override fun hasMouseCapture(button: Int) = captured && button == 1
+            // MIGRATION2612_0 ----- DELETE START ----- //
             override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
             // MIGRATION2612_0 ----- DELETE START ----- //
             override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
+            override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
+                val mouseX = event.x()
+                val mouseY = event.y()
+                val button = event.button()
             // MIGRATION2612_0 +++++ ADD END +++++ */
                 drags += 1
                 return true
@@ -749,7 +912,10 @@ class ViewAdapterTest {
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             override fun mouseReleased(event: MouseButtonEvent): Boolean {
-            // MIGRATION2612_0 +++++ ADD END +++++ */
+                val mouseX = event.x()
+                val mouseY = event.y()
+                val button = event.button()
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 captured = false
                 releases += 1
                 return true
@@ -762,9 +928,8 @@ class ViewAdapterTest {
         assertTrue(fixture.adapter.mouseReleased(-100.0, -100.0, 1))
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val event = MouseButtonEvent(-100.0, -100.0, MouseButtonInfo(1, 0))
-        assertTrue(fixture.adapter.mouseDragged(event, 1.0, 1.0))
-        assertTrue(fixture.adapter.mouseReleased(event))
+        assertTrue(fixture.adapter.mouseDragged(MouseButtonEvent(-100.0, -100.0, MouseButtonInfo(1, 0)), 1.0, 1.0))
+        assertTrue(fixture.adapter.mouseReleased(MouseButtonEvent(-100.0, -100.0, MouseButtonInfo(1, 0))))
         // MIGRATION2612_0 +++++ ADD END +++++ */
         assertEquals(1, drags)
         assertEquals(1, releases)
