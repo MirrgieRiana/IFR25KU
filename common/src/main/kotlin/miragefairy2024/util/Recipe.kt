@@ -392,7 +392,12 @@ fun (() -> Item).registerGrassDrop(
     tableBuilder.apply2 {
         withPool(LootPool(AlternativeLootPoolEntry {
             otherwise(EmptyLootPoolEntry {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 `when`(MatchTool.toolMatches(ItemPredicate.Builder.item().of(Items.SHEARS)))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                `when`(MatchTool.toolMatches(ItemPredicate.Builder.item().of(registries.lookupOrThrow(Registries.ITEM), Items.SHEARS)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             })
             otherwise(ItemLootPoolEntry(this@registerGrassDrop()) {
                 `when`(LootItemRandomChanceCondition.randomChance(0.125F * amount))
