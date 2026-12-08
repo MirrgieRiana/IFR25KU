@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceLocation as Identifier
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.resources.Identifier
+import org.joml.Matrix3x2fStack
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
@@ -35,21 +36,30 @@ private class ScrollbarGraphics(val draws: MutableList<GuiTestEnvironment.Textur
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun outline(x: Int, y: Int, width: Int, height: Int, color: Int) {
     // MIGRATION2612_0 +++++ ADD END +++++ */
-        Assertions.assertTrue(pose().clear())
+        assertPoseStackRestored()
         outlines += GuiTestEnvironment.Outline(IntRectangle(x, y, width, height), color)
     }
 
     fun assertBackgroundOnly(background: IntRectangle) {
         Assertions.assertEquals(listOf(BACKGROUND_TEXTURE), draws.map { it.texture })
         assertPaintedBounds(background, draws[0])
-        Assertions.assertTrue(pose().clear())
+        assertPoseStackRestored()
     }
 
     fun assertBackgroundAndThumb(background: IntRectangle, thumb: IntRectangle, thumbTexture: Identifier) {
         Assertions.assertEquals(listOf(BACKGROUND_TEXTURE, thumbTexture), draws.map { it.texture })
         assertPaintedBounds(background, draws[0])
         assertPaintedBounds(thumb, draws[1])
+        assertPoseStackRestored()
+    }
+
+    private fun assertPoseStackRestored() {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Assertions.assertTrue(pose().clear())
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        Assertions.assertEquals(Matrix3x2fStack(1), pose())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     private fun assertPaintedBounds(bounds: IntRectangle, draw: GuiTestEnvironment.TexturedDraw) {
