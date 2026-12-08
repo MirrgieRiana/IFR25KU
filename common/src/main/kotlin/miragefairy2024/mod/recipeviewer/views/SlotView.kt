@@ -26,6 +26,6 @@ fun <V : SlotView> V.noBackground() = this.apply { this.drawBackground = false }
 fun <V : SlotView> V.margin(margin: Int) = this.apply { this.margin = margin }
 fun <V : SlotView> V.noMargin() = this.margin(0)
 
-class InputSlotView(val ingredientStack: IngredientStack?) : SlotView()
+class InputSlotView(val ingredientStack: IngredientStack?, val displayItemStacks: List<ItemStack>? = null) : SlotView()
 class CatalystSlotView(val itemStacks: List<ItemStack>) : SlotView()
 class OutputSlotView(val itemStack: ItemStack) : SlotView()

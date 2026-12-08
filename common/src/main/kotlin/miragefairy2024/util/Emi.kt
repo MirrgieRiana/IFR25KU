@@ -6,12 +6,9 @@ import dev.emi.emi.api.widget.Bounds
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import mirrg.kotlin.helium.atLeast
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.crafting.Ingredient
 
 fun ItemStack.toEmiStack(): EmiStack = EmiStack.of(this)
 
-fun Ingredient.toEmiIngredient(): EmiIngredient = EmiIngredient.of(this)
-fun ItemStack.toEmiIngredient(): EmiIngredient = this.toIngredient().toEmiIngredient()
 fun Iterable<ItemStack>.toEmiIngredient(): EmiIngredient = EmiIngredient.of(this.map { it.toEmiStack() })
 fun IngredientStack.toEmiIngredient(): EmiIngredient = EmiIngredient.of(this.ingredient, this.count.toLong())
 

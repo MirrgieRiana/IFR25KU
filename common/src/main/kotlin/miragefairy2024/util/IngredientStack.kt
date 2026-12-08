@@ -29,17 +29,12 @@ data class IngredientStack(val ingredient: Ingredient, val count: Int) {
 }
 
 fun IngredientStack(ingredient: Ingredient) = IngredientStack(ingredient, 1)
-fun IngredientStack(itemStack: ItemStack, amount: Int = 1) = IngredientStack(itemStack.toIngredient(), amount)
 
 fun Ingredient.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
-fun ItemStack.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
-fun Item.toIngredientStack(amount: Int = 1) = this.defaultInstance.toIngredientStack(amount)
+fun Item.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 fun TagKey<Item>.toIngredientStack(amount: Int = 1) = IngredientStack(this.toIngredient(), amount)
 
 @JvmName("toIngredientStackFromItems")
 fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
-
-@JvmName("toIngredientStackFromItemStacks")
-fun Iterable<ItemStack>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
 fun IngredientStack.toItemStacks(): List<ItemStack> = ingredient.items.map { it.copyWithCount(count) }

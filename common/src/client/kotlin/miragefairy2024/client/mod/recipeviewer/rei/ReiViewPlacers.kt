@@ -25,7 +25,7 @@ import miragefairy2024.util.toReiRectangle
 context(_: ModContext)
 fun initReiViewPlacers() {
     REI_VIEW_PLACER_REGISTRY.register { widgets, view: InputSlotView, bounds ->
-        val entryIngredient = (view.ingredientStack?.toEntryIngredient() ?: EntryIngredient.empty())
+        val entryIngredient = (view.displayItemStacks?.toEntryIngredient() ?: view.ingredientStack?.toEntryIngredient() ?: EntryIngredient.empty())
             .let {
                 if (view.additionalTooltip.isNotEmpty()) {
                     EntryIngredient.of(it.map { entryStack -> entryStack.tooltip(view.additionalTooltip) })
