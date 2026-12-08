@@ -163,6 +163,12 @@ class DebrisFeature(codec: Codec<Config>) : PlacedItemFeature<DebrisFeature.Conf
                 ).apply(instance, ::Config)
             }
         }
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+
+        private val itemStack by lazy { itemStackTemplate.create().notEmptyOrNull }
+
+        fun createItemStack() = itemStack?.copy()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun getCount(context: FeaturePlaceContext<Config>) = context.config().count.sample(context.random())
@@ -170,7 +176,7 @@ class DebrisFeature(codec: Codec<Config>) : PlacedItemFeature<DebrisFeature.Conf
     override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStack.copy()
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStackTemplate.create().notEmptyOrNull
+    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().createItemStack()
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
