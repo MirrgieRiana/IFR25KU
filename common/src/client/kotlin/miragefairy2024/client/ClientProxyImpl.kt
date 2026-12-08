@@ -89,7 +89,7 @@ class ClientProxyImpl : ClientProxy<Screen> {
     init {
         ModelLoadingPlugin.register { context ->
             context.modifyBlockModelAfterBake().register { model, bakeContext ->
-                val block = bakeContext.state().block
+                val block: Block = bakeContext.state().block
                 val layer = blockRenderLayers[block]
                 // 葉はバニラの葉の描画設定に従うのだ～🌱
                 if (layer == null || block is LeavesBlock) model else BlockRenderLayerModel(model, layer)
@@ -222,7 +222,7 @@ private class BlockRenderLayerModel(model: BlockStateModel, private val layer: C
     override fun hasMaterialFlag(level: BlockAndTintGetter, pos: BlockPos, state: BlockState, random: RandomSource, flag: Int) =
         materialFlags(level, pos, state, random) and flag != 0
 
-    private fun applyLayer(flags: Int): Int =
+    private fun applyLayer(flags: Int) =
         if (layer == ChunkSectionLayer.TRANSLUCENT) flags or BakedQuad.FLAG_TRANSLUCENT else flags and BakedQuad.FLAG_TRANSLUCENT.inv()
 }
 
