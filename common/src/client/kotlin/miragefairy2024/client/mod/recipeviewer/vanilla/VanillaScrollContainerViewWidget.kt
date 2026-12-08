@@ -55,7 +55,12 @@ abstract class VanillaScrollContainerViewWidget(
     context: VanillaViewPlacerContext,
     registry: ViewPlacerRegistry<VanillaViewPlacerContext>,
 ) :
+    // MIGRATION2612_0 ----- DELETE START ----- //
     AbstractContainerWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }), MouseCaptureContainer {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    AbstractContainerWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }, defaultSettings(view.scrollStep)), MouseCaptureContainer {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
 
     // Widget の登録なのだ～🌱
@@ -113,6 +118,9 @@ abstract class VanillaScrollContainerViewWidget(
 
     protected abstract val viewportLength: Int
     protected abstract fun evaluateContentLength(): Int
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun contentHeight() = view.childView.evaluateActualSizeY()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     private fun evaluateMaxScrollOffset() = evaluateContentLength() - viewportLength atLeast 0
 

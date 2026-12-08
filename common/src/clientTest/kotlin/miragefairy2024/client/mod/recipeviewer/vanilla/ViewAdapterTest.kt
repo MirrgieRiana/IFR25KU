@@ -280,7 +280,13 @@ class ViewAdapterTest {
         editBox.active = true
         editBox.visible = true
         // MIGRATION2612_0 +++++ ADD END +++++ */
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val container: AbstractContainerWidget = object : AbstractContainerWidget(0, 0, 100, 100, text { empty() }) {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val container: AbstractContainerWidget = object : AbstractContainerWidget(0, 0, 100, 100, text { empty() }, defaultSettings(1)) {
+            override fun contentHeight() = height
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             override fun children() = listOf(editBox)
             override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
             override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
@@ -612,7 +618,13 @@ class ViewAdapterTest {
             }
         }
         fun wrap(child: GuiEventListener): AbstractContainerWidget {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             return object : AbstractContainerWidget(0, 0, 100, 100, text { empty() }) {
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            return object : AbstractContainerWidget(0, 0, 100, 100, text { empty() }, defaultSettings(1)) {
+                override fun contentHeight() = height
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 override fun children() = listOf(child)
                 override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
                 override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
