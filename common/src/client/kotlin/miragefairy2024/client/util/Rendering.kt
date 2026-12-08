@@ -1,12 +1,16 @@
 package miragefairy2024.client.util
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.BufferBuilder
 import com.mojang.blaze3d.vertex.BufferUploader
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
+// MIGRATION2612_0 ----- DELETE END ----- //
 import com.mojang.blaze3d.vertex.PoseStack
+// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.blaze3d.vertex.Tesselator
 import com.mojang.blaze3d.vertex.VertexFormat
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.NinePatchTextureCard
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import mirrg.kotlin.helium.atLeast
@@ -19,13 +23,17 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.GameRenderer
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.locale.Language
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.Mth
+// MIGRATION2612_0 ----- DELETE START ----- //
 import org.joml.Matrix4f
+// MIGRATION2612_0 ----- DELETE END ----- //
 import org.joml.Vector3f
 import kotlin.math.PI
 import kotlin.math.cos
@@ -193,21 +201,31 @@ fun GuiGraphicsExtractor.drawNinePatchImage(bounds: IntRectangle, ninePatchTextu
     val dy2 = bounds.y + bounds.sizeY - sh3
     // val dy3 = bounds.y + bounds.sizeY
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     RenderSystem.setShaderTexture(0, textureId)
     RenderSystem.setShader(GameRenderer::getPositionTexShader)
     val matrix: Matrix4f = this.pose().last().pose()
     val bufferBuilder: BufferBuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX)
 
     /** 9 分割画像のパッチ 1 枚を描くための 4 頂点をバッファに追加するのだ～🌱 */
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    /** 9 分割画像のパッチ 1 枚分の描画を追加するのだ～🌱 */
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     fun addQuad(x: Int, y: Int, width: Int, height: Int, u: Int, v: Int, uWidth: Int, vHeight: Int) {
         val minU = u.toFloat() / sw0
         val maxU = (u.toFloat() + uWidth) / sw0
         val minV = v.toFloat() / sh0
         val maxV = (v.toFloat() + vHeight) / sh0
+        // MIGRATION2612_0 ----- DELETE START ----- //
         bufferBuilder.addVertex(matrix, x.toFloat(), y.toFloat(), 0.0F).setUv(minU, minV)
         bufferBuilder.addVertex(matrix, x.toFloat(), (y + height).toFloat(), 0.0F).setUv(minU, maxV)
         bufferBuilder.addVertex(matrix, (x + width).toFloat(), (y + height).toFloat(), 0.0F).setUv(maxU, maxV)
         bufferBuilder.addVertex(matrix, (x + width).toFloat(), y.toFloat(), 0.0F).setUv(maxU, minV)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        this.blit(textureId, x, y, x + width, y + height, minU, maxU, minV, maxV)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     // 角
@@ -268,7 +286,9 @@ fun GuiGraphicsExtractor.drawNinePatchImage(bounds: IntRectangle, ninePatchTextu
             dx += dw
         }
     }
+    // MIGRATION2612_0 ----- DELETE START ----- //
 
     BufferUploader.drawWithShader(bufferBuilder.buildOrThrow())
+    // MIGRATION2612_0 ----- DELETE END ----- //
 
 }
