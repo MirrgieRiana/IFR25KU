@@ -7,9 +7,11 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.RenderPipelines
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Inventory
 import java.util.Optional
