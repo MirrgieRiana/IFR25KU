@@ -6,6 +6,7 @@
     "AbstractContainerScreenMixin",
     "ClientLevelMixin",
     "ContainerEventHandlerMixin",
+    "GameRendererAccessor",
     "GuiGraphicsMixin",
     "ItemRendererMixin",
     "MinecraftClientMixin",
