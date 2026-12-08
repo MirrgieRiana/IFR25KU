@@ -31,6 +31,9 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.Mth
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import org.joml.Matrix3x2fStack
+// MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
 import org.joml.Matrix4f
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -49,11 +52,21 @@ inline fun <T> PoseStack.stack(block: () -> T): T {
     }
 }
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+inline fun <T> Matrix3x2fStack.stack(block: () -> T): T {
+    this.pushMatrix()
+    try {
+        return block()
+    } finally {
+        this.popMatrix()
+    }
+}
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
 /** 単一行の本文が幅を超える場合、省略記号の実測幅を確保して文字単位で切り詰めるのだ～🌱 */
 fun Font.ellipsize(text: FormattedText, maxWidth: Int, ellipsis: FormattedText): FormattedCharSequence {
     if (maxWidth <= 0) return FormattedCharSequence.EMPTY
-    // componentStyleAtWidth は初めて幅を超えたときの Style を返すから、null の場合は幅に収まってるのだ～🌱
-    if (this.splitter.componentStyleAtWidth(text, maxWidth) == null) return Language.getInstance().getVisualOrder(text)
+    if (this.width(text) <= maxWidth) return Language.getInstance().getVisualOrder(text)
     val ellipsisWidth = this.width(ellipsis)
     val result = if (ellipsisWidth > maxWidth) {
         this.substrByWidth(ellipsis, maxWidth)
