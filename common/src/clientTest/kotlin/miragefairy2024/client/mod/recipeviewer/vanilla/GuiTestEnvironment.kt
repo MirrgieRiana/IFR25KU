@@ -23,6 +23,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.state.gui.GuiRenderState
+import net.minecraft.client.renderer.texture.TextureAtlas
+import net.minecraft.client.resources.model.sprite.AtlasManager
+import net.minecraft.data.AtlasIds
+// MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -47,25 +53,50 @@ internal class GuiTestEnvironment : AutoCloseable {
     var render: (GuiGraphicsExtractor, Int, Int, Float) -> Unit = { _, _, _, _ -> }
 
     val screen: Screen = object : Screen(text { empty() }) {
-        override fun render(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-            this@GuiTestEnvironment.render(guiGraphics, mouseX, mouseY, partialTick)
+        override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+            this@GuiTestEnvironment.render(graphics, mouseX, mouseY, partialTick)
             events += "screen-end"
         }
     }
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    init {
+        val atlasManager: AtlasManager = Mockito.mock(AtlasManager::class.java)
+        Mockito.`when`(atlasManager.getAtlasOrThrow(AtlasIds.GUI)).thenReturn(Mockito.mock(TextureAtlas::class.java))
+        Mockito.`when`(minecraft.atlasManager).thenReturn(atlasManager)
+    }
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val graphics: GuiGraphicsExtractor = object : GuiGraphicsExtractor(minecraft, null) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val graphics: GuiGraphicsExtractor = object : GuiGraphicsExtractor(minecraft, GuiRenderState(), 0, 0) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         override fun fill(minX: Int, minY: Int, maxX: Int, maxY: Int, color: Int) {
             fills += IntRectangle(minX, minY, maxX - minX, maxY - minY)
             events += "fill"
         }
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun renderOutline(x: Int, y: Int, width: Int, height: Int, color: Int) {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        override fun outline(x: Int, y: Int, width: Int, height: Int, color: Int) {
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             outlines += Outline(IntRectangle(x, y, width, height), color)
         }
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun drawString(font: Font?, text: FormattedCharSequence, x: Int, y: Int, color: Int, dropShadow: Boolean): Int {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        override fun text(font: Font, str: FormattedCharSequence, x: Int, y: Int, color: Int, dropShadow: Boolean) {
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             events += "text"
+            // MIGRATION2612_0 ----- DELETE START ----- //
             return 0
+            // MIGRATION2612_0 ----- DELETE END ----- //
         }
 
         override fun renderTooltip(font: Font?, tooltipLines: List<FormattedCharSequence>, tooltipPositioner: ClientTooltipPositioner, mouseX: Int, mouseY: Int) {

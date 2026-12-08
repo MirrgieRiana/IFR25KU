@@ -44,13 +44,7 @@ inline fun <T> PoseStack.stack(block: () -> T): T {
 /** 単一行の本文が幅を超える場合、省略記号の実測幅を確保して文字単位で切り詰めるのだ～🌱 */
 fun Font.ellipsize(text: FormattedText, maxWidth: Int, ellipsis: FormattedText): FormattedCharSequence {
     if (maxWidth <= 0) return FormattedCharSequence.EMPTY
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    // componentStyleAtWidth は初めて幅を超えたときの Style を返すから、null の場合は幅に収まってるのだ～🌱
-    if (this.splitter.componentStyleAtWidth(text, maxWidth) == null) return Language.getInstance().getVisualOrder(text)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     if (this.width(text) <= maxWidth) return Language.getInstance().getVisualOrder(text)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     val ellipsisWidth = this.width(ellipsis)
     val result = if (ellipsisWidth > maxWidth) {
         this.substrByWidth(ellipsis, maxWidth)

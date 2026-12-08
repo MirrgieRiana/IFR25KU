@@ -269,7 +269,12 @@ class VanillaFlatScrollbarViewWidgetTest {
                         assertColor(1500L, view.scrollbarColor)
                         assertColor(1875L, 0x50FFFFFF)
                         assertColor(2250L, 0x00FFFFFF)
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         Mockito.verify(graphics).renderOutline(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, 0xFFFFFFFF.toInt())
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        Mockito.verify(graphics).outline(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, 0xFFFFFFFF.toInt())
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
 
                         Assertions.assertFalse(widget.mouseScrolled(12.0, 22.0, 0.0, -1.0))
                         assertColor(2750L, view.scrollbarColor)

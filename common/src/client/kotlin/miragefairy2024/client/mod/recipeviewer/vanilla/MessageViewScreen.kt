@@ -20,11 +20,11 @@ class MessageViewScreen<T>(private val parent: Screen?, private val definition: 
 
     override fun createRootView(screenEventSource: ScreenEventSource) = definition.rootViewFactory(screenEventSource, state)
 
-    override fun renderBackground(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun renderBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         if (definition.transparentBackground) {
-            renderTransparentBackground(guiGraphics)
+            renderTransparentBackground(graphics)
         } else {
-            super.renderBackground(guiGraphics, mouseX, mouseY, partialTick)
+            super.renderBackground(graphics, mouseX, mouseY, partialTick)
         }
     }
 
