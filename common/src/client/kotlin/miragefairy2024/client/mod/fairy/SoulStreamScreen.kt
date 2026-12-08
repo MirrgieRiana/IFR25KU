@@ -7,9 +7,6 @@ import com.mojang.blaze3d.systems.RenderSystem
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.client.mixins.api.RenderingEvent
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.client.mixins.mixin.AbstractRecipeBookScreenAccessor
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.mod.recipeviewer.vanilla.ViewContainerScreen
 import miragefairy2024.client.util.KeyMappingCard
 import miragefairy2024.client.util.invoke
@@ -45,6 +42,7 @@ import net.minecraft.client.gui.components.ImageButton
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.renderer.RenderPipelines
@@ -112,12 +110,8 @@ fun initSoulStreamClientModule() {
             // MIGRATION2612_0 +++++ ADD END +++++ */
 
             fun updatePosition() {
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                val offsetX = if (screen.recipeBookComponent.isVisible) 130 else 53
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
-                val offsetX = if ((screen as AbstractRecipeBookScreenAccessor).`mirageFairy2024$getRecipeBookComponent`().isVisible) 130 else 53
-                // MIGRATION2612_0 +++++ ADD END +++++ */
+                val recipeBook = screen.children().filterIsInstance(RecipeBookComponent::class.java).firstOrNull()
+                val offsetX = if (recipeBook?.isVisible == true) 130 else 53
                 button.setPosition(screen.width / 2 + offsetX, screen.height / 2 - 23)
             }
             updatePosition()
