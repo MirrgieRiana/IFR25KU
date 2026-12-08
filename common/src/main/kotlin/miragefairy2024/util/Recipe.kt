@@ -21,13 +21,15 @@ import net.minecraft.advancements.critereon.ItemPredicate
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.fabricmc.fabric.api.registry.FuelValueEvents
+import net.minecraft.advancements.criterion.DataComponentMatchers
 import net.minecraft.advancements.criterion.EnchantmentPredicate
 import net.minecraft.advancements.criterion.InventoryChangeTrigger
+import net.minecraft.core.component.predicates.DataComponentPredicates
 import net.minecraft.core.component.predicates.EnchantmentsPredicate
 import net.minecraft.advancements.criterion.ItemPredicate
 // MIGRATION2612_0 +++++ ADD END +++++ */
-import net.minecraft.advancements.critereon.ItemSubPredicates
 // MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.advancements.critereon.ItemSubPredicates
 import net.minecraft.advancements.critereon.LocationPredicate
 import net.minecraft.advancements.critereon.MinMaxBounds
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -410,7 +412,16 @@ fun (() -> Item).registerExtraOreDrop(
     tableBuilder.apply2 {
         withPool(LootPool(AlternativeLootPoolEntry {
             otherwise(EmptyLootPoolEntry {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 `when`(MatchTool.toolMatches(ItemPredicate.Builder.item().withSubPredicate(ItemSubPredicates.ENCHANTMENTS, EnchantmentsPredicate.enchantments(listOf(EnchantmentPredicate(registries[Registries.ENCHANTMENT, Enchantments.SILK_TOUCH], MinMaxBounds.Ints.atLeast(1)))))))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                val silkTouch = EnchantmentPredicate(registries[Registries.ENCHANTMENT, Enchantments.SILK_TOUCH], MinMaxBounds.Ints.atLeast(1))
+                val components: DataComponentMatchers = DataComponentMatchers.Builder.components()
+                    .partial(DataComponentPredicates.ENCHANTMENTS, EnchantmentsPredicate.enchantments(listOf(silkTouch)))
+                    .build()
+                `when`(MatchTool.toolMatches(ItemPredicate.Builder.item().withComponents(components)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             })
             otherwise(ItemLootPoolEntry(this@registerExtraOreDrop()) {
                 if (chance < 1.0F) `when`(LootItemRandomChanceCondition.randomChance(chance))
