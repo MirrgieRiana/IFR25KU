@@ -159,7 +159,6 @@ open class SimpleMachineRecipe(
 
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun placementInfo(): PlacementInfo = PlacementInfo.create(inputs.map { it.ingredient })
-
     override fun recipeBookCategory(): RecipeBookCategory = RecipeBookCategories.CRAFTING_MISC
 
     // MIGRATION2612_0 +++++ ADD END +++++ */
