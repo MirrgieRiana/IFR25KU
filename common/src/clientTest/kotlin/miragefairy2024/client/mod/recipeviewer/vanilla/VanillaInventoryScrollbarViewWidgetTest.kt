@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.renderer.state.gui.GuiRenderState
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -26,7 +27,12 @@ private val BACKGROUND_TEXTURE = MirageFairy2024.identifier("textures/gui/invent
 private val THUMB_TEXTURE = MirageFairy2024.identifier("textures/gui/inventory_scrollbar_scroller.png")
 private val DISABLED_THUMB_TEXTURE = MirageFairy2024.identifier("textures/gui/inventory_scrollbar_scroller_disabled.png")
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 private class ScrollbarGraphics(val draws: MutableList<GuiTestEnvironment.TexturedDraw>) : GuiGraphicsExtractor(Minecraft.getInstance(), null) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+private class ScrollbarGraphics(val draws: MutableList<GuiTestEnvironment.TexturedDraw>) : GuiGraphicsExtractor(Minecraft.getInstance(), GuiRenderState(), 0, 0) {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     val outlines = mutableListOf<GuiTestEnvironment.Outline>()
 
     override fun renderOutline(x: Int, y: Int, width: Int, height: Int, color: Int) {
