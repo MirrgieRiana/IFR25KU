@@ -190,8 +190,14 @@ abstract class SimpleMachineScreen<H : SimpleMachineScreenHandler>(card: SimpleM
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun renderTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
         super.renderTooltip(context, x, y)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun extractTooltip(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
+        super.extractTooltip(graphics, mouseX, mouseY)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         run {
             val bound = Rect2i(
                 this.leftPos + arrowBound.x,
@@ -199,13 +205,14 @@ abstract class SimpleMachineScreen<H : SimpleMachineScreenHandler>(card: SimpleM
                 arrowBound.width - 1,
                 arrowBound.height - 1,
             )
+            // MIGRATION2612_0 ----- DELETE START ----- //
             if (bound.contains(x, y)) {
-                // MIGRATION2612_0 ----- DELETE START ----- //
                 context.renderTooltip(font, listOf(text { "${menu.progress} / ${menu.progressMax}"() }), Optional.empty(), x, y + 17)
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
-                context.setTooltipForNextFrame(font, listOf(text { "${menu.progress} / ${menu.progressMax}"() }), Optional.empty(), x, y + 17)
-                // MIGRATION2612_0 +++++ ADD END +++++ */
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (bound.contains(mouseX, mouseY)) {
+                graphics.setTooltipForNextFrame(font, listOf(text { "${menu.progress} / ${menu.progressMax}"() }), Optional.empty(), mouseX, mouseY + 17)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }
