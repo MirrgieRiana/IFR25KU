@@ -31,6 +31,7 @@ import net.minecraft.world.item.UseAnim as ItemUseAnimation
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.ItemUseAnimation
+import net.minecraft.world.item.component.TooltipDisplay
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.gameevent.GameEvent
@@ -41,9 +42,15 @@ class DrinkItem(settings: Properties, private val flaming: Int? = null) : FoodIt
         val FLAMING_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("drink").toLanguageKey()}.burning" }, "Flaming", "炎上")
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
         val builder = Consumer<Component> { tooltipComponents += it }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun appendHoverText(itemStack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(itemStack, context, display, builder, tooltipFlag)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
         if (flaming != null) builder.accept(text { (FLAMING_TRANSLATION() + " (${StringUtil.formatTickDuration(flaming * 20, context.tickRate())}"() + ")"()).red })
     }
@@ -53,7 +60,7 @@ class DrinkItem(settings: Properties, private val flaming: Int? = null) : FoodIt
         if (user is ServerPlayer) CriteriaTriggers.CONSUME_ITEM.trigger(user, stack)
         if (user is Player) user.awardStat(Stats.ITEM_USED.get(this))
         user.gameEvent(GameEvent.DRINK)
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (flaming != null) user.igniteForSeconds(flaming.toFloat())
         }
         return if (stack.isEmpty) {

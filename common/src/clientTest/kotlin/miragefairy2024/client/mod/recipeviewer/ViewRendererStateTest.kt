@@ -16,6 +16,9 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.server.Bootstrap
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
@@ -102,7 +105,12 @@ class ViewRendererStateTest {
             RendererWidgetOperations(
                 { widget.render(graphics, 30, 40, 0.0F) },
                 { widget.mouseClicked(30.0, 40.0, 0) },
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 { widget.keyPressed(32, 0, 0) },
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                { widget.keyPressed(KeyEvent(32, 0, 0)) },
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             )
         }
     }
@@ -114,7 +122,12 @@ class ViewRendererStateTest {
             RendererWidgetOperations(
                 { widget.render(graphics, 30, 40, 0.0F) },
                 { widget.mouseClicked(30.0, 40.0, 0) },
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 { widget.keyPressed(32, 0, 0) },
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                { widget.keyPressed(KeyEvent(32, 0, 0)) },
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             )
         }
     }

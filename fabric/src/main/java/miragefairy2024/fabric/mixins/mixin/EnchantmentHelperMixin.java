@@ -26,7 +26,12 @@ import java.util.stream.Stream;
 public class EnchantmentHelperMixin {
     @Inject(method = "getAvailableEnchantmentResults", at = @At("RETURN"))
     private static void getPossibleEntries(int power, ItemStack stack, Stream<Holder<Enchantment>> possibleEnchantments, CallbackInfoReturnable<List<EnchantmentInstance>> info) {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         info.getReturnValue().removeIf(entry -> entry.enchantment instanceof ItemFilteringEnchantment && !((ItemFilteringEnchantment) entry.enchantment).isAcceptableItemOnEnchanting(stack));
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        info.getReturnValue().removeIf(entry -> entry.enchantment() instanceof ItemFilteringEnchantment && !((ItemFilteringEnchantment) entry.enchantment()).isAcceptableItemOnEnchanting(stack));
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     @Inject(

@@ -39,14 +39,24 @@ class ItemViewRendererTest {
 
             ItemViewRenderer.render(view, Slot(Unit), bounds, graphics, 0, 0, false, 0.0F, false)
             val inOrder: InOrder = Mockito.inOrder(graphics)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             inOrder.verify(graphics).renderFakeItem(itemStack, 10, 20)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            inOrder.verify(graphics).fakeItem(itemStack, 10, 20)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             inOrder.verify(graphics).renderItemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
             Mockito.verifyNoMoreInteractions(graphics)
 
             Mockito.clearInvocations(graphics)
             view.showDecorations = false
             ItemViewRenderer.render(view, Slot(Unit), bounds, graphics, 0, 0, false, 0.0F, false)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Mockito.verify(graphics).renderFakeItem(itemStack, 10, 20)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Mockito.verify(graphics).fakeItem(itemStack, 10, 20)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Mockito.verifyNoMoreInteractions(graphics)
         }
     }

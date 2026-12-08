@@ -19,6 +19,7 @@ import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
 import miragefairy2024.util.aboveLava
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.blockItemPropertiesOf
 import miragefairy2024.util.blockPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.checkType
@@ -59,7 +60,9 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.valueproviders.UniformInt
 import net.minecraft.world.item.BlockItem
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.Item
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -113,7 +116,12 @@ object DepositedSulfurCard {
                 .pushReaction(PushReaction.DESTROY),
         )
     }
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), blockItemPropertiesOf(identifier)) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 object SolfataraCard {
@@ -141,7 +149,12 @@ object SolfataraCard {
                 .pushReaction(PushReaction.DESTROY),
         )
     }
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), blockItemPropertiesOf(identifier)) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType(::SolfataraBlockEntity, setOf(block.await())) }
 }
 
@@ -314,7 +327,7 @@ class SolfataraBlock(properties: Properties) : Block(properties), EntityBlock {
     override fun newBlockEntity(pos: BlockPos, state: BlockState) = SolfataraBlockEntity(pos, state)
 
     override fun <T : BlockEntity> getTicker(level: Level, state: BlockState, blockEntityType: BlockEntityType<T>): BlockEntityTicker<T>? {
-        if (!level.isClientSide) return null
+        if (!level.isClientSide()) return null
         return checkType(blockEntityType, SolfataraCard.blockEntityType()) { level2, blockPos, _, blockEntity ->
             blockEntity.clientTick(level2, blockPos)
         }

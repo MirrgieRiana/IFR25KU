@@ -1,6 +1,7 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
 import com.mojang.blaze3d.platform.Window
+import miragefairy2024.client.mixins.api.ChildMouseClickListener
 import miragefairy2024.client.mixins.api.SlotHovering
 import miragefairy2024.client.mod.recipeviewer.renderingProxy
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
@@ -20,7 +21,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.events.GuiEventListener
-import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
@@ -32,7 +32,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.Slot
 
 /** 中身をViewのツリーで組むメニューの画面の土台なのだ～🌱 */
-abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInventory: Inventory, title: Component) : AbstractContainerScreen<T>(menu, playerInventory, title), SlotHovering {
+abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInventory: Inventory, title: Component) : AbstractContainerScreen<T>(menu, playerInventory, title), SlotHovering, ChildMouseClickListener {
 
     protected abstract fun createRootView(screenEventSource: ScreenEventSource): View
 
@@ -65,11 +65,6 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         override fun init() {
             slotPlacementMap.clear()
             super@ViewContainerScreen.init()
-        }
-
-        override fun <T> addWidget(widget: T): Remover where T : GuiEventListener, T : NarratableEntry {
-            this@ViewContainerScreen.addWidget(widget)
-            return Remover { this@ViewContainerScreen.removeWidget(widget) }
         }
 
         override fun addRenderableWidget(widget: AbstractWidget): Remover {
@@ -159,12 +154,25 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         viewAdapter.removeWidget(listener)
     }
 
+    override fun `mirageFairy2024$onChildMouseClickConsumed`() = viewAdapter.onChildMouseClickConsumed()
+
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        viewAdapter.beforeMouseClicked()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         clearInvalidHoveredSlot(mouseX, mouseY)
-        val handled = super.mouseClicked(mouseX, mouseY, button)
-        viewAdapter.mouseClicked(mouseX, mouseY)
-        return handled
+        return viewAdapter.mouseClicked(mouseX, mouseY) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            super.mouseClicked(mouseX, mouseY, button)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            super.mouseClicked(event, doubleClick)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+        }
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //

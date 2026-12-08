@@ -3,8 +3,14 @@ package miragefairy2024.mod.machine
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import dev.architectury.platform.Platform
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.ModEvents
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.common.CustomizedRemainderRegistry
 import miragefairy2024.util.RecipeGenerationSettings
 import miragefairy2024.util.Registration
@@ -21,6 +27,9 @@ import miragefairy2024.util.toNonNullList
 // MIGRATION2612_0 ----- DELETE END ----- //
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.min
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.advancements.AdvancementRequirements
 import net.minecraft.advancements.AdvancementRewards
 import net.minecraft.advancements.Criterion
@@ -78,6 +87,14 @@ abstract class SimpleMachineRecipeCard<R : SimpleMachineRecipe> {
     fun init() {
         Registration(BuiltInRegistries.RECIPE_TYPE, identifier) { type }.register()
         Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+
+        ModEvents.onInitialize {
+            // PF-EMI は Fabric では IFR のシリアライザー登録前に同期対象を走査し、NeoForge ではデータパック同期時にレシピを送信するのだ～🌱
+            // PF-EMI のないサーバーが機械レシピだけを送ると、クライアントの PF-EMI がバニラレシピの代替表示をやめるのだ～🌱
+            if (Platform.isFabric() && Platform.isModLoaded("emi")) RecipeSynchronization.synchronizeRecipeSerializer(serializer)
+        }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 }
@@ -125,7 +142,13 @@ open class SimpleMachineRecipe(
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getGroup() = group
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun group() = group
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+    override fun showNotification() = true
 
     interface MatchResult {
         fun craft(random: RandomSource?, isSimulating: Boolean): CraftResult
@@ -215,11 +238,16 @@ open class SimpleMachineRecipe(
         return craftResult.remainingItemStacks.toNonNullList()
     }
 
-    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun assemble(inventory: SimpleMachineRecipeInput, registries: HolderLookup.Provider): ItemStack = outputs.first().copy()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun assemble(input: SimpleMachineRecipeInput): ItemStack = outputs.first().copy()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun canCraftInDimensions(width: Int, height: Int) = width * height >= inputs.size
     override fun getResultItem(registries: HolderLookup.Provider) = outputs.first()
     override fun getToastSymbol() = card.getIcon()
+    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun getSerializer() = card.serializer
     override fun getType() = card.type
 

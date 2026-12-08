@@ -26,6 +26,9 @@ import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 import net.minecraft.server.Bootstrap
 import net.minecraft.util.FormattedCharSequence
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.entity.EntityEquipment
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerLevelAccess
@@ -61,7 +64,12 @@ class FairyQuestCardViewTest {
             override val inputs = listOf({ Items.DIRT.toIngredientStack(8) })
             override val outputs = listOf(icon)
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val inventory = Inventory(Mockito.mock(Player::class.java))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val inventory = Inventory(Mockito.mock(Player::class.java), EntityEquipment())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val menu = FairyQuestCardScreenHandler(0, inventory, recipe, ContainerLevelAccess.NULL)
         val slots = menu.slots
         val screenEventSource = ScreenEventSource()

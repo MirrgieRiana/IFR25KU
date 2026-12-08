@@ -40,6 +40,9 @@ import net.minecraft.client.gui.narration.ScreenNarrationCollector
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
 import net.minecraft.client.gui.navigation.ScreenDirection
 import net.minecraft.client.gui.screens.Screen
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.client.sounds.SoundManager
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -174,18 +177,38 @@ class VanillaViewRendererWidgetTest {
                     addRenderableWidget(widget)
                 }
             }
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertFalse(screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertFalse(screen.keyPressed(KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0)))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             screen.focused = widget
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertFalse(screen.keyPressed(GLFW.GLFW_KEY_F, 0, 0))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertFalse(screen.keyPressed(KeyEvent(GLFW.GLFW_KEY_F, 0, 0)))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertEquals(0, listenerCalls)
 
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertFalse(screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertFalse(screen.keyPressed(KeyEvent(GLFW.GLFW_KEY_ENTER, 0, 0)))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertEquals(1, listenerCalls)
             Mockito.verifyNoInteractions(soundManager)
 
             consumeClick = true
             listOf(GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_SPACE).forEach { keyCode ->
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(screen.keyPressed(keyCode, 0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(screen.keyPressed(KeyEvent(keyCode, 0, 0)))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
             Assertions.assertEquals(4, listenerCalls)
             Mockito.verify(soundManager, Mockito.times(3)).play(Mockito.any(SoundInstance::class.java))

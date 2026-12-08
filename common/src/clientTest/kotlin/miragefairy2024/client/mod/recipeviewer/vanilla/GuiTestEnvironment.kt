@@ -63,9 +63,16 @@ internal class GuiTestEnvironment : AutoCloseable {
             outlines += Outline(IntRectangle(x, y, width, height), color)
         }
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun drawString(font: Font?, text: FormattedCharSequence, x: Int, y: Int, color: Int, dropShadow: Boolean): Int {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        override fun text(font: Font, str: FormattedCharSequence, x: Int, y: Int, color: Int, dropShadow: Boolean) {
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             events += "text"
+            // MIGRATION2612_0 ----- DELETE START ----- //
             return 0
+            // MIGRATION2612_0 ----- DELETE END ----- //
         }
 
         override fun renderTooltip(font: Font?, tooltipLines: List<FormattedCharSequence>, tooltipPositioner: ClientTooltipPositioner, mouseX: Int, mouseY: Int) {

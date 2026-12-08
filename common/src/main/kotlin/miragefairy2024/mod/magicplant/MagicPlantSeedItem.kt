@@ -33,21 +33,40 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerLevelAccess
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.ItemNameBlockItem
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.BlockItem
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.component.TooltipDisplay
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import java.util.function.Consumer
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 class MagicPlantSeedItem(block: Block, settings: Properties) : ItemNameBlockItem(block, settings) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+class MagicPlantSeedItem(block: Block, settings: Properties) : BlockItem(block, settings.useItemDescriptionPrefix()) {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getName(stack: ItemStack): Component = if (stack.isRare()) text { super.getName(stack) + " "() + Emoji.MUTATION() } else super.getName(stack)
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
         val builder = Consumer<Component> { tooltipComponents += it }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, display, builder, tooltipFlag)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val player = clientProxy?.getClientPlayer() ?: return
         val level = player.level() ?: return
 
@@ -170,10 +189,10 @@ class MagicPlantSeedItem(block: Block, settings: Properties) : ItemNameBlockItem
         if (user.isShiftKeyDown) {
             val itemStack = user.getItemInHand(hand)
             // MIGRATION2612_0 ----- DELETE START ----- //
-            if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+            if (level.isClientSide()) return InteractionResultHolder.success(itemStack)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            if (level.isClientSide) return InteractionResult.SUCCESS
+            if (level.isClientSide()) return InteractionResult.SUCCESS
             // MIGRATION2612_0 +++++ ADD END +++++ */
             val traitStacks = itemStack.getTraitStacks() ?: TraitStacks.EMPTY
             user.openMenu(object : ExtendedMenuProvider<Pair<TraitStacks, BlockPos>> {
