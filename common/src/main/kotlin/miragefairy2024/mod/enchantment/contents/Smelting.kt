@@ -26,12 +26,12 @@ fun initSmelting() {
         if (!tool.isCorrectToolForDrops(state)) return@register drops
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val correctTool = when (tool) {
+        val isCorrectToolForDrops = when (tool) {
             is ItemStack -> tool.isCorrectToolForDrops(state)
             is ItemStackTemplate -> tool.create().isCorrectToolForDrops(state)
             else -> tool.get(DataComponents.TOOL)?.isCorrectForDrops(state) ?: false
         }
-        if (!correctTool) return@register drops
+        if (!isCorrectToolForDrops) return@register drops
         // MIGRATION2612_0 +++++ ADD END +++++ */
         drops.map {
             val input = SingleRecipeInput(it)
