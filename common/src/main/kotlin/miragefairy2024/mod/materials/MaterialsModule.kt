@@ -3,6 +3,9 @@ package miragefairy2024.mod.materials
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.isModelDataGeneration
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.FoodIngredientCategoryCard
 import miragefairy2024.mod.FoodIngredients
 import miragefairy2024.mod.FoodIngredientsRegistry
@@ -1644,7 +1647,12 @@ fun initMaterialsModule() {
     MaterialCard.entries.forEach { card ->
         card.item.register()
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         card.item.registerGeneratedModelGeneration()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (isModelDataGeneration) card.item.registerGeneratedModelGeneration()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         card.item.enJa(EnJa(card.enName, card.jaName))
         if (card.poemList != null) {
             card.item.registerPoem(card.poemList)

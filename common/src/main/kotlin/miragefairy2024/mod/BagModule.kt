@@ -2,6 +2,9 @@ package miragefairy2024.mod
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.isModelDataGeneration
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.common.SlotType
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.magicplant.MagicPlantSeedItem
@@ -170,7 +173,12 @@ fun initBagModule() {
     BagCard.entries.forEach { card ->
         card.item.register()
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         card.item.registerGeneratedModelGeneration()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (isModelDataGeneration) card.item.registerGeneratedModelGeneration()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         card.item.enJa(card.itemName)
         val poemList = PoemList(card.tier)
             .poem(card.poem)

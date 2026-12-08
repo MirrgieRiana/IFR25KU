@@ -5,6 +5,9 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.isModelDataGeneration
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.mod.particle.ParticleTypeCard
@@ -234,7 +237,12 @@ fun initDepositedSulfurModule() {
                 ),
             )
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         card.item.registerBlockGeneratedModelGeneration(card.block)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (isModelDataGeneration) card.item.registerBlockGeneratedModelGeneration(card.block)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         card.block.registerCutoutRenderLayer()
 
         card.block.enJa(EnJa("Deposited Sulfur", "析出した硫黄"))

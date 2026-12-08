@@ -6,6 +6,9 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.isModelDataGeneration
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.lib.SimpleHorizontalFacingBlock
 import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.PoemType
@@ -199,7 +202,12 @@ fun initFairyStatue() {
         }
         card.block.registerCutoutRenderLayer()
         card.blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         card.item.registerGeneratedModelGeneration()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (isModelDataGeneration) card.item.registerGeneratedModelGeneration()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 翻訳
         card.block.enJa(card.brokenName)

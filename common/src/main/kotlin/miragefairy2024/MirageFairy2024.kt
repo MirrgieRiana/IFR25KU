@@ -73,6 +73,10 @@ interface DataMapConsumer {
     fun <T : Any> accept(registry: ResourceKey<Registry<T>>, type: Identifier, target: ResourceKey<T>, data: JsonElement)
 }
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val isModelDataGeneration get() = System.getProperty("fabric-api.datagen") != null
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
 object MirageFairy2024 {
     const val MOD_ID = "miragefairy2024"
     fun identifier(path: String) = ResourceLocation(MOD_ID, path)

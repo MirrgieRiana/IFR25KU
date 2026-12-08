@@ -4,6 +4,9 @@ import dev.architectury.registry.level.entity.EntityAttributeRegistry
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.isModelDataGeneration
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.SoundEventCard
 import miragefairy2024.mod.SoundEventChannel
 import miragefairy2024.mod.SoundEventPacket
@@ -156,7 +159,12 @@ object ChaosCubeCard {
 
         spawnEggItem.register()
         spawnEggItem.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         spawnEggItem.registerGeneratedModelGeneration()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (isModelDataGeneration) spawnEggItem.registerGeneratedModelGeneration()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         spawnEggItem.enJa(EnJa("${name.en} Spawn Egg", "${name.ja}のスポーンエッグ"))
 
         advancement.init()
