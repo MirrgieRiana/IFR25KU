@@ -209,9 +209,17 @@ class MessageViewScreenTest {
 
     @Test
     fun `追加終了キーがある場合だけ未消費のキーを照合して閉じるのだ`() {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Mockito.mockStatic(Screen::class.java).use {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        Mockito.mockStatic(Minecraft::class.java).use { minecraftMock ->
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             Mockito.mockStatic(Class.forName("miragefairy2024.client.mod.CommonClientModuleKt")).use { keyMappings ->
                 val minecraft = createMinecraft()
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                minecraftMock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 val parent: Screen = Mockito.mock(Screen::class.java)
                 val additionalCloseKey: KeyMapping = Mockito.mock(KeyMapping::class.java)
                 Mockito.`when`(additionalCloseKey.matches(70, 10)).thenReturn(true)
