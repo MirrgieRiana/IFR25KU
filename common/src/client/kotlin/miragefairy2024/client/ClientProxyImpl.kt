@@ -2,7 +2,12 @@ package miragefairy2024.client
 
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
+// MIGRATION2612_0 ----- DELETE START ----- //
 import dev.architectury.registry.client.rendering.RenderTypeRegistry
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import java.util.function.Predicate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.BlockColorProvider
 import miragefairy2024.ClientProxy
 import miragefairy2024.ItemColorProvider
@@ -18,6 +23,11 @@ import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
+import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.MenuScreens
@@ -25,10 +35,22 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.renderer.BiomeColors
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.block.BlockAndTintGetter
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.resources.model.ModelResourceLocation
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.resources.model.geometry.BakedQuad
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -38,6 +60,9 @@ import net.minecraft.resources.ResourceLocation as Identifier
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.FormattedCharSequence
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.RandomSource
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.MenuType
@@ -48,10 +73,31 @@ import net.minecraft.world.level.BlockAndTintGetter
 import net.minecraft.world.level.FoliageColor
 import net.minecraft.world.level.GrassColor
 import net.minecraft.world.level.block.Block
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.block.LeavesBlock
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.block.state.BlockState
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 class ClientProxyImpl : ClientProxy<Screen> {
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    private val blockRenderLayers = mutableMapOf<Block, ChunkSectionLayer>()
+
+    init {
+        ModelLoadingPlugin.register { context ->
+            context.modifyBlockModelAfterBake().register { model, bakeContext ->
+                val block = bakeContext.state().block
+                val layer = blockRenderLayers[block]
+                // 葉はバニラの葉の描画設定に従うのだ～🌱
+                if (layer == null || block is LeavesBlock) model else BlockRenderLayerModel(model, layer)
+            }
+        }
+    }
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun registerItemTooltipCallback(block: (stack: ItemStack, context: Item.TooltipContext, lines: MutableList<Component>) -> Unit) {
         ItemTooltipCallback.EVENT.register { stack, context, _, lines ->
             block(stack, context, lines)
@@ -61,11 +107,21 @@ class ClientProxyImpl : ClientProxy<Screen> {
     override fun getItemTooltip(itemStack: ItemStack): List<Component> = Screen.getTooltipFromItem(Minecraft.getInstance(), itemStack)
 
     override fun registerCutoutRenderLayer(block: () -> Block) {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         RenderTypeRegistry.register(RenderType.cutout(), block())
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        blockRenderLayers[block()] = ChunkSectionLayer.CUTOUT
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun registerTranslucentRenderLayer(block: () -> Block) {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         RenderTypeRegistry.register(RenderType.translucent(), block())
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        blockRenderLayers[block()] = ChunkSectionLayer.TRANSLUCENT
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun getClientPlayer(): Player? = Minecraft.getInstance().player
@@ -144,6 +200,33 @@ class ClientProxyImpl : ClientProxy<Screen> {
     override fun ellipsizeText(text: FormattedText, maxWidth: Int, ellipsis: FormattedText): FormattedCharSequence = Minecraft.getInstance().font.ellipsize(text, maxWidth, ellipsis)
 }
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+private class BlockRenderLayerModel(model: BlockStateModel, private val layer: ChunkSectionLayer) : WrapperBlockStateModel(model) {
+    override fun emitQuads(emitter: QuadEmitter, level: BlockAndTintGetter, pos: BlockPos, state: BlockState, random: RandomSource, cullTest: Predicate<Direction?>) {
+        emitter.pushTransform { quad ->
+            quad.chunkLayer(layer)
+            true
+        }
+        try {
+            super.emitQuads(emitter, level, pos, state, random, cullTest)
+        } finally {
+            emitter.popTransform()
+        }
+    }
+
+    override fun materialFlags() = applyLayer(super.materialFlags())
+
+    override fun materialFlags(level: BlockAndTintGetter, pos: BlockPos, state: BlockState, random: RandomSource) =
+        applyLayer(super.materialFlags(level, pos, state, random))
+
+    override fun hasMaterialFlag(level: BlockAndTintGetter, pos: BlockPos, state: BlockState, random: RandomSource, flag: Int) =
+        materialFlags(level, pos, state, random) and flag != 0
+
+    private fun applyLayer(flags: Int): Int =
+        if (layer == ChunkSectionLayer.TRANSLUCENT) flags or BakedQuad.FLAG_TRANSLUCENT else flags and BakedQuad.FLAG_TRANSLUCENT.inv()
+}
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
 class RenderingProxyBlockEntityRenderer<T>(
     @Suppress("UNUSED_PARAMETER") ctx: BlockEntityRendererProvider.Context,
 ) : BlockEntityRenderer<T> where T : BlockEntity, T : RenderingProxyBlockEntity {
