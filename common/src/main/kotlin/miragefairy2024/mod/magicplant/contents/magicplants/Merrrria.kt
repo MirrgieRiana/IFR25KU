@@ -21,8 +21,17 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.plantConfiguration
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.registerConfiguredFeature
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.registerFlowerConfiguredFeature
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.registerPlacedFeature
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.scatter
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.times
@@ -45,7 +54,9 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.IntegerProperty
 import net.minecraft.world.level.levelgen.feature.Feature
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.material.MapColor
 import kotlin.math.pow
 
@@ -118,12 +129,25 @@ object MerrrriaCard : SimpleMagicPlantCard<MerrrriaBlock>() {
     context(_: ModContext)
     override fun init() {
         super.init()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Feature.FLOWER.generator(blockIdentifier) {
             registerConfiguredFeature("cluster") { RandomPatchConfiguration(1, 0, 0, placer) }.generator {
                 registerPlacedFeature("cluster") { per(8) + flower(square, surface) }.placeWhenVegetalDecoration { +ConventionalBiomeTags.IS_WINDSWEPT * defaultTraits }
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
+            registerFlowerConfiguredFeature("cluster") { plantConfiguration(maxAgedBlockState) }.generator {
+                registerPlacedFeature("cluster") { per(8) + flower(square, surface) + scatter(1, 0, 0) }.placeWhenVegetalDecoration { +ConventionalBiomeTags.IS_WINDSWEPT * defaultTraits }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             }
+            // MIGRATION2612_0 ----- DELETE START ----- //
             registerConfiguredFeature("large_cluster") { RandomPatchConfiguration(40, 8, 3, placer) }.generator {
                 registerPlacedFeature("large_cluster") { per(64) + flower(center, surface) }.placeWhenVegetalDecoration { +ConventionalBiomeTags.IS_WINDSWEPT * defaultTraits }
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            registerFlowerConfiguredFeature("large_cluster") { plantConfiguration(maxAgedBlockState) }.generator {
+                registerPlacedFeature("large_cluster") { per(64) + flower(center, surface) + scatter(40, 8, 3) }.placeWhenVegetalDecoration { +ConventionalBiomeTags.IS_WINDSWEPT * defaultTraits }
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }

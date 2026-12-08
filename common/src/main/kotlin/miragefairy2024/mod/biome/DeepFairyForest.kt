@@ -12,8 +12,17 @@ import miragefairy2024.util.createItemStack
 import miragefairy2024.util.flower
 import miragefairy2024.util.generator
 import miragefairy2024.util.getSurfaceNoiseThreshold
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.plantConfiguration
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.registerConfiguredFeature
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.registerFlowerConfiguredFeature
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.registerPlacedFeature
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.scatter
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.with
@@ -21,7 +30,9 @@ import net.minecraft.core.HolderGetter
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.worldgen.BiomeDefaultFeatures
 import net.minecraft.data.worldgen.placement.AquaticPlacements
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.data.worldgen.placement.PlacementUtils
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.data.worldgen.placement.VegetationPlacements
 import net.minecraft.tags.BiomeTags
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -40,9 +51,11 @@ import net.minecraft.world.level.levelgen.Noises
 import net.minecraft.world.level.levelgen.SurfaceRules
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver
 import net.minecraft.world.level.levelgen.feature.Feature
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.levelgen.placement.PlacedFeature
 
 object DeepFairyForestBiomeCard : BiomeCard(
@@ -151,9 +164,16 @@ object DeepFairyForestBiomeCard : BiomeCard(
         super.init()
 
         // ミラメラ
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Feature.FLOWER.generator(MirageFairy2024.identifier("miramera_deep_fairy_forest")) {
             registerConfiguredFeature { RandomPatchConfiguration(1, 0, 0, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK, SimpleBlockConfiguration(BlockStateProvider.simple(BlockMaterialCard.MIRAMERA.block())))) }.generator {
                 registerPlacedFeature(mirameraPlacedFeatureKey) { flower(square, surface) }
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        Feature.SIMPLE_BLOCK.generator(MirageFairy2024.identifier("miramera_deep_fairy_forest")) {
+            registerFlowerConfiguredFeature { plantConfiguration(BlockMaterialCard.MIRAMERA.block().defaultBlockState()) }.generator {
+                registerPlacedFeature(mirameraPlacedFeatureKey) { flower(square, surface) + scatter(1, 0, 0) }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
 

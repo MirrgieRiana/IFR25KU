@@ -24,6 +24,9 @@ import net.minecraft.resources.ResourceLocation as Identifier
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BiomeTags
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.tags.FeatureTags
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.TagKey
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.util.random.SimpleWeightedRandomList
@@ -39,12 +42,20 @@ import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.block.state.BlockState
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.levelgen.GenerationStep
 import net.minecraft.world.level.levelgen.VerticalAnchor
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature
 import net.minecraft.world.level.levelgen.feature.Feature
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
+import net.minecraft.world.level.levelgen.feature.stateproviders.RuleBasedStateProvider
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.levelgen.placement.BiomeFilter
 import net.minecraft.world.level.levelgen.placement.CountPlacement
 import net.minecraft.world.level.levelgen.placement.EnvironmentScanPlacement
@@ -124,6 +135,25 @@ fun <C : FeatureConfiguration> registerConfiguredFeature(configuredFeatureKey: R
     return configuredFeatureKey
 }
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+context(_: ModContext, _: FeatureGenerationScope<SimpleBlockConfiguration>)
+fun registerFlowerConfiguredFeature(suffix: String? = null, configurationCreator: () -> SimpleBlockConfiguration): ResourceKey<ConfiguredFeature<*, *>> {
+    val key = registerConfiguredFeature(suffix, configurationCreator)
+    FeatureTags.CAN_SPAWN_FROM_BONE_MEAL.generator.registerChild(key)
+    return key
+}
+
+fun plantConfiguration(state: BlockState, ground: Block? = null): SimpleBlockConfiguration {
+    val predicate = if (ground == null) {
+        BlockPredicate.ONLY_IN_AIR_PREDICATE
+    } else {
+        BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN.unitVec3i, ground))
+    }
+    // 骨粉で生成するときも空気と下地の条件を評価するのだ～🌱
+    return SimpleBlockConfiguration(RuleBasedStateProvider.ifTrueThenProvide(predicate, BlockStateProvider.simple(state)))
+}
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
 context(_: ModContext, scope: FeatureGenerationScope<C>)
 fun <C : FeatureConfiguration> ResourceKey<ConfiguredFeature<*, *>>.generator(block: ConfiguredFeatureGenerationScope<C>.() -> Unit) {
     block(ConfiguredFeatureGenerationScope(this, scope.identifier))
@@ -230,6 +260,11 @@ fun randomIntCount(count: Double): List<PlacementModifier> {
 context(_: PlacementModifiersScope)
 fun count(count: Int): List<PlacementModifier> = listOf(CountPlacement.of(count))
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+context(_: PlacementModifiersScope)
+fun scatter(tries: Int, xzSpread: Int, ySpread: Int): List<PlacementModifier> = count(tries) + RandomOffsetPlacement.ofTriangle(xzSpread, ySpread)
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
 context(_: PlacementModifiersScope)
 fun per(chance: Int): List<PlacementModifier> = listOf(RarityFilter.onAverageOnceEvery(chance))
 
