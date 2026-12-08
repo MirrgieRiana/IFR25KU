@@ -1,6 +1,7 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
 // MIGRATION2612_0 ----- DELETE START ----- //
+import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 // MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.client.util.drawNinePatchImage
@@ -16,6 +17,7 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.util.Mth
+import org.joml.Matrix3x2fStack
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import org.lwjgl.glfw.GLFW
 import kotlin.math.roundToInt
@@ -67,7 +69,12 @@ class VanillaXInventoryScrollbarViewWidget(view: XInventoryScrollbarView, bounds
 
     override fun renderScrollbar(guiGraphics: GuiGraphicsExtractor) {
         if (scrollbarThickness < 2 || scrollbarLength < 2) return
-        val pose = guiGraphics.pose()
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        val pose: PoseStack = guiGraphics.pose()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val pose: Matrix3x2fStack = guiGraphics.pose()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         pose.stack {
             // MIGRATION2612_0 ----- DELETE START ----- //
             pose.translate(x.toFloat(), (y + height).toFloat(), 0F)

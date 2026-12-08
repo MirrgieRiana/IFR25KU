@@ -53,8 +53,8 @@ inline fun <T> Matrix3x2fStack.stack(block: () -> T): T {
         this.popMatrix()
     }
 }
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
+// MIGRATION2612_0 +++++ ADD END +++++ */
 /** 単一行の本文が幅を超える場合、省略記号の実測幅を確保して文字単位で切り詰めるのだ～🌱 */
 fun Font.ellipsize(text: FormattedText, maxWidth: Int, ellipsis: FormattedText): FormattedCharSequence {
     if (maxWidth <= 0) return FormattedCharSequence.EMPTY
