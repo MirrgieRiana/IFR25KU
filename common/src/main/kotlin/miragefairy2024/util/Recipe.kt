@@ -219,7 +219,12 @@ fun registerSmeltingRecipeGeneration(
         }
         block(builder)
         val identifier = settings.idModifiers.fold(output().getIdentifier()) { id, idModifier -> idModifier(id) }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         builder.save(recipeOutput, identifier)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        builder.save(recipeOutput, Registries.RECIPE with identifier)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
     return settings
 }
@@ -241,7 +246,12 @@ fun registerBlastingRecipeGeneration(
         }
         block(builder)
         val identifier = settings.idModifiers.fold(output().getIdentifier() * "_from_blasting") { id, idModifier -> idModifier(id) }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         builder.save(recipeOutput, identifier)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        builder.save(recipeOutput, Registries.RECIPE with identifier)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
     return settings
 }
@@ -315,7 +325,12 @@ fun registerSpecialRecipe(
     // MIGRATION2612_0 +++++ ADD END +++++ */
     Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
     DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
+        // MIGRATION2612_0 ----- DELETE START ----- //
         SpecialRecipeBuilder.special { SpecialCraftingRecipeImpl(CraftingBookCategory.MISC) }.save(recipeOutput, identifier.string)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        SpecialRecipeBuilder.special { SpecialCraftingRecipeImpl(CraftingBookCategory.MISC) }.save(recipeOutput, Registries.RECIPE with identifier)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
 
