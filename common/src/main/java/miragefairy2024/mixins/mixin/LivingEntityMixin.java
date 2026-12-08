@@ -7,6 +7,9 @@ import miragefairy2024.mixins.api.DamageCallback;
 import miragefairy2024.mixins.api.EatFoodCallback;
 // MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mixins.api.EquippedItemBrokenCallback;
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.server.level.ServerLevel;
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -39,8 +42,14 @@ public abstract class LivingEntityMixin extends Entity {
     }
     // MIGRATION2612_0 ----- DELETE END ----- //
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     @Inject(method = "hurt", at = @At("HEAD"), cancellable = true)
     private void damage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir, @Local(ordinal = 0, argsOnly = true) LocalFloatRef amount2) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
+    private void damage(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir, @Local(ordinal = 0, argsOnly = true) LocalFloatRef amount2) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         float newAmount2 = DamageCallback.EVENT.invoker().modifyDamageAmount((LivingEntity) (Object) this, source, amount2.get());
         if (newAmount2 <= 0F) {
             cir.setReturnValue(false);
