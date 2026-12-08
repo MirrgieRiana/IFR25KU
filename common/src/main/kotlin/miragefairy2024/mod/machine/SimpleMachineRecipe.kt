@@ -242,9 +242,11 @@ open class SimpleMachineRecipe(
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun assemble(input: SimpleMachineRecipeInput): ItemStack = outputs.first().copy()
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun canCraftInDimensions(width: Int, height: Int) = width * height >= inputs.size
     override fun getResultItem(registries: HolderLookup.Provider) = outputs.first()
     override fun getToastSymbol() = card.getIcon()
+    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun getSerializer() = card.serializer
     override fun getType() = card.type
 
