@@ -74,17 +74,17 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
 
     // 描画なのだ～🌱
 
-    final override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        renderScrollbar(guiGraphics)
+    final override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+        renderScrollbar(graphics)
         if (isActive && isFocused && !view.isAttachment && width > 0 && height > 0) {
             val range = evaluateScrollRange()
             if (range.start < range.endInclusive) {
-                guiGraphics.outline(x, y, width, height, 0xFFFFFFFF.toInt())
+                graphics.outline(x, y, width, height, 0xFFFFFFFF.toInt())
             }
         }
     }
 
-    protected abstract fun renderScrollbar(guiGraphics: GuiGraphicsExtractor)
+    protected abstract fun renderScrollbar(graphics: GuiGraphicsExtractor)
 
 
     // スクロール操作なのだ～🌱
@@ -141,13 +141,13 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
         }
     }
 
-    override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
+    override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
         val button = event.button()
         if (button == 0 && draggingScrollbar) {
             val remainingThumbLength = scrollbarLength - evaluateThumbLength()
             if (remainingThumbLength > 0) {
                 val range = evaluateScrollRange()
-                val scrollDelta = getDragAmount(dragX, dragY) * (range.endInclusive - range.start) / remainingThumbLength
+                val scrollDelta = getDragAmount(dx, dy) * (range.endInclusive - range.start) / remainingThumbLength
                 updateScroll(view.scrollOffset.value + scrollDelta)
             }
             return true

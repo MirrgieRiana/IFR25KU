@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder
 import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.entity.EntityRenderer
 import net.minecraft.client.renderer.entity.EntityRendererProvider
+import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.client.renderer.state.level.CameraRenderState
 import net.minecraft.client.renderer.texture.OverlayTexture
@@ -24,23 +25,23 @@ class AntimatterBoltEntityRenderer(context: EntityRendererProvider.Context) : En
         }
     }
 
-    private val renderType = RenderTypes.entityCutout("textures/entity/" * AntimatterBoltCard.identifier * ".png")
+    private val renderType: RenderType = RenderTypes.entityCutout("textures/entity/" * AntimatterBoltCard.identifier * ".png")
     private val modelPart: ModelPart = context.bakeLayer(MAIN.entityModelLayer)
 
     override fun createRenderState() = BoltRenderState()
 
-    override fun extractRenderState(entity: AntimatterBoltEntity, state: BoltRenderState, tickDelta: Float) {
-        super.extractRenderState(entity, state, tickDelta)
-        state.yRotation = (Mth.lerp(tickDelta, entity.yRotO, entity.yRot) - 90.0F) / 180F * Mth.PI
-        state.zRotation = Mth.lerp(tickDelta, entity.xRotO, entity.xRot) / 180F * Mth.PI
+    override fun extractRenderState(entity: AntimatterBoltEntity, state: BoltRenderState, partialTicks: Float) {
+        super.extractRenderState(entity, state, partialTicks)
+        state.yRotation = (Mth.lerp(partialTicks, entity.yRotO, entity.yRot) - 90.0F) / 180F * Mth.PI
+        state.zRotation = Mth.lerp(partialTicks, entity.xRotO, entity.xRot) / 180F * Mth.PI
     }
 
-    override fun submit(state: BoltRenderState, matrices: PoseStack, collector: SubmitNodeCollector, camera: CameraRenderState) {
-        matrices.stack {
-            matrices.mulPose(Axis.YP.rotation(state.yRotation))
-            matrices.mulPose(Axis.ZP.rotation(state.zRotation))
-            collector.submitModelPart(modelPart, matrices, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, null)
+    override fun submit(state: BoltRenderState, poseStack: PoseStack, submitNodeCollector: SubmitNodeCollector, camera: CameraRenderState) {
+        poseStack.stack {
+            poseStack.mulPose(Axis.YP.rotation(state.yRotation))
+            poseStack.mulPose(Axis.ZP.rotation(state.zRotation))
+            submitNodeCollector.submitModelPart(modelPart, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, null, false, false, -1, null, state.outlineColor)
         }
-        super.submit(state, matrices, collector, camera)
+        super.submit(state, poseStack, submitNodeCollector, camera)
     }
 }

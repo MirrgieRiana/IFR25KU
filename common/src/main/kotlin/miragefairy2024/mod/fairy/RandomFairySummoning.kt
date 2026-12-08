@@ -77,7 +77,7 @@ class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Proper
 
             return InteractionResult.CONSUME
         } else {
-            if (level.isClientSide) return InteractionResult.SUCCESS
+            if (level.isClientSide()) return InteractionResult.SUCCESS
 
             val motifSet: Set<Motif> = getCommonMotifSet(user) + user.fairyDreamContainer.getOrCreate().entries
             val chanceTable = motifSet.toChanceTable(appearanceRateBonus)
@@ -95,7 +95,7 @@ class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Proper
     }
 
     override fun onUseTick(level: Level, user: LivingEntity, stack: ItemStack, remainingUseTicks: Int) {
-        if (level.isClientSide) return
+        if (level.isClientSide()) return
         if (user !is ServerPlayer) return
 
         run {

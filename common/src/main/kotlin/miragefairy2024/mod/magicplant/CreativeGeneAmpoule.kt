@@ -97,7 +97,7 @@ class CreativeGeneAmpouleItem(settings: Properties) : Item(settings) {
 
     override fun useOn(context: UseOnContext): InteractionResult {
         val blockEntity = context.level.getMagicPlantBlockEntity(context.clickedPos) ?: return InteractionResult.PASS
-        if (context.level.isClientSide) return InteractionResult.CONSUME
+        if (context.level.isClientSide()) return InteractionResult.CONSUME
         val a = blockEntity.getTraitStacks() ?: TraitStacks.EMPTY
         val b = context.itemInHand.getTraitStacks() ?: TraitStacks.EMPTY
         if (context.player?.isShiftKeyDown != true) {
@@ -110,7 +110,7 @@ class CreativeGeneAmpouleItem(settings: Properties) : Item(settings) {
 
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
         val itemStack = user.getItemInHand(hand)
-        if (level.isClientSide) return InteractionResult.SUCCESS
+        if (level.isClientSide()) return InteractionResult.SUCCESS
         val traitStacks = itemStack.getTraitStacks() ?: TraitStacks.EMPTY
         if (!user.isShiftKeyDown) {
             itemStack.setTraitStacks(TraitStacks.of(traitStacks.traitStackMap.mapValues { (it.value shl 1).let { level -> if (level <= 0) 1 else level } }))

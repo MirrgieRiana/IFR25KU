@@ -18,12 +18,12 @@ fun initSmelting() {
     BlockCallback.GET_DROPS_BY_ENTITY.register { state, level, _, _, _, tool, drops ->
         val smeltingLevel = EnchantmentHelper.getItemEnchantmentLevel(level.registryAccess()[Registries.ENCHANTMENT, EnchantmentCard.SMELTING.key], tool)
         if (smeltingLevel == 0) return@register drops
-        val correctTool = when (tool) {
+        val isCorrectToolForDrops = when (tool) {
             is ItemStack -> tool.isCorrectToolForDrops(state)
             is ItemStackTemplate -> tool.create().isCorrectToolForDrops(state)
-            else -> tool[DataComponents.TOOL]?.isCorrectForDrops(state) == true
+            else -> tool.get(DataComponents.TOOL)?.isCorrectForDrops(state) ?: false
         }
-        if (!correctTool) return@register drops
+        if (!isCorrectToolForDrops) return@register drops
         drops.map {
             val input = SingleRecipeInput(it)
             val recipe = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, input, level).orNull ?: return@map it

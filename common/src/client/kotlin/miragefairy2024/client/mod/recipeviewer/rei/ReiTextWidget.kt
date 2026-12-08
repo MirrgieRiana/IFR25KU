@@ -1,6 +1,7 @@
 package miragefairy2024.client.mod.recipeviewer.rei
 
 import me.shedaniel.rei.api.client.REIRuntime
+import me.shedaniel.rei.api.client.gui.compat.GuiGraphics
 import me.shedaniel.rei.api.client.gui.widgets.WidgetWithBounds
 import miragefairy2024.client.util.drawScrollingString
 import miragefairy2024.mod.recipeviewer.view.Alignment
@@ -9,7 +10,6 @@ import miragefairy2024.mod.recipeviewer.view.evaluateActualSize
 import miragefairy2024.mod.recipeviewer.view.sized
 import miragefairy2024.mod.recipeviewer.views.TextView
 import miragefairy2024.util.toReiRectangle
-import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.events.GuiEventListener
 
 class ReiTextWidget(private val offset: IntPoint, private val view: TextView) : WidgetWithBounds() {
@@ -21,10 +21,10 @@ class ReiTextWidget(private val offset: IntPoint, private val view: TextView) : 
 
     private val startNanoTime by lazy { System.nanoTime() }
 
-    override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
         val color = if (REIRuntime.getInstance().isDarkThemeEnabled) view.color.darkModeArgb else view.color.lightModeArgb
         if (view.scroll && font.width(view.text.value) > view.evaluateActualSizeX()) {
-            guiGraphics.drawScrollingString(
+            graphics.drawScrollingString(
                 font,
                 view.text.value,
                 offset.x,
@@ -42,7 +42,7 @@ class ReiTextWidget(private val offset: IntPoint, private val view: TextView) : 
                 Alignment.CENTER -> offset.x + view.evaluateActualSizeX() / 2 - font.width(view.text.value) / 2
                 Alignment.END -> offset.x + view.evaluateActualSizeX() - font.width(view.text.value)
             }
-            guiGraphics.text(
+            graphics.text(
                 font,
                 view.text.value,
                 x,

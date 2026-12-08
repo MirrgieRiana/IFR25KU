@@ -19,9 +19,9 @@ class LayeredImageButton(
     val onClick = EventRegistry<() -> Unit>()
     var selected = false
 
-    override fun extractContents(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        super.extractContents(guiGraphics, mouseX, mouseY, partialTick)
-        if (backgroundSprites != null) guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, backgroundSprites.get(selected, isHoveredOrFocused), x, y, width, height)
-        if (foregroundSprites != null) guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, foregroundSprites.get(selected, isHoveredOrFocused), x, y, width, height)
+    override fun extractContents(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+        super.extractContents(graphics, mouseX, mouseY, partialTick)
+        if (backgroundSprites != null) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, backgroundSprites.get(selected, isHoveredOrFocused), x, y, width, height)
+        if (foregroundSprites != null) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, foregroundSprites.get(selected, isHoveredOrFocused), x, y, width, height)
     }
 }

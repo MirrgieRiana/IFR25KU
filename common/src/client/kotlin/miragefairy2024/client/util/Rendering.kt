@@ -157,7 +157,7 @@ fun GuiGraphicsExtractor.drawNinePatchImage(bounds: IntRectangle, ninePatchTextu
         val maxU = (u.toFloat() + uWidth) / sw0
         val minV = v.toFloat() / sh0
         val maxV = (v.toFloat() + vHeight) / sh0
-        blit(textureId, x, y, x + width, y + height, minU, maxU, minV, maxV)
+        this.blit(textureId, x, y, x + width, y + height, minU, maxU, minV, maxV)
     }
 
     // 角

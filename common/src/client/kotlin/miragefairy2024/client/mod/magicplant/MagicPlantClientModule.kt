@@ -25,10 +25,13 @@ fun initMagicPlantClientModule() {
         val traitStack = traitStacks.traitStackList.firstOrNull() ?: return@register
         val texture = traitStack.trait.texture
 
-        graphics.pose().stack {
+        graphics.pose().pushMatrix()
+        try {
             graphics.pose().translate(x.toFloat() + 8.0F, y.toFloat() + 8.0F)
             graphics.pose().scale(0.25F, 0.25F)
             graphics.blit(RenderPipelines.GUI_TEXTURED, texture, 0, 0, 0F, 0F, 32, 32, 32, 32)
+        } finally {
+            graphics.pose().popMatrix()
         }
     }
 

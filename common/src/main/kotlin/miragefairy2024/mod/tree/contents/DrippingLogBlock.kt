@@ -32,7 +32,7 @@ abstract class DrippingLogBlock(settings: Properties) : SimpleHorizontalFacingBl
     protected abstract fun getRosinItem(): Item
 
     override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): InteractionResult {
-        if (level.isClientSide) return InteractionResult.SUCCESS
+        if (level.isClientSide()) return InteractionResult.SUCCESS
         val direction = state[FACING]
 
         // 消費

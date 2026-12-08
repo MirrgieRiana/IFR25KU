@@ -3,7 +3,6 @@ package miragefairy2024.client.mod.recipeviewer.vanilla
 import miragefairy2024.MessageViewScreenDefinition
 import miragefairy2024.client.mod.getKeyMapping
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
-import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
@@ -14,13 +13,7 @@ class MessageViewScreen<T>(private val parent: Screen?, private val definition: 
 
     override fun createRootView(screenEventSource: ScreenEventSource) = definition.rootViewFactory(screenEventSource, state)
 
-    override fun extractBackground(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        if (definition.transparentBackground) {
-            extractTransparentBackground(guiGraphics)
-        } else {
-            super.extractBackground(guiGraphics, mouseX, mouseY, partialTick)
-        }
-    }
+    override fun isInGameUi() = definition.transparentBackground
 
     override fun keyPressed(event: KeyEvent): Boolean {
         if (super.keyPressed(event)) return true

@@ -1,6 +1,7 @@
 package miragefairy2024.client.mod.recipeviewer.rei
 
 import me.shedaniel.math.Point
+import me.shedaniel.rei.api.client.gui.compat.GuiGraphics
 import me.shedaniel.rei.api.client.gui.widgets.Widget
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.ViewController
@@ -8,7 +9,6 @@ import miragefairy2024.util.EventRegistry
 import miragefairy2024.util.Remover
 import miragefairy2024.util.fire
 import miragefairy2024.util.removeOn
-import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
@@ -51,10 +51,10 @@ class ReiContainerWidget : Widget() {
         }
     }
 
-    override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
+    override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
         return widgets.toList().any {
             if (it.isDragging || it.containsMouse(event.x(), event.y())) {
-                it.mouseDragged(event, dragX, dragY)
+                it.mouseDragged(event, dx, dy)
             } else {
                 false
             }
@@ -106,9 +106,9 @@ class ReiContainerWidget : Widget() {
     }
 
 
-    override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
         widgets.forEach {
-            it.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)
+            it.extractRenderState(graphics, mouseX, mouseY, delta)
         }
     }
 

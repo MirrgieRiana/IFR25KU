@@ -243,7 +243,7 @@ class ChaosCubeEntity(entityType: EntityType<out ChaosCubeEntity>, level: Level)
 
         if (!onGround() && deltaMovement.y < 0.0) deltaMovement = deltaMovement.multiply(1.0, 0.6, 1.0)
 
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
 
             if (isFirstClientTick) {
                 isFirstClientTick = false

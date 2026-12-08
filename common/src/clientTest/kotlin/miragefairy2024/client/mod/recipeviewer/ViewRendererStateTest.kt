@@ -1,5 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer
 
+import me.shedaniel.rei.api.client.gui.compat.GuiGraphics
 import miragefairy2024.bootstrapMinecraftTestRegistries
 import net.minecraft.client.input.MouseButtonInfo
 import net.minecraft.client.input.MouseButtonEvent
@@ -15,10 +16,12 @@ import mirrg.kotlin.helium.Slot
 import net.minecraft.SharedConstants
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
+import net.minecraft.server.Bootstrap
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
+import org.mockito.Mockito
 
 private class StateTestView(val initialValue: Int) : FixedWidgetView(IntPoint(100, 100))
 
@@ -107,10 +110,11 @@ class ViewRendererStateTest {
 
     @Test
     fun `REIの描画と入力で状態を共有し配置と再生成ごとに分離するのだ`() {
-        checkState { renderer, view, bounds, graphics ->
+        val graphics: GuiGraphics = Mockito.mock(GuiGraphics::class.java)
+        checkState { renderer, view, bounds, _ ->
             val widget = ReiViewRendererWidget(renderer, view, bounds)
             RendererWidgetOperations(
-                { widget.extractRenderState(graphics, 30, 40, 0.0F) },
+                { widget.render(graphics, 30, 40, 0.0F) },
                 { widget.mouseClicked(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(0, 0)), false) },
                 { widget.keyPressed(KeyEvent(32, 0, 0)) },
             )

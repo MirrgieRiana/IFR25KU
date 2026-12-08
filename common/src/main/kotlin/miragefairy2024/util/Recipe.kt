@@ -21,7 +21,6 @@ import net.minecraft.core.HolderGetter
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.HolderSet
 import net.minecraft.core.NonNullList
-import net.minecraft.core.component.DataComponentExactPredicate
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.component.predicates.DataComponentPredicates
 import net.minecraft.core.component.predicates.EnchantmentsPredicate
@@ -218,8 +217,8 @@ fun registerSpecialRecipe(
     val identifier = MirageFairy2024.identifier(path)
     lateinit var serializer: RecipeSerializer<out CustomRecipe>
 
-    class SpecialCraftingRecipeImpl(private val bookCategory: CraftingBookCategory) : CustomRecipe() {
-        override fun category() = bookCategory
+    class SpecialCraftingRecipeImpl(private val category: CraftingBookCategory) : CustomRecipe() {
+        override fun category() = category
         override fun matches(input: CraftingInput, level: Level) = matcher(input) != null
         override fun assemble(input: CraftingInput) = matcher(input)?.craft() ?: EMPTY_ITEM_STACK
         override fun getRemainingItems(input: CraftingInput) = matcher(input)?.getRemainder() ?: CraftingRecipe.defaultCraftingReminder(input)
@@ -241,7 +240,7 @@ fun registerSpecialRecipe(
     )
     Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
     DataGenerationEvents.onGenerateRecipe {
-        SpecialRecipeBuilder.special { SpecialCraftingRecipeImpl(CraftingBookCategory.MISC) }.save(it.recipeOutput, ResourceKey.create(Registries.RECIPE, identifier))
+        SpecialRecipeBuilder.special { SpecialCraftingRecipeImpl(CraftingBookCategory.MISC) }.save(it.recipeOutput, identifier.string)
     }
 }
 
@@ -318,11 +317,10 @@ fun (() -> Item).registerExtraOreDrop(
     tableBuilder.apply2 {
         withPool(LootPool(AlternativeLootPoolEntry {
             otherwise(EmptyLootPoolEntry {
-                val silkTouch = EnchantmentPredicate(registries[Registries.ENCHANTMENT, Enchantments.SILK_TOUCH], MinMaxBounds.Ints.atLeast(1))
-                val components = DataComponentMatchers(
-                    DataComponentExactPredicate.EMPTY,
-                    mapOf(DataComponentPredicates.ENCHANTMENTS to EnchantmentsPredicate.enchantments(listOf(silkTouch))),
-                )
+                val silkTouchPredicate = EnchantmentPredicate(registries[Registries.ENCHANTMENT, Enchantments.SILK_TOUCH], MinMaxBounds.Ints.atLeast(1))
+                val components: DataComponentMatchers = DataComponentMatchers.Builder.components()
+                    .partial(DataComponentPredicates.ENCHANTMENTS, EnchantmentsPredicate.enchantments(listOf(silkTouchPredicate)))
+                    .build()
                 `when`(MatchTool.toolMatches(ItemPredicate.Builder.item().withComponents(components)))
             })
             otherwise(ItemLootPoolEntry(this@registerExtraOreDrop()) {

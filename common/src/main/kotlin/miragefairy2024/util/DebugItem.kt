@@ -38,7 +38,7 @@ fun registerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTextureSo
             override fun getName(stack: ItemStack) = text { path.toUpperCamelCase(afterDelimiter = " ")() }
             override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
                 action(level, user, hand, user.getItemInHand(hand))
-                return if (level.isClientSide) InteractionResult.SUCCESS else InteractionResult.CONSUME
+                return if (level.isClientSide()) InteractionResult.SUCCESS else InteractionResult.CONSUME
             }
         }
     }
@@ -59,7 +59,7 @@ fun registerClientDebugItem(path: String, icon: TextureSource = Items.BOOK.toTex
 context(_: ModContext)
 fun registerServerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTextureSource(), color: Int = 0xFF888888.toInt(), action: (ServerLevel, ServerPlayer, InteractionHand, ItemStack) -> Unit) {
     registerDebugItem(path, icon, color) { level, player, hand, itemStack ->
-        if (level.isClientSide) return@registerDebugItem
+        if (level.isClientSide()) return@registerDebugItem
         action(level as ServerLevel, player as ServerPlayer, hand, itemStack)
     }
 }

@@ -10,7 +10,6 @@ import miragefairy2024.util.createItemStack
 import miragefairy2024.util.immediateSuccessInteractionResultOf
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
-import miragefairy2024.util.isNotIn
 import miragefairy2024.util.isServer
 import miragefairy2024.util.orEmpty
 import miragefairy2024.util.randomInt
@@ -68,7 +67,6 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
 
     override fun mayPlaceOn(state: BlockState, level: BlockGetter, pos: BlockPos) = level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP, SupportType.CENTER) || super.mayPlaceOn(state, level, pos) || state isIn BlockTags.SUPPORTS_CROPS
 
-    @Suppress("OVERRIDE_DEPRECATION")
     override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity, effectApplier: InsideBlockEffectApplier, isPrecise: Boolean) {
         if (entity !is LivingEntity) return
         val blockEntity = level.getMagicPlantBlockEntity(pos)
@@ -109,7 +107,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
     final override fun setPlacedBy(level: Level, pos: BlockPos, state: BlockState, placer: LivingEntity?, itemStack: ItemStack) {
         super.setPlacedBy(level, pos, state, placer, itemStack)
         run {
-            if (level.isClientSide) return@run
+            if (level.isClientSide()) return@run
             val blockEntity = level.getBlockEntity(pos) as? MagicPlantBlockEntity ?: return@run
             val traitStacks = itemStack.getTraitStacks() ?: return@run
             blockEntity.setTraitStacks(traitStacks)
@@ -291,7 +289,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
     @Suppress("OVERRIDE_DEPRECATION")
     final override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hitResult: BlockHitResult): InteractionResult {
         if (player.isShiftKeyDown) {
-            if (level.isClientSide) {
+            if (level.isClientSide()) {
                 return InteractionResult.SUCCESS
             } else {
                 val traitStacks = run {
@@ -311,7 +309,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
             }
         }
         if (!tryPick(level, pos, player, player.mainHandItem, true, true)) return InteractionResult.PASS
-        return immediateSuccessInteractionResultOf(level.isClientSide)
+        return immediateSuccessInteractionResultOf(level.isClientSide())
     }
 
     /** 中央クリックをした際は、この植物の本来の種子を返す。 */
@@ -346,13 +344,12 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
         return itemStacks
     }
 
-    /** 破壊時、経験値をドロップする。 */
-    internal fun dropExperienceOnRemoval(level: ServerLevel, pos: BlockPos, state: BlockState, blockEntity: MagicPlantBlockEntity) {
-        if (!canPick(state)) return
+    fun dropExperienceOnRemoval(level: ServerLevel, blockPos: BlockPos, blockState: BlockState, blockEntity: MagicPlantBlockEntity) {
+        if (!canPick(blockState)) return
         val traitStacks = blockEntity.getTraitStacks() ?: return
-        val traitEffects = calculateTraitEffects(level, pos, blockEntity, traitStacks)
+        val traitEffects = calculateTraitEffects(level, blockPos, blockEntity, traitStacks)
         val experience = level.random.randomInt(traitEffects[TraitEffectKeyCard.EXPERIENCE_PRODUCTION.traitEffectKey])
-        if (experience > 0) popExperience(level, pos, experience)
+        if (experience > 0) popExperience(level, blockPos, experience)
     }
 
 

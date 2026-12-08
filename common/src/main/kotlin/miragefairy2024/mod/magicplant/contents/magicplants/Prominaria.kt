@@ -127,7 +127,7 @@ class ProminariaBlock(settings: Properties) : SimpleMagicPlantBlock(ProminariaCa
         val blockEntity = level.getBlockEntity(pos)
         if (blockEntity !is MagicPlantBlockEntity) return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
         if (stack isNotIn tagOf(Shape.INGOT, Material.GOLD)) return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
-        if (level.isClientSide) return InteractionResult.SUCCESS
+        if (level.isClientSide()) return InteractionResult.SUCCESS
 
         val age = state.getOr(BlockStateProperties.AGE_3) { 0 }
         val traitStacks = blockEntity.getTraitStacks()

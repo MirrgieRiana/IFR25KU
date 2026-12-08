@@ -8,19 +8,21 @@ import miragefairy2024.mod.recipeviewer.views.InventoryScrollbarView
 import miragefairy2024.mod.recipeviewer.views.XInventoryScrollbarView
 import miragefairy2024.mod.recipeviewer.views.YInventoryScrollbarView
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.util.Mth
+import org.joml.Matrix3x2fStack
 import org.lwjgl.glfw.GLFW
 import kotlin.math.roundToInt
 
 abstract class VanillaInventoryScrollbarViewWidget(view: InventoryScrollbarView, bounds: IntRectangle) : VanillaScrollbarViewWidget<InventoryScrollbarView>(view, bounds) {
 
-    protected fun renderVerticalScrollbar(guiGraphics: GuiGraphicsExtractor, x: Int, y: Int) {
+    protected fun renderVerticalScrollbar(graphics: GuiGraphicsExtractor, x: Int, y: Int) {
         val range = evaluateScrollRange()
         val scrollable = range.start < range.endInclusive
         val start = evaluateThumbPosition().roundToInt()
         val length = evaluateThumbLength()
 
         // 背景の描画
-        guiGraphics.drawNinePatchImage(IntRectangle(x, y, scrollbarThickness, scrollbarLength), NinePatchTextureCard.INVENTORY_SCROLLBAR_BACKGROUND)
+        graphics.drawNinePatchImage(IntRectangle(x, y, scrollbarThickness, scrollbarLength), NinePatchTextureCard.INVENTORY_SCROLLBAR_BACKGROUND)
 
         // つまみの描画
         val ninePatchTextureCard = if (scrollable) NinePatchTextureCard.INVENTORY_SCROLLBAR_SCROLLER else NinePatchTextureCard.INVENTORY_SCROLLBAR_SCROLLER_DISABLED
@@ -30,7 +32,7 @@ abstract class VanillaInventoryScrollbarViewWidget(view: InventoryScrollbarView,
         val thumbHeight = length - 2
         // 狭すぎる場合はつまみを描画しないのだ～🌱
         if (thumbWidth >= 4 && thumbHeight >= 4) {
-            guiGraphics.drawNinePatchImage(IntRectangle(thumbX, thumbY, thumbWidth, thumbHeight), ninePatchTextureCard)
+            graphics.drawNinePatchImage(IntRectangle(thumbX, thumbY, thumbWidth, thumbHeight), ninePatchTextureCard)
         }
 
     }
@@ -56,13 +58,13 @@ class VanillaXInventoryScrollbarViewWidget(view: XInventoryScrollbarView, bounds
     // 横方向の入力がない場合は、縦方向のホイール入力で横スクロールするのだ～🌱
     override fun getScrollAmount(scrollX: Double, scrollY: Double) = if (scrollX != 0.0) scrollX else scrollY
 
-    override fun renderScrollbar(guiGraphics: GuiGraphicsExtractor) {
+    override fun renderScrollbar(graphics: GuiGraphicsExtractor) {
         if (scrollbarThickness < 2 || scrollbarLength < 2) return
-        val pose = guiGraphics.pose()
+        val pose: Matrix3x2fStack = graphics.pose()
         pose.stack {
             pose.translate(x.toFloat(), (y + height).toFloat())
-            pose.rotate(-Math.PI.toFloat() / 2F)
-            renderVerticalScrollbar(guiGraphics, 0, 0)
+            pose.rotate(-Mth.HALF_PI)
+            renderVerticalScrollbar(graphics, 0, 0)
         }
     }
 
@@ -85,9 +87,9 @@ class VanillaYInventoryScrollbarViewWidget(view: YInventoryScrollbarView, bounds
     override fun getDragAmount(dragX: Double, dragY: Double) = dragY
     override fun getScrollAmount(scrollX: Double, scrollY: Double) = scrollY
 
-    override fun renderScrollbar(guiGraphics: GuiGraphicsExtractor) {
+    override fun renderScrollbar(graphics: GuiGraphicsExtractor) {
         if (scrollbarThickness < 2 || scrollbarLength < 2) return
-        renderVerticalScrollbar(guiGraphics, x, y)
+        renderVerticalScrollbar(graphics, x, y)
     }
 
 }

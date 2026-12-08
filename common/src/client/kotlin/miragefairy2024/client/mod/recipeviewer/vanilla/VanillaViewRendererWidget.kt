@@ -28,7 +28,7 @@ class VanillaViewRendererWidget<V : PlaceableView, S>(private val renderer: View
 
     fun getRenderOverflow() = renderer.getRenderOverflow(view, bounds2)
 
-    override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = renderer.render(view, state, bounds2, guiGraphics, mouseX, mouseY, isHovered, partialTick, isActive && isFocused)
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = renderer.render(view, state, bounds2, graphics, mouseX, mouseY, isHovered, partialTick, isActive && isFocused)
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         val mouseX = event.x()
@@ -46,7 +46,7 @@ class VanillaViewRendererWidget<V : PlaceableView, S>(private val renderer: View
     }
 
     // クリックを消費しているときは、ドラッグも消費するのだ～🌱
-    override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double) = event.button() in pressedButtons
+    override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double) = event.button() in pressedButtons
 
     // クリックを消費しているときは、離すイベントも消費するのだ～🌱
     override fun mouseReleased(event: MouseButtonEvent) = pressedButtons.remove(event.button())

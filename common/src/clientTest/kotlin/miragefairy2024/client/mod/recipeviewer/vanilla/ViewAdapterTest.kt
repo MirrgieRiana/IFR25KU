@@ -612,35 +612,38 @@ class ViewAdapterTest {
 
     @Test
     fun `未処理の Tab は Screen で前後へ移動し Escape は閉じるが消費済みなら実行しないのだ`() {
-        Mockito.mockStatic(Screen::class.java).use { screenMock ->
-            val fixture = AdapterFixture()
-            var consumeKeys = true
-            val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 10, 20, text { empty() }) {
-                override fun keyPressed(event: KeyEvent) = consumeKeys
-            }
-            val nextEditBox = EditBox(Mockito.mock(Font::class.java), 10, 50, text { empty() })
-            fixture.interactiveWidgets += editBox
-            fixture.interactiveWidgets += nextEditBox
-            fixture.screen.focused = editBox
-            fun press(keyCode: Int) {
-                if (!fixture.adapter.keyPressed(KeyEvent(keyCode, 0, 0))) fixture.screen.keyPressed(KeyEvent(keyCode, 0, 0))
-            }
-            try {
-                press(GLFW.GLFW_KEY_TAB)
-                Assertions.assertSame(editBox, fixture.screen.focused)
-                press(GLFW.GLFW_KEY_ESCAPE)
-                Assertions.assertEquals(0, fixture.closes)
+        val fixture = AdapterFixture()
+        var consumeKeys = true
+        val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 10, 20, text { empty() }) {
+            override fun keyPressed(event: KeyEvent) = consumeKeys
+        }
+        val nextEditBox = EditBox(Mockito.mock(Font::class.java), 10, 50, text { empty() })
+        val lastEditBox = EditBox(Mockito.mock(Font::class.java), 10, 80, text { empty() })
+        fixture.interactiveWidgets += editBox
+        fixture.interactiveWidgets += nextEditBox
+        fixture.interactiveWidgets += lastEditBox
+        fixture.screen.focused = editBox
+        fun press(keyCode: Int, modifiers: Int) {
+            val event = KeyEvent(keyCode, 0, modifiers)
+            if (!fixture.adapter.keyPressed(event)) fixture.screen.keyPressed(event)
+        }
+        try {
+            press(GLFW.GLFW_KEY_TAB, 0)
+            Assertions.assertSame(editBox, fixture.screen.focused)
+            press(GLFW.GLFW_KEY_ESCAPE, 0)
+            Assertions.assertEquals(0, fixture.closes)
 
-                consumeKeys = false
-                press(GLFW.GLFW_KEY_TAB)
-                Assertions.assertSame(nextEditBox, fixture.screen.focused)
-                press(GLFW.GLFW_KEY_TAB)
-                Assertions.assertSame(editBox, fixture.screen.focused)
-                press(GLFW.GLFW_KEY_ESCAPE)
-                Assertions.assertEquals(1, fixture.closes)
-            } finally {
-                fixture.adapter.removed()
-            }
+            consumeKeys = false
+            press(GLFW.GLFW_KEY_TAB, 0)
+            Assertions.assertSame(nextEditBox, fixture.screen.focused)
+            press(GLFW.GLFW_KEY_TAB, GLFW.GLFW_MOD_SHIFT)
+            Assertions.assertSame(editBox, fixture.screen.focused)
+            press(GLFW.GLFW_KEY_TAB, GLFW.GLFW_MOD_SHIFT)
+            Assertions.assertSame(lastEditBox, fixture.screen.focused)
+            press(GLFW.GLFW_KEY_ESCAPE, 0)
+            Assertions.assertEquals(1, fixture.closes)
+        } finally {
+            fixture.adapter.removed()
         }
     }
 

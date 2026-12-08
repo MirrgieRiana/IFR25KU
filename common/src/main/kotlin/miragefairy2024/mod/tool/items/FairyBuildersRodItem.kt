@@ -212,7 +212,7 @@ open class BuildersRodItem(toolMaterial: ToolMaterial, private val range: Int, s
             }
         }
 
-        return if (count > 0) lazySuccessInteractionResultOf(level.isClientSide) else InteractionResult.FAIL
+        return if (count > 0) lazySuccessInteractionResultOf(level.isClientSide()) else InteractionResult.FAIL
     }
 
 

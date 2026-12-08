@@ -12,6 +12,7 @@ import miragefairy2024.mod.recipeviewer.views.XInventoryScrollbarView
 import miragefairy2024.mod.recipeviewer.views.YInventoryScrollbarView
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.resources.Identifier
+import org.joml.Matrix3x2fStack
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.lwjgl.glfw.GLFW
@@ -25,14 +26,14 @@ private class ScrollbarGraphics(val graphics: GuiGraphicsExtractor, val outlines
     fun assertBackgroundOnly(background: IntRectangle) {
         Assertions.assertEquals(listOf(BACKGROUND_TEXTURE), draws.map { it.texture })
         assertPaintedBounds(background, draws[0])
-        Assertions.assertTrue(graphics.pose().equals(org.joml.Matrix3x2f()))
+        Assertions.assertEquals(Matrix3x2fStack(1), graphics.pose())
     }
 
     fun assertBackgroundAndThumb(background: IntRectangle, thumb: IntRectangle, thumbTexture: Identifier) {
         Assertions.assertEquals(listOf(BACKGROUND_TEXTURE, thumbTexture), draws.map { it.texture })
         assertPaintedBounds(background, draws[0])
         assertPaintedBounds(thumb, draws[1])
-        Assertions.assertTrue(graphics.pose().equals(org.joml.Matrix3x2f()))
+        Assertions.assertEquals(Matrix3x2fStack(1), graphics.pose())
     }
 
     private fun assertPaintedBounds(bounds: IntRectangle, draw: GuiTestEnvironment.TexturedDraw) {
@@ -57,6 +58,9 @@ private class ScrollbarGraphics(val graphics: GuiGraphicsExtractor, val outlines
 
 private fun withScrollbarGraphics(block: (ScrollbarGraphics) -> Unit) {
     GuiTestEnvironment().use { environment ->
+        environment.onOutline = {
+            Assertions.assertEquals(Matrix3x2fStack(1), environment.graphics.pose())
+        }
         environment.withTexturedDraws { draws ->
             block(ScrollbarGraphics(environment.graphics, environment.outlines, draws))
         }

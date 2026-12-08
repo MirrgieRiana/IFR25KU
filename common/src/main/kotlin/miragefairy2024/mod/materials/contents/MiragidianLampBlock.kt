@@ -110,7 +110,7 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
     }
 
     override fun playerWillDestroy(level: Level, pos: BlockPos, state: BlockState, player: Player): BlockState {
-        if (!level.isClientSide && (player.isCreative || !player.hasCorrectToolForDrops(state))) {
+        if (!level.isClientSide() && (player.isCreative || !player.hasCorrectToolForDrops(state))) {
             if (state[PART] != Part.FOOT) run {
                 val parts = validate(level, pos) ?: return@run
                 val footBlockState = level.getBlockState(parts.footBlockPos)
@@ -127,13 +127,13 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
     override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): InteractionResult {
         if (stack isNotIn asItem()) return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
 
-        val parts = validate(level, pos) ?: return immediateSuccessInteractionResultOf(level.isClientSide)
+        val parts = validate(level, pos) ?: return immediateSuccessInteractionResultOf(level.isClientSide())
         val newPoleBlockPos = parts.headBlockPos
         val newHeadBlockPos = parts.headBlockPos.above()
-        if (newHeadBlockPos.y > level.maxY) return immediateSuccessInteractionResultOf(level.isClientSide)
-        if (!level.getBlockState(newHeadBlockPos).canBeReplaced()) return immediateSuccessInteractionResultOf(level.isClientSide)
+        if (newHeadBlockPos.y > level.maxY) return immediateSuccessInteractionResultOf(level.isClientSide())
+        if (!level.getBlockState(newHeadBlockPos).canBeReplaced()) return immediateSuccessInteractionResultOf(level.isClientSide())
 
-        if (level.isClientSide) return InteractionResult.SUCCESS
+        if (level.isClientSide()) return InteractionResult.SUCCESS
 
         level.setBlock(newPoleBlockPos, defaultBlockState().with(PART, Part.POLE), 2)
         level.setBlock(newHeadBlockPos, defaultBlockState().with(PART, Part.HEAD), 2)

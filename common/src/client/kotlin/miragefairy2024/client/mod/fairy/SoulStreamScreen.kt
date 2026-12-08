@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.client.mixins.api.RenderingEvent
-import miragefairy2024.client.mixins.mixin.AbstractRecipeBookScreenAccessor
 import miragefairy2024.client.mod.recipeviewer.vanilla.ViewContainerScreen
 import miragefairy2024.client.util.KeyMappingCard
 import miragefairy2024.client.util.invoke
@@ -35,6 +34,7 @@ import net.minecraft.client.gui.components.ImageButton
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
@@ -85,7 +85,8 @@ fun initSoulStreamClientModule() {
             Screens.getWidgets(screen).add(button)
 
             fun updatePosition() {
-                val offsetX = if ((screen as AbstractRecipeBookScreenAccessor).`mirageFairy2024$getRecipeBookComponent`().isVisible) 130 else 53
+                val recipeBookComponent = screen.children().filterIsInstance(RecipeBookComponent::class.java).firstOrNull()
+                val offsetX = if (recipeBookComponent?.isVisible == true) 130 else 53
                 button.setPosition(screen.width / 2 + offsetX, screen.height / 2 - 23)
             }
             updatePosition()
@@ -149,7 +150,7 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
 
     // カーソルをインベントリ画面での位置に戻す
     private var isFirst = true
-    override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         if (isFirst) {
             isFirst = false
             val mousePosition = lastMousePositionInInventory
@@ -157,7 +158,7 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
                 InputConstants.grabOrReleaseMouse(minecraft!!.window, InputConstants.CURSOR_NORMAL, mousePosition.first, mousePosition.second)
             }
         }
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick)
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick)
     }
 
     // キー入力で閉じる

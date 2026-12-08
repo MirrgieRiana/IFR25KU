@@ -29,7 +29,7 @@ abstract class VanillaFlatScrollbarViewWidget(view: FlatScrollbarView, bounds: I
         super.dispose()
     }
 
-    override fun renderScrollbar(guiGraphics: GuiGraphicsExtractor) {
+    override fun renderScrollbar(graphics: GuiGraphicsExtractor) {
         fun getScrollbarColor(now: Long): Int {
             val color = view.scrollbarColor
             val endTime = fadeEndTime
@@ -55,11 +55,11 @@ abstract class VanillaFlatScrollbarViewWidget(view: FlatScrollbarView, bounds: I
             val start = evaluateThumbPosition().roundToInt()
             val length = evaluateThumbLength()
             val color = getScrollbarColor(now)
-            renderImpl(guiGraphics, start, length, color)
+            renderImpl(graphics, start, length, color)
         }
     }
 
-    protected abstract fun renderImpl(guiGraphics: GuiGraphicsExtractor, start: Int, length: Int, color: Int)
+    protected abstract fun renderImpl(graphics: GuiGraphicsExtractor, start: Int, length: Int, color: Int)
 
 }
 
@@ -82,8 +82,8 @@ class VanillaXFlatScrollbarViewWidget(view: XFlatScrollbarView, bounds: IntRecta
     // 横方向の入力がない場合は、縦方向のホイール入力で横スクロールするのだ～🌱
     override fun getScrollAmount(scrollX: Double, scrollY: Double) = if (scrollX != 0.0) scrollX else scrollY
 
-    override fun renderImpl(guiGraphics: GuiGraphicsExtractor, start: Int, length: Int, color: Int) {
-        guiGraphics.fill(x + start, y, x + start + length, y + height, color)
+    override fun renderImpl(graphics: GuiGraphicsExtractor, start: Int, length: Int, color: Int) {
+        graphics.fill(x + start, y, x + start + length, y + height, color)
     }
 
 }
@@ -105,8 +105,8 @@ class VanillaYFlatScrollbarViewWidget(view: YFlatScrollbarView, bounds: IntRecta
     override fun getDragAmount(dragX: Double, dragY: Double) = dragY
     override fun getScrollAmount(scrollX: Double, scrollY: Double) = scrollY
 
-    override fun renderImpl(guiGraphics: GuiGraphicsExtractor, start: Int, length: Int, color: Int) {
-        guiGraphics.fill(x, y + start, x + width, y + start + length, color)
+    override fun renderImpl(graphics: GuiGraphicsExtractor, start: Int, length: Int, color: Int) {
+        graphics.fill(x, y + start, x + width, y + start + length, color)
     }
 
 }

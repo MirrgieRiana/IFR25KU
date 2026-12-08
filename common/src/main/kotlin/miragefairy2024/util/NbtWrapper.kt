@@ -168,7 +168,7 @@ val NbtProperty<Tag, Nothing>.boolean get() = NbtProperty<Boolean?, Nothing>({ t
 val NbtProperty<Tag?, Tag?>.map
     get() = NbtProperty<Map<String, Tag>?, Map<String, Tag>?>({
         val nbt = this.get()?.castOrNull<CompoundTag>() ?: return@NbtProperty null
-        nbt.keySet().associate { key -> key to nbt.get(key)!! }
+        nbt.keySet().associate { key -> key to nbt[key]!! }
     }, {
         this.set(it?.let { a ->
             CompoundTag().also { nbt ->

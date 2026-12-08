@@ -28,9 +28,9 @@ import net.minecraft.data.worldgen.BiomeDefaultFeatures
 import net.minecraft.data.worldgen.placement.VegetationPlacements
 import net.minecraft.data.worldgen.placement.AquaticPlacements
 import net.minecraft.tags.BiomeTags
+import net.minecraft.world.attribute.EnvironmentAttributes
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.MobCategory
-import net.minecraft.world.attribute.EnvironmentAttributes
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.biome.BiomeGenerationSettings
 import net.minecraft.world.level.biome.BiomeSpecialEffects
@@ -110,8 +110,7 @@ object FairyForestBiomeCard : BiomeCard(
                 BiomeDefaultFeatures.addMeadowVegetation(lookupBackedBuilder)
                 BiomeDefaultFeatures.addTaigaGrass(lookupBackedBuilder)
                 BiomeDefaultFeatures.addDefaultMushrooms(lookupBackedBuilder)
-                lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_PUMPKIN)
-                lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_SUGAR_CANE)
+                BiomeDefaultFeatures.addDefaultExtraVegetation(lookupBackedBuilder, true)
                 BiomeDefaultFeatures.addCommonBerryBushes(lookupBackedBuilder)
 
                 lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, AquaticPlacements.SEAGRASS_RIVER)

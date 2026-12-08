@@ -35,7 +35,7 @@ import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 
-class MagicPlantSeedItem(block: Block, settings: Properties) : BlockItem(block, settings) {
+class MagicPlantSeedItem(block: Block, settings: Properties) : BlockItem(block, settings.useItemDescriptionPrefix()) {
     override fun getName(stack: ItemStack): Component = if (stack.isRare()) text { super.getName(stack) + " "() + Emoji.MUTATION() } else super.getName(stack)
 
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
@@ -156,7 +156,7 @@ class MagicPlantSeedItem(block: Block, settings: Properties) : BlockItem(block, 
     override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
         if (user.isShiftKeyDown) {
             val itemStack = user.getItemInHand(hand)
-            if (level.isClientSide) return InteractionResult.SUCCESS
+            if (level.isClientSide()) return InteractionResult.SUCCESS
             val traitStacks = itemStack.getTraitStacks() ?: TraitStacks.EMPTY
             user.openMenu(object : ExtendedMenuProvider<Pair<TraitStacks, BlockPos>> {
                 override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {

@@ -121,13 +121,13 @@ open class AdvancedHoeItem(toolMaterial: ToolMaterial, attackDamage: Float, atta
 
             override fun useOnEntity(stack: ItemStack, player: Player, interactionTarget: LivingEntity, usedHand: InteractionHand): InteractionResult {
                 val level = interactionTarget.level()
-                if (level.isClientSide) return immediateSuccessInteractionResultOf(level.isClientSide)
+                if (level.isClientSide()) return immediateSuccessInteractionResultOf(level.isClientSide())
                 val blockPos = interactionTarget.blockPosition()
                 level.setBlock(blockPos, target, 11)
                 level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, target))
                 interactionTarget.discard()
                 level.playSound(null, blockPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F)
-                return immediateSuccessInteractionResultOf(level.isClientSide)
+                return immediateSuccessInteractionResultOf(level.isClientSide())
             }
         }
     }
@@ -139,10 +139,10 @@ open class AdvancedHoeItem(toolMaterial: ToolMaterial, attackDamage: Float, atta
         val blockPos = context.clickedPos
         val result = tillingRecipe.test(context, level.getBlockState(blockPos)) ?: return InteractionResult.PASS
         level.playSound(player, blockPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F)
-        if (level.isClientSide) return immediateSuccessInteractionResultOf(level.isClientSide)
+        if (level.isClientSide()) return immediateSuccessInteractionResultOf(level.isClientSide())
         result.accept(context)
         if (player != null) context.itemInHand.hurtAndBreak(1, player, context.hand.asEquipmentSlot())
-        return immediateSuccessInteractionResultOf(level.isClientSide)
+        return immediateSuccessInteractionResultOf(level.isClientSide())
     }
 
     override fun interactLivingEntity(stack: ItemStack, player: Player, interactionTarget: LivingEntity, usedHand: InteractionHand): InteractionResult {

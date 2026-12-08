@@ -43,7 +43,7 @@ class DrinkItem(settings: Properties, private val flaming: Int? = null) : FoodIt
         if (user is ServerPlayer) CriteriaTriggers.CONSUME_ITEM.trigger(user, stack)
         if (user is Player) user.awardStat(Stats.ITEM_USED.get(this))
         user.gameEvent(GameEvent.DRINK)
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (flaming != null) user.igniteForSeconds(flaming.toFloat())
         }
         return if (stack.isEmpty) {

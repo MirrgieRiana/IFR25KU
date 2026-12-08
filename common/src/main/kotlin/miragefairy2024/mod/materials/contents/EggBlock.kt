@@ -31,7 +31,7 @@ class EggBlock(settings: Properties) : FallingBlock(settings) {
 
     override fun codec() = CODEC
 
-    override fun getDustColor(state: BlockState, level: BlockGetter, pos: BlockPos) = 0xFF000000.toInt()
+    override fun getDustColor(blockState: BlockState, level: BlockGetter, pos: BlockPos) = 0xFF000000.toInt()
 
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) = SHAPE
 

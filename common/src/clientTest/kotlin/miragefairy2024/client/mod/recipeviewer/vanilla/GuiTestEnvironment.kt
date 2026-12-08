@@ -1,24 +1,26 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
-import net.minecraft.client.DeltaTracker
 import com.mojang.blaze3d.platform.Window
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.util.empty
 import miragefairy2024.util.text
+import net.minecraft.client.DeltaTracker
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.renderer.state.gui.GuiRenderState
+import net.minecraft.client.renderer.texture.TextureAtlas
 import net.minecraft.client.resources.model.sprite.AtlasManager
+import net.minecraft.data.AtlasIds
 import net.minecraft.resources.Identifier
-import net.minecraft.world.item.ItemStack
 import net.minecraft.util.FormattedCharSequence
+import net.minecraft.world.item.ItemStack
 import org.mockito.MockedStatic
 import org.mockito.Mockito
 
 /** GPU 呼び出しをモックに置き換え、バニラのクリッピングとツールチップ予約を実行するのだ～🌱 */
-internal class GuiTestEnvironment(font: Font? = null) : AutoCloseable {
+internal class GuiTestEnvironment() : AutoCloseable {
     private val minecraft: Minecraft = Mockito.mock(Minecraft::class.java)
     private val minecraftMock: MockedStatic<Minecraft> = Mockito.mockStatic(Minecraft::class.java)
     val scissors = mutableListOf<IntRectangle>()
@@ -28,10 +30,13 @@ internal class GuiTestEnvironment(font: Font? = null) : AutoCloseable {
     val fills = mutableListOf<IntRectangle>()
     val outlines = mutableListOf<Outline>()
     val tooltips = mutableListOf<List<FormattedCharSequence>>()
+    var onOutline: () -> Unit = {}
     var render: (GuiGraphicsExtractor, Int, Int, Float) -> Unit = { _, _, _, _ -> }
 
     init {
-        Mockito.`when`(minecraft.atlasManager).thenReturn(Mockito.mock(AtlasManager::class.java))
+        val atlasManager: AtlasManager = Mockito.mock(AtlasManager::class.java)
+        Mockito.`when`(atlasManager.getAtlasOrThrow(AtlasIds.GUI)).thenReturn(Mockito.mock(TextureAtlas::class.java))
+        Mockito.`when`(minecraft.atlasManager).thenReturn(atlasManager)
         val window: Window = Mockito.mock(Window::class.java)
         Mockito.`when`(window.height).thenReturn(300)
         Mockito.`when`(window.guiScaledWidth).thenReturn(400)
@@ -39,7 +44,6 @@ internal class GuiTestEnvironment(font: Font? = null) : AutoCloseable {
         Mockito.`when`(minecraft.deltaTracker).thenReturn(DeltaTracker.ZERO)
         Mockito.`when`(window.guiScale).thenReturn(1)
         Mockito.`when`(minecraft.window).thenReturn(window)
-        if (font != null) Minecraft::class.java.getField("font").apply { isAccessible = true }.set(minecraft, font)
         minecraftMock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
     }
 
@@ -57,13 +61,14 @@ internal class GuiTestEnvironment(font: Font? = null) : AutoCloseable {
         minecraft.screen = screen
     }
 
-    val graphics: GuiGraphicsExtractor = object : GuiGraphicsExtractor(minecraft, GuiRenderState(), 0, 0) {
+    val graphics: GuiGraphicsExtractor = Mockito.spy(object : GuiGraphicsExtractor(minecraft, GuiRenderState(), 0, 0) {
         override fun fill(minX: Int, minY: Int, maxX: Int, maxY: Int, color: Int) {
             fills += IntRectangle(minX, minY, maxX - minX, maxY - minY)
             events += "fill"
         }
 
         override fun outline(x: Int, y: Int, width: Int, height: Int, color: Int) {
+            onOutline()
             outlines += Outline(IntRectangle(x, y, width, height), color)
         }
 
@@ -78,10 +83,6 @@ internal class GuiTestEnvironment(font: Font? = null) : AutoCloseable {
 
         override fun setTooltipForNextFrame(lines: List<FormattedCharSequence>, mouseX: Int, mouseY: Int) {
             pendingTooltip = lines.toList()
-        }
-
-        override fun setTooltipForNextFrame(font: Font, stack: ItemStack, mouseX: Int, mouseY: Int) {
-            pendingTooltip = Screen.getTooltipFromItem(minecraft, stack).map { it.visualOrderText }
         }
 
         override fun extractDeferredElements(mouseX: Int, mouseY: Int, partialTick: Float) {
@@ -104,6 +105,14 @@ internal class GuiTestEnvironment(font: Font? = null) : AutoCloseable {
                 draws += TexturedDraw(texture, listOf(quad))
             }
         }
+    })
+
+    init {
+        Mockito.doAnswer { invocation ->
+            val itemStack: ItemStack = invocation.getArgument(1)
+            pendingTooltip = Screen.getTooltipFromItem(minecraft, itemStack).map { it.visualOrderText }
+            null
+        }.`when`(graphics).setTooltipForNextFrame(Mockito.nullable(Font::class.java), Mockito.any(ItemStack::class.java), Mockito.anyInt(), Mockito.anyInt())
     }
 
 
@@ -112,6 +121,11 @@ internal class GuiTestEnvironment(font: Font? = null) : AutoCloseable {
     data class TexturedVertex(val x: Float, val y: Float, val u: Float, val v: Float)
 
     data class TexturedDraw(val texture: Identifier, val quads: List<List<TexturedVertex>>)
+
+    fun holdControl() {
+        Mockito.`when`(minecraft.hasControlDown()).thenReturn(true)
+        Mockito.`when`(minecraft.deltaTracker).thenReturn(DeltaTracker.ONE)
+    }
 
     fun <T> withTexturedDraws(block: (MutableList<TexturedDraw>) -> T): T {
         val draws = mutableListOf<TexturedDraw>()

@@ -209,7 +209,7 @@ open class SimpleMachineRecipe(
         return CustomizedRemainderRegistry.getCustomizedRemainder(itemStack)
     }
 
-    override fun assemble(inventory: SimpleMachineRecipeInput): ItemStack = outputs.first().copy()
+    override fun assemble(input: SimpleMachineRecipeInput): ItemStack = outputs.first().copy()
     override fun getSerializer() = card.serializer
     override fun getType() = card.type
 
@@ -280,16 +280,16 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
     override fun group(string: String?) = this.also { this.group = string ?: "" }
     override fun defaultId() = Registries.RECIPE with outputs.first().item.getIdentifier()
 
-    override fun save(recipeOutput: RecipeOutput, recipeId: ResourceKey<Recipe<*>>) {
-        check(criteria.isNotEmpty()) { "No way of obtaining recipe $recipeId" }
-        val advancementBuilder = recipeOutput.advancement()
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
-            .rewards(AdvancementRewards.Builder.recipe(recipeId))
+    override fun save(output: RecipeOutput, location: ResourceKey<Recipe<*>>) {
+        check(criteria.isNotEmpty()) { "No way of obtaining recipe $location" }
+        val advancementBuilder = output.advancement()
+            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(location))
+            .rewards(AdvancementRewards.Builder.recipe(location))
             .requirements(AdvancementRequirements.Strategy.OR)
         criteria.forEach {
             advancementBuilder.addCriterion(it.key, it.value)
         }
         val outputTemplates = outputs.map { ItemStackTemplate.fromNonEmptyStack(it) }
-        recipeOutput.accept(recipeId, card.createRecipe(group, inputs, outputTemplates, duration), advancementBuilder.build("recipes/${category.folderName}/" * recipeId.identifier()))
+        output.accept(location, card.createRecipe(group, inputs, outputTemplates, duration), advancementBuilder.build("recipes/${category.folderName}/" * location.identifier()))
     }
 }

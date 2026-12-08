@@ -32,6 +32,7 @@ import miragefairy2024.util.createItemStack
 import miragefairy2024.util.flower
 import miragefairy2024.util.generator
 import miragefairy2024.util.invoke
+import miragefairy2024.util.notEmptyOrNull
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
 import miragefairy2024.util.register
@@ -122,19 +123,23 @@ fun initDebrisModule() {
 }
 
 class DebrisFeature(codec: Codec<Config>) : PlacedItemFeature<DebrisFeature.Config>(codec) {
-    class Config(val count: IntProvider, val itemStack: ItemStackTemplate) : FeatureConfiguration {
+    class Config(val count: IntProvider, val itemStackTemplate: ItemStackTemplate) : FeatureConfiguration {
         companion object {
             val CODEC: Codec<Config> = RecordCodecBuilder.create { instance ->
                 instance.group(
                     IntProviders.codec(1, 256).fieldOf("count").forGetter { it.count },
-                    ItemStackTemplate.CODEC.fieldOf("item").forGetter { it.itemStack },
+                    ItemStackTemplate.CODEC.fieldOf("item").forGetter { it.itemStackTemplate },
                 ).apply(instance, ::Config)
             }
         }
+
+        private val itemStack by lazy { itemStackTemplate.create().notEmptyOrNull }
+
+        fun createItemStack() = itemStack?.copy()
     }
 
     override fun getCount(context: FeaturePlaceContext<Config>) = context.config().count.sample(context.random())
-    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().itemStack.create()
+    override fun createItemStack(context: FeaturePlaceContext<Config>) = context.config().createItemStack()
 }
 
 object DebrisRecipeViewerCategoryCard : RecipeViewerCategoryCard<DebrisCard>() {

@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec
 import miragefairy2024.util.bitCount
 import miragefairy2024.util.list
 import miragefairy2024.util.toNbtList
+import mirrg.kotlin.java.hydrogen.orNull
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.ListTag
 import net.minecraft.network.RegistryFriendlyByteBuf
@@ -37,7 +38,7 @@ class TraitStacks private constructor(val traitStackMap: SortedMap<Trait, Int>) 
         val EMPTY = of()
 
         fun readFromNbt(parent: CompoundTag, key: String = "TraitStacks"): TraitStacks? {
-            return parent.getList(key).orElse(null)?.toTraitStacks()
+            return parent.getList(key).orNull?.toTraitStacks()
         }
     }
 
@@ -62,7 +63,7 @@ class TraitStacks private constructor(val traitStackMap: SortedMap<Trait, Int>) 
 
 fun ListTag.toTraitStacks(): TraitStacks {
     val traitStackList = (0..<this.size).mapNotNull {
-        this.getCompound(it).orElse(null)?.toTraitStack()
+        this.getCompound(it).orNull?.toTraitStack()
     }
     return TraitStacks.of(traitStackList)
 }

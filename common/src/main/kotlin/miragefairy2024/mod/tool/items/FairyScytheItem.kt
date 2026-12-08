@@ -174,7 +174,7 @@ open class ScytheItem(material: ToolMaterial, attackDamage: Float, attackSpeed: 
                     }
                 }
             }
-            if (effective) return lazySuccessInteractionResultOf(level.isClientSide)
+            if (effective) return lazySuccessInteractionResultOf(level.isClientSide())
         }
 
         return super.use(level, user, hand)
@@ -182,7 +182,7 @@ open class ScytheItem(material: ToolMaterial, attackDamage: Float, attackSpeed: 
 
     override fun mineBlock(stack: ItemStack, level: Level, state: BlockState, pos: BlockPos, miner: LivingEntity): Boolean {
         val tool = stack.get(DataComponents.TOOL) ?: return false
-        if (!level.isClientSide && tool.damagePerBlock > 0) {
+        if (!level.isClientSide() && tool.damagePerBlock > 0) {
             val damageRate = if (state.getDestroySpeed(level, pos) != 0.0F) 0.5F else 0.1F
             if (miner.random.nextFloat() < damageRate) {
                 stack.hurtAndBreak(tool.damagePerBlock, miner, EquipmentSlot.MAINHAND)
@@ -192,7 +192,7 @@ open class ScytheItem(material: ToolMaterial, attackDamage: Float, attackSpeed: 
     }
 
     override fun postTryPick(level: Level, blockPos: BlockPos, player: Player?, itemStack: ItemStack, succeed: Boolean) {
-        if (level.isClientSide) return
+        if (level.isClientSide()) return
         if (player?.isShiftKeyDown == true) return
         val region = BlockBox.of(blockPos.offset(-range, -range, -range), blockPos.offset(range, range, range))
         withStickyMining(level, blockPos.toBox().inflate(range.toDouble()), player, itemStack) {
