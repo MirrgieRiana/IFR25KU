@@ -25,7 +25,7 @@ fun Iterable<Item>.toIngredient(): Ingredient = Ingredient.of(*this.toList().toT
 fun Iterable<ItemStack>.toIngredient(): Ingredient = Ingredient.of(*this.toList().toTypedArray())
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-fun Iterable<ItemStack>.toIngredient(): Ingredient = this.filter { !it.isEmpty }.map { it.item }.toIngredient()
+fun Iterable<ItemStack>.toIngredient(): Ingredient = this.filter { it.isNotEmpty }.map { it.item }.toIngredient()
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
 context(_: ModContext)
