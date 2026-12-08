@@ -248,10 +248,12 @@ fun registerBlastingRecipeGeneration(
 context(_: ModContext)
 fun registerSpecialRecipe(
     path: String,
+    // MIGRATION2612_0 ----- DELETE START ----- //
     @Suppress("unused") vararg dummy: Void,
     minSlots: Int? = null,
     minHeight: Int? = null,
     minWidth: Int? = null,
+    // MIGRATION2612_0 ----- DELETE END ----- //
     matcher: (CraftingInput) -> SpecialRecipeResult?,
 ) {
     val identifier = MirageFairy2024.identifier(path)
