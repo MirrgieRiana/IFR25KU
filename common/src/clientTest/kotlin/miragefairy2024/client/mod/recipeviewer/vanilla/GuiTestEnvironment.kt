@@ -23,6 +23,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.state.gui.GuiRenderState
+import net.minecraft.client.renderer.texture.TextureAtlas
+import net.minecraft.client.resources.model.sprite.AtlasManager
+import net.minecraft.data.AtlasIds
+// MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -53,7 +59,20 @@ internal class GuiTestEnvironment : AutoCloseable {
         }
     }
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    init {
+        val atlasManager: AtlasManager = Mockito.mock(AtlasManager::class.java)
+        Mockito.`when`(atlasManager.getAtlasOrThrow(AtlasIds.GUI)).thenReturn(Mockito.mock(TextureAtlas::class.java))
+        Mockito.`when`(minecraft.atlasManager).thenReturn(atlasManager)
+    }
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val graphics: GuiGraphicsExtractor = object : GuiGraphicsExtractor(minecraft, null) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val graphics: GuiGraphicsExtractor = object : GuiGraphicsExtractor(minecraft, GuiRenderState(), 0, 0) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         override fun fill(minX: Int, minY: Int, maxX: Int, maxY: Int, color: Int) {
             fills += IntRectangle(minX, minY, maxX - minX, maxY - minY)
             events += "fill"
