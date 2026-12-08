@@ -74,6 +74,7 @@ class ViewScreenTest {
     fun closeMinecraftMock() {
         minecraftMock.close()
     }
+
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
     @Test
@@ -141,10 +142,22 @@ class ViewScreenTest {
         }
     }
 
+    private fun withLegacyScreenMock(block: () -> Unit) {
+        val screenMock: AutoCloseable? =
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            Mockito.mockStatic(Screen::class.java)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            null
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+        screenMock.use {
+            block()
+        }
+    }
+
     @Test
     fun `画面のホイールを重なる子へ一度ずつ渡すのだ`() {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Mockito.mockStatic(Screen::class.java).use {
+        withLegacyScreenMock {
             val screen = KeyboardViewScreen()
             val background: AbstractWidget = Mockito.mock(AbstractWidget::class.java)
             val child: AbstractWidget = Mockito.mock(AbstractWidget::class.java)
@@ -161,91 +174,34 @@ class ViewScreenTest {
             } finally {
                 screen.removed()
             }
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val screen = KeyboardViewScreen()
-        val background: AbstractWidget = Mockito.mock(AbstractWidget::class.java)
-        val child: AbstractWidget = Mockito.mock(AbstractWidget::class.java)
-        Mockito.`when`(background.isMouseOver(10.0, 20.0)).thenReturn(true)
-        Mockito.`when`(child.isMouseOver(10.0, 20.0)).thenReturn(true)
-        Mockito.`when`(child.mouseScrolled(10.0, 20.0, 0.0, -1.0)).thenReturn(true)
-        screen.initialize()
-        screen.register(background)
-        screen.register(child)
-        try {
-            Assertions.assertTrue(screen.mouseScrolled(10.0, 20.0, 0.0, -1.0))
-            Mockito.verify(background).mouseScrolled(10.0, 20.0, 0.0, -1.0)
-            Mockito.verify(child).mouseScrolled(10.0, 20.0, 0.0, -1.0)
-        } finally {
-            screen.removed()
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
     @Test
     fun `入力欄の上下はフォーカスを移動し左右はカーソルを移動するのだ`() {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Mockito.mockStatic(Screen::class.java).use {
+        withLegacyScreenMock {
             val font: Font = Mockito.mock(Font::class.java)
             Mockito.`when`(font.plainSubstrByWidth(Mockito.anyString(), Mockito.anyInt())).thenAnswer { it.getArgument<String>(0) }
             Mockito.`when`(font.plainSubstrByWidth(Mockito.anyString(), Mockito.anyInt(), Mockito.anyBoolean())).thenAnswer { it.getArgument<String>(0) }
             val screen = KeyboardViewScreen()
             val keys = mutableListOf<Int>()
             val editBox: EditBox = object : EditBox(font, 80, 80, 40, 20, text { empty() }) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                override fun keyPressed(event: KeyEvent): Boolean {
+                    val keyCode = event.key()
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                     keys += keyCode
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     return super.keyPressed(keyCode, scanCode, modifiers)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val font: Font = Mockito.mock(Font::class.java)
-        Mockito.`when`(font.plainSubstrByWidth(Mockito.anyString(), Mockito.anyInt())).thenAnswer { it.getArgument<String>(0) }
-        Mockito.`when`(font.plainSubstrByWidth(Mockito.anyString(), Mockito.anyInt(), Mockito.anyBoolean())).thenAnswer { it.getArgument<String>(0) }
-        val screen = KeyboardViewScreen()
-        val keys = mutableListOf<Int>()
-        val editBox: EditBox = object : EditBox(font, 80, 80, 40, 20, text { empty() }) {
-            override fun keyPressed(event: KeyEvent): Boolean {
-                val keyCode = event.key()
-                val scanCode = event.scancode()
-                val modifiers = event.modifiers()
-                keys += keyCode
-                return super.keyPressed(KeyEvent(keyCode, scanCode, modifiers))
-            }
-        }
-        val buttons = mapOf(
-            GLFW.GLFW_KEY_UP to Button.builder(text { empty() }) { }.bounds(80, 20, 40, 20).build(),
-            GLFW.GLFW_KEY_DOWN to Button.builder(text { empty() }) { }.bounds(80, 140, 40, 20).build(),
-            GLFW.GLFW_KEY_LEFT to Button.builder(text { empty() }) { }.bounds(20, 80, 40, 20).build(),
-            GLFW.GLFW_KEY_RIGHT to Button.builder(text { empty() }) { }.bounds(140, 80, 40, 20).build(),
-        )
-        screen.initialize()
-        screen.register(editBox)
-        buttons.values.forEach {
-            screen.register(it)
-        }
-        editBox.value = "abcd"
-        try {
-            buttons.forEach { (keyCode, button) ->
-                screen.focused = editBox
-                editBox.moveCursorTo(2, false)
-                keys.clear()
-
-                val handled = screen.keyPressed(KeyEvent(keyCode, 0, 0))
-
-                Assertions.assertEquals(listOf(keyCode), keys)
-                when (keyCode) {
-                    GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN -> {
-                        Assertions.assertFalse(handled)
-                        Assertions.assertSame(button, screen.focused)
-                    }
-                    GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT -> {
-                        Assertions.assertTrue(handled)
-                        Assertions.assertSame(editBox, screen.focused)
-                        Assertions.assertEquals(if (keyCode == GLFW.GLFW_KEY_LEFT) 1 else 3, editBox.cursorPosition)
-                    }
-        // MIGRATION2612_0 +++++ ADD END +++++ */
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    return super.keyPressed(event)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                 }
             }
-            // MIGRATION2612_0 ----- DELETE START ----- //
             val buttons = mapOf(
                 GLFW.GLFW_KEY_UP to Button.builder(text { empty() }) { }.bounds(80, 20, 40, 20).build(),
                 GLFW.GLFW_KEY_DOWN to Button.builder(text { empty() }) { }.bounds(80, 140, 40, 20).build(),
@@ -282,39 +238,26 @@ class ViewScreenTest {
             } finally {
                 screen.removed()
             }
-            // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        } finally {
-            screen.removed()
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
     @Test
     fun `入力欄が消費した上下キーではフォーカスを移動しないのだ`() {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Mockito.mockStatic(Screen::class.java).use {
+        withLegacyScreenMock {
             val screen = KeyboardViewScreen()
             val keys = mutableListOf<Int>()
             val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 80, 80, 40, 20, text { empty() }) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                override fun keyPressed(event: KeyEvent): Boolean {
+                    val keyCode = event.key()
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                     keys += keyCode
                     return true
                 }
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val screen = KeyboardViewScreen()
-        val keys = mutableListOf<Int>()
-        val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 80, 80, 40, 20, text { empty() }) {
-            override fun keyPressed(event: KeyEvent): Boolean {
-                val keyCode = event.key()
-                val scanCode = event.scancode()
-                val modifiers = event.modifiers()
-                keys += keyCode
-                return true
-        // MIGRATION2612_0 +++++ ADD END +++++ */
             }
-            // MIGRATION2612_0 ----- DELETE START ----- //
             screen.initialize()
             screen.register(editBox)
             screen.register(Button.builder(text { empty() }) { }.bounds(80, 20, 40, 20).build())
@@ -323,42 +266,15 @@ class ViewScreenTest {
             try {
                 listOf(GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN).forEach { keyCode ->
                     keys.clear()
-            // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        }
-        screen.initialize()
-        screen.register(editBox)
-        screen.register(Button.builder(text { empty() }) { }.bounds(80, 20, 40, 20).build())
-        screen.register(Button.builder(text { empty() }) { }.bounds(80, 140, 40, 20).build())
-        screen.focused = editBox
-        try {
-            listOf(GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN).forEach { keyCode ->
-                keys.clear()
-        // MIGRATION2612_0 +++++ ADD END +++++ */
 
-                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertTrue(screen.pressKey(keyCode))
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
-                Assertions.assertTrue(screen.keyPressed(KeyEvent(keyCode, 0, 0)))
-                // MIGRATION2612_0 +++++ ADD END +++++ */
 
-            // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertSame(editBox, screen.focused)
                     Assertions.assertEquals(listOf(keyCode), keys)
                 }
             } finally {
                 screen.removed()
-            // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
-                Assertions.assertSame(editBox, screen.focused)
-                Assertions.assertEquals(listOf(keyCode), keys)
-                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        } finally {
-            screen.removed()
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

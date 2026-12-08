@@ -91,7 +91,7 @@ private class RecordingWidget(bounds: IntRectangle) : AbstractWidget(bounds.x, b
     var onClick: () -> Unit = { }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+    override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
@@ -237,8 +237,8 @@ class ViewAdapterTest {
     fun closeMinecraftMock() {
         minecraftMock.close()
     }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     @Test
     fun `ホイールを未消費の背景から次の子へ渡し消費後は止めるのだ`() {
         val fixture = AdapterFixture()
@@ -247,7 +247,7 @@ class ViewAdapterTest {
         fun widget(label: String, x: Int, handles: () -> Boolean): AbstractWidget {
             return object : AbstractWidget(x, 40, 20, 20, text { empty() }) {
                 // MIGRATION2612_0 ----- DELETE START ----- //
-                override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
@@ -309,7 +309,7 @@ class ViewAdapterTest {
         // MIGRATION2612_0 +++++ ADD END +++++ */
             override fun children() = listOf(editBox)
             // MIGRATION2612_0 ----- DELETE START ----- //
-            override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+            override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             override fun contentHeight() = height
@@ -709,7 +709,7 @@ class ViewAdapterTest {
             // MIGRATION2612_0 +++++ ADD END +++++ */
                 override fun children() = listOf(child)
                 // MIGRATION2612_0 ----- DELETE START ----- //
-                override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 override fun contentHeight() = height
@@ -888,7 +888,7 @@ class ViewAdapterTest {
         val widget: AbstractWidget = object : AbstractWidget(0, 0, 10, 10, text { empty() }), MouseCaptureContainer {
             override fun hasMouseCapture(button: Int) = captured && button == 1
             // MIGRATION2612_0 ----- DELETE START ----- //
-            override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+            override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit

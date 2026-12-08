@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.screens.Screen
@@ -48,44 +49,36 @@ class GhostRecipeItemViewRendererTest {
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
-    private fun checkItemStack(view: GhostRecipeItemView, time: Double, expected: ItemStack) {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        GuiTestEnvironment().use {
-            Mockito.mockStatic(Screen::class.java).use { screen ->
-                screen.`when`<Boolean> { Screen.hasControlDown() }.thenReturn(true)
-                val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
-                GhostRecipeItemViewRenderer.render(view, Slot(time), IntRectangle(10, 20, 16, 16), graphics, 0, 0, false, 0.0F, false)
-                Mockito.verify(graphics).renderFakeItem(Mockito.same(expected), Mockito.eq(10), Mockito.eq(20))
-            }
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
+    private fun withControlHeld(block: () -> Unit) {
         GuiTestEnvironment().use { environment ->
-            environment.holdControl()
+            Mockito.mockStatic(Screen::class.java).use { screen ->
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                screen.`when`<Boolean> { Screen.hasControlDown() }.thenReturn(true)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                environment.holdControl()
+                // MIGRATION2612_0 +++++ ADD END +++++ */
+                block()
+            }
+        }
+    }
+
+    private fun checkItemStack(view: GhostRecipeItemView, time: Double, expected: ItemStack) {
+        withControlHeld {
             val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
             GhostRecipeItemViewRenderer.render(view, Slot(time), IntRectangle(10, 20, 16, 16), graphics, 0, 0, false, 0.0F, false)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            Mockito.verify(graphics).renderFakeItem(Mockito.same(expected), Mockito.eq(10), Mockito.eq(20))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             Mockito.verify(graphics).fakeItem(Mockito.same(expected), Mockito.eq(10), Mockito.eq(20))
-        // MIGRATION2612_0 +++++ ADD END +++++ */
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
     @Test
     fun `背景とゴースト本体と白い重ね描きと個数を順に描画するのだ`() {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        GuiTestEnvironment().use {
-            Mockito.mockStatic(Screen::class.java).use { screen ->
-                screen.`when`<Boolean> { Screen.hasControlDown() }.thenReturn(true)
-                val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
-                val itemStack: ItemStack = ItemStack(Items.STONE, 64)
-                val view = GhostRecipeItemView(listOf(itemStack)).also {
-                    it.showOverlay = true
-                    it.overlayArgb = 0x20FF0000
-                }
-                val bounds = IntRectangle(10, 20, 16, 16)
-                val state = Slot(GhostRecipeItemViewRenderer.createState(view))
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        GuiTestEnvironment().use { environment ->
-            environment.holdControl()
+        withControlHeld {
             val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
             val itemStack: ItemStack = ItemStack(Items.STONE, 64)
             val view = GhostRecipeItemView(listOf(itemStack)).also {
@@ -94,72 +87,42 @@ class GhostRecipeItemViewRendererTest {
             }
             val bounds = IntRectangle(10, 20, 16, 16)
             val state = Slot(GhostRecipeItemViewRenderer.createState(view))
-        // MIGRATION2612_0 +++++ ADD END +++++ */
 
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F, false)
-                // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F, false)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
-
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                val inOrder: InOrder = Mockito.inOrder(graphics)
-                inOrder.verify(graphics).fill(10, 20, 26, 36, 0x20FF0000)
-                inOrder.verify(graphics).renderFakeItem(itemStack, 10, 20)
-                inOrder.verify(graphics).fill(RenderType.guiGhostRecipeOverlay(), 10, 20, 26, 36, 0x60FFFFFF)
-                inOrder.verify(graphics).renderItemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
-                Mockito.verifyNoMoreInteractions(graphics)
-                // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             val inOrder: InOrder = Mockito.inOrder(graphics)
             inOrder.verify(graphics).fill(10, 20, 26, 36, 0x20FF0000)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            inOrder.verify(graphics).renderFakeItem(itemStack, 10, 20)
+            inOrder.verify(graphics).fill(RenderType.guiGhostRecipeOverlay(), 10, 20, 26, 36, 0x60FFFFFF)
+            inOrder.verify(graphics).renderItemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             inOrder.verify(graphics).fakeItem(itemStack, 10, 20)
             inOrder.verify(graphics).fill(10, 20, 26, 36, 0x60FFFFFF)
             inOrder.verify(graphics).itemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
-            Mockito.verifyNoMoreInteractions(graphics)
             // MIGRATION2612_0 +++++ ADD END +++++ */
+            Mockito.verifyNoMoreInteractions(graphics)
 
-            // MIGRATION2612_0 ----- DELETE START ----- //
-                Mockito.clearInvocations(graphics)
-                view.showOverlay = false
-                GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F, false)
-                inOrder.verify(graphics).renderFakeItem(itemStack, 10, 20)
-                inOrder.verify(graphics).fill(RenderType.guiGhostRecipeOverlay(), 10, 20, 26, 36, 0x60FFFFFF)
-                inOrder.verify(graphics).renderItemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
-                Mockito.verifyNoMoreInteractions(graphics)
-            }
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             Mockito.clearInvocations(graphics)
             view.showOverlay = false
             GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F, false)
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            inOrder.verify(graphics).renderFakeItem(itemStack, 10, 20)
+            inOrder.verify(graphics).fill(RenderType.guiGhostRecipeOverlay(), 10, 20, 26, 36, 0x60FFFFFF)
+            inOrder.verify(graphics).renderItemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             inOrder.verify(graphics).fakeItem(itemStack, 10, 20)
             inOrder.verify(graphics).fill(10, 20, 26, 36, 0x60FFFFFF)
             inOrder.verify(graphics).itemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
-            Mockito.verifyNoMoreInteractions(graphics)
             // MIGRATION2612_0 +++++ ADD END +++++ */
+            Mockito.verifyNoMoreInteractions(graphics)
         }
     }
 
     @Test
     fun `本体を隠したときも背景を表示でき両方を隠すと描画しないのだ`() {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        GuiTestEnvironment().use {
-            Mockito.mockStatic(Screen::class.java).use { screen ->
-                screen.`when`<Boolean> { Screen.hasControlDown() }.thenReturn(true)
-                val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
-                val view = GhostRecipeItemView(listOf()).also {
-                    it.showItemStack = false
-                    it.showOverlay = true
-                    it.overlayArgb = 0x2000FF00
-                }
-                val bounds = IntRectangle(10, 20, 16, 16)
-                val state = Slot(GhostRecipeItemViewRenderer.createState(view))
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        GuiTestEnvironment().use { environment ->
-            environment.holdControl()
+        withControlHeld {
             val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
             val view = GhostRecipeItemView(listOf()).also {
                 it.showItemStack = false
@@ -168,32 +131,15 @@ class GhostRecipeItemViewRendererTest {
             }
             val bounds = IntRectangle(10, 20, 16, 16)
             val state = Slot(GhostRecipeItemViewRenderer.createState(view))
-        // MIGRATION2612_0 +++++ ADD END +++++ */
 
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F, false)
-                Mockito.verify(graphics).fill(10, 20, 26, 36, 0x2000FF00)
-                Mockito.verifyNoMoreInteractions(graphics)
-                // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F, false)
             Mockito.verify(graphics).fill(10, 20, 26, 36, 0x2000FF00)
             Mockito.verifyNoMoreInteractions(graphics)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
 
-            // MIGRATION2612_0 ----- DELETE START ----- //
-                Mockito.clearInvocations(graphics)
-                view.showOverlay = false
-                GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F, false)
-                Mockito.verifyNoInteractions(graphics)
-            }
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             Mockito.clearInvocations(graphics)
             view.showOverlay = false
             GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F, false)
             Mockito.verifyNoInteractions(graphics)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
@@ -226,24 +172,7 @@ class GhostRecipeItemViewRendererTest {
 
     @Test
     fun `同じViewでも配置ごとの候補を描画しCtrl中は時間を進めないのだ`() {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        GuiTestEnvironment().use {
-            Mockito.mockStatic(Screen::class.java).use { screen ->
-                screen.`when`<Boolean> { Screen.hasControlDown() }.thenReturn(true)
-                val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
-                val first: ItemStack = ItemStack(Items.STONE)
-                val second: ItemStack = ItemStack(Items.DIRT)
-                val view = GhostRecipeItemView(listOf(first, second))
-                val bounds = IntRectangle(10, 20, 16, 16)
-                val firstState = Slot(GhostRecipeItemViewRenderer.createState(view))
-                val secondState = Slot(GhostRecipeItemViewRenderer.createState(view))
-                Assertions.assertEquals(0.0, firstState.value)
-                Assertions.assertEquals(0.0, secondState.value)
-                secondState.value = 30.0
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        GuiTestEnvironment().use { environment ->
-            environment.holdControl()
+        withControlHeld {
             val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
             val first: ItemStack = ItemStack(Items.STONE)
             val second: ItemStack = ItemStack(Items.DIRT)
@@ -254,36 +183,24 @@ class GhostRecipeItemViewRendererTest {
             Assertions.assertEquals(0.0, firstState.value)
             Assertions.assertEquals(0.0, secondState.value)
             secondState.value = 30.0
-        // MIGRATION2612_0 +++++ ADD END +++++ */
 
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                GhostRecipeItemViewRenderer.render(view, firstState, bounds, graphics, 0, 0, false, 0.0F, false)
-                GhostRecipeItemViewRenderer.render(view, secondState, bounds, graphics, 0, 0, false, 0.0F, false)
-                GhostRecipeItemViewRenderer.render(view, firstState, bounds, graphics, 0, 0, false, 0.0F, false)
-                // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             GhostRecipeItemViewRenderer.render(view, firstState, bounds, graphics, 0, 0, false, 0.0F, false)
             GhostRecipeItemViewRenderer.render(view, secondState, bounds, graphics, 0, 0, false, 0.0F, false)
             GhostRecipeItemViewRenderer.render(view, firstState, bounds, graphics, 0, 0, false, 0.0F, false)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
 
+            val inOrder: InOrder = Mockito.inOrder(graphics)
             // MIGRATION2612_0 ----- DELETE START ----- //
-                val inOrder: InOrder = Mockito.inOrder(graphics)
-                inOrder.verify(graphics).renderFakeItem(first, 10, 20)
-                inOrder.verify(graphics).renderFakeItem(second, 10, 20)
-                inOrder.verify(graphics).renderFakeItem(first, 10, 20)
-                Assertions.assertEquals(0.0, firstState.value)
-                Assertions.assertEquals(30.0, secondState.value)
-            }
+            inOrder.verify(graphics).renderFakeItem(first, 10, 20)
+            inOrder.verify(graphics).renderFakeItem(second, 10, 20)
+            inOrder.verify(graphics).renderFakeItem(first, 10, 20)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            val inOrder: InOrder = Mockito.inOrder(graphics)
             inOrder.verify(graphics).fakeItem(first, 10, 20)
             inOrder.verify(graphics).fakeItem(second, 10, 20)
             inOrder.verify(graphics).fakeItem(first, 10, 20)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertEquals(0.0, firstState.value)
             Assertions.assertEquals(30.0, secondState.value)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
@@ -350,6 +267,7 @@ class GhostRecipeItemViewRendererTest {
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 environment.screen.extractRenderStateWithTooltipAndSubtitles(graphics, 15, 25, 0.0F)
                 Mockito.verify(graphics, Mockito.never()).fakeItem(Mockito.any(ItemStack::class.java), Mockito.anyInt(), Mockito.anyInt())
+                Mockito.verify(graphics, Mockito.never()).itemDecorations(Mockito.nullable(Font::class.java), Mockito.any(ItemStack::class.java), Mockito.anyInt(), Mockito.anyInt())
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertTrue(environment.tooltips.isEmpty())
                 Assertions.assertEquals(listOf("scissor-end", "screen-end"), environment.events)

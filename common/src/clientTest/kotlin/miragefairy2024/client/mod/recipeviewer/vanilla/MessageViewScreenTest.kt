@@ -21,9 +21,7 @@ import net.minecraft.client.GameNarrator
 import net.minecraft.client.InputType
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.Font
-// MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -344,12 +342,7 @@ class MessageViewScreenTest {
                     // MIGRATION2612_0 +++++ ADD END +++++ */
 
                     definition.additionalCloseKey = KeyMappingType.OPEN_TOOLTIP_VIEWER
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    val editBox: EditBox = object : EditBox(null, 80, 80, 40, 20, text { empty() }) {
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 80, 80, 40, 20, text { empty() }) {
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         // MIGRATION2612_0 ----- DELETE START ----- //
                         override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int) = true
                         // MIGRATION2612_0 ----- DELETE END ----- //

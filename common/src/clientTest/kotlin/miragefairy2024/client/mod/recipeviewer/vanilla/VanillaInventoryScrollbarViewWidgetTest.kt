@@ -39,7 +39,7 @@ private class ScrollbarGraphics(val draws: MutableList<GuiTestEnvironment.Textur
     val outlines = mutableListOf<GuiTestEnvironment.Outline>()
 
     override fun renderOutline(x: Int, y: Int, width: Int, height: Int, color: Int) {
-        Assertions.assertTrue(pose().clear())
+        assertPoseStackRestored()
         outlines += GuiTestEnvironment.Outline(IntRectangle(x, y, width, height), color)
     }
 
@@ -50,28 +50,23 @@ private class ScrollbarGraphics(val graphics: GuiGraphicsExtractor, val outlines
     fun assertBackgroundOnly(background: IntRectangle) {
         Assertions.assertEquals(listOf(BACKGROUND_TEXTURE), draws.map { it.texture })
         assertPaintedBounds(background, draws[0])
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Assertions.assertTrue(pose().clear())
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         assertPoseStackRestored()
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     fun assertBackgroundAndThumb(background: IntRectangle, thumb: IntRectangle, thumbTexture: Identifier) {
         Assertions.assertEquals(listOf(BACKGROUND_TEXTURE, thumbTexture), draws.map { it.texture })
         assertPaintedBounds(background, draws[0])
         assertPaintedBounds(thumb, draws[1])
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Assertions.assertTrue(pose().clear())
-        // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
         assertPoseStackRestored()
     }
 
     fun assertPoseStackRestored() {
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        Assertions.assertTrue(pose().clear())
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         Assertions.assertEquals(Matrix3x2fStack(1), graphics.pose())
-    // MIGRATION2612_0 +++++ ADD END +++++ */
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     private fun assertPaintedBounds(bounds: IntRectangle, draw: GuiTestEnvironment.TexturedDraw) {

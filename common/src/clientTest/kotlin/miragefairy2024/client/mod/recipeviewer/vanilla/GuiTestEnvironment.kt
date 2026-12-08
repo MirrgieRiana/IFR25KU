@@ -53,7 +53,7 @@ import org.mockito.Mockito
 import java.nio.ByteOrder
 // MIGRATION2612_0 ----- DELETE END ----- //
 
-/** GPU 呼び出しをモックに置き換え、バニラのクリッピングとツールチップ予約を実行するのだ～🌱 */
+/** GPU 呼び出しをモックに置き換え、クリッピングとツールチップ描画、新版ではテスト内でのツールチップ予約から抽出までを記録するのだ～🌱 */
 internal class GuiTestEnvironment : AutoCloseable {
     private val minecraft: Minecraft = Mockito.mock(Minecraft::class.java)
     private val minecraftMock: MockedStatic<Minecraft> = Mockito.mockStatic(Minecraft::class.java)
@@ -74,11 +74,6 @@ internal class GuiTestEnvironment : AutoCloseable {
     val tooltips = mutableListOf<List<FormattedCharSequence>>()
     var render: (GuiGraphicsExtractor, Int, Int, Float) -> Unit = { _, _, _, _ -> }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val screen: Screen = object : Screen(text { empty() }) {
-        override fun render(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-            this@GuiTestEnvironment.render(guiGraphics, mouseX, mouseY, partialTick)
-    // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     init {
         val atlasManager: AtlasManager = Mockito.mock(AtlasManager::class.java)
@@ -94,13 +89,18 @@ internal class GuiTestEnvironment : AutoCloseable {
         minecraftMock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
     }
 
-
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    val screen: Screen = object : Screen(text { empty() }) {
+        override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val screen: Screen = object : Screen(minecraft, Mockito.mock(Font::class.java), text { empty() }) {
         override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
 
         override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-            this@GuiTestEnvironment.render(graphics, mouseX, mouseY, partialTick)
     // MIGRATION2612_0 +++++ ADD END +++++ */
+            this@GuiTestEnvironment.render(graphics, mouseX, mouseY, partialTick)
             events += "screen-end"
         }
     }
