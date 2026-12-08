@@ -42,7 +42,12 @@ class GhostRecipeItemViewRendererTest {
                 screen.`when`<Boolean> { Screen.hasControlDown() }.thenReturn(true)
                 val graphics: GuiGraphicsExtractor = Mockito.mock(GuiGraphicsExtractor::class.java)
                 GhostRecipeItemViewRenderer.render(view, Slot(time), IntRectangle(10, 20, 16, 16), graphics, 0, 0, false, 0.0F, false)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Mockito.verify(graphics).renderFakeItem(Mockito.same(expected), Mockito.eq(10), Mockito.eq(20))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Mockito.verify(graphics).fakeItem(Mockito.same(expected), Mockito.eq(10), Mockito.eq(20))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }
@@ -65,7 +70,12 @@ class GhostRecipeItemViewRendererTest {
 
                 val inOrder: InOrder = Mockito.inOrder(graphics)
                 inOrder.verify(graphics).fill(10, 20, 26, 36, 0x20FF0000)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 inOrder.verify(graphics).renderFakeItem(itemStack, 10, 20)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                inOrder.verify(graphics).fakeItem(itemStack, 10, 20)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 inOrder.verify(graphics).fill(RenderType.guiGhostRecipeOverlay(), 10, 20, 26, 36, 0x60FFFFFF)
                 inOrder.verify(graphics).renderItemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
                 Mockito.verifyNoMoreInteractions(graphics)
@@ -73,7 +83,12 @@ class GhostRecipeItemViewRendererTest {
                 Mockito.clearInvocations(graphics)
                 view.showOverlay = false
                 GhostRecipeItemViewRenderer.render(view, state, bounds, graphics, 0, 0, false, 0.0F, false)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 inOrder.verify(graphics).renderFakeItem(itemStack, 10, 20)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                inOrder.verify(graphics).fakeItem(itemStack, 10, 20)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 inOrder.verify(graphics).fill(RenderType.guiGhostRecipeOverlay(), 10, 20, 26, 36, 0x60FFFFFF)
                 inOrder.verify(graphics).renderItemDecorations(Mockito.isNull(), Mockito.eq(itemStack), Mockito.eq(10), Mockito.eq(20))
                 Mockito.verifyNoMoreInteractions(graphics)
@@ -155,9 +170,16 @@ class GhostRecipeItemViewRendererTest {
                 GhostRecipeItemViewRenderer.render(view, firstState, bounds, graphics, 0, 0, false, 0.0F, false)
 
                 val inOrder: InOrder = Mockito.inOrder(graphics)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 inOrder.verify(graphics).renderFakeItem(first, 10, 20)
                 inOrder.verify(graphics).renderFakeItem(second, 10, 20)
                 inOrder.verify(graphics).renderFakeItem(first, 10, 20)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                inOrder.verify(graphics).fakeItem(first, 10, 20)
+                inOrder.verify(graphics).fakeItem(second, 10, 20)
+                inOrder.verify(graphics).fakeItem(first, 10, 20)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(0.0, firstState.value)
                 Assertions.assertEquals(30.0, secondState.value)
             }
@@ -189,7 +211,12 @@ class GhostRecipeItemViewRendererTest {
                 }
 
                 environment.screen.renderWithTooltip(environment.graphics, 15, 25, 0.0F)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Mockito.verify(graphics).renderFakeItem(second, 10, 20)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Mockito.verify(graphics).fakeItem(second, 10, 20)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(listOf(listOf(tooltip.visualOrderText)), environment.tooltips)
                 Assertions.assertEquals(listOf("scissor-end", "screen-end", "tooltip"), environment.events.takeLast(3))
                 Assertions.assertEquals(30.0, state.value)
