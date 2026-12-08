@@ -1696,7 +1696,12 @@ fun initMaterialsModule() {
     registerCompressionRecipeGeneration(MaterialCard.MINA_5000.item, { MaterialCard.MINA_5000.item().toIngredient() }, MaterialCard.MINA_10000.item, { MaterialCard.MINA_10000.item().toIngredient() }, 2)
 
     // ミーニャ⇔ミナ両替
+    // MIGRATION2612_0 ----- DELETE START ----- //
     registerSpecialRecipe("minia_from_mina", minSlots = 1) { inventory ->
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    registerSpecialRecipe("minia_from_mina") { inventory ->
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStacks = inventory.items().filter { it.isNotEmpty }.toMutableList()
         if (itemStacks.pull { it isIn MaterialCard.APOSTLE_WAND.item() } == null) return@registerSpecialRecipe null // 使徒のステッキ取得
         val itemStack = itemStacks.pull { true } ?: return@registerSpecialRecipe null // アイテム取得
@@ -1706,7 +1711,12 @@ fun initMaterialsModule() {
             override fun craft() = MotifCard.MINA.createFairyItemStack(condensation = item.mina)
         }
     }
+    // MIGRATION2612_0 ----- DELETE START ----- //
     registerSpecialRecipe("mina_from_minia", minSlots = 1) { inventory ->
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    registerSpecialRecipe("mina_from_minia") { inventory ->
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStacks = inventory.items().filter { it.isNotEmpty }.toMutableList()
         if (itemStacks.pull { it isIn MaterialCard.APOSTLE_WAND.item() } == null) return@registerSpecialRecipe null // 使徒のステッキ取得
         val fairyItemStack = itemStacks.pull { it isIn FairyCard.item() && it.getFairyMotif() == MotifCard.MINA } ?: return@registerSpecialRecipe null // ミーニャ取得

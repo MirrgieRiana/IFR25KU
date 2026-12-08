@@ -248,10 +248,12 @@ fun registerBlastingRecipeGeneration(
 context(_: ModContext)
 fun registerSpecialRecipe(
     path: String,
+    // MIGRATION2612_0 ----- DELETE START ----- //
     @Suppress("unused") vararg dummy: Void,
     minSlots: Int? = null,
     minHeight: Int? = null,
     minWidth: Int? = null,
+    // MIGRATION2612_0 ----- DELETE END ----- //
     matcher: (CraftingInput) -> SpecialRecipeResult?,
 ) {
     val identifier = MirageFairy2024.identifier(path)
@@ -278,12 +280,14 @@ fun registerSpecialRecipe(
         override fun getRemainingItems(input: CraftingInput) = matcher(input)?.getRemainder() ?: CraftingRecipe.defaultCraftingReminder(input)
         // MIGRATION2612_0 +++++ ADD END +++++ */
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         override fun canCraftInDimensions(width: Int, height: Int): Boolean {
             if (minSlots != null && width * height < minSlots) return false
             if (minWidth != null && width < minWidth) return false
             if (minHeight != null && height < minHeight) return false
             return true
         }
+        // MIGRATION2612_0 ----- DELETE END ----- //
 
         override fun getSerializer() = serializer
     }
