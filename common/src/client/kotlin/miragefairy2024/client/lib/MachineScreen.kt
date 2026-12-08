@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.renderer.RenderPipelines
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.network.chat.Component
@@ -35,7 +36,12 @@ open class MachineScreen<H : MachineScreenHandler>(private val card: MachineCard
     }
 
     override fun renderBg(context: GuiGraphicsExtractor, delta: Float, mouseX: Int, mouseY: Int) {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         context.blit(card.backgroundTexture, leftPos, topPos, 0, 0, imageWidth, imageHeight)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        context.blit(RenderPipelines.GUI_TEXTURED, card.backgroundTexture, leftPos, topPos, 0F, 0F, imageWidth, imageHeight, 256, 256)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun renderTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
