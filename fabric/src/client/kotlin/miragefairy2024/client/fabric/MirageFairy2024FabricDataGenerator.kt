@@ -52,6 +52,9 @@ import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
 import net.minecraft.core.RegistrySetBuilder
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.registries.BuiltInRegistries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.CachedOutput
 import net.minecraft.data.DataProvider
@@ -83,6 +86,7 @@ import net.minecraft.client.resources.model.sprite.Material
 import net.minecraft.data.recipes.RecipeOutput
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.data.recipes.RecipeProvider
+import net.minecraft.data.registries.VanillaRegistries
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -593,6 +597,11 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
     }
 
     override fun buildRegistry(registryBuilder: RegistrySetBuilder) {
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistries.createLookup()).forEach {
+            it.apply()
+        }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         DataGenerationEvents.onBuildRegistry.fire { it(registryBuilder) }
     }
 }
