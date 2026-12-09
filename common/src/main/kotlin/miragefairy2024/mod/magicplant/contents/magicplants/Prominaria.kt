@@ -22,7 +22,7 @@ import miragefairy2024.util.isNotIn
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.plantConfiguration
+import miragefairy2024.util.plantConfigurationOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.plus
 import miragefairy2024.util.rangedNether
@@ -133,7 +133,7 @@ object ProminariaCard : AbstractProminariaCard<ProminariaBlock>() {
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
-            registerFlowerConfiguredFeature("cluster") { plantConfiguration(maxAgedBlockState) }.generator {
+            registerFlowerConfiguredFeature("cluster") { plantConfigurationOf(maxAgedBlockState) }.generator {
                 registerPlacedFeature("cluster") { per(4) + flower(square, rangedNether(32, 45)) + scatter(6, 6, 2) }.placeWhenVegetalDecoration { (+Biomes.NETHER_WASTES + +Biomes.CRIMSON_FOREST) * defaultTraits }
         // MIGRATION2612_0 +++++ ADD END +++++ */
             }

@@ -27,7 +27,7 @@ import miragefairy2024.util.overworld
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.plantConfiguration
+import miragefairy2024.util.plantConfigurationOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.plus
 import miragefairy2024.util.register
@@ -147,7 +147,7 @@ object MirageFlowerCard : AbstractMirageFlowerCard<MirageFlowerBlock>() {
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
-            registerFlowerConfiguredFeature("cluster") { plantConfiguration(maxAgedBlockState) }.generator { // 小さな塊
+            registerFlowerConfiguredFeature("cluster") { plantConfigurationOf(maxAgedBlockState) }.generator { // 小さな塊
                 registerPlacedFeature("cluster") { per(16) + flower(square, surface) + scatter(6, 6, 2) }.placeWhenVegetalDecoration { (overworld + end * !+Biomes.THE_END) * defaultTraits }  // 地上・エンド外縁の島々に通常クラスタ
                 registerPlacedFeature("nether_cluster") { per(64) + flower(square, nether) + scatter(6, 6, 2) }.placeWhenVegetalDecoration { nether * defaultTraits } // ネザーにネザー用クラスタ
                 registerPlacedFeature("fairy_forest_cluster") { count(4) + flower(square, surface) + scatter(6, 6, 2) }.placeWhenVegetalDecoration { (+FairyForestBiomeCard.key + +DeepFairyForestBiomeCard.key) * defaultTraits } // 妖精の森

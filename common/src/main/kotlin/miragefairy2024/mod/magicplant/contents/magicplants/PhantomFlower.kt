@@ -18,7 +18,7 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.plantConfiguration
+import miragefairy2024.util.plantConfigurationOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerConfiguredFeature
@@ -133,7 +133,7 @@ object PhantomFlowerCard : AbstractMirageFlowerCard<PhantomFlowerBlock>() {
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
-            registerFlowerConfiguredFeature("cluster") { plantConfiguration(maxAgedBlockState) }.generator {
+            registerFlowerConfiguredFeature("cluster") { plantConfigurationOf(maxAgedBlockState) }.generator {
                 registerPlacedFeature("cluster") { per(16) + flower(square, surface) + scatter(6, 6, 2) }.placeWhenVegetalDecoration { +FairyForestBiomeCard.key * defaultTraits }
         // MIGRATION2612_0 +++++ ADD END +++++ */
             }

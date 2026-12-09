@@ -184,14 +184,14 @@ fun (() -> EntityType<*>).registerSpawn(spawnGroup: MobCategory, weight: Int, mi
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 // Configuration
 
-fun plantConfiguration(state: BlockState, ground: Block? = null): SimpleBlockConfiguration {
-    val predicate = if (ground == null) {
+fun plantConfigurationOf(blockState: BlockState, groundBlock: Block? = null): SimpleBlockConfiguration {
+    val blockPredicate = if (groundBlock == null) {
         BlockPredicate.ONLY_IN_AIR_PREDICATE
     } else {
-        BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN.unitVec3i, ground))
+        BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN.unitVec3i, groundBlock))
     }
     // 骨粉で生成するときも空気と下地の条件を評価するのだ～🌱
-    return SimpleBlockConfiguration(RuleBasedStateProvider.ifTrueThenProvide(predicate, BlockStateProvider.simple(state)))
+    return SimpleBlockConfiguration(RuleBasedStateProvider.ifTrueThenProvide(blockPredicate, BlockStateProvider.simple(blockState)))
 }
 
 

@@ -22,7 +22,7 @@ import miragefairy2024.util.get
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.plantConfiguration
+import miragefairy2024.util.plantConfigurationOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.registerConfiguredFeature
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -136,7 +136,7 @@ object MerrrriaCard : SimpleMagicPlantCard<MerrrriaBlock>() {
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
-            registerFlowerConfiguredFeature("cluster") { plantConfiguration(maxAgedBlockState) }.generator {
+            registerFlowerConfiguredFeature("cluster") { plantConfigurationOf(maxAgedBlockState) }.generator {
                 registerPlacedFeature("cluster") { per(8) + flower(square, surface) + scatter(1, 0, 0) }.placeWhenVegetalDecoration { +ConventionalBiomeTags.IS_WINDSWEPT * defaultTraits }
         // MIGRATION2612_0 +++++ ADD END +++++ */
             }
@@ -145,7 +145,7 @@ object MerrrriaCard : SimpleMagicPlantCard<MerrrriaBlock>() {
                 registerPlacedFeature("large_cluster") { per(64) + flower(center, surface) }.placeWhenVegetalDecoration { +ConventionalBiomeTags.IS_WINDSWEPT * defaultTraits }
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            registerFlowerConfiguredFeature("large_cluster") { plantConfiguration(maxAgedBlockState) }.generator {
+            registerFlowerConfiguredFeature("large_cluster") { plantConfigurationOf(maxAgedBlockState) }.generator {
                 registerPlacedFeature("large_cluster") { per(64) + flower(center, surface) + scatter(40, 8, 3) }.placeWhenVegetalDecoration { +ConventionalBiomeTags.IS_WINDSWEPT * defaultTraits }
             // MIGRATION2612_0 +++++ ADD END +++++ */
             }

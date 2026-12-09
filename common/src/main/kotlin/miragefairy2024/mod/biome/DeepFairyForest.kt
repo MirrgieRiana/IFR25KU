@@ -13,7 +13,7 @@ import miragefairy2024.util.flower
 import miragefairy2024.util.generator
 import miragefairy2024.util.getSurfaceNoiseThreshold
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.plantConfiguration
+import miragefairy2024.util.plantConfigurationOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.registerConfiguredFeature
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -171,7 +171,7 @@ object DeepFairyForestBiomeCard : BiomeCard(
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         Feature.SIMPLE_BLOCK.generator(MirageFairy2024.identifier("miramera_deep_fairy_forest")) {
-            registerFlowerConfiguredFeature { plantConfiguration(BlockMaterialCard.MIRAMERA.block().defaultBlockState()) }.generator {
+            registerFlowerConfiguredFeature { plantConfigurationOf(BlockMaterialCard.MIRAMERA.block().defaultBlockState()) }.generator {
                 registerPlacedFeature(mirameraPlacedFeatureKey) { flower(square, surface) + scatter(1, 0, 0) }
         // MIGRATION2612_0 +++++ ADD END +++++ */
             }

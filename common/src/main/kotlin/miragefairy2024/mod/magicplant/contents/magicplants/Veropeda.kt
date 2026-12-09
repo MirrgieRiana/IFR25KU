@@ -19,7 +19,7 @@ import miragefairy2024.util.nether
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.util.plantConfiguration
+import miragefairy2024.util.plantConfigurationOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.plus
 import miragefairy2024.util.registerConfiguredFeature
@@ -120,7 +120,7 @@ object VeropedaCard : AbstractVeropedaCard<VeropedaBlock>() {
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
-            registerFlowerConfiguredFeature("cluster") { plantConfiguration(maxAgedBlockState) }.generator { // 小さな塊
+            registerFlowerConfiguredFeature("cluster") { plantConfigurationOf(maxAgedBlockState) }.generator { // 小さな塊
                 registerPlacedFeature("cluster") { per(16) + flower(square, surface) + scatter(6, 6, 2) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_DESERT + +ConventionalBiomeTags.IS_SAVANNA + +ConventionalBiomeTags.IS_BADLANDS) * defaultTraits } // 地上用クラスタ
         // MIGRATION2612_0 +++++ ADD END +++++ */
             }
@@ -129,7 +129,7 @@ object VeropedaCard : AbstractVeropedaCard<VeropedaBlock>() {
                 registerPlacedFeature("nether_cluster") { per(8) + flower(center, nether) }.placeWhenVegetalDecoration { nether * defaultTraits } // ネザー用クラスタ
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            registerFlowerConfiguredFeature("large_cluster") { plantConfiguration(maxAgedBlockState) }.generator { // 大きな塊
+            registerFlowerConfiguredFeature("large_cluster") { plantConfigurationOf(maxAgedBlockState) }.generator { // 大きな塊
                 registerPlacedFeature("nether_cluster") { per(8) + flower(center, nether) + scatter(40, 8, 3) }.placeWhenVegetalDecoration { nether * defaultTraits } // ネザー用クラスタ
             // MIGRATION2612_0 +++++ ADD END +++++ */
             }
