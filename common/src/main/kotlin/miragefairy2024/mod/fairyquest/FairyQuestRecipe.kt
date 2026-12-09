@@ -54,7 +54,6 @@ import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.text
 import miragefairy2024.util.toIngredientStack
-import miragefairy2024.util.toItemStacks
 import miragefairy2024.util.weightedRandom
 import mirrg.kotlin.helium.join
 import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder
@@ -106,11 +105,9 @@ interface FairyQuestRecipe {
     val outputs: List<() -> ItemStack>
 }
 
-class FairyQuestRecipeInput(val ingredientStack: IngredientStack, val displayItemStacks: (() -> List<ItemStack>)?) {
-    val itemStacks get() = displayItemStacks?.invoke() ?: ingredientStack.toItemStacks()
-}
+class FairyQuestRecipeInput(val ingredientStack: IngredientStack, val displayItemStacks: () -> List<ItemStack>)
 
-private fun Item.toFairyQuestRecipeInput(amount: Int) = FairyQuestRecipeInput(this.toIngredientStack(amount), null)
+private fun Item.toFairyQuestRecipeInput(amount: Int) = FairyQuestRecipeInput(this.toIngredientStack(amount)) { listOf(ItemStack(this, amount)) }
 
 @Suppress("SpellCheckingInspection")
 enum class FairyQuestRecipeCard(
@@ -573,7 +570,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
     override fun getInputs(recipeEntry: RecipeEntry<FairyQuestRecipe>): List<Input> {
         return listOf(
             Input(listOf(FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(recipeEntry.recipe) }), true),
-            *recipeEntry.recipe.inputs.map { createRecipeInput -> Input(createRecipeInput().itemStacks, false) }.toTypedArray<Input>(),
+            *recipeEntry.recipe.inputs.map { createRecipeInput -> Input(createRecipeInput().displayItemStacks(), false) }.toTypedArray<Input>(),
         )
     }
 
