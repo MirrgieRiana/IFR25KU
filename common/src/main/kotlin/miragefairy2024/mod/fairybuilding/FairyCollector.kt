@@ -15,7 +15,9 @@ import miragefairy2024.util.Registration
 import miragefairy2024.util.collectItem
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.get
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.int
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
 import miragefairy2024.util.mergeInventory
@@ -25,16 +27,26 @@ import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.set
 import miragefairy2024.util.text
 import miragefairy2024.util.toInventoryDelegate
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.wrapper
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.core.HolderLookup
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.registries.BuiltInRegistries
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.nbt.CompoundTag
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.levelgen.structure.BoundingBox
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 object FairyCollectorCard : FairyFactoryCard<FairyCollectorBlock, FairyCollectorBlockEntity, FairyCollectorScreenHandler>() {
     override fun createIdentifier() = MirageFairy2024.identifier("fairy_collector")
@@ -127,6 +139,7 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
     override fun getThis() = this
 
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     private class Data {
         var collectionProgress = 0
         var sortProgress = 0
@@ -139,9 +152,17 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
         data.sortProgress = nbt.wrapper["SortProgress"].int.get() ?: 0
         collectionProgress = data.collectionProgress
         sortProgress = data.sortProgress
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        collectionProgress = input.getIntOr("CollectionProgress", 0)
+        sortProgress = input.getIntOr("SortProgress", 0)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         updateCache()
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
         val data = Data()
@@ -149,6 +170,13 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
         data.sortProgress = sortProgress
         nbt.wrapper["CollectionProgress"].int.set(data.collectionProgress)
         nbt.wrapper["SortProgress"].int.set(data.sortProgress)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+        output.putInt("CollectionProgress", collectionProgress)
+        output.putInt("SortProgress", sortProgress)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 
