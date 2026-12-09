@@ -120,7 +120,7 @@ class FairyQuestCardScreenHandler(syncId: Int, val playerInventory: Inventory, v
             addSlot(object : Slot(inputInventory, i, 0, 0) {
                 override fun mayPlace(stack: ItemStack): Boolean {
                     val input = recipe.inputs.getOrNull(i) ?: return false
-                    return input().ingredientStack.ingredient.test(stack)
+                    return input().ingredient.test(stack)
                 }
             })
         }
@@ -161,7 +161,7 @@ class FairyQuestCardScreenHandler(syncId: Int, val playerInventory: Inventory, v
 
             // レシピ判定
             recipe.inputs.forEachIndexed { index, input ->
-                val ingredientStack = input().ingredientStack
+                val ingredientStack = input()
                 if (!ingredientStack.ingredient.test(inputInventory[index])) return
                 if (inputInventory[index].count < ingredientStack.count) return
                 onCraftStart += {
@@ -328,7 +328,7 @@ class FairyQuestCardScreenContent(menu: FairyQuestCardScreenHandler, title: Comp
                                     screenEventSource.onBeforeRender.observe(screenEventSource.onDisposing) {
                                         val itemStack: ItemStack = slot.item
                                         view.showItemStack = itemStack.isEmpty
-                                        view.showOverlay = input != null && (!input.ingredientStack.ingredient.test(itemStack) || itemStack.count < input.ingredientStack.count)
+                                        view.showOverlay = input != null && (!input.ingredient.test(itemStack) || itemStack.count < input.count)
                                     }
                                 }.margin(SlotType.NORMAL.margin.x, SlotType.NORMAL.margin.y)
                             }

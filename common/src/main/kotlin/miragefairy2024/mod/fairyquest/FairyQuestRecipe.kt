@@ -53,6 +53,7 @@ import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.text
+import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toIngredientStack
 import miragefairy2024.util.weightedRandom
 import mirrg.kotlin.helium.join
@@ -70,7 +71,6 @@ import net.minecraft.resources.ResourceLocation as Identifier
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
-import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.ItemLore
@@ -101,13 +101,9 @@ interface FairyQuestRecipe {
     val message: Component
     val client: Component
     val duration: Int
-    val inputs: List<() -> FairyQuestRecipeInput>
+    val inputs: List<() -> IngredientStack>
     val outputs: List<() -> ItemStack>
 }
-
-class FairyQuestRecipeInput(val ingredientStack: IngredientStack, val getDisplayItemStacks: () -> List<ItemStack>)
-
-private fun Item.toFairyQuestRecipeInput(amount: Int) = FairyQuestRecipeInput(this.toIngredientStack(amount)) { listOf(this.createItemStack(amount)) }
 
 @Suppress("SpellCheckingInspection")
 enum class FairyQuestRecipeCard(
@@ -120,7 +116,7 @@ enum class FairyQuestRecipeCard(
     jaMessage: String,
     enClient: String,
     jaClient: String,
-    override val inputs: List<() -> FairyQuestRecipeInput>,
+    override val inputs: List<() -> IngredientStack>,
     override val outputs: List<() -> ItemStack>,
     override val duration: Int = 20 * 10,
     override val icon: () -> ItemStack = outputs.first(),
@@ -131,7 +127,7 @@ enum class FairyQuestRecipeCard(
         "Help!!!\n\n!!!!\n\n!!!!!\n\nI'm out of toilet paper!!!!!!",
         "助けて！！！\n\n！！！！\n\n！！！！！\n\nトイレットペーパーが無いの！！！！！！",
         "The Institute of Fairy Research\nEthics Department\nTirirknofe Herirmina", "妖精研究所\n倫理部\nティリルクノフェ・ヘリルミーナ",
-        listOf({ Items.PAPER.toFairyQuestRecipeInput(24) }),
+        listOf({ Items.PAPER.toIngredientStack(24) }),
         listOf { Items.EMERALD.createItemStack(1) },
         duration = 10,
         icon = { Items.PAPER.createItemStack() },
@@ -142,7 +138,7 @@ enum class FairyQuestRecipeCard(
         "We are actively seeking donations of ceramic bricks for the reconstruction project of the vacuum decay reactor. If you are in need, we will selectively provide reusable building materials.",
         "真空崩壊炉改修工事に向けてセラミックレンガの寄付を広く募集しております。必要な場合は、リユース可能な建築資材を選別してご提供いたします。",
         "The Institute of Fairy Research\nCordelia Branch", "妖精研究所\nコーディリア支部",
-        listOf({ BlockMaterialCard.FAIRY_CERAMIC_BRICKS.item().toFairyQuestRecipeInput(1) }),
+        listOf({ BlockMaterialCard.FAIRY_CERAMIC_BRICKS.item().toIngredientStack(1) }),
         listOf { BlockMaterialCard.DRYWALL.item().createItemStack(4) },
     ),
     IMPROMPTU_FANTASTIC_CARNIVAL(
@@ -151,7 +147,7 @@ enum class FairyQuestRecipeCard(
         "Help! We're running out of cakes, and the chickens are taking their sweet time laying eggs! Can someone please help out? We don't have time to bake, so substitute it right away!",
         "たいへん！ケーキが足りないのにニワトリがなかなか卵を産まないの！お願い！作ってる時間はないから、今すぐ誰か代わりになって！",
         "Breadia the fairy of bread", "麺麭精ブレアージャ",
-        listOf({ MaterialCard.FRACTAL_WISP.item().toFairyQuestRecipeInput(1) }), // TODO -> ケーキ精
+        listOf({ MaterialCard.FRACTAL_WISP.item().toIngredientStack(1) }), // TODO -> ケーキ精
         listOf { Items.EMERALD.createItemStack(1) },
         duration = 10,
         icon = { MaterialCard.FRACTAL_WISP.item().createItemStack() }, // TODO -> ケーキ精
@@ -182,7 +178,7 @@ enum class FairyQuestRecipeCard(
             "※お子様の手の届かない場所に保管してください。",
         ).join("\n"),
         "The Institute of Fairy Research\nCreation Department", "妖精研究所\n創製部",
-        listOf({ Items.DIRT.toFairyQuestRecipeInput(8) }),
+        listOf({ Items.DIRT.toIngredientStack(8) }),
         listOf { Items.WHITE_BED.createItemStack(1) },
         duration = 10,
     ),
@@ -192,7 +188,7 @@ enum class FairyQuestRecipeCard(
         "The fairy trees...? We should be over a million light-years away from the Habitabilis Zona. I'm curious to divine the past of this star, so would you consider sending me samples of the vegetation?",
         "妖精の樹…？ここはハビタビリスゾーナから100万光年以上も離れた場所のはず…。この星の過去を占ってみたいから、植生サンプルを送ってくれないかしら？",
         "The Pearl Knights of Miranagi\nShinonome Astrology Academy\nRumeri", "みらなぎ聖騎士団\n東雲占卜院\nるめり",
-        listOf { TreeBlockCard.SAPLING.item().toFairyQuestRecipeInput(10) },
+        listOf { TreeBlockCard.SAPLING.item().toIngredientStack(10) },
         listOf { Items.EMERALD.createItemStack(1) },
         duration = 10,
         icon = { TreeBlockCard.SAPLING.item().createItemStack() },
@@ -236,10 +232,10 @@ enum class FairyQuestRecipeCard(
         """.trimIndent().trim().replace("\n", "\n\n"),
         "The Institute of Fairy Research\nOphelia Branch\nLibrariania the fairy of librarian", "妖精研究所\nオフィーリア支部\n司書精リブラリアーニャ",
         listOf(
-            { Items.BEDROCK.toFairyQuestRecipeInput(64) },
-            { Items.BEDROCK.toFairyQuestRecipeInput(64) },
-            { Items.BEDROCK.toFairyQuestRecipeInput(64) },
-            { Items.BEDROCK.toFairyQuestRecipeInput(64) },
+            { Items.BEDROCK.toIngredientStack(64) },
+            { Items.BEDROCK.toIngredientStack(64) },
+            { Items.BEDROCK.toIngredientStack(64) },
+            { Items.BEDROCK.toIngredientStack(64) },
         ),
         listOf(
             { BlockMaterialCard.LOCAL_VACUUM_DECAY.item().createItemStack(64) },
@@ -317,7 +313,7 @@ enum class FairyQuestRecipeCard(
        """.formatFairyQuest(),
         "The Institute of Fairy Research\nEthics Department\nTirirknofe Herirmina", "妖精研究所\n倫理部\nティリルクノフェ・ヘリルミーナ",
         listOf {
-            FairyQuestRecipeInput(Items.NAME_TAG.toIngredientStack()) {
+            IngredientStack(Items.NAME_TAG.toIngredient(), 1) {
                 val itemStack = Items.NAME_TAG.createItemStack().also {
                     it[DataComponents.CUSTOM_NAME] = text { "From: Tirirknofe Herirmina"() }
                     it[DataComponents.LORE] = ItemLore(listOf(text { "<@ifr.ethics.tirirknofe-herirmina>"().gray }))
@@ -360,7 +356,7 @@ enum class FairyQuestRecipeCard(
                 ☆彡 プラスチックの硬さは愛の硬さ ☆彡
            """.formatFairyQuest(),
         "The Superphysical Society of Xarpa\nCity of Xarperia (Official)", "シャルパ形而学会\n紅天市（公式）",
-        listOf { MaterialCard.HAIMEVISKA_ROSIN.item().toFairyQuestRecipeInput(7) },
+        listOf { MaterialCard.HAIMEVISKA_ROSIN.item().toIngredientStack(7) },
         listOf { Items.EMERALD.createItemStack(2) },
         duration = 10,
         icon = { MaterialCard.HAIMEVISKA_ROSIN.item().createItemStack() },
@@ -393,7 +389,7 @@ enum class FairyQuestRecipeCard(
                 （足音）
             """.formatFairyQuest().replace("\n", "\n\n"),
         "The Institute of Fairy Research\nCreation Department\nKretroknofe Mizna", "妖精研究所\n創製部\nクレトロクノフェ・ミズナ",
-        listOf { MaterialCard.MIRAGIUM_INGOT.item().toFairyQuestRecipeInput(5) },
+        listOf { MaterialCard.MIRAGIUM_INGOT.item().toIngredientStack(5) },
         listOf { Items.EMERALD.createItemStack(2) },
         duration = 10,
         icon = { MaterialCard.MIRAGIUM_INGOT.item().createItemStack() },
@@ -638,7 +634,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
                         view += XListView().configure {
                             chunk.forEach {
                                 val input = it()
-                                view += InputSlotView(input.ingredientStack, input.getDisplayItemStacks)
+                                view += InputSlotView(input, input.getDisplayItemStacks)
                             }
                         }
                     }
