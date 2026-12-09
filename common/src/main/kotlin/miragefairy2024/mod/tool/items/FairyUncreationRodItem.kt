@@ -9,6 +9,9 @@ import miragefairy2024.mod.enchantment.EnchantmentCard
 import miragefairy2024.mod.enchantment.UNCREATION_ROD_ITEM_TAG
 import miragefairy2024.mod.tool.ToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.mod.tool.applyToolMaterialProperties
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.Translation
 import miragefairy2024.util.blockVisitor
 import miragefairy2024.util.breakBlockByMagic
@@ -42,8 +45,13 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.Tier
 import net.minecraft.world.item.TieredItem
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ToolMaterial
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
@@ -103,7 +111,12 @@ class FairyUncreationRodItem(override val configuration: FairyUncreationRodConfi
 
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 open class UncreationRodItem(toolMaterial: Tier, private val range: Int, settings: Properties) : TieredItem(toolMaterial, settings), RenderBlockPosesOutlineListenerItem {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+open class UncreationRodItem(toolMaterial: ToolMaterial, private val range: Int, settings: Properties) : Item(settings.applyToolMaterialProperties(toolMaterial)), RenderBlockPosesOutlineListenerItem {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("uncreation_rod").toLanguageKey()}.description" }, "Break blocks when used", "使用時、ブロックを破壊")
         val DESCRIPTION_SNEAKING_USE_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("uncreation_rod").toLanguageKey()}.description.sneaking_use" }, "While sneaking: Ignore block states", "スニーク中は状態の違いを無視")

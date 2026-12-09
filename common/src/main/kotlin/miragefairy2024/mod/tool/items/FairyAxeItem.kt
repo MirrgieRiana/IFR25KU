@@ -36,10 +36,20 @@ open class FairyAxeConfiguration(
     override fun createItem(properties: Item.Properties) = FairyAxeItem(this, properties)
 
     init {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         this.attackDamage = -toolMaterialCard.toolMaterial.attackDamageBonus + 6F + toolMaterialCard.axeAttackDamageBonus
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        this.attackDamage = -toolMaterialCard.toolMaterial.attackDamageBonus() + 6F + toolMaterialCard.axeAttackDamageBonus
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         // 素材の採掘速度が4のとき-3.2、8のとき-3.0で線形補間
         // それ以外は平坦
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val a = ((toolMaterialCard.toolMaterial.speed atLeast 4F atMost 8F) - 4F) / 4F
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val a = ((toolMaterialCard.toolMaterial.speed() atLeast 4F atMost 8F) - 4F) / 4F
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         this.attackSpeed = -3.2F + 0.2F * a
         this.tags += ItemTags.AXES
         this.tags += ConventionalItemTags.MELEE_WEAPON_TOOLS
@@ -48,7 +58,12 @@ open class FairyAxeConfiguration(
 }
 
 class FairyAxeItem(override val configuration: FairyAxeConfiguration, settings: Properties) :
+    // MIGRATION2612_0 ----- DELETE START ----- //
     AxeItem(configuration.toolMaterialCard.toolMaterial, settings.attributes(createAttributes(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed))),
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    AxeItem(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed, settings),
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
