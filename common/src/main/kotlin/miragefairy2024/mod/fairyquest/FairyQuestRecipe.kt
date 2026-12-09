@@ -105,9 +105,9 @@ interface FairyQuestRecipe {
     val outputs: List<() -> ItemStack>
 }
 
-class FairyQuestRecipeInput(val ingredientStack: IngredientStack, val displayItemStacks: () -> List<ItemStack>)
+class FairyQuestRecipeInput(val ingredientStack: IngredientStack, val getDisplayItemStacks: () -> List<ItemStack>)
 
-private fun Item.toFairyQuestRecipeInput(amount: Int) = FairyQuestRecipeInput(this.toIngredientStack(amount)) { listOf(ItemStack(this, amount)) }
+private fun Item.toFairyQuestRecipeInput(amount: Int) = FairyQuestRecipeInput(this.toIngredientStack(amount)) { listOf(this.createItemStack(amount)) }
 
 @Suppress("SpellCheckingInspection")
 enum class FairyQuestRecipeCard(
@@ -570,7 +570,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
     override fun getInputs(recipeEntry: RecipeEntry<FairyQuestRecipe>): List<Input> {
         return listOf(
             Input(listOf(FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(recipeEntry.recipe) }), true),
-            *recipeEntry.recipe.inputs.map { createRecipeInput -> Input(createRecipeInput().displayItemStacks(), false) }.toTypedArray<Input>(),
+            *recipeEntry.recipe.inputs.map { createRecipeInput -> Input(createRecipeInput().getDisplayItemStacks(), false) }.toTypedArray<Input>(),
         )
     }
 
@@ -638,7 +638,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
                         view += XListView().configure {
                             chunk.forEach {
                                 val recipeInput = it()
-                                view += InputSlotView(recipeInput.ingredientStack, recipeInput.displayItemStacks)
+                                view += InputSlotView(recipeInput.ingredientStack, recipeInput.getDisplayItemStacks)
                             }
                         }
                     }
