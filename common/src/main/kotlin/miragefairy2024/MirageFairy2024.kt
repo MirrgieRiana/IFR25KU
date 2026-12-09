@@ -31,6 +31,9 @@ import java.util.function.Consumer
 object ModEvents {
     val onConstruction = InitializationEventRegistry<() -> Unit>()
     val onInitialize = InitializationEventRegistry<() -> Unit>()
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val onRegisterBlockColorProvider = InitializationEventRegistry<() -> Pair<Block, BlockColorProvider>>()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val onClientInit = InitializationEventRegistry<() -> Unit>()
     val onTerraBlenderInitialized = InitializationEventRegistry<() -> Unit>()
 }
