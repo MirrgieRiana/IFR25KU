@@ -63,9 +63,9 @@ class HarvestNotation(val seed: ItemStack, val crops: List<Crop>) {
 
         private val map = mutableMapOf<Identifier, () -> HarvestNotation>()
 
-        fun register(id: Identifier, create: () -> HarvestNotation) {
+        fun register(id: Identifier, harvestNotationGetter: () -> HarvestNotation) {
             check(id !in map) { "Duplicate registration: $id" }
-            map[id] = create
+            map[id] = harvestNotationGetter
         }
 
         fun getAll(): Map<Identifier, HarvestNotation> = map.mapValues { it.value() }
