@@ -10,31 +10,31 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
 
-data class IngredientStack(val ingredient: Ingredient, val count: Int) {
+data class IngredientStack(val ingredient: Ingredient, val count: Int, val getDisplayItemStacks: () -> List<ItemStack>) {
     companion object {
         val CODEC: Codec<IngredientStack> = RecordCodecBuilder.create { instance ->
             instance.group(
                 Ingredient.CODEC.fieldOf("Ingredient").forGetter { it.ingredient },
                 Codec.INT.fieldOf("Amount").forGetter { it.count },
-            ).apply(instance, ::IngredientStack)
+            ).apply(instance, Ingredient::toIngredientStack)
         }
         val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, IngredientStack> = StreamCodec.composite(
             Ingredient.CONTENTS_STREAM_CODEC,
             { it.ingredient },
             ByteBufCodecs.VAR_INT,
             { it.count },
-            ::IngredientStack,
+            Ingredient::toIngredientStack,
         )
     }
 }
 
-fun IngredientStack(ingredient: Ingredient) = IngredientStack(ingredient, 1)
-fun IngredientStack(itemStack: ItemStack, amount: Int = 1) = IngredientStack(itemStack.toIngredient(), amount)
+fun IngredientStack(ingredient: Ingredient) = ingredient.toIngredientStack()
+fun IngredientStack(itemStack: ItemStack, amount: Int = 1) = itemStack.toIngredient().toIngredientStack(amount)
 
-fun Ingredient.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
+fun Ingredient.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount) { this.items.map { it.copyWithCount(amount) } }
 fun ItemStack.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
 fun Item.toIngredientStack(amount: Int = 1) = this.defaultInstance.toIngredientStack(amount)
-fun TagKey<Item>.toIngredientStack(amount: Int = 1) = IngredientStack(this.toIngredient(), amount)
+fun TagKey<Item>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
 @JvmName("toIngredientStackFromItems")
 fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
@@ -42,4 +42,4 @@ fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIn
 @JvmName("toIngredientStackFromItemStacks")
 fun Iterable<ItemStack>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
-fun IngredientStack.toItemStacks(): List<ItemStack> = ingredient.items.map { it.copyWithCount(count) }
+fun IngredientStack.toItemStacks() = this.getDisplayItemStacks()
