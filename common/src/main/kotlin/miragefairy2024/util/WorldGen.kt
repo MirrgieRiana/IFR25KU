@@ -143,16 +143,6 @@ fun registerFlowerConfiguredFeature(suffix: String? = null, configurationCreator
     return key
 }
 
-fun plantConfiguration(state: BlockState, ground: Block? = null): SimpleBlockConfiguration {
-    val predicate = if (ground == null) {
-        BlockPredicate.ONLY_IN_AIR_PREDICATE
-    } else {
-        BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN.unitVec3i, ground))
-    }
-    // 骨粉で生成するときも空気と下地の条件を評価するのだ～🌱
-    return SimpleBlockConfiguration(RuleBasedStateProvider.ifTrueThenProvide(predicate, BlockStateProvider.simple(state)))
-}
-
 // MIGRATION2612_0 +++++ ADD END +++++ */
 context(_: ModContext, scope: FeatureGenerationScope<C>)
 fun <C : FeatureConfiguration> ResourceKey<ConfiguredFeature<*, *>>.generator(block: ConfiguredFeatureGenerationScope<C>.() -> Unit) {
@@ -191,6 +181,21 @@ fun (() -> EntityType<*>).registerSpawn(spawnGroup: MobCategory, weight: Int, mi
 }
 
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+// Configuration
+
+fun plantConfiguration(state: BlockState, ground: Block? = null): SimpleBlockConfiguration {
+    val predicate = if (ground == null) {
+        BlockPredicate.ONLY_IN_AIR_PREDICATE
+    } else {
+        BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN.unitVec3i, ground))
+    }
+    // 骨粉で生成するときも空気と下地の条件を評価するのだ～🌱
+    return SimpleBlockConfiguration(RuleBasedStateProvider.ifTrueThenProvide(predicate, BlockStateProvider.simple(state)))
+}
+
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
 // BiomeSelectorScope
 
 object BiomeSelectorScope
