@@ -33,6 +33,7 @@ import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.castOrNull
 import mirrg.kotlin.helium.max
 import mirrg.kotlin.helium.min
+import mirrg.kotlin.slf4j.hydrogen.getLogger
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
@@ -136,6 +137,8 @@ class PlacedItemBlock(settings: Properties) : Block(settings), EntityBlock {
     // MIGRATION2612_0 ----- DELETE END ----- //
 }
 
+private val placedItemBlockEntityLogger = getLogger(PlacedItemBlockEntity::class.java)
+
 // TODO 右クリックで立てたりする
 class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(PlacedItemCard.blockEntityType(), pos, state), RenderingProxyBlockEntity {
     companion object {
@@ -171,7 +174,9 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
         companion object {
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
-                    ItemStack.OPTIONAL_CODEC.fieldOf("ItemStack").orElse(EMPTY_ITEM_STACK).forGetter { it.itemStack },
+                    ItemStack.OPTIONAL_CODEC.promotePartial { message ->
+                        placedItemBlockEntityLogger.error("Tried to load invalid item: '{}'", message)
+                    }.fieldOf("ItemStack").orElse(EMPTY_ITEM_STACK).forGetter { it.itemStack },
                     Codec.DOUBLE.fieldOf("ItemX").orElse(0.0).forGetter { it.itemX },
                     Codec.DOUBLE.fieldOf("ItemY").orElse(0.0).forGetter { it.itemY },
                     Codec.DOUBLE.fieldOf("ItemZ").orElse(0.0).forGetter { it.itemZ },
