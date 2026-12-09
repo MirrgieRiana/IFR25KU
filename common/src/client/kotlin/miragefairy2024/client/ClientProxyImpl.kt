@@ -6,6 +6,9 @@ import com.mojang.math.Axis
 import dev.architectury.registry.client.rendering.RenderTypeRegistry
 // MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.BlockColorProvider
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.BlockRenderLayer
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.ClientProxy
 import miragefairy2024.ItemColorProvider
 import miragefairy2024.MessageViewScreenDefinition
@@ -19,6 +22,9 @@ import miragefairy2024.client.util.stack
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.platformProxy
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry
 import net.minecraft.client.Minecraft
@@ -65,12 +71,14 @@ import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-private val blockRenderLayers = mutableMapOf<Block, ChunkSectionLayer>()
-
 fun getBlockRenderLayer(block: Block): ChunkSectionLayer? {
     // 葉はバニラの葉の描画設定に従うのだ～🌱
     if (block is LeavesBlock) return null
-    return blockRenderLayers[block]
+    return when (platformProxy!!.getBlockRenderLayer(block)) {
+        BlockRenderLayer.CUTOUT -> ChunkSectionLayer.CUTOUT
+        BlockRenderLayer.TRANSLUCENT -> ChunkSectionLayer.TRANSLUCENT
+        null -> null
+    }
 }
 
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -83,24 +91,16 @@ class ClientProxyImpl : ClientProxy<Screen> {
 
     override fun getItemTooltip(itemStack: ItemStack): List<Component> = Screen.getTooltipFromItem(Minecraft.getInstance(), itemStack)
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun registerCutoutRenderLayer(block: () -> Block) {
-        // MIGRATION2612_0 ----- DELETE START ----- //
         RenderTypeRegistry.register(RenderType.cutout(), block())
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        blockRenderLayers[block()] = ChunkSectionLayer.CUTOUT
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun registerTranslucentRenderLayer(block: () -> Block) {
-        // MIGRATION2612_0 ----- DELETE START ----- //
         RenderTypeRegistry.register(RenderType.translucent(), block())
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        blockRenderLayers[block()] = ChunkSectionLayer.TRANSLUCENT
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun getClientPlayer(): Player? = Minecraft.getInstance().player
 
     override fun getBlockColorProvider(block: Block): BlockColorProvider {

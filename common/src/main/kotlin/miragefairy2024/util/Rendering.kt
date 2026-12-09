@@ -1,12 +1,18 @@
 package miragefairy2024.util
 
 import miragefairy2024.BlockColorProvider
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.BlockRenderLayer
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.ItemColorProvider
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.clientProxy
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.platformProxy
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.helium.castOrThrow
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
@@ -17,12 +23,22 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 
 context(_: ModContext)
 fun (() -> Block).registerCutoutRenderLayer() = ModEvents.onClientInit {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     clientProxy!!.registerCutoutRenderLayer(this)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    platformProxy!!.registerBlockRenderLayer(this(), BlockRenderLayer.CUTOUT)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 context(_: ModContext)
 fun (() -> Block).registerTranslucentRenderLayer() = ModEvents.onClientInit {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     clientProxy!!.registerTranslucentRenderLayer(this)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    platformProxy!!.registerBlockRenderLayer(this(), BlockRenderLayer.TRANSLUCENT)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 context(_: ModContext)
