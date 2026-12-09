@@ -45,7 +45,10 @@ import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemGroupCard
+import miragefairy2024.util.ModelData
+import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
+import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.on
@@ -53,16 +56,19 @@ import miragefairy2024.util.register
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
+import miragefairy2024.util.string
+import miragefairy2024.util.times
 import miragefairy2024.util.toBlockTag
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.withId
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.helium.toUpperCamelCase
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.registries.BuiltInRegistries
 // MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.ModelTemplates
 import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BlockTags
@@ -573,6 +579,9 @@ class ToolCard(
             }
 
             FairyToolProperties(Tool(rules, 1F, configuration.miningDamage))
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                .withId(identifier)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 .let { if (configuration.fireResistant) it.fireResistant() else it }
         })
     }
@@ -585,7 +594,17 @@ class ToolCard(
 
         item.registerItemGroup(toolsItemGroupCard.itemGroupKey)
 
-        item.registerModelGeneration(configuration.modelTemplateOverride ?: ModelTemplates.FLAT_HANDHELD_ITEM)
+        item.registerModelGeneration {
+            val modelDataCreatorOverride = configuration.modelDataCreatorOverride
+            if (modelDataCreatorOverride != null) {
+                modelDataCreatorOverride("item/" * identifier)
+            } else {
+                ModelData(
+                    parent = ResourceLocation("item/handheld"),
+                    textures = ModelTexturesData("layer0" to ("item/" * identifier).string),
+                )
+            }
+        }
 
         item.enJa(name)
 

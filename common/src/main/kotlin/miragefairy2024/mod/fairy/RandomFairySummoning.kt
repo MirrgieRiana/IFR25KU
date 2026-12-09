@@ -53,10 +53,12 @@ import net.minecraft.world.item.UseAnim as ItemUseAnimation
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.ItemUseAnimation
+import net.minecraft.world.item.component.TooltipDisplay
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 import java.math.BigInteger
 import java.math.RoundingMode
+import java.util.function.Consumer
 import kotlin.math.pow
 
 private val identifier = MirageFairy2024.identifier("mirage_flour")
@@ -71,11 +73,18 @@ fun initRandomFairySummoning() {
 }
 
 class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Properties) : Item(settings) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
-        tooltipComponents += text { (APPEARANCE_RATE_BONUS_TRANSLATION() + ": x"() + (appearanceRateBonus formatAs "%.3f").replace("""\.?0+$""".toRegex(), "")()).blue }
-        tooltipComponents += text { MIRAGE_FLOUR_DESCRIPTION_USE_TRANSLATION().yellow }
-        tooltipComponents += text { MIRAGE_FLOUR_DESCRIPTION_SNEAKING_USE_TRANSLATION().yellow }
+        val builder = Consumer<Component> { tooltipComponents += it }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun appendHoverText(itemStack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(itemStack, context, display, builder, tooltipFlag)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+        builder.accept(text { (APPEARANCE_RATE_BONUS_TRANSLATION() + ": x"() + (appearanceRateBonus formatAs "%.3f").replace("""\.?0+$""".toRegex(), "")()).blue })
+        builder.accept(text { MIRAGE_FLOUR_DESCRIPTION_USE_TRANSLATION().yellow })
+        builder.accept(text { MIRAGE_FLOUR_DESCRIPTION_SNEAKING_USE_TRANSLATION().yellow })
     }
 
     override fun getUseAnimation(stack: ItemStack) = ItemUseAnimation.BOW
@@ -101,10 +110,10 @@ class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Proper
             // MIGRATION2612_0 +++++ ADD END +++++ */
         } else {
             // MIGRATION2612_0 ----- DELETE START ----- //
-            if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+            if (level.isClientSide()) return InteractionResultHolder.success(itemStack)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            if (level.isClientSide) return InteractionResult.SUCCESS
+            if (level.isClientSide()) return InteractionResult.SUCCESS
             // MIGRATION2612_0 +++++ ADD END +++++ */
 
             val motifSet: Set<Motif> = getCommonMotifSet(user) + user.fairyDreamContainer.getOrCreate().entries
@@ -128,7 +137,7 @@ class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Proper
     }
 
     override fun onUseTick(level: Level, user: LivingEntity, stack: ItemStack, remainingUseTicks: Int) {
-        if (level.isClientSide) return
+        if (level.isClientSide()) return
         if (user !is ServerPlayer) return
 
         run {

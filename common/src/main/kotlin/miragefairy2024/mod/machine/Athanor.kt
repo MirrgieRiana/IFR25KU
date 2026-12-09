@@ -33,7 +33,7 @@ import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerLootTableGeneration
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.rotateY90
@@ -47,7 +47,11 @@ import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.RandomSource
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
@@ -56,7 +60,13 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.LevelAccessor
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.LevelReader
+import net.minecraft.world.level.ScheduledTickAccess
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
@@ -136,14 +146,14 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
 
         Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("athanor")) { AthanorBlock.CODEC }.register()
 
-        registerModelDataModelGeneration({ "block/" * identifier * "_lit" }) {
+        registerModelGeneration({ "block/" * identifier * "_lit" }) {
             ModelData(
                 parent = "block/" * identifier,
                 textures = ModelTexturesData("main" to ("block/" * identifier * "_lit").string),
             )
         }
-        registerModelDataModelGeneration({ "block/" * identifier * "_top" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
-        registerModelDataModelGeneration({ "block/" * identifier * "_top_lit" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
+        registerModelGeneration({ "block/" * identifier * "_top" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
+        registerModelGeneration({ "block/" * identifier * "_top_lit" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
 
         block.registerCutoutRenderLayer()
 
@@ -257,7 +267,12 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
     // Remove
 
     @Suppress("OVERRIDE_DEPRECATION")
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun updateShape(state: BlockState, direction: Direction, neighborState: BlockState, level: LevelAccessor, pos: BlockPos, neighborPos: BlockPos): BlockState {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun updateShape(state: BlockState, level: LevelReader, ticks: ScheduledTickAccess, pos: BlockPos, direction: Direction, neighbourPos: BlockPos, neighborState: BlockState, random: RandomSource): BlockState {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val connectingDirection = when (state[HALF]) {
             DoubleBlockHalf.UPPER -> Direction.DOWN
             DoubleBlockHalf.LOWER -> Direction.UP
@@ -269,11 +284,16 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
                 Blocks.AIR.defaultBlockState()
             }
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return super.updateShape(state, direction, neighborState, level, pos, neighborPos)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return super.updateShape(state, level, ticks, pos, direction, neighbourPos, neighborState, random)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun playerWillDestroy(level: Level, pos: BlockPos, state: BlockState, player: Player): BlockState {
-        if (!level.isClientSide && (player.isCreative || !player.hasCorrectToolForDrops(state))) {
+        if (!level.isClientSide() && (player.isCreative || !player.hasCorrectToolForDrops(state))) {
             if (state[HALF] == DoubleBlockHalf.UPPER) run {
                 val lowerPos = pos.below()
                 val lowerBlockState = level.getBlockState(lowerPos)
@@ -296,7 +316,7 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
             DoubleBlockHalf.LOWER -> pos
         }
         openMenu(level, actualPos, player)
-        return immediateSuccessInteractionResultOf(level.isClientSide)
+        return immediateSuccessInteractionResultOf(level.isClientSide())
     }
 
 
@@ -389,7 +409,7 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
         // TODO state
     }
 
-    override fun onRecipeCheck(level: Level, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
+    override fun onRecipeCheck(level: ServerLevel, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
         if (!super.onRecipeCheck(level, pos, state, listeners)) return false
         if (fuel == 0) listeners += checkFuelInsert(level) ?: return false
         return true

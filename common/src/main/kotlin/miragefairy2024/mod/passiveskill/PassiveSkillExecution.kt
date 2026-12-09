@@ -227,7 +227,12 @@ class PassiveSkillResult() {
                 val value = PassiveSkillResult()
                 val size = buffer.readVarInt()
                 repeat(size) { _ ->
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     val passiveSkillEffect = passiveSkillEffectRegistry.get(Identifier.STREAM_CODEC.decode(buffer))!!
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    val passiveSkillEffect = passiveSkillEffectRegistry.getValue(Identifier.STREAM_CODEC.decode(buffer))!!
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     fun <T : Any> f(passiveSkillEffect: PassiveSkillEffect<T>) {
                         val it = passiveSkillEffect.streamCodec().decode(buffer)
                         value.map[passiveSkillEffect] = it

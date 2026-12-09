@@ -16,11 +16,15 @@ import miragefairy2024.ReusableInitializationEventRegistry
 import miragefairy2024.client.mod.recipeviewer.ScreenClassRegistry
 import miragefairy2024.client.mod.recipeviewer.renderingProxy
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCardRecipeManagerBridge
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.recipeviewer.RecipeViewerEvents
 import miragefairy2024.mod.recipeviewer.rei.ReiSupport
 import miragefairy2024.mod.recipeviewer.rei.SupportedDisplay
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.mod.recipeviewer.rei.createDisplay
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.ViewPlacerRegistry
 import miragefairy2024.mod.recipeviewer.view.evaluateActualSize
@@ -35,8 +39,10 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.network.chat.Component
 import net.minecraft.world.inventory.AbstractContainerMenu
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.crafting.Recipe
 import net.minecraft.world.item.crafting.RecipeInput
+// MIGRATION2612_0 ----- DELETE END ----- //
 
 object ReiClientEvents {
     val onRegisterCategories = ReusableInitializationEventRegistry<(CategoryRegistry) -> Unit>()
@@ -77,6 +83,7 @@ fun initReiClientSupport() {
             ReiClientSupport.get(card).registerScreens(registry)
         }
     }
+    // MIGRATION2612_0 ----- DELETE START ----- //
 
     RecipeViewerEvents.recipeViewerCategoryCardRecipeManagerBridges.subscribe { bridge ->
         ReiClientEvents.onRegisterDisplays { registry ->
@@ -89,6 +96,7 @@ fun initReiClientSupport() {
             f(bridge)
         }
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
 }
 
 class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {

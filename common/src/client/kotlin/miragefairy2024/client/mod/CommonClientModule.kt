@@ -73,12 +73,13 @@ fun initCommonClientModule() {
 
             val vertexConsumer = context.consumers()!!.getBuffer(LINES_NO_DEPTH)
             val pose = poseStack.last().pose()
-            val packedLight = LevelRenderer.getLightColor(level, blockPosesOutline.baseBlockPos)
             // MIGRATION2612_0 ----- DELETE START ----- //
+            val packedLight = LevelRenderer.getLightColor(level, blockPosesOutline.baseBlockPos)
             val skyLightLevel = LightTexture.sky(packedLight)
             val blockLightLevel = LightTexture.block(packedLight)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val packedLight = LevelRenderer.getLightCoords(level, blockPosesOutline.baseBlockPos)
             val skyLightLevel = LightCoordsUtil.sky(packedLight)
             val blockLightLevel = LightCoordsUtil.block(packedLight)
             // MIGRATION2612_0 +++++ ADD END +++++ */

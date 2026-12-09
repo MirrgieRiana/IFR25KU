@@ -11,19 +11,27 @@ import miragefairy2024.mod.tree.contents.IncisableLogBlock
 import miragefairy2024.mod.tree.contents.IncisedLogBlock
 import miragefairy2024.mod.tree.contents.spawnDrippingSapParticle
 import net.minecraft.core.BlockPos
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.core.Direction
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.util.ParticleUtils
 import net.minecraft.util.RandomSource
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 class HaimeviskaLeavesBlock(settings: Properties) : ChargeableLeavesBlock(settings) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+class HaimeviskaLeavesBlock(settings: Properties) : ChargeableLeavesBlock(0.05F, settings) {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         val CODEC: MapCodec<HaimeviskaLeavesBlock> = simpleCodec(::HaimeviskaLeavesBlock)
     }
 
     override fun codec() = CODEC
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun animateTick(state: BlockState, level: Level, pos: BlockPos, random: RandomSource) {
         super.animateTick(state, level, pos, random)
         if (random.nextInt(20) == 0) {
@@ -33,6 +41,12 @@ class HaimeviskaLeavesBlock(settings: Properties) : ChargeableLeavesBlock(settin
             }
         }
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun spawnFallingLeavesParticle(level: Level, pos: BlockPos, random: RandomSource) {
+        ParticleUtils.spawnParticleBelow(level, pos, random, ParticleTypeCard.HAIMEVISKA_BLOSSOM.particleType)
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 class HaimeviskaLogBlock(settings: Properties) : IncisableLogBlock(settings) {

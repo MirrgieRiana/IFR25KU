@@ -11,7 +11,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper
 context(_: ModContext)
 fun initCurseOfShattering() {
     EquippedItemBrokenCallback.EVENT.register { entity, _, slot ->
-        if (entity.level().isClientSide) return@register
+        if (entity.level().isClientSide()) return@register
         val itemStack = entity.getItemBySlot(slot)
         itemStack.grow(1)
         val originalItemStack = itemStack.copy()

@@ -1,6 +1,9 @@
 package miragefairy2024.mod.fairyquest
 
 import kotlinx.coroutines.runBlocking
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.bootstrapMinecraftTestRegistries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
@@ -24,8 +27,13 @@ import net.minecraft.SharedConstants
 import net.minecraft.core.Holder
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.server.Bootstrap
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.util.FormattedCharSequence
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.entity.EntityEquipment
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerLevelAccess
@@ -43,7 +51,12 @@ class FairyQuestCardViewTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Bootstrap.bootStrap()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        bootstrapMinecraftTestRegistries()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val menuType = runBlocking { fairyQuestCardScreenHandlerType.creator() }
         fairyQuestCardScreenHandlerType.complete(menuType, Holder.direct(menuType))
     }
@@ -61,7 +74,12 @@ class FairyQuestCardViewTest {
             override val inputs = listOf({ Items.DIRT.toIngredientStack(8) })
             override val outputs = listOf(icon)
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val inventory = Inventory(Mockito.mock(Player::class.java))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val inventory = Inventory(Mockito.mock(Player::class.java), EntityEquipment())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val menu = FairyQuestCardScreenHandler(0, inventory, recipe, ContainerLevelAccess.NULL)
         val slots = menu.slots
         val screenEventSource = ScreenEventSource()
