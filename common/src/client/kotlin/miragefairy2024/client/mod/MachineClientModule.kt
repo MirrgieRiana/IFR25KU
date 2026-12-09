@@ -31,6 +31,9 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.renderer.Rect2i
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.RenderPipelines
+// MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -65,6 +68,9 @@ object FuelViewRenderer : ViewRenderer<FuelView, Unit> {
         val fuelRate = fuel.toDouble() / fuelMax.toDouble()
         val h = (bounds.sizeY.toDouble() * fuelRate).roundToInt()
         graphics.blit(
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            RenderPipelines.GUI_TEXTURED,
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             TEXTURE,
             bounds.x,
             bounds.y,
@@ -76,6 +82,9 @@ object FuelViewRenderer : ViewRenderer<FuelView, Unit> {
             32,
         )
         graphics.blit(
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            RenderPipelines.GUI_TEXTURED,
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             TEXTURE,
             bounds.x - 1,
             bounds.y - 1 + (bounds.sizeY - h),
@@ -99,6 +108,9 @@ object BlueFuelViewRenderer : ViewRenderer<BlueFuelView, Unit> {
         val fuelRate = fuel.toDouble() / fuelMax.toDouble()
         val h = (bounds.sizeY.toDouble() * fuelRate).roundToInt()
         graphics.blit(
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            RenderPipelines.GUI_TEXTURED,
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             TEXTURE,
             bounds.x,
             bounds.y,
@@ -110,6 +122,9 @@ object BlueFuelViewRenderer : ViewRenderer<BlueFuelView, Unit> {
             32,
         )
         graphics.blit(
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            RenderPipelines.GUI_TEXTURED,
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             TEXTURE,
             bounds.x - 1,
             bounds.y - 1 + (bounds.sizeY - h),
@@ -132,13 +147,22 @@ object TexturedArrowViewRenderer : ViewRenderer<TexturedArrowView, Unit> {
         } ?: 1.0
         view.backgroundTexture?.let {
             graphics.blit(
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                RenderPipelines.GUI_TEXTURED,
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 it.id,
                 bounds.x,
                 bounds.y,
-                bounds.sizeX,
-                bounds.sizeY,
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 it.bounds.x.toFloat(),
                 it.bounds.y.toFloat(),
+                // MIGRATION2612_0 +++++ ADD END +++++ */
+                bounds.sizeX,
+                bounds.sizeY,
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                it.bounds.x.toFloat(),
+                it.bounds.y.toFloat(),
+                // MIGRATION2612_0 ----- DELETE END ----- //
                 it.bounds.sizeX,
                 it.bounds.sizeY,
                 it.size.x,
@@ -147,13 +171,22 @@ object TexturedArrowViewRenderer : ViewRenderer<TexturedArrowView, Unit> {
         }
         view.foregroundTexture?.let {
             graphics.blit(
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                RenderPipelines.GUI_TEXTURED,
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 it.id,
                 bounds.x,
                 bounds.y,
-                (bounds.sizeX.toDouble() * rate).roundToInt(),
-                bounds.sizeY,
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 it.bounds.x.toFloat(),
                 it.bounds.y.toFloat(),
+                // MIGRATION2612_0 +++++ ADD END +++++ */
+                (bounds.sizeX.toDouble() * rate).roundToInt(),
+                bounds.sizeY,
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                it.bounds.x.toFloat(),
+                it.bounds.y.toFloat(),
+                // MIGRATION2612_0 ----- DELETE END ----- //
                 (it.bounds.sizeX.toDouble() * rate).roundToInt(),
                 it.bounds.sizeY,
                 it.size.x,
@@ -177,6 +210,9 @@ abstract class SimpleMachineScreen<H : SimpleMachineScreenHandler>(card: SimpleM
         if (menu.progressMax > 0) {
             val w = (arrowBound.width.toDouble() * (menu.progress.toDouble() / menu.progressMax.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
             context.blit(
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                RenderPipelines.GUI_TEXTURED,
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 arrowTexture,
                 leftPos + arrowBound.x,
                 topPos + arrowBound.y,
@@ -227,6 +263,9 @@ class AuraReflectorFurnaceScreen(card: AuraReflectorFurnaceCard, arguments: Argu
         if (menu.fuelMax > 0) {
             val h = (fuelBound.height.toDouble() * (menu.fuel.toDouble() / menu.fuelMax.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
             context.blit(
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                RenderPipelines.GUI_TEXTURED,
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 BlueFuelViewRenderer.TEXTURE,
                 leftPos + fuelBound.x - 1,
                 topPos + fuelBound.y - 1 + (fuelBound.height - h),
@@ -252,6 +291,9 @@ class AthanorScreen(card: AthanorCard, arguments: Arguments<AthanorScreenHandler
         if (menu.fuelMax > 0) {
             val h = (fuelBound.height.toDouble() * (menu.fuel.toDouble() / menu.fuelMax.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
             context.blit(
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                RenderPipelines.GUI_TEXTURED,
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 FuelViewRenderer.TEXTURE,
                 leftPos + fuelBound.x - 1,
                 topPos + fuelBound.y - 1 + (fuelBound.height - h),
