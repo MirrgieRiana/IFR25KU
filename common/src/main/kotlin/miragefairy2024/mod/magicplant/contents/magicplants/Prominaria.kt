@@ -21,10 +21,19 @@ import miragefairy2024.util.getOr
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.plantConfigurationOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.plus
 import miragefairy2024.util.rangedNether
 import miragefairy2024.util.registerConfiguredFeature
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.registerFlowerConfiguredFeature
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.registerPlacedFeature
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.scatter
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.square
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
@@ -56,7 +65,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.IntegerProperty
 import net.minecraft.world.level.gameevent.GameEvent
 import net.minecraft.world.level.levelgen.feature.Feature
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.phys.BlockHitResult
 
@@ -115,9 +126,16 @@ object ProminariaCard : AbstractProminariaCard<ProminariaBlock>() {
     context(_: ModContext)
     override fun init() {
         super.init()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Feature.FLOWER.generator(blockIdentifier) {
             registerConfiguredFeature("cluster") { RandomPatchConfiguration(6, 6, 2, placer) }.generator {
                 registerPlacedFeature("cluster") { per(4) + flower(square, rangedNether(32, 45)) }.placeWhenVegetalDecoration { (+Biomes.NETHER_WASTES + +Biomes.CRIMSON_FOREST) * defaultTraits }
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
+            registerFlowerConfiguredFeature("cluster") { plantConfigurationOf(maxAgedBlockState) }.generator {
+                registerPlacedFeature("cluster") { per(4) + flower(square, rangedNether(32, 45)) + scatter(6, 6, 2) }.placeWhenVegetalDecoration { (+Biomes.NETHER_WASTES + +Biomes.CRIMSON_FOREST) * defaultTraits }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }

@@ -15,6 +15,7 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 import net.minecraft.client.gui.components.events.GuiEventListener
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
 class ReiViewRendererWidget<V : PlaceableView, S>(private val renderer: ViewRenderer<V, S>, private val view: V, private val bounds2: IntRectangle) : WidgetWithBounds() {
@@ -22,7 +23,12 @@ class ReiViewRendererWidget<V : PlaceableView, S>(private val renderer: ViewRend
     private val boundsCache = bounds2.toReiRectangle()
     override fun getBounds() = boundsCache
     override fun children() = listOf<GuiEventListener>()
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int) = renderer.mouseClicked(view, state, bounds2, mouseX.toInt(), mouseY.toInt(), button)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean) = renderer.mouseClicked(view, state, bounds2, event.x().toInt(), event.y().toInt(), event.button())
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int) = renderer.keyPressed(view, state, bounds2, keyCode, scanCode, modifiers)
     // MIGRATION2612_0 ----- DELETE END ----- //
@@ -31,7 +37,7 @@ class ReiViewRendererWidget<V : PlaceableView, S>(private val renderer: ViewRend
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
     // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun render(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) = renderer.render(view, state, bounds2, context, mouseX, mouseY, containsMouse(mouseX, mouseY), delta, false)
+    override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) = renderer.render(view, state, bounds2, graphics, mouseX, mouseY, containsMouse(mouseX, mouseY), delta, false)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) = renderer.render(view, state, bounds2, graphics, mouseX, mouseY, containsMouse(mouseX, mouseY), delta, false)

@@ -70,14 +70,14 @@ abstract class ViewScreen(title: Component) : Screen(title), ChildMouseClickList
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun render(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
     // MIGRATION2612_0 +++++ ADD END +++++ */
         viewAdapter.beforeRender()
         // MIGRATION2612_0 ----- DELETE START ----- //
-        super.render(guiGraphics, mouseX, mouseY, partialTick)
+        super.render(graphics, mouseX, mouseY, partialTick)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         super.extractRenderState(graphics, mouseX, mouseY, partialTick)

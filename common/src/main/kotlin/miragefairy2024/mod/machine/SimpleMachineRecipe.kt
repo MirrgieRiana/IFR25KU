@@ -44,6 +44,9 @@ import net.minecraft.core.HolderLookup
 import net.minecraft.core.NonNullList
 // MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.registries.BuiltInRegistries
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.registries.Registries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeBuilder
 import net.minecraft.data.recipes.RecipeCategory
 import net.minecraft.data.recipes.RecipeOutput
@@ -60,7 +63,14 @@ import net.minecraft.util.RandomSource
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.PlacementInfo
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.crafting.Recipe
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.RecipeBookCategories
+import net.minecraft.world.item.crafting.RecipeBookCategory
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.crafting.RecipeInput
 import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.item.crafting.RecipeType
@@ -148,7 +158,13 @@ open class SimpleMachineRecipe(
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun group() = group
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    override fun showNotification() = true
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun placementInfo(): PlacementInfo = PlacementInfo.create(inputs.map { it.ingredient })
+    override fun recipeBookCategory(): RecipeBookCategory = RecipeBookCategories.CRAFTING_MISC
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     interface MatchResult {
         fun craft(random: RandomSource?, isSimulating: Boolean): CraftResult
     }
@@ -242,9 +258,11 @@ open class SimpleMachineRecipe(
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun assemble(input: SimpleMachineRecipeInput): ItemStack = outputs.first().copy()
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun canCraftInDimensions(width: Int, height: Int) = width * height >= inputs.size
     override fun getResultItem(registries: HolderLookup.Provider) = outputs.first()
     override fun getToastSymbol() = card.getIcon()
+    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun getSerializer() = card.serializer
     override fun getType() = card.type
 
@@ -283,11 +301,21 @@ fun <R : SimpleMachineRecipe> registerSimpleMachineRecipeGeneration(
 ): RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<R>> {
     require(outputs.isNotEmpty())
     val settings = RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<R>>()
+    // MIGRATION2612_0 ----- DELETE START ----- //
     DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries ->
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val builder = SimpleMachineRecipeJsonBuilder(card, RecipeCategory.MISC, inputs.map { p -> p() }, outputs.map { p -> p() }, duration)
         builder.group(outputs.first()().item)
         settings.listeners.forEach { listener ->
+            // MIGRATION2612_0 ----- DELETE START ----- //
             listener(builder)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            listener(builder, registries.lookupOrThrow(Registries.ITEM))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         block(builder)
         val identifier = settings.idModifiers.fold(outputs.first()().item.getIdentifier()) { id, idModifier -> idModifier(id) }

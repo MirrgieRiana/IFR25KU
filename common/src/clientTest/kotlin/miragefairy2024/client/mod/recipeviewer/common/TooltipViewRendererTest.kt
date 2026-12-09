@@ -56,14 +56,24 @@ class TooltipViewRendererTest {
                     environment.events += "scissor-end"
                 }
 
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 environment.screen.renderWithTooltip(environment.graphics, 30, 25, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                environment.screen.extractRenderStateWithTooltipAndSubtitles(environment.graphics, 30, 25, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertTrue(widget.isHovered)
                 Assertions.assertEquals(listOf(listOf(tooltip.visualOrderText)), environment.tooltips)
                 Assertions.assertEquals(listOf("scissor-end", "screen-end", "tooltip"), environment.events.takeLast(3))
 
                 environment.events.clear()
                 environment.tooltips.clear()
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 environment.screen.renderWithTooltip(environment.graphics, 70, 25, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                environment.screen.extractRenderStateWithTooltipAndSubtitles(environment.graphics, 70, 25, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertFalse(widget.isHovered)
                 Assertions.assertTrue(environment.tooltips.isEmpty())
                 Assertions.assertFalse("tooltip" in environment.events)

@@ -42,6 +42,7 @@ import net.minecraft.client.gui.screens.Screen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import org.lwjgl.glfw.GLFW
 import java.util.Optional
@@ -55,7 +56,12 @@ abstract class VanillaScrollContainerViewWidget(
     context: VanillaViewPlacerContext,
     registry: ViewPlacerRegistry<VanillaViewPlacerContext>,
 ) :
+    // MIGRATION2612_0 ----- DELETE START ----- //
     AbstractContainerWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }), MouseCaptureContainer {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    AbstractContainerWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }, defaultSettings(view.scrollStep)), MouseCaptureContainer {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
 
     // Widget の登録なのだ～🌱
@@ -113,6 +119,9 @@ abstract class VanillaScrollContainerViewWidget(
 
     protected abstract val viewportLength: Int
     protected abstract fun evaluateContentLength(): Int
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun contentHeight() = view.childView.evaluateActualSizeY()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     private fun evaluateMaxScrollOffset() = evaluateContentLength() - viewportLength atLeast 0
 
@@ -184,7 +193,7 @@ abstract class VanillaScrollContainerViewWidget(
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
@@ -196,7 +205,7 @@ abstract class VanillaScrollContainerViewWidget(
         val yMin = y
         val yMax = yMin + height
         // MIGRATION2612_0 ----- DELETE START ----- //
-        guiGraphics.enableScissor(xMin, yMin, xMax, yMax)
+        graphics.enableScissor(xMin, yMin, xMax, yMax)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         graphics.enableScissor(xMin, yMin, xMax, yMax)
@@ -232,7 +241,7 @@ abstract class VanillaScrollContainerViewWidget(
                 }
 
                 // MIGRATION2612_0 ----- DELETE START ----- //
-                widget.render(guiGraphics, mouseX, mouseY, partialTick)
+                widget.render(graphics, mouseX, mouseY, partialTick)
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 widget.extractRenderState(graphics, mouseX, mouseY, partialTick)
@@ -240,7 +249,7 @@ abstract class VanillaScrollContainerViewWidget(
             }
         } finally {
             // MIGRATION2612_0 ----- DELETE START ----- //
-            guiGraphics.disableScissor()
+            graphics.disableScissor()
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             graphics.disableScissor()
@@ -249,7 +258,7 @@ abstract class VanillaScrollContainerViewWidget(
 
         if (isActive && isFocused && focused == null && width > 0 && height > 0) {
             // MIGRATION2612_0 ----- DELETE START ----- //
-            guiGraphics.renderOutline(x, y, width, height, 0xFFFFFFFF.toInt())
+            graphics.renderOutline(x, y, width, height, 0xFFFFFFFF.toInt())
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             graphics.outline(x, y, width, height, 0xFFFFFFFF.toInt())
@@ -263,7 +272,15 @@ abstract class VanillaScrollContainerViewWidget(
 
     override fun hasMouseCapture(button: Int) = !disposed && button in pressedWidgetRegistrations
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val button = event.button()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         pressedWidgetRegistrations -= button
         if (button == 0) isDragging = false
         if (!isActive) return false
@@ -276,7 +293,12 @@ abstract class VanillaScrollContainerViewWidget(
             if (!widgetRegistration.interactive) return@any false
             // 途中で除外された子は除くのだ～🌱
             if (widgetRegistration !in widgetRegistrations) return@any false
+            // MIGRATION2612_0 ----- DELETE START ----- //
             if (widgetRegistration.widget.mouseClicked(mouseX, mouseY, button)) {
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (widgetRegistration.widget.mouseClicked(event, doubleClick)) {
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 // クリック処理中に解除・破棄される場合があるため、処理後の登録状態を確認するのだ～🌱
                 if (!disposed) {
                     if (widgetRegistration in widgetRegistrations) {
@@ -294,16 +316,38 @@ abstract class VanillaScrollContainerViewWidget(
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
+        val button = event.button()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (button !in pressedWidgetRegistrations) return false
+        // MIGRATION2612_0 ----- DELETE START ----- //
         pressedWidgetRegistrations[button]?.widget?.mouseDragged(mouseX, mouseY, button, dragX, dragY)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        pressedWidgetRegistrations[button]?.widget?.mouseDragged(event, dx, dy)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         return true
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        val button = event.button()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (button == 0) isDragging = false
         if (button !in pressedWidgetRegistrations) return false
+        // MIGRATION2612_0 ----- DELETE START ----- //
         pressedWidgetRegistrations.remove(button)?.widget?.mouseReleased(mouseX, mouseY, button)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        pressedWidgetRegistrations.remove(button)?.widget?.mouseReleased(event)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         return true
     }
 
