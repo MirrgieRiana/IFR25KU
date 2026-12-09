@@ -260,14 +260,14 @@ fun randomIntCount(count: Double): List<PlacementModifier> {
 context(_: PlacementModifiersScope)
 fun count(count: Int): List<PlacementModifier> = listOf(CountPlacement.of(count))
 
+context(_: PlacementModifiersScope)
+fun per(chance: Int): List<PlacementModifier> = listOf(RarityFilter.onAverageOnceEvery(chance))
+
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 context(_: PlacementModifiersScope)
 fun scatter(tries: Int, xzSpread: Int, ySpread: Int): List<PlacementModifier> = count(tries) + RandomOffsetPlacement.ofTriangle(xzSpread, ySpread)
 
 // MIGRATION2612_0 +++++ ADD END +++++ */
-context(_: PlacementModifiersScope)
-fun per(chance: Int): List<PlacementModifier> = listOf(RarityFilter.onAverageOnceEvery(chance))
-
 context(_: PlacementModifiersScope)
 fun tree(saplingBlock: Block): List<PlacementModifier> = listOf(
     InSquarePlacement.spread(),
