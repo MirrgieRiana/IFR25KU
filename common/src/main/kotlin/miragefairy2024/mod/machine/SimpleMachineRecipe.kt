@@ -63,7 +63,14 @@ import net.minecraft.util.RandomSource
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.PlacementInfo
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.crafting.Recipe
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.RecipeBookCategories
+import net.minecraft.world.item.crafting.RecipeBookCategory
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.crafting.RecipeInput
 import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.item.crafting.RecipeType
@@ -153,6 +160,11 @@ open class SimpleMachineRecipe(
     // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun showNotification() = true
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun placementInfo(): PlacementInfo = PlacementInfo.create(inputs.map { it.ingredient })
+    override fun recipeBookCategory(): RecipeBookCategory = RecipeBookCategories.CRAFTING_MISC
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     interface MatchResult {
         fun craft(random: RandomSource?, isSimulating: Boolean): CraftResult
     }
