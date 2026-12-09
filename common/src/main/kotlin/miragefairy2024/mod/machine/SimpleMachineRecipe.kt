@@ -12,6 +12,7 @@ import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.common.CustomizedRemainderRegistry
+import miragefairy2024.util.IngredientStack
 import miragefairy2024.util.RecipeGenerationSettings
 import miragefairy2024.util.Registration
 import miragefairy2024.util.getIdentifier
@@ -21,6 +22,7 @@ import miragefairy2024.util.list
 import miragefairy2024.util.register
 import miragefairy2024.util.string
 import miragefairy2024.util.times
+import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toIngredientStack
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.toNonNullList
@@ -59,6 +61,7 @@ import net.minecraft.resources.ResourceLocation as Identifier
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.tags.TagKey
 import net.minecraft.util.RandomSource
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
@@ -125,20 +128,32 @@ open class SimpleMachineRecipe(
         require(outputs.isNotEmpty())
     }
 
-    data class Input(val ingredient: Ingredient, val count: Int, val consumptionChance: Double = 1.0) {
+    data class Input(val ingredientStack: IngredientStack, val consumptionChance: Double = 1.0) {
         init {
             require(consumptionChance in 0.0..1.0)
         }
 
-        val ingredientStack by lazy { ingredient.toIngredientStack(count) }
+        constructor(item: Item, count: Int) : this(IngredientStack(item.toIngredient(), count) { listOf(ItemStack(item, count)) })
+        constructor(tag: TagKey<Item>, count: Int) : this(tag.toIngredientStack(count))
+
+        val ingredient get() = ingredientStack.ingredient
+        val count get() = ingredientStack.count
 
         companion object {
+            private fun decode(ingredient: Ingredient, count: Int, consumptionChance: Double): Input {
+                val ingredientStack = IngredientStack(ingredient, count) {
+                    // TODO Minecraft 26.1.2 への移行時には、機械レシピのデコードが表示候補を供給し、この暫定変換は削除されるのだ～🌱
+                    ingredient.items.map { it.copyWithCount(count) }
+                }
+                return Input(ingredientStack, consumptionChance)
+            }
+
             val CODEC: Codec<Input> = RecordCodecBuilder.create { instance ->
                 instance.group(
                     Ingredient.CODEC.fieldOf("Ingredient").forGetter { it.ingredient },
                     Codec.INT.fieldOf("Amount").forGetter { it.count },
                     Codec.DOUBLE.optionalFieldOf("consumptionChance", 1.0).forGetter { it.consumptionChance },
-                ).apply(instance, ::Input)
+                ).apply(instance, ::decode)
             }
             val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Input> = StreamCodec.composite(
                 Ingredient.CONTENTS_STREAM_CODEC,
@@ -147,7 +162,7 @@ open class SimpleMachineRecipe(
                 { it.count },
                 ByteBufCodecs.DOUBLE,
                 { it.consumptionChance },
-                ::Input,
+                ::decode,
             )
         }
     }

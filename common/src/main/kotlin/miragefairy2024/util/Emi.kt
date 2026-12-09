@@ -13,7 +13,7 @@ fun ItemStack.toEmiStack(): EmiStack = EmiStack.of(this)
 fun Ingredient.toEmiIngredient(): EmiIngredient = EmiIngredient.of(this)
 fun ItemStack.toEmiIngredient(): EmiIngredient = this.toIngredient().toEmiIngredient()
 fun Iterable<ItemStack>.toEmiIngredient(): EmiIngredient = EmiIngredient.of(this.map { it.toEmiStack() })
-fun IngredientStack.toEmiIngredient(): EmiIngredient = EmiIngredient.of(this.ingredient, this.count.toLong())
+fun IngredientStack.toEmiIngredient() = this.getDisplayItemStacks().toEmiIngredient()
 
 
 fun IntRectangle.toEmiBounds() = Bounds(x, y, sizeX, sizeY)

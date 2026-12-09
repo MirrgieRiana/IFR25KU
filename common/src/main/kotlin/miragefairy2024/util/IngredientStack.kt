@@ -1,45 +1,28 @@
 package miragefairy2024.util
 
-import com.mojang.serialization.Codec
-import com.mojang.serialization.codecs.RecordCodecBuilder
-import net.minecraft.network.RegistryFriendlyByteBuf
-import net.minecraft.network.codec.ByteBufCodecs
-import net.minecraft.network.codec.StreamCodec
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.tags.TagKey
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.Ingredient
 
-data class IngredientStack(val ingredient: Ingredient, val count: Int, val getDisplayItemStacks: () -> List<ItemStack>) {
-    companion object {
-        val CODEC: Codec<IngredientStack> = RecordCodecBuilder.create { instance ->
-            instance.group(
-                Ingredient.CODEC.fieldOf("Ingredient").forGetter { it.ingredient },
-                Codec.INT.fieldOf("Amount").forGetter { it.count },
-            ).apply(instance, Ingredient::toIngredientStack)
-        }
-        val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, IngredientStack> = StreamCodec.composite(
-            Ingredient.CONTENTS_STREAM_CODEC,
-            { it.ingredient },
-            ByteBufCodecs.VAR_INT,
-            { it.count },
-            Ingredient::toIngredientStack,
-        )
-    }
-}
+data class IngredientStack(val ingredient: Ingredient, val count: Int, val getDisplayItemStacks: () -> List<ItemStack>)
 
-fun IngredientStack(ingredient: Ingredient) = ingredient.toIngredientStack()
-fun IngredientStack(itemStack: ItemStack, amount: Int = 1) = itemStack.toIngredient().toIngredientStack(amount)
-
-fun Ingredient.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount) { this.items.map { it.copyWithCount(amount) } }
-fun ItemStack.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
+fun ItemStack.toIngredientStack(amount: Int = 1) = listOf(this).toIngredientStack(amount)
 fun Item.toIngredientStack(amount: Int = 1) = this.defaultInstance.toIngredientStack(amount)
-fun TagKey<Item>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
+fun TagKey<Item>.toIngredientStack(amount: Int = 1) = IngredientStack(this.toIngredient(), amount) { BuiltInRegistries.ITEM.getTagOrEmpty(this).map { ItemStack(it, amount) } }
 
 @JvmName("toIngredientStackFromItems")
-fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
+fun Iterable<Item>.toIngredientStack(amount: Int = 1): IngredientStack {
+    val items = this.filter { it != Items.AIR }
+    return IngredientStack(items.toIngredient(), amount) { items.map { ItemStack(it, amount) } }
+}
 
 @JvmName("toIngredientStackFromItemStacks")
-fun Iterable<ItemStack>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
+fun Iterable<ItemStack>.toIngredientStack(amount: Int = 1): IngredientStack {
+    val itemStacks = this.filter { it.isNotEmpty }.distinct()
+    return IngredientStack(itemStacks.toIngredient(), amount) { itemStacks.map { it.copyWithCount(amount) } }
+}
 
 fun IngredientStack.toItemStacks() = this.getDisplayItemStacks()

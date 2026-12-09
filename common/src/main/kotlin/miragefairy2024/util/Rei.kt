@@ -22,16 +22,7 @@ fun ItemStack.toEntryIngredient(): EntryIngredient = this.toEntryStack().toEntry
 fun Iterable<EntryStack<*>>.toEntryIngredient(): EntryIngredient = EntryIngredient.of(this)
 fun Collection<ItemStack>.toEntryIngredient(): EntryIngredient = EntryIngredients.ofItemStacks(this)
 
-fun IngredientStack.toEntryIngredient(): EntryIngredient {
-    if (ingredient.isEmpty) return EntryIngredient.empty()
-    val itemStacks = ingredient.items
-    if (itemStacks.size == 0) return EntryIngredient.empty()
-    if (itemStacks.size == 1) return itemStacks.single().copyWithCount(count).toEntryIngredient()
-    return itemStacks
-        .filter { it.isNotEmpty }
-        .mapNotNull { it.copyWithCount(count).toEntryStack() }
-        .toEntryIngredient()
-}
+fun IngredientStack.toEntryIngredient() = this.getDisplayItemStacks().filter { it.isNotEmpty }.toEntryIngredient()
 
 
 fun IntPoint.toReiPoint() = Point(x, y)

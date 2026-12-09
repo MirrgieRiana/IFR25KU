@@ -11,6 +11,7 @@ import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.PoemType
 import miragefairy2024.mod.biome.OldGrowthAmberForestBiomeCard
 import miragefairy2024.mod.common.WaterBottleIngredient
+import miragefairy2024.mod.common.createWaterBottleItemStack
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.common.rootAdvancement
 import miragefairy2024.mod.entity.ChaosCubeCard
@@ -22,7 +23,6 @@ import miragefairy2024.mod.fairy.SOUL_STREAM_CONTAINABLE_TAG
 import miragefairy2024.mod.fairy.createFairyItemStack
 import miragefairy2024.mod.fairy.getFairyCondensation
 import miragefairy2024.mod.fairy.getFairyMotif
-import miragefairy2024.mod.machine.AthanorRecipe
 import miragefairy2024.mod.machine.AthanorRecipeCard
 import miragefairy2024.mod.machine.AuraReflectorFurnaceCard
 import miragefairy2024.mod.machine.AuraReflectorFurnaceRecipe
@@ -30,7 +30,6 @@ import miragefairy2024.mod.machine.AuraReflectorFurnaceRecipeCard
 import miragefairy2024.mod.machine.FermentationBarrelCard
 import miragefairy2024.mod.machine.FermentationBarrelRecipeCard
 import miragefairy2024.mod.machine.SimpleMachineRecipe
-import miragefairy2024.mod.machine.SimpleMachineRecipeJsonBuilder
 import miragefairy2024.mod.machine.registerSimpleMachineRecipeGeneration
 import miragefairy2024.mod.magicplant.contents.magicplants.DiamondLuminariaCard
 import miragefairy2024.mod.magicplant.contents.magicplants.MerrrriaCard
@@ -53,7 +52,7 @@ import miragefairy2024.mod.tree.contents.haimeviska.haimeviskaAdvancement
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.RecipeGenerationSettings
+import miragefairy2024.util.IngredientStack
 import miragefairy2024.util.Registration
 import miragefairy2024.util.SpecialRecipeResult
 import miragefairy2024.util.Translation
@@ -101,7 +100,6 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.alchemy.PotionContents
 import net.minecraft.world.item.alchemy.Potions
-import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.storage.loot.BuiltInLootTables
 import java.math.BigInteger
@@ -149,10 +147,10 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(FAIRY_PLASTIC.item().toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(MIRAGIUM_INGOT.ore!!.ingredient, 1) },
-                    { SimpleMachineRecipe.Input(MAGNETITE.ore!!.ingredient, 1) },
-                    { SimpleMachineRecipe.Input(Items.REDSTONE.toIngredient(), 1) }, // TODO 妖精の血
+                    { SimpleMachineRecipe.Input(FAIRY_PLASTIC.item(), 1) },
+                    { SimpleMachineRecipe.Input(MIRAGIUM_INGOT.ore!!.tag, 1) },
+                    { SimpleMachineRecipe.Input(MAGNETITE.ore!!.tag, 1) },
+                    { SimpleMachineRecipe.Input(Items.REDSTONE, 1) }, // TODO 妖精の血
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 60 * 5,
@@ -160,8 +158,8 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(ore!!.ingredient, 9) },
-                    { SimpleMachineRecipe.Input(PHANTOM_DROP.item().toIngredient(), 1) },
+                    { SimpleMachineRecipe.Input(ore!!.tag, 9) },
+                    { SimpleMachineRecipe.Input(PHANTOM_DROP.item(), 1) },
                 ),
                 outputs = listOf(
                     { HAIMEVISKA_ROSIN.item().createItemStack(6) },
@@ -248,9 +246,9 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AuraReflectorFurnaceRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(CALCULITE.item().toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(FAIRY_SCALES.item().toIngredient(), 8) },
-                    { SimpleMachineRecipe.Input(POISON.item().toIngredient(), 1) },
+                    { SimpleMachineRecipe.Input(CALCULITE.item(), 1) },
+                    { SimpleMachineRecipe.Input(FAIRY_SCALES.item(), 8) },
+                    { SimpleMachineRecipe.Input(POISON.item(), 1) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 10,
@@ -366,7 +364,7 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AuraReflectorFurnaceRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(MIRAGE_FLOUR.item().toIngredient(), 1) },
+                    { SimpleMachineRecipe.Input(MIRAGE_FLOUR.item(), 1) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 60,
@@ -407,9 +405,9 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AuraReflectorFurnaceRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(MIRAGIUM_INGOT.item().toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(Items.LILAC.toIngredient(), 4) },
-                    { SimpleMachineRecipe.Input(Items.PEONY.toIngredient(), 4) },
+                    { SimpleMachineRecipe.Input(MIRAGIUM_INGOT.item(), 1) },
+                    { SimpleMachineRecipe.Input(Items.LILAC, 4) },
+                    { SimpleMachineRecipe.Input(Items.PEONY, 4) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 60,
@@ -423,7 +421,7 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AuraReflectorFurnaceRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(item().toIngredient(), 9) },
+                    { SimpleMachineRecipe.Input(item(), 9) },
                 ),
                 outputs = listOf({ MIRAGIDIAN.item().createItemStack() }),
                 duration = 20 * 60,
@@ -531,9 +529,9 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AuraReflectorFurnaceRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(FAIRY_CRYSTAL.item().toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(LUMINITE.item().toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(Items.ECHO_SHARD.toIngredient(), 1) },
+                    { SimpleMachineRecipe.Input(FAIRY_CRYSTAL.item(), 1) },
+                    { SimpleMachineRecipe.Input(LUMINITE.item(), 1) },
+                    { SimpleMachineRecipe.Input(Items.ECHO_SHARD, 1) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 60,
@@ -731,10 +729,10 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(MERRRRIA_DROP.item().toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(SARRACENIA_LEAF.item().toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(ItemTags.COALS.toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(SULFUR.item().toIngredient(), 1) },
+                    { SimpleMachineRecipe.Input(MERRRRIA_DROP.item(), 1) },
+                    { SimpleMachineRecipe.Input(SARRACENIA_LEAF.item(), 1) },
+                    { SimpleMachineRecipe.Input(ItemTags.COALS, 1) },
+                    { SimpleMachineRecipe.Input(SULFUR.item(), 1) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 60 * 1,
@@ -847,7 +845,7 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(ItemTags.PLANKS.toIngredient(), 1) },
+                    { SimpleMachineRecipe.Input(ItemTags.PLANKS, 1) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 2,
@@ -855,7 +853,7 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(Items.STICK.toIngredient(), 2) },
+                    { SimpleMachineRecipe.Input(Items.STICK, 2) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 2,
@@ -870,8 +868,8 @@ class MaterialCard(
                 registerSimpleMachineRecipeGeneration(
                     AthanorRecipeCard,
                     inputs = listOf(
-                        { SimpleMachineRecipe.Input(inputItem1().toIngredient(), inputCount1) },
-                        { SimpleMachineRecipe.Input(inputItem2().toIngredient(), inputCount2) },
+                        { SimpleMachineRecipe.Input(inputItem1(), inputCount1) },
+                        { SimpleMachineRecipe.Input(inputItem2(), inputCount2) },
                     ),
                     outputs = listOf({ item().createItemStack() }),
                     duration = 20 * 60 * 5,
@@ -886,7 +884,7 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(Items.COARSE_DIRT.toIngredient(), 8) },
+                    { SimpleMachineRecipe.Input(Items.COARSE_DIRT, 8) },
                 ),
                 outputs = listOf(
                     { Items.DIRT.createItemStack(6) },
@@ -934,8 +932,8 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(FLUORITE.ore!!.ingredient, 1) },
-                    { SimpleMachineRecipe.Input(FAIRY_SCALES.item().toIngredient(), 4) },
+                    { SimpleMachineRecipe.Input(FLUORITE.ore!!.tag, 1) },
+                    { SimpleMachineRecipe.Input(FAIRY_SCALES.item(), 4) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 60 * 5,
@@ -1146,9 +1144,9 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(Items.SUGAR_CANE.toIngredient(), 16) },
-                    { SimpleMachineRecipe.Input(WaterBottleIngredient.toVanilla(), 1) },
+                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE, 1) },
+                    { SimpleMachineRecipe.Input(Items.SUGAR_CANE, 16) },
+                    { waterBottleMachineInput() },
                 ),
                 outputs = listOf(
                     { item().createItemStack() },
@@ -1170,8 +1168,8 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 FermentationBarrelRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(Items.BUCKET.toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(BLACK_TREACLE.item().toIngredient(), 4) },
+                    { SimpleMachineRecipe.Input(Items.BUCKET, 1) },
+                    { SimpleMachineRecipe.Input(BLACK_TREACLE.item(), 4) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 60 * 1,
@@ -1203,8 +1201,8 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(FERMENTED_BLACK_TREACLE.item().toIngredient(), 2) },
+                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE, 1) },
+                    { SimpleMachineRecipe.Input(FERMENTED_BLACK_TREACLE.item(), 2) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 60,
@@ -1235,9 +1233,9 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 FermentationBarrelRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(Items.APPLE.toIngredient(), 4) },
-                    { SimpleMachineRecipe.Input(WaterBottleIngredient.toVanilla(), 1) },
+                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE, 1) },
+                    { SimpleMachineRecipe.Input(Items.APPLE, 4) },
+                    { waterBottleMachineInput() },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 60 * 1,
@@ -1268,8 +1266,8 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(CIDRE.item().toIngredient(), 8) },
+                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE, 1) },
+                    { SimpleMachineRecipe.Input(CIDRE.item(), 8) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 60,
@@ -1295,9 +1293,9 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 FermentationBarrelRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(HAIMEVISKA_SAP.item().toIngredient(), 8) },
-                    { SimpleMachineRecipe.Input(WaterBottleIngredient.toVanilla(), 1) },
+                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE, 1) },
+                    { SimpleMachineRecipe.Input(HAIMEVISKA_SAP.item(), 8) },
+                    { waterBottleMachineInput() },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 60 * 5,
@@ -1323,9 +1321,9 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 FermentationBarrelRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(VEROPEDA_BERRIES.item().toIngredient(), 8) },
-                    { SimpleMachineRecipe.Input(WaterBottleIngredient.toVanilla(), 1) },
+                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE, 1) },
+                    { SimpleMachineRecipe.Input(VEROPEDA_BERRIES.item(), 8) },
+                    { waterBottleMachineInput() },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 60 * 5,
@@ -1368,9 +1366,9 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 FermentationBarrelRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(Items.PUFFERFISH.toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(WaterBottleIngredient.toVanilla(), 1) },
+                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE, 1) },
+                    { SimpleMachineRecipe.Input(Items.PUFFERFISH, 1) },
+                    { waterBottleMachineInput() },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 5,
@@ -1378,9 +1376,9 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 FermentationBarrelRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(Items.POISONOUS_POTATO.toIngredient(), 4) },
-                    { SimpleMachineRecipe.Input(WaterBottleIngredient.toVanilla(), 1) },
+                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE, 1) },
+                    { SimpleMachineRecipe.Input(Items.POISONOUS_POTATO, 4) },
+                    { waterBottleMachineInput() },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 5,
@@ -1388,9 +1386,9 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 FermentationBarrelRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(Items.SPIDER_EYE.toIngredient(), 4) },
-                    { SimpleMachineRecipe.Input(WaterBottleIngredient.toVanilla(), 1) },
+                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE, 1) },
+                    { SimpleMachineRecipe.Input(Items.SPIDER_EYE, 4) },
+                    { waterBottleMachineInput() },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 5,
@@ -1401,20 +1399,16 @@ class MaterialCard(
             PoemList(2).poem("The free ether crystal nucleus.", "かつて水であったものたち。"),
             recipeRemainder = Items.GLASS_BOTTLE,
         ) {
-            fun f(ingredient: () -> Ingredient, count: Int): RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<AthanorRecipe>> {
-                return registerSimpleMachineRecipeGeneration(
-                    AthanorRecipeCard,
-                    inputs = listOf(
-                        { SimpleMachineRecipe.Input(ingredient(), count) },
-                        { SimpleMachineRecipe.Input(ETHANOL.item().toIngredient(), 1) },
-                        { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 1) },
-                    ),
-                    outputs = listOf({ item().createItemStack() }),
-                    duration = 20 * 60 * 5,
-                )
-            }
-
-            fun item(item: () -> Item, count: Int) = f({ item().toIngredient() }, count) on item from item
+            fun item(item: () -> Item, count: Int) = registerSimpleMachineRecipeGeneration(
+                AthanorRecipeCard,
+                inputs = listOf(
+                    { SimpleMachineRecipe.Input(item(), count) },
+                    { SimpleMachineRecipe.Input(ETHANOL.item(), 1) },
+                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE, 1) },
+                ),
+                outputs = listOf({ this.item().createItemStack() }),
+                duration = 20 * 60 * 5,
+            ) on item from item
 
             // 肉系
             item({ Items.RABBIT }, 29)
@@ -1448,8 +1442,8 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(ItemTagCard.SPIRITS.tag.toIngredient(), 5) },
-                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 2) },
+                    { SimpleMachineRecipe.Input(ItemTagCard.SPIRITS.tag, 5) },
+                    { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE, 2) },
                 ),
                 outputs = listOf({ item().createItemStack(2) }),
                 duration = 20 * 60,
@@ -1472,9 +1466,9 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(Items.SUGAR.toIngredient(), 8) },
-                    { SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(), 4) }, // 200 * 1 * 4 = 800
-                    { SimpleMachineRecipe.Input(ItemTagCard.SPIRITS.tag.toIngredient(), 1) }, // 200 * 12 * 1 = 2400
+                    { SimpleMachineRecipe.Input(Items.SUGAR, 8) },
+                    { SimpleMachineRecipe.Input(ItemTagCard.SAP.tag, 4) }, // 200 * 1 * 4 = 800
+                    { SimpleMachineRecipe.Input(ItemTagCard.SPIRITS.tag, 1) }, // 200 * 12 * 1 = 2400
                 ),
                 outputs = listOf({ item().createItemStack(8) }), // 800 + 2400 + 1200 = 4400 -> 200 * 8 * 8 = 12800
                 duration = 20 * 60, // 1200 = 200 * 6
@@ -1482,9 +1476,9 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(Items.SUGAR.toIngredient(), 16) },
-                    { SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(), 4) },
-                    { SimpleMachineRecipe.Input(ETHANOL.item().toIngredient(), 1) },
+                    { SimpleMachineRecipe.Input(Items.SUGAR, 16) },
+                    { SimpleMachineRecipe.Input(ItemTagCard.SAP.tag, 4) },
+                    { SimpleMachineRecipe.Input(ETHANOL.item(), 1) },
                 ),
                 outputs = listOf({ item().createItemStack(32) }),
                 duration = 20 * 60,
@@ -1492,7 +1486,7 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(FERMENTED_BLACK_TREACLE.item().toIngredient(), 1) }, // 黒蜜4本分なので、その製造に 200 * 4 = 800 が掛かっているのだ～🌱
+                    { SimpleMachineRecipe.Input(FERMENTED_BLACK_TREACLE.item(), 1) }, // 黒蜜4本分なので、その製造に 200 * 4 = 800 が掛かっているのだ～🌱
                 ),
                 outputs = listOf({ item().createItemStack(2) }), // 800 + 200 = 1000 -> 200 * 8 * 2 = 1600
                 duration = 20 * 10,
@@ -1549,8 +1543,8 @@ class MaterialCard(
                 registerSimpleMachineRecipeGeneration(
                     AthanorRecipeCard,
                     inputs = listOf(
-                        { SimpleMachineRecipe.Input(input().toIngredient(), 4) },
-                        { SimpleMachineRecipe.Input(Items.DRIED_KELP.toIngredient(), 1) },
+                        { SimpleMachineRecipe.Input(input(), 4) },
+                        { SimpleMachineRecipe.Input(Items.DRIED_KELP, 1) },
                     ),
                     outputs = listOf({ item().createItemStack() }),
                     duration = 20 * 60,
@@ -1628,6 +1622,8 @@ class MaterialCard(
     }
     val advancement = advancementCreator?.invoke(this)
 }
+
+private fun waterBottleMachineInput() = SimpleMachineRecipe.Input(IngredientStack(WaterBottleIngredient.toVanilla(), 1) { listOf(createWaterBottleItemStack()) })
 
 val MIRAGE_FLOUR_TAG = MirageFairy2024.identifier("mirage_flour").toItemTag()
 
@@ -1752,8 +1748,8 @@ fun initMaterialsModule() {
     registerSimpleMachineRecipeGeneration(
         AthanorRecipeCard,
         inputs = listOf(
-            { SimpleMachineRecipe.Input(Items.WHEAT.toIngredient(), 1) },
-            { SimpleMachineRecipe.Input(WaterBottleIngredient.toVanilla(), 1) },
+            { SimpleMachineRecipe.Input(Items.WHEAT, 1) },
+            { waterBottleMachineInput() },
         ),
         outputs = listOf({ Items.BREAD.createItemStack() }),
         duration = 20 * 10,
@@ -1763,8 +1759,8 @@ fun initMaterialsModule() {
     registerSimpleMachineRecipeGeneration(
         AthanorRecipeCard,
         inputs = listOf(
-            { SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(), 1) },
-            { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 1) },
+            { SimpleMachineRecipe.Input(ItemTagCard.SAP.tag, 1) },
+            { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE, 1) },
         ),
         outputs = listOf(
             { Items.SUGAR.createItemStack(2) },

@@ -52,6 +52,8 @@ object WaterBottleIngredient : CustomIngredient {
     override fun items(): Stream<Holder<Item>> = Stream.of(Items.POTION.builtInRegistryHolder())
 
     // MIGRATION2612_0 +++++ ADD END +++++ */
-    override fun getMatchingStacks() = listOf(PotionContents.createItemStack(Items.POTION, Potions.WATER))
+    override fun getMatchingStacks() = listOf(createWaterBottleItemStack())
     override fun getSerializer() = SERIALIZER
 }
+
+fun createWaterBottleItemStack() = PotionContents.createItemStack(Items.POTION, Potions.WATER)

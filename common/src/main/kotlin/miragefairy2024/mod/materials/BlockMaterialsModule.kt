@@ -240,8 +240,8 @@ open class BlockMaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(Items.SANDSTONE.toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(MaterialCard.XARPITE.ore!!.ingredient, 1) },
+                    { SimpleMachineRecipe.Input(Items.SANDSTONE, 1) },
+                    { SimpleMachineRecipe.Input(MaterialCard.XARPITE.ore!!.tag, 1) },
                 ),
                 outputs = listOf({ item().createItemStack(1) }),
                 duration = 20 * 60 * 5,
@@ -570,9 +570,9 @@ open class BlockMaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AuraReflectorFurnaceRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(MaterialCard.FAIRY_CRYSTAL.item().toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(MaterialCard.XARPITE.item().toIngredient(), 4) },
-                    { SimpleMachineRecipe.Input(MaterialCard.MIRANAGITE.item().toIngredient(), 4) },
+                    { SimpleMachineRecipe.Input(MaterialCard.FAIRY_CRYSTAL.item(), 1) },
+                    { SimpleMachineRecipe.Input(MaterialCard.XARPITE.item(), 4) },
+                    { SimpleMachineRecipe.Input(MaterialCard.MIRANAGITE.item(), 4) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 60,
@@ -737,8 +737,8 @@ open class BlockMaterialCard(
                 registerSimpleMachineRecipeGeneration(
                     AthanorRecipeCard,
                     inputs = listOf(
-                        { SimpleMachineRecipe.Input(input().toIngredient(), 36) },
-                        { SimpleMachineRecipe.Input(Items.DRIED_KELP_BLOCK.toIngredient(), 1) },
+                        { SimpleMachineRecipe.Input(input(), 36) },
+                        { SimpleMachineRecipe.Input(Items.DRIED_KELP_BLOCK, 1) },
                     ),
                     outputs = listOf({ item().createItemStack() }),
                     duration = 20 * 60,
@@ -836,7 +836,7 @@ open class BlockMaterialCard(
             // 分解レシピ
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
-                inputs = listOf({ SimpleMachineRecipe.Input(item().toIngredient(), 16) }),
+                inputs = listOf({ SimpleMachineRecipe.Input(item(), 16) }),
                 outputs = listOf(
                     { Items.DIRT.createItemStack(4) },
                     { MaterialCard.PLASTIC_TREE_SAP.item().createItemStack(8) },
@@ -1146,7 +1146,7 @@ fun initBlockMaterialsModule() {
     // 耐霊石の分解レシピ
     registerSimpleMachineRecipeGeneration(
         AthanorRecipeCard,
-        inputs = listOf({ SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMICS_TAG.toIngredient(), 4) }),
+        inputs = listOf({ SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMICS_TAG, 4) }),
         outputs = listOf(
             { Items.SANDSTONE.createItemStack(4) },
             { MaterialCard.XARPITE.item().createItemStack(1) },
@@ -1155,7 +1155,7 @@ fun initBlockMaterialsModule() {
     ) on AURA_RESISTANT_CERAMICS_TAG modId MirageFairy2024.MOD_ID from AURA_RESISTANT_CERAMICS_TAG
     registerSimpleMachineRecipeGeneration(
         AthanorRecipeCard,
-        inputs = listOf({ SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMIC_SLABS_TAG.toIngredient(), 8) }),
+        inputs = listOf({ SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMIC_SLABS_TAG, 8) }),
         outputs = listOf(
             { Items.SANDSTONE_SLAB.createItemStack(8) },
             { MaterialCard.XARPITE.item().createItemStack(1) },
@@ -1164,7 +1164,7 @@ fun initBlockMaterialsModule() {
     ) on AURA_RESISTANT_CERAMIC_SLABS_TAG modId MirageFairy2024.MOD_ID from AURA_RESISTANT_CERAMIC_SLABS_TAG
     registerSimpleMachineRecipeGeneration(
         AthanorRecipeCard,
-        inputs = listOf({ SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMIC_STAIRS_TAG.toIngredient(), 16) }),
+        inputs = listOf({ SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMIC_STAIRS_TAG, 16) }),
         outputs = listOf(
             { Items.SANDSTONE_STAIRS.createItemStack(16) },
             { MaterialCard.XARPITE.item().createItemStack(3) },

@@ -53,7 +53,6 @@ import miragefairy2024.util.path
 import miragefairy2024.util.register
 import miragefairy2024.util.registerClientDebugItem
 import miragefairy2024.util.text
-import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toIngredientStack
 import miragefairy2024.util.toTextureSource
 import miragefairy2024.util.using
@@ -1471,10 +1470,10 @@ private fun metamorphosis(
     registerSimpleMachineRecipeGeneration(
         AthanorRecipeCard,
         inputs = listOf(
-            { SimpleMachineRecipe.Input(FairyMotifIngredient(motif).toVanilla(), 1, consumptionChance = 0.0) },
-            { SimpleMachineRecipe.Input(MaterialCard.AQUA_VITAE.item().toIngredient(), aquaVitaeCount) },
+            { SimpleMachineRecipe.Input(IngredientStack(FairyMotifIngredient(motif).toVanilla(), 1) { listOf(motif.createFairyItemStack()) }, consumptionChance = 0.0) },
+            { SimpleMachineRecipe.Input(MaterialCard.AQUA_VITAE.item(), aquaVitaeCount) },
             *inputs.map {
-                { SimpleMachineRecipe.Input(it().ingredient, it().count) }
+                { SimpleMachineRecipe.Input(it()) }
             }.toTypedArray(),
         ),
         outputs = listOf(output),
