@@ -86,7 +86,6 @@ import net.minecraft.client.resources.model.sprite.Material
 import net.minecraft.data.recipes.RecipeOutput
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.data.recipes.RecipeProvider
-import net.minecraft.data.registries.VanillaRegistries
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -104,6 +103,12 @@ import java.util.function.Consumer
 
 object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
     override fun onInitializeDataGenerator(fabricDataGenerator: FabricDataGenerator) {
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(fabricDataGenerator.registries.join()).forEach {
+            it.apply()
+        }
+
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         DataGenerationEvents.onInitializeDataGenerator.fire { it() }
 
         val pack = fabricDataGenerator.createPack()
@@ -597,11 +602,6 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
     }
 
     override fun buildRegistry(registryBuilder: RegistrySetBuilder) {
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistries.createLookup()).forEach {
-            it.apply()
-        }
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         DataGenerationEvents.onBuildRegistry.fire { it(registryBuilder) }
     }
 }
