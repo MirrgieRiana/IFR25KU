@@ -21,6 +21,9 @@ import java.util.SortedMap
 class TraitStacks private constructor(val traitStackMap: SortedMap<Trait, Int>) {
     companion object {
         val CODEC: Codec<TraitStacks> = TraitStack.CODEC.listOf().xmap({ of(it) }, { it.traitStackList })
+
+        val LEGACY_NBT_CODEC: Codec<TraitStacks> = TraitStack.LEGACY_NBT_CODEC.listOf().xmap({ of(it) }, { it.traitStackList })
+
         val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, TraitStacks> = TraitStack.STREAM_CODEC.list().map({ of(it) }, { it.traitStackList })
 
         fun of(traitStackList: Iterable<TraitStack>): TraitStacks {
