@@ -69,9 +69,9 @@ fun <I> I.onKilled(entity: LivingEntity, attacker: LivingEntity, damageSource: D
     }
 }
 
-fun <I> I.inventoryTickImpl(stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) where I : Item, I : FairyToolItem {
+fun <I> I.inventoryTickImpl(stack: ItemStack, level: Level, entity: Entity) where I : Item, I : FairyToolItem {
     configuration.onInventoryTickListeners.forEach {
-        it(this, stack, level, entity, slot, selected)
+        it(this, stack, level, entity)
     }
 }
 

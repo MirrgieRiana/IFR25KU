@@ -31,7 +31,12 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             platformProxy = NeoForgePlatformProxy()
             Modules.init()
             initNeoForgeModule()
+            // MIGRATION2612_0 ----- DELETE START ----- //
             if (FMLEnvironment.dist == Dist.CLIENT) initClientModules()
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (FMLEnvironment.getDist() == Dist.CLIENT) initClientModules()
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
         ModEvents.onConstruction.fire { it() }

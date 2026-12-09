@@ -87,7 +87,12 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun getFoliageBlockColorProvider() = BlockColorProvider { _, level, blockPos, _ ->
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (level == null || blockPos == null) FoliageColor.getDefaultColor() else BiomeColors.getAverageFoliageColor(level as BlockAndTintGetter, blockPos)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (level == null || blockPos == null) FoliageColor.FOLIAGE_DEFAULT else BiomeColors.getAverageFoliageColor(level as BlockAndTintGetter, blockPos)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun getItemColorProvider(item: Item): ItemColorProvider? {

@@ -5,6 +5,7 @@
   "client": [
     "AbstractContainerScreenMixin",
     "ClientLevelMixin",
+    "ContainerEventHandlerMixin",
     "GuiGraphicsMixin",
     "ItemRendererMixin",
     "MinecraftClientMixin",

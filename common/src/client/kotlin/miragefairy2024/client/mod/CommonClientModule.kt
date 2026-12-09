@@ -19,10 +19,15 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.LevelRenderer
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.LightTexture
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.renderer.RenderStateShard
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.core.BlockPos
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.LightCoordsUtil
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import java.util.OptionalDouble
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -68,9 +73,16 @@ fun initCommonClientModule() {
 
             val vertexConsumer = context.consumers()!!.getBuffer(LINES_NO_DEPTH)
             val pose = poseStack.last().pose()
+            // MIGRATION2612_0 ----- DELETE START ----- //
             val packedLight = LevelRenderer.getLightColor(level, blockPosesOutline.baseBlockPos)
             val skyLightLevel = LightTexture.sky(packedLight)
             val blockLightLevel = LightTexture.block(packedLight)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val packedLight = LevelRenderer.getLightCoords(level, blockPosesOutline.baseBlockPos)
+            val skyLightLevel = LightCoordsUtil.sky(packedLight)
+            val blockLightLevel = LightCoordsUtil.block(packedLight)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             val skyFactor = 0.15 + 0.85 * (skyLightLevel.toDouble() / 15.0)
             val blockFactor = 0.15 + 0.85 * (blockLightLevel.toDouble() / 15.0)
             val lightFactor = skyFactor max blockFactor

@@ -1,5 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
+import miragefairy2024.client.mixins.api.ChildMouseClickListener
 import miragefairy2024.client.mod.recipeviewer.renderingProxy
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.view.IntPoint
@@ -14,13 +15,16 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.events.GuiEventListener
-import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.screens.Screen
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 import org.lwjgl.glfw.GLFW
 
 /** 中身を View のツリーで構築する画面なのだ～🌱 */
-abstract class ViewScreen(title: Component) : Screen(title) {
+abstract class ViewScreen(title: Component) : Screen(title), ChildMouseClickListener {
 
     protected abstract fun createRootView(screenEventSource: ScreenEventSource): View
 
@@ -40,11 +44,6 @@ abstract class ViewScreen(title: Component) : Screen(title) {
         override fun setUiSize(uiSize: IntPoint) = Unit
 
         override fun init() = super@ViewScreen.init()
-
-        override fun <T> addWidget(widget: T): Remover where T : GuiEventListener, T : NarratableEntry {
-            this@ViewScreen.addWidget(widget)
-            return Remover { this@ViewScreen.removeWidget(widget) }
-        }
 
         override fun addRenderableWidget(widget: AbstractWidget): Remover {
             this@ViewScreen.addRenderableWidget(widget)
@@ -70,9 +69,9 @@ abstract class ViewScreen(title: Component) : Screen(title) {
         viewAdapter.tick()
     }
 
-    override fun render(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         viewAdapter.beforeRender()
-        super.render(guiGraphics, mouseX, mouseY, partialTick)
+        super.render(graphics, mouseX, mouseY, partialTick)
     }
 
     override fun removed() {
@@ -85,33 +84,73 @@ abstract class ViewScreen(title: Component) : Screen(title) {
         viewAdapter.removeWidget(listener)
     }
 
+    override fun `mirageFairy2024$onChildMouseClickConsumed`() = viewAdapter.onChildMouseClickConsumed()
+
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        viewAdapter.beforeMouseClicked()
-        val handled = super.mouseClicked(mouseX, mouseY, button)
-        viewAdapter.mouseClicked(mouseX, mouseY)
-        return handled
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+        return viewAdapter.mouseClicked(mouseX, mouseY) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            super.mouseClicked(mouseX, mouseY, button)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            super.mouseClicked(event, doubleClick)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+        }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
         if (viewAdapter.mouseDragged(mouseX, mouseY, button, dragX, dragY)) return true
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
+        if (viewAdapter.mouseDragged(event, dx, dy)) return true
+        return super.mouseDragged(event, dx, dy)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
         if (viewAdapter.mouseReleased(mouseX, mouseY, button)) return true
         return super.mouseReleased(mouseX, mouseY, button)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        if (viewAdapter.mouseReleased(event)) return true
+        return super.mouseReleased(event)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
         return viewAdapter.mouseScrolled(mouseX, mouseY, scrollX, scrollY)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
         when (keyCode) {
             GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT -> return super.keyPressed(keyCode, scanCode, modifiers)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun keyPressed(event: KeyEvent): Boolean {
+        when (event.key()) {
+            GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT -> return super.keyPressed(event)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         }
+    // MIGRATION2612_0 ----- DELETE START ----- //
         if (viewAdapter.keyPressed(keyCode, scanCode, modifiers)) return true
         return super.keyPressed(keyCode, scanCode, modifiers)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (viewAdapter.keyPressed(event)) return true
+        return super.keyPressed(event)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 }

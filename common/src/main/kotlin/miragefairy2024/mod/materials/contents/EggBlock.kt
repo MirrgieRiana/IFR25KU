@@ -8,6 +8,9 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.Registries
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.EntityDimensions
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.entity.EntitySpawnReason
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.item.FallingBlockEntity
 import net.minecraft.world.item.ItemStack
@@ -30,6 +33,13 @@ class EggBlock(settings: Properties) : FallingBlock(settings) {
 
     override fun codec() = CODEC
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun getDustColor(state: BlockState, level: BlockGetter, pos: BlockPos) = 0xFF000000.toInt()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getDustColor(blockState: BlockState, level: BlockGetter, pos: BlockPos) = 0xFF000000.toInt()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) = SHAPE
 
     override fun isPathfindable(state: BlockState, pathComputationType: PathComputationType) = false
@@ -38,7 +48,12 @@ class EggBlock(settings: Properties) : FallingBlock(settings) {
         if (!level.random.randomBoolean(2, 1)) return
         val count = if (level.random.randomBoolean(32, 1)) 4 else 1
         repeat(count) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             val chicken = EntityType.CHICKEN.create(level) ?: return@repeat
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val chicken = EntityType.CHICKEN.create(level, EntitySpawnReason.TRIGGERED) ?: return@repeat
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             chicken.setAge(-24000)
             // MIGRATION2612_0 ----- DELETE START ----- //
             chicken.moveTo(x, y, z, level.random.nextFloat() * 360.0F, 0.0F)

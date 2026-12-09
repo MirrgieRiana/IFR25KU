@@ -13,7 +13,12 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BooleanProperty
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 abstract class ChargeableLeavesBlock(settings: Properties) : LeavesBlock(settings) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+abstract class ChargeableLeavesBlock(leafParticleChance: Float, settings: Properties) : LeavesBlock(leafParticleChance, settings) {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         val CHARGED: BooleanProperty = BooleanProperty.create("charged")
     }

@@ -8,6 +8,9 @@ import miragefairy2024.util.with
 import mirrg.kotlin.helium.atMost
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.server.level.ServerLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.tags.BlockTags
@@ -15,6 +18,9 @@ import net.minecraft.tags.ItemTags
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.entity.EquipmentSlot
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.HoeItem
@@ -71,9 +77,15 @@ class FairyHoeItem(override val configuration: FairyHoeConfiguration, settings: 
         return true
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun inventoryTick(stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) {
         super.inventoryTick(stack, level, entity, slot, selected)
-        inventoryTickImpl(stack, level, entity, slot, selected)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun inventoryTick(stack: ItemStack, level: ServerLevel, entity: Entity, slot: EquipmentSlot?) {
+        super.inventoryTick(stack, level, entity, slot)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+        inventoryTickImpl(stack, level, entity)
     }
 
     override fun modifyItemEnchantments(itemStack: ItemStack, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
@@ -124,13 +136,13 @@ open class AdvancedHoeItem(toolMaterial: Tier, private val tillingRecipe: Tillin
 
             override fun useOnEntity(stack: ItemStack, player: Player, interactionTarget: LivingEntity, usedHand: InteractionHand): InteractionResult {
                 val level = interactionTarget.level()
-                if (level.isClientSide()) return immediateSuccessInteractionResultOf(level.isClientSide)
+                if (level.isClientSide()) return immediateSuccessInteractionResultOf(level.isClientSide())
                 val blockPos = interactionTarget.blockPosition()
                 level.setBlock(blockPos, target, 11)
                 level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, target))
                 interactionTarget.discard()
                 level.playSound(null, blockPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F)
-                return immediateSuccessInteractionResultOf(level.isClientSide)
+                return immediateSuccessInteractionResultOf(level.isClientSide())
             }
         }
     }
@@ -142,10 +154,15 @@ open class AdvancedHoeItem(toolMaterial: Tier, private val tillingRecipe: Tillin
         val blockPos = context.clickedPos
         val result = tillingRecipe.test(context, level.getBlockState(blockPos)) ?: return InteractionResult.PASS
         level.playSound(player, blockPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F)
-        if (level.isClientSide) return immediateSuccessInteractionResultOf(level.isClientSide)
+        if (level.isClientSide()) return immediateSuccessInteractionResultOf(level.isClientSide())
         result.accept(context)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (player != null) context.itemInHand.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.hand))
-        return immediateSuccessInteractionResultOf(level.isClientSide)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (player != null) context.itemInHand.hurtAndBreak(1, player, context.hand.asEquipmentSlot())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
+        return immediateSuccessInteractionResultOf(level.isClientSide())
     }
 
     override fun interactLivingEntity(stack: ItemStack, player: Player, interactionTarget: LivingEntity, usedHand: InteractionHand): InteractionResult {

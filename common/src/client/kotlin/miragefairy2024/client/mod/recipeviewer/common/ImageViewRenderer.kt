@@ -9,12 +9,16 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.renderer.RenderPipelines
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
 object ImageViewRenderer : ViewRenderer<ImageView, Unit> {
     override fun createState(view: ImageView) = Unit
     override fun render(view: ImageView, state: Slot<Unit>, bounds: IntRectangle, graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, isHovered: Boolean, delta: Float, isFocused: Boolean) {
         graphics.blit(
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            RenderPipelines.GUI_TEXTURED,
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             view.texture.id,
             bounds.x,
             bounds.y,

@@ -1,6 +1,8 @@
 package miragefairy2024.mod.fairybuilding
 
+import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.MachineScreenHandler
@@ -15,17 +17,17 @@ import miragefairy2024.util.Registration
 import miragefairy2024.util.collectItem
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.get
-import miragefairy2024.util.int
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
 import miragefairy2024.util.mergeInventory
 import miragefairy2024.util.on
+import miragefairy2024.util.read
 import miragefairy2024.util.register
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.set
+import miragefairy2024.util.store
 import miragefairy2024.util.text
 import miragefairy2024.util.toInventoryDelegate
-import miragefairy2024.util.wrapper
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
@@ -127,17 +129,39 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
     override fun getThis() = this
 
 
+    private class Data {
+        var collectionProgress = 0
+        var sortProgress = 0
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    Codec.INT.fieldOf("CollectionProgress").orElse(0).forGetter { it.collectionProgress },
+                    Codec.INT.fieldOf("SortProgress").orElse(0).forGetter { it.sortProgress },
+                ).apply(instance) { collectionProgress, sortProgress ->
+                    val data = Data()
+                    data.collectionProgress = collectionProgress
+                    data.sortProgress = sortProgress
+                    data
+                }
+            }
+        }
+    }
+
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        collectionProgress = nbt.wrapper["CollectionProgress"].int.get() ?: 0
-        sortProgress = nbt.wrapper["SortProgress"].int.get() ?: 0
+        val data = nbt.read(Data.CODEC, registries)
+        collectionProgress = data.collectionProgress
+        sortProgress = data.sortProgress
         updateCache()
     }
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        nbt.wrapper["CollectionProgress"].int.set(collectionProgress)
-        nbt.wrapper["SortProgress"].int.set(sortProgress)
+        val data = Data()
+        data.collectionProgress = collectionProgress
+        data.sortProgress = sortProgress
+        nbt.store(Data.CODEC, data, registries)
     }
 
 

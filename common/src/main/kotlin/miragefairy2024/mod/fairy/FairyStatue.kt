@@ -1,5 +1,6 @@
 package miragefairy2024.mod.fairy
 
+import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
@@ -24,6 +25,10 @@ import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.blockItemPropertiesOf
+import miragefairy2024.util.blockPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.empty
 import miragefairy2024.util.enJa
@@ -32,6 +37,7 @@ import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.invoke
 import miragefairy2024.util.normal
+import miragefairy2024.util.read
 import miragefairy2024.util.red
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
@@ -39,17 +45,18 @@ import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
-import miragefairy2024.util.registerModelDataModelGeneration
+import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerRenderingProxyBlockEntityRendererFactory
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.sortedEntrySet
+import miragefairy2024.util.store
 import miragefairy2024.util.string
 import miragefairy2024.util.text
 import miragefairy2024.util.times
 import miragefairy2024.util.toIdentifier
 import miragefairy2024.util.withHorizontalRotation
-import miragefairy2024.util.wrapper
 import mirrg.kotlin.helium.castOrNull
+import mirrg.kotlin.java.hydrogen.toOptional
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
@@ -67,9 +74,14 @@ import net.minecraft.resources.Identifier
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.BlockItem
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.Item
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.component.TooltipDisplay
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.LevelReader
@@ -77,14 +89,22 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.entity.BlockEntity
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.block.state.BlockBehaviour
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.level.pathfinder.PathComputationType
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
+import java.util.Optional
+import java.util.function.Consumer
+import kotlin.jvm.optionals.getOrNull
 
 object FairyStatue {
     val itemGroupCard = ItemGroupCard(MirageFairy2024.identifier("fairy_statue"), "Fairy Statue", "妖精の像") {
@@ -101,9 +121,19 @@ class FairyStatueCard(
     mapColor: MapColor,
 ) {
     val identifier = MirageFairy2024.identifier(path)
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueBlock(this, BlockBehaviour.Properties.of().mapColor(mapColor).strength(0.5F).noOcclusion()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueBlock(this, blockPropertiesOf(identifier).mapColor(mapColor).strength(0.5F).noOcclusion()) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType({ pos, state -> FairyStatueBlockEntity(this, pos, state) }, setOf(block.await())) }
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyStatueBlockItem(this, block.await(), Item.Properties()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyStatueBlockItem(this, block.await(), blockItemPropertiesOf(identifier)) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     val formatTranslation = Translation({ identifier.toLanguageKey("block", "format") }, format)
     val poemList = PoemList(0)
@@ -161,7 +191,7 @@ fun initFairyStatue() {
 
         // レンダリング
         card.block.registerVariantsBlockStateGeneration { normal("block/" * card.block().getIdentifier()).withHorizontalRotation(HorizontalDirectionalBlock.FACING) }
-        card.block.registerModelDataModelGeneration {
+        card.block.registerModelGeneration {
             ModelData(
                 parent = MirageFairy2024.identifier("block/fairy_statue_template"),
                 textures = ModelTexturesData(
@@ -190,7 +220,12 @@ fun initFairyStatue() {
             LootTable(
                 LootPool(ItemLootPoolEntry(card.item())) {
                     setRolls(ConstantValue.exactly(1.0F))
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(FAIRY_MOTIF_DATA_COMPONENT_TYPE))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(FAIRY_MOTIF_DATA_COMPONENT_TYPE))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     provider.applyExplosionCondition(card.item(), this)
                 },
             )
@@ -228,7 +263,7 @@ class FairyStatueBlock(private val card: FairyStatueCard, settings: Properties) 
 
     override fun setPlacedBy(level: Level, pos: BlockPos, state: BlockState, placer: LivingEntity?, itemStack: ItemStack) {
         super.setPlacedBy(level, pos, state, placer, itemStack)
-        if (level.isClientSide) return
+        if (level.isClientSide()) return
         val blockEntity = level.getBlockEntity(pos) as? FairyStatueBlockEntity ?: return
         blockEntity.setMotif(itemStack.getFairyMotif())
     }
@@ -272,14 +307,33 @@ class FairyStatueBlockEntity(card: FairyStatueCard, pos: BlockPos, state: BlockS
     }
 
 
+    private class Data {
+        var motifId: Optional<String> = Optional.empty()
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    Codec.STRING.optionalFieldOf("Motif").orElse(Optional.empty()).forGetter { it.motifId },
+                ).apply(instance) { motifId ->
+                    val data = Data()
+                    data.motifId = motifId
+                    data
+                }
+            }
+        }
+    }
+
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        nbt.wrapper["Motif"].string.set(getMotif()?.getIdentifier()?.string)
+        val data = Data()
+        data.motifId = getMotif()?.getIdentifier()?.string.toOptional()
+        nbt.store(Data.CODEC, data, registries)
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        setMotif(nbt.wrapper["Motif"].string.get()?.toIdentifier()?.toFairyMotif())
+        val data = nbt.read(Data.CODEC, registries)
+        setMotif(data.motifId.getOrNull()?.toIdentifier()?.toFairyMotif())
     }
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag = saveWithoutMetadata(registries)
@@ -301,13 +355,25 @@ class FairyStatueBlockItem(private val card: FairyStatueCard, block: Block, sett
 
     override fun getName(stack: ItemStack) = stack.getFairyMotif()?.let { text { card.formatTranslation(it.displayName) } } ?: super.getName(stack).red
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+        val builder = Consumer<Component> { tooltipComponents += it }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun appendHoverText(stack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(stack, context, display, builder, tooltipFlag)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val motif = stack.getFairyMotif() ?: return
         val fairyItemStack = motif.createFairyItemStack()
 
-        tooltipComponents += text { empty() }
+        builder.accept(text { empty() })
+        // MIGRATION2612_0 ----- DELETE START ----- //
         fairyItemStack.item.appendHoverText(fairyItemStack, context, tooltipComponents, tooltipFlag)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        fairyItemStack.item.appendHoverText(fairyItemStack, context, display, builder, tooltipFlag)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun getFairyDreamMotifs(itemStack: ItemStack) = itemStack.getFairyMotif()?.let { listOf(it) } ?: listOf()

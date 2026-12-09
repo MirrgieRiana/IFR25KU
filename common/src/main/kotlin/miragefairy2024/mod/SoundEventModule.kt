@@ -3,7 +3,6 @@ package miragefairy2024.mod
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
 import miragefairy2024.util.Channel
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
@@ -54,7 +53,12 @@ object SoundEventChannel : Channel<SoundEventPacket>(MirageFairy2024.identifier(
     }
 
     override fun readFromBuf(buf: RegistryFriendlyByteBuf): SoundEventPacket {
-        val soundEvent = BuiltInRegistries.SOUND_EVENT.get__MIGRATION2612_879_ReplaceMethod(Identifier.STREAM_CODEC.decode(buf))!!
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        val soundEvent = BuiltInRegistries.SOUND_EVENT.get(Identifier.STREAM_CODEC.decode(buf))!!
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val soundEvent = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.STREAM_CODEC.decode(buf))!!
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val pos = buf.readBlockPos()
         val category = buf.readUtf().let { name -> SoundSource.entries.first { it.name == name } }
         val volume = buf.readFloat()
