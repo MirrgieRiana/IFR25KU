@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack
 fun ItemStack.toEmiStack(): EmiStack = EmiStack.of(this)
 
 fun Iterable<ItemStack>.toEmiIngredient(): EmiIngredient = EmiIngredient.of(this.map { it.toEmiStack() })
-fun IngredientStack.toEmiIngredient(): EmiIngredient = EmiIngredient.of(this.ingredient, this.count.toLong())
+fun IngredientStack.toEmiIngredient(): EmiIngredient = this.getDisplayItemStacks().toEmiIngredient()
 
 
 fun IntRectangle.toEmiBounds() = Bounds(x, y, sizeX, sizeY)
