@@ -119,8 +119,8 @@ class FairyQuestCardScreenHandler(syncId: Int, val playerInventory: Inventory, v
         repeat(4) { i ->
             addSlot(object : Slot(inputInventory, i, 0, 0) {
                 override fun mayPlace(stack: ItemStack): Boolean {
-                    val input = recipe.inputs.getOrNull(i) ?: return false
-                    return input().ingredientStack.ingredient.test(stack)
+                    val recipeInput = recipe.inputs.getOrNull(i)?.invoke() ?: return false
+                    return recipeInput.ingredientStack.ingredient.test(stack)
                 }
             })
         }
@@ -160,8 +160,8 @@ class FairyQuestCardScreenHandler(syncId: Int, val playerInventory: Inventory, v
             val processingItemStacks = mutableListOf<ItemStack>()
 
             // レシピ判定
-            recipe.inputs.forEachIndexed { index, input ->
-                val ingredientStack = input().ingredientStack
+            recipe.inputs.forEachIndexed { index, createRecipeInput ->
+                val ingredientStack = createRecipeInput().ingredientStack
                 if (!ingredientStack.ingredient.test(inputInventory[index])) return
                 if (inputInventory[index].count < ingredientStack.count) return
                 onCraftStart += {
@@ -320,15 +320,15 @@ class FairyQuestCardScreenContent(menu: FairyQuestCardScreenHandler, title: Comp
                         repeat(tradeSlotCount) { i ->
                             view += StackView().configure {
                                 val slot = menu.slots[inputSlotIndexOffset + i]
-                                val input = menu.recipe.inputs.getOrNull(i)?.invoke()
+                                val recipeInput = menu.recipe.inputs.getOrNull(i)?.invoke()
 
                                 view += menuSlotView(slot, SlotType.NORMAL)
-                                view += GhostRecipeItemView(input?.itemStacks.orEmpty()).configure {
+                                view += GhostRecipeItemView(recipeInput?.itemStacks.orEmpty()).configure {
                                     view.overlayArgb = 0x20FF0000
                                     screenEventSource.onBeforeRender.observe(screenEventSource.onDisposing) {
                                         val itemStack: ItemStack = slot.item
                                         view.showItemStack = itemStack.isEmpty
-                                        view.showOverlay = input != null && (!input.ingredientStack.ingredient.test(itemStack) || itemStack.count < input.ingredientStack.count)
+                                        view.showOverlay = recipeInput != null && (!recipeInput.ingredientStack.ingredient.test(itemStack) || itemStack.count < recipeInput.ingredientStack.count)
                                     }
                                 }.margin(SlotType.NORMAL.margin.x, SlotType.NORMAL.margin.y)
                             }

@@ -66,12 +66,14 @@ class FairyQuestCardViewTest {
             override val client = cardTitle
             override val duration = 10
             override val inputs = listOf(
-                { FairyQuestInput(Items.DIRT.toIngredientStack(8)) },
+                { FairyQuestRecipeInput(Items.DIRT.toIngredientStack(8), null) },
                 {
-                    val itemStack = ItemStack(Items.NAME_TAG)
-                    itemStack[DataComponents.CUSTOM_NAME] = nameTagName
-                    itemStack[DataComponents.LORE] = nameTagLore
-                    FairyQuestInput(Items.NAME_TAG.toIngredientStack(), listOf(itemStack))
+                    FairyQuestRecipeInput(Items.NAME_TAG.toIngredientStack()) {
+                        val itemStack = ItemStack(Items.NAME_TAG)
+                        itemStack[DataComponents.CUSTOM_NAME] = nameTagName
+                        itemStack[DataComponents.LORE] = nameTagLore
+                        listOf(itemStack)
+                    }
                 },
             )
             override val outputs = listOf(icon)

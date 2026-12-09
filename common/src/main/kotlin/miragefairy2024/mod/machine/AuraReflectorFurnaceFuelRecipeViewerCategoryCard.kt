@@ -44,7 +44,7 @@ object AuraReflectorFurnaceFuelRecipeViewerCategoryCard : RecipeViewerCategoryCa
 
     override fun createView(recipeEntry: RecipeEntry<AuraReflectorFurnaceFuel>, level: Level) = View {
         view += XListView().configure {
-            view += InputSlotView(level.registryAccess()[Registries.ITEM, recipeEntry.recipe.fuel].value().toIngredientStack())
+            view += InputSlotView(level.registryAccess()[Registries.ITEM, recipeEntry.recipe.fuel].value().toIngredientStack(), null)
             view += XSpaceView(4)
             view += BlueFuelView().configure {
                 position.alignmentY = Alignment.CENTER

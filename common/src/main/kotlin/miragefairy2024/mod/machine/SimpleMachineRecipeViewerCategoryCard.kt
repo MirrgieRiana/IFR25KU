@@ -91,7 +91,7 @@ abstract class SimpleMachineRecipeViewerCategoryCard<R : SimpleMachineRecipe> : 
             }
 
             // アイテム
-            view += InputSlotView(input?.ingredientStack).noBackground().noMargin().configure {
+            view += InputSlotView(input?.ingredientStack, null).noBackground().noMargin().configure {
                 if (input != null && input.consumptionChance < 1.0) {
                     view.additionalTooltip = listOf(text { (CONSUMPTION_CHANCE_TRANSLATION() + ": ${(input.consumptionChance * 100.0 formatAs "%.8f").stripTrailingZeros()}%"()).gold })
                 }
