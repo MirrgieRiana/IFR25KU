@@ -25,6 +25,9 @@ import miragefairy2024.util.toIngredientStack
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.toNonNullList
 // MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.with
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.min
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -58,6 +61,7 @@ import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.RandomSource
 import net.minecraft.world.item.Item
@@ -319,7 +323,12 @@ fun <R : SimpleMachineRecipe> registerSimpleMachineRecipeGeneration(
         }
         block(builder)
         val identifier = settings.idModifiers.fold(outputs.first()().item.getIdentifier()) { id, idModifier -> idModifier(id) }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         builder.save(recipeOutput, identifier)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        builder.save(recipeOutput, Registries.RECIPE with identifier)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
     return settings
 }
@@ -340,9 +349,21 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
 
     override fun unlockedBy(name: String, condition: Criterion<*>) = this.also { criteria[name] = condition }
     override fun group(string: String?) = this.also { this.group = string ?: "" }
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getResult(): Item = outputs.first().item
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun defaultId(): ResourceKey<Recipe<*>> = Registries.RECIPE with outputs.first().item.getIdentifier()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun save(recipeOutput: RecipeOutput, recipeId: Identifier) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun save(output: RecipeOutput, location: ResourceKey<Recipe<*>>) {
+        val recipeOutput = output
+        val recipeId = location
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         check(criteria.isNotEmpty()) { "No way of obtaining recipe $recipeId" }
         val advancementBuilder = recipeOutput.advancement()
             .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
@@ -351,6 +372,11 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
         criteria.forEach {
             advancementBuilder.addCriterion(it.key, it.value)
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         recipeOutput.accept(recipeId, card.createRecipe(group, inputs, outputs, duration), advancementBuilder.build("recipes/${category.folderName}/" * recipeId))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        recipeOutput.accept(recipeId, card.createRecipe(group, inputs, outputs, duration), advancementBuilder.build("recipes/${category.folderName}/" * recipeId.identifier()))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
