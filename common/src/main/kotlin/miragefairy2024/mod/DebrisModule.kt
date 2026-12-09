@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.ModEvents
 import miragefairy2024.lib.PlacedItemFeature
 import miragefairy2024.mod.biome.FAIRY_BIOME_TAG
 import miragefairy2024.mod.biome.OldGrowthAmberForestBiomeCard
@@ -26,7 +25,6 @@ import miragefairy2024.mod.recipeviewer.views.configure
 import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.mod.recipeviewer.views.tooltip
 import miragefairy2024.util.BiomeCondition
-import miragefairy2024.util.BiomeSelectorScope
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.PlacementModifiersScope
 import miragefairy2024.util.Registration
@@ -38,6 +36,7 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.notEmptyOrNull
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.per
+import miragefairy2024.util.placeWhenVegetalDecoration
 import miragefairy2024.util.register
 import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
@@ -46,7 +45,6 @@ import miragefairy2024.util.surface
 import miragefairy2024.util.text
 import miragefairy2024.util.translate
 import miragefairy2024.util.unaryPlus
-import net.fabricmc.fabric.api.biome.v1.BiomeModifications
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
@@ -70,7 +68,6 @@ import net.minecraft.world.item.ItemStackTemplate
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.levelgen.GenerationStep
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration
 import net.minecraft.world.level.levelgen.placement.PlacementModifier
@@ -81,33 +78,33 @@ enum class DebrisCard(
     path: String,
     val perChunks: Int,
     val count: IntRange,
-    val item: Item,
+    val itemGetter: () -> Item,
     val biomeCondition: BiomeCondition,
     val extraPlacementModifier: PlacementModifiersScope.() -> List<PlacementModifier> = { emptyList() },
 ) {
-    STICK("stick", 32, 2..6, Items.STICK, BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
-    STICK_DENSE("stick_dense", 32 / 8, 2..6, Items.STICK, BiomeCondition.BiomeTag(BiomeTags.IS_FOREST)),
-    BONE("bone", 64, 2..6, Items.BONE, BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
-    STRING("string", 64, 2..6, Items.STRING, BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
-    FLINT("flint", 64, 2..6, Items.FLINT, BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
-    RAW_IRON("raw_iron", 128, 2..6, Items.RAW_IRON, BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
-    RAW_IRON_DENSE("raw_iron_dense", 128 / 2, 8..24, Items.RAW_IRON, BiomeCondition.BiomeTag(BiomeTags.IS_MOUNTAIN)),
-    RAW_COPPER("raw_copper", 128, 2..6, Items.RAW_COPPER, BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
-    RAW_COPPER_DENSE("raw_copper_dense", 128 / 2, 8..24, Items.RAW_COPPER, BiomeCondition.BiomeTag(BiomeTags.IS_MOUNTAIN)),
-    XARPITE("xarpite", 128, 2..6, MaterialCard.XARPITE.item(), BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
-    FAIRY_SCALES("fairy_scales", 128, 2..6, MaterialCard.FAIRY_SCALES.item(), BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
-    FAIRY_SCALES_DENSE("fairy_scales_dense", 128 / 2, 8..24, MaterialCard.FAIRY_SCALES.item(), BiomeCondition.BiomeTag(FAIRY_BIOME_TAG)),
+    STICK("stick", 32, 2..6, { Items.STICK }, BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
+    STICK_DENSE("stick_dense", 32 / 8, 2..6, { Items.STICK }, BiomeCondition.BiomeTag(BiomeTags.IS_FOREST)),
+    BONE("bone", 64, 2..6, { Items.BONE }, BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
+    STRING("string", 64, 2..6, { Items.STRING }, BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
+    FLINT("flint", 64, 2..6, { Items.FLINT }, BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
+    RAW_IRON("raw_iron", 128, 2..6, { Items.RAW_IRON }, BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
+    RAW_IRON_DENSE("raw_iron_dense", 128 / 2, 8..24, { Items.RAW_IRON }, BiomeCondition.BiomeTag(BiomeTags.IS_MOUNTAIN)),
+    RAW_COPPER("raw_copper", 128, 2..6, { Items.RAW_COPPER }, BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
+    RAW_COPPER_DENSE("raw_copper_dense", 128 / 2, 8..24, { Items.RAW_COPPER }, BiomeCondition.BiomeTag(BiomeTags.IS_MOUNTAIN)),
+    XARPITE("xarpite", 128, 2..6, { MaterialCard.XARPITE.item() }, BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
+    FAIRY_SCALES("fairy_scales", 128, 2..6, { MaterialCard.FAIRY_SCALES.item() }, BiomeCondition.BiomeTag(BiomeTags.IS_OVERWORLD)),
+    FAIRY_SCALES_DENSE("fairy_scales_dense", 128 / 2, 8..24, { MaterialCard.FAIRY_SCALES.item() }, BiomeCondition.BiomeTag(FAIRY_BIOME_TAG)),
 
-    RETROSPECTIVE_CITY_XARPITE("retrospective_city/xarpite", 8, 1..2, MaterialCard.XARPITE.item(), BiomeCondition.BiomeKey(RetrospectiveCityBiomeCard.key), extraPlacementModifier = { onRetrospectiveCityFloor }),
-    RETROSPECTIVE_CITY_CHAOS_STONE("retrospective_city/chaos_stone", 8, 1..1, MaterialCard.CHAOS_STONE.item(), BiomeCondition.BiomeKey(RetrospectiveCityBiomeCard.key), extraPlacementModifier = { onRetrospectiveCityFloor }),
-    RETROSPECTIVE_CITY_MIRAGIDIAN_SHARD("retrospective_city/miragidian_shard", 8, 1..4, MaterialCard.MIRAGIDIAN_SHARD.item(), BiomeCondition.BiomeKey(RetrospectiveCityBiomeCard.key), extraPlacementModifier = { onRetrospectiveCityFloor }),
-    RETROSPECTIVE_CITY_COBBLED_AURA_RESISTANT_CERAMIC("retrospective_city/cobbled_aura_resistant_ceramic", 1, 8..24, BlockMaterialCard.COBBLED_AURA_RESISTANT_CERAMIC.item(), BiomeCondition.BiomeKey(RetrospectiveCityBiomeCard.key), extraPlacementModifier = { onRetrospectiveCityFloor }),
-    RETROSPECTIVE_CITY_AURA_RESISTANT_CERAMIC_BRICKS("retrospective_city/aura_resistant_ceramic_bricks", 2, 4..12, BlockMaterialCard.AURA_RESISTANT_CERAMIC_BRICKS.item(), BiomeCondition.BiomeKey(RetrospectiveCityBiomeCard.key), extraPlacementModifier = { onRetrospectiveCityFloor }),
+    RETROSPECTIVE_CITY_XARPITE("retrospective_city/xarpite", 8, 1..2, { MaterialCard.XARPITE.item() }, BiomeCondition.BiomeKey(RetrospectiveCityBiomeCard.key), extraPlacementModifier = { onRetrospectiveCityFloor }),
+    RETROSPECTIVE_CITY_CHAOS_STONE("retrospective_city/chaos_stone", 8, 1..1, { MaterialCard.CHAOS_STONE.item() }, BiomeCondition.BiomeKey(RetrospectiveCityBiomeCard.key), extraPlacementModifier = { onRetrospectiveCityFloor }),
+    RETROSPECTIVE_CITY_MIRAGIDIAN_SHARD("retrospective_city/miragidian_shard", 8, 1..4, { MaterialCard.MIRAGIDIAN_SHARD.item() }, BiomeCondition.BiomeKey(RetrospectiveCityBiomeCard.key), extraPlacementModifier = { onRetrospectiveCityFloor }),
+    RETROSPECTIVE_CITY_COBBLED_AURA_RESISTANT_CERAMIC("retrospective_city/cobbled_aura_resistant_ceramic", 1, 8..24, { BlockMaterialCard.COBBLED_AURA_RESISTANT_CERAMIC.item() }, BiomeCondition.BiomeKey(RetrospectiveCityBiomeCard.key), extraPlacementModifier = { onRetrospectiveCityFloor }),
+    RETROSPECTIVE_CITY_AURA_RESISTANT_CERAMIC_BRICKS("retrospective_city/aura_resistant_ceramic_bricks", 2, 4..12, { BlockMaterialCard.AURA_RESISTANT_CERAMIC_BRICKS.item() }, BiomeCondition.BiomeKey(RetrospectiveCityBiomeCard.key), extraPlacementModifier = { onRetrospectiveCityFloor }),
 
-    OLD_GROWTH_AMBER_FOREST_COPAL("old_growth_amber_forest/copal", 128, 2..6, MaterialCard.COPAL.item(), BiomeCondition.BiomeKey(OldGrowthAmberForestBiomeCard.key), extraPlacementModifier = { onResinCement }),
-    OLD_GROWTH_AMBER_FOREST_RETINITE("old_growth_amber_forest/retinite", 128, 2..6, MaterialCard.RETINITE.item(), BiomeCondition.BiomeKey(OldGrowthAmberForestBiomeCard.key), extraPlacementModifier = { onResinCement }),
-    OLD_GROWTH_AMBER_FOREST_STICK("old_growth_amber_forest/stick", 32 / 4, 2..6, Items.STICK, BiomeCondition.BiomeKey(OldGrowthAmberForestBiomeCard.key), extraPlacementModifier = { onResinCement }),
-    OLD_GROWTH_AMBER_FOREST_PLASTIC_TREE_SAP("old_growth_amber_forest/plastic_tree_sap", 32 / 4, 2..6, MaterialCard.PLASTIC_TREE_SAP.item(), BiomeCondition.BiomeKey(OldGrowthAmberForestBiomeCard.key), extraPlacementModifier = { onResinCement }),
+    OLD_GROWTH_AMBER_FOREST_COPAL("old_growth_amber_forest/copal", 128, 2..6, { MaterialCard.COPAL.item() }, BiomeCondition.BiomeKey(OldGrowthAmberForestBiomeCard.key), extraPlacementModifier = { onResinCement }),
+    OLD_GROWTH_AMBER_FOREST_RETINITE("old_growth_amber_forest/retinite", 128, 2..6, { MaterialCard.RETINITE.item() }, BiomeCondition.BiomeKey(OldGrowthAmberForestBiomeCard.key), extraPlacementModifier = { onResinCement }),
+    OLD_GROWTH_AMBER_FOREST_STICK("old_growth_amber_forest/stick", 32 / 4, 2..6, { Items.STICK }, BiomeCondition.BiomeKey(OldGrowthAmberForestBiomeCard.key), extraPlacementModifier = { onResinCement }),
+    OLD_GROWTH_AMBER_FOREST_PLASTIC_TREE_SAP("old_growth_amber_forest/plastic_tree_sap", 32 / 4, 2..6, { MaterialCard.PLASTIC_TREE_SAP.item() }, BiomeCondition.BiomeKey(OldGrowthAmberForestBiomeCard.key), extraPlacementModifier = { onResinCement }),
     ;
 
     val identifier = MirageFairy2024.identifier("${path}_debris")
@@ -126,20 +123,17 @@ fun initDebrisModule() {
 
     Registration(BuiltInRegistries.FEATURE, MirageFairy2024.identifier("debris")) { DEBRIS_FEATURE }.register()
 
-    ModEvents.onInitialize {
-        DebrisCard.entries.forEach { card ->
-            DEBRIS_FEATURE.generator(card.identifier) {
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                registerConfiguredFeature { DebrisFeature.Config(UniformInt.of(card.count.first, card.count.last), card.item.createItemStack()) }.generator {
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
-                registerConfiguredFeature { DebrisFeature.Config(UniformInt.of(card.count.first, card.count.last), ItemStackTemplate(card.item)) }.generator {
-                // MIGRATION2612_0 +++++ ADD END +++++ */
-                    val placedFeatureKey = registerPlacedFeature {
-                        per(card.perChunks) + flower(square, surface) + card.extraPlacementModifier(this)
-                    }
-                    BiomeModifications.addFeature(with(BiomeSelectorScope) { +card.biomeCondition }, GenerationStep.Decoration.VEGETAL_DECORATION, placedFeatureKey)
-                }
+    DebrisCard.entries.forEach { card ->
+        DEBRIS_FEATURE.generator(card.identifier) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            registerConfiguredFeature { DebrisFeature.Config(UniformInt.of(card.count.first, card.count.last), card.itemGetter().createItemStack()) }.generator {
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            registerConfiguredFeature { DebrisFeature.Config(UniformInt.of(card.count.first, card.count.last), ItemStackTemplate(card.itemGetter())) }.generator {
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+                registerPlacedFeature {
+                    per(card.perChunks) + flower(square, surface) + card.extraPlacementModifier(this)
+                }.placeWhenVegetalDecoration { +card.biomeCondition }
             }
         }
     }
@@ -192,7 +186,7 @@ object DebrisRecipeViewerCategoryCard : RecipeViewerCategoryCard<DebrisCard>() {
     override fun getName() = EnJa("Debris", "がれき")
     override fun getIcon() = MaterialCard.FAIRY_SCALES.item().createItemStack()
     override fun getRecipeCodec(registryAccess: RegistryAccess) = DebrisCard.CODEC
-    override fun getOutputs(recipeEntry: RecipeEntry<DebrisCard>) = listOf(recipeEntry.recipe.item.createItemStack())
+    override fun getOutputs(recipeEntry: RecipeEntry<DebrisCard>) = listOf(recipeEntry.recipe.itemGetter().createItemStack())
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<DebrisCard>> {
         return DebrisCard.entries.map { RecipeEntry(registryAccess, it.identifier, it, true) }
@@ -241,7 +235,7 @@ object DebrisRecipeViewerCategoryCard : RecipeViewerCategoryCard<DebrisCard>() {
                 }
             }
             view += XSpaceView(2)
-            view += OutputSlotView(recipeEntry.recipe.item.createItemStack())
+            view += OutputSlotView(recipeEntry.recipe.itemGetter().createItemStack())
         }
     }
 }
