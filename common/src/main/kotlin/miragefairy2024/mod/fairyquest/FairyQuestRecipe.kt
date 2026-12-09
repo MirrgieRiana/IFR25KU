@@ -570,7 +570,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
     override fun getInputs(recipeEntry: RecipeEntry<FairyQuestRecipe>): List<Input> {
         return listOf(
             Input(listOf(FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(recipeEntry.recipe) }), true),
-            *recipeEntry.recipe.inputs.map { createRecipeInput -> Input(createRecipeInput().getDisplayItemStacks(), false) }.toTypedArray<Input>(),
+            *recipeEntry.recipe.inputs.map { input -> Input(input().getDisplayItemStacks(), false) }.toTypedArray<Input>(),
         )
     }
 
@@ -637,8 +637,8 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
                     recipeEntry.recipe.inputs.chunked(inputColumnCount).forEach { chunk ->
                         view += XListView().configure {
                             chunk.forEach {
-                                val recipeInput = it()
-                                view += InputSlotView(recipeInput.ingredientStack, recipeInput.getDisplayItemStacks)
+                                val input = it()
+                                view += InputSlotView(input.ingredientStack, input.getDisplayItemStacks)
                             }
                         }
                     }
