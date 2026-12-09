@@ -32,7 +32,11 @@ data class IngredientStack(val ingredient: Ingredient, val count: Int, val getDi
 // TODO Minecraft 26.1.2 への移行時には、表示候補を受け取らないこのヘルパーは削除されるのだ～🌱
 @Deprecated("Use the IngredientStack constructor with an explicit display item stack provider.")
 fun IngredientStack(ingredient: Ingredient) = ingredient.toIngredientStack()
-fun IngredientStack(itemStack: ItemStack, amount: Int = 1) = listOf(itemStack).toIngredientStack(amount)
+
+fun IngredientStack(itemStack: ItemStack, amount: Int = 1): IngredientStack {
+    val itemStacks = listOf(itemStack).filter { it.isNotEmpty }
+    return IngredientStack(itemStack.toIngredient(), amount) { itemStacks.map { it.copyWithCount(amount) } }
+}
 
 @Deprecated("Use the IngredientStack constructor with an explicit display item stack provider.")
 fun Ingredient.toIngredientStack(amount: Int = 1): IngredientStack {
@@ -44,15 +48,12 @@ fun Ingredient.toIngredientStack(amount: Int = 1): IngredientStack {
 
 fun ItemStack.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
 fun Item.toIngredientStack(amount: Int = 1) = this.defaultInstance.toIngredientStack(amount)
-fun TagKey<Item>.toIngredientStack(amount: Int = 1) = IngredientStack(this.toIngredient(), amount) { BuiltInRegistries.ITEM.getTagOrEmpty(this).map { ItemStack(it, amount) } }
+fun TagKey<Item>.toIngredientStack(amount: Int = 1) = IngredientStack(this.toIngredient(), amount) { BuiltInRegistries.ITEM.getTagOrEmpty(this).map { it.value().createItemStack(amount) } }
 
 @JvmName("toIngredientStackFromItems")
-fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.map { ItemStack(it) }.toIngredientStack(amount)
-
-@JvmName("toIngredientStackFromItemStacks")
-fun Iterable<ItemStack>.toIngredientStack(amount: Int = 1): IngredientStack {
-    val itemStacks = this.filter { it.isNotEmpty }
-    return IngredientStack(itemStacks.toIngredient(), amount) { itemStacks.distinct().map { it.copyWithCount(amount) } }
+fun Iterable<Item>.toIngredientStack(amount: Int = 1): IngredientStack {
+    val itemStacks = this.map { it.createItemStack() }.filter { it.isNotEmpty }
+    return IngredientStack(itemStacks.toIngredient(), amount) { itemStacks.map { it.copyWithCount(amount) } }
 }
 
 fun IngredientStack.toItemStacks() = this.getDisplayItemStacks()
