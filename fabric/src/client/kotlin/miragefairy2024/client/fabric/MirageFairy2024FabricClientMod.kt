@@ -15,5 +15,8 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
 
         clientProxy = ClientProxyImpl()
         ModEvents.onClientInit.fire { it() }
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        registerBlockRenderLayers()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
