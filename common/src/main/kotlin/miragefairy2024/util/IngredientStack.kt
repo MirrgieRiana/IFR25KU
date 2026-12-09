@@ -55,5 +55,3 @@ fun Iterable<Item>.toIngredientStack(amount: Int = 1): IngredientStack {
     val itemStacks = this.map { it.createItemStack() }.filter { it.isNotEmpty }
     return IngredientStack(itemStacks.toIngredient(), amount) { itemStacks.map { it.copyWithCount(amount) } }
 }
-
-fun IngredientStack.toItemStacks() = this.getDisplayItemStacks()
