@@ -15,6 +15,10 @@ import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.narration.NarratedElementType
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 
 class VanillaViewRendererWidget<V : PlaceableView, S>(private val renderer: ViewRenderer<V, S>, private val view: V, private var bounds2: IntRectangle) :
@@ -31,9 +35,17 @@ class VanillaViewRendererWidget<V : PlaceableView, S>(private val renderer: View
 
     fun getRenderOverflow() = renderer.getRenderOverflow(view, bounds2)
 
-    override fun renderWidget(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = renderer.render(view, state, bounds2, guiGraphics, mouseX, mouseY, isHovered, partialTick, isActive && isFocused)
+    override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = renderer.render(view, state, bounds2, graphics, mouseX, mouseY, isHovered, partialTick, isActive && isFocused)
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+        val button = event.button()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         // 前回の解放が届かなかった場合も、今回の押下で状態を更新するのだ～🌱
         pressedButtons -= button
         if (!isMouseOver(mouseX, mouseY)) return false
@@ -46,12 +58,27 @@ class VanillaViewRendererWidget<V : PlaceableView, S>(private val renderer: View
     }
 
     // クリックを消費しているときは、ドラッグも消費するのだ～🌱
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double) = button in pressedButtons
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double) = event.button() in pressedButtons
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     // クリックを消費しているときは、離すイベントも消費するのだ～🌱
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int) = pressedButtons.remove(button)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseReleased(event: MouseButtonEvent) = pressedButtons.remove(event.button())
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int) = renderer.keyPressed(view, state, bounds2, keyCode, scanCode, modifiers)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun keyPressed(event: KeyEvent) = renderer.keyPressed(view, state, bounds2, event.key(), event.scancode(), event.modifiers())
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     override fun nextFocusPath(event: FocusNavigationEvent): ComponentPath? {
         if (!renderer.isFocusable(view, state)) return null

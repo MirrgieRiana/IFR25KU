@@ -18,7 +18,9 @@ import miragefairy2024.util.createEmptyModel
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.generator
 import miragefairy2024.util.get
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.isNotIn
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.read
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
@@ -114,13 +116,14 @@ class PlacedItemBlock(settings: Properties) : Block(settings), EntityBlock {
         return blockEntity.shapeCache ?: Shapes.block()
     }
 
-    // 格納されているアイテムをドロップする
     // MIGRATION2612_0 ----- DELETE START ----- //
+    // 格納されているアイテムをドロップする
     override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack ?: EMPTY_ITEM_STACK
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState, includeData: Boolean) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack?.copy() ?: EMPTY_ITEM_STACK
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState, moved: Boolean) {
         if (state isNotIn newState.block) run {
             val blockEntity = level.getBlockEntity(pos) as? PlacedItemBlockEntity ?: return@run
@@ -130,6 +133,7 @@ class PlacedItemBlock(settings: Properties) : Block(settings), EntityBlock {
         super.onRemove(state, level, pos, newState, moved)
     }
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
 }
 
 // TODO 右クリックで立てたりする
@@ -148,6 +152,14 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
     var shapeCache: VoxelShape? = null
 
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
+        super.preRemoveSideEffects(pos, state)
+        val level = level ?: return
+        Block.popResource(level, pos, itemStack)
+    }
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     private class Data {
         var itemStack = EMPTY_ITEM_STACK
         var itemX = 0.0

@@ -31,6 +31,9 @@ import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.dimension.DimensionType
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.levelgen.structure.Structure
 import java.util.concurrent.CompletableFuture
 
@@ -45,6 +48,9 @@ val TagKey<Block>.generator @JvmName("getBlockGenerator") get() = Pair(this, Tag
 val TagKey<Item>.generator @JvmName("getItemGenerator") get() = Pair(this, TagGenerator.ITEM)
 val TagKey<Biome>.generator @JvmName("getBiomeGenerator") get() = Pair(this, TagGenerator.BIOME)
 val TagKey<DimensionType>.generator @JvmName("getDimensionTypeGenerator") get() = Pair(this, TagGenerator.DIMENSION_TYPE)
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val TagKey<ConfiguredFeature<*, *>>.generator @JvmName("getConfiguredFeatureGenerator") get() = Pair(this, TagGenerator.CONFIGURED_FEATURE)
+// MIGRATION2612_0 +++++ ADD END +++++ */
 val TagKey<Structure>.generator @JvmName("getStructureGenerator") get() = Pair(this, TagGenerator.STRUCTURE)
 val TagKey<EntityType<*>>.generator @JvmName("getEntityTypeGenerator") get() = Pair(this, TagGenerator.ENTITY_TYPE)
 val TagKey<DamageType>.generator @JvmName("getDamageTypeGenerator") get() = Pair(this, TagGenerator.DAMAGE_TYPE)
@@ -90,6 +96,9 @@ class TagGenerator<T : Any>(
         }
         val BIOME = !TagGenerator(Registries.BIOME)
         val DIMENSION_TYPE = !TagGenerator(Registries.DIMENSION_TYPE)
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val CONFIGURED_FEATURE = !TagGenerator(Registries.CONFIGURED_FEATURE)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val STRUCTURE = !TagGenerator(Registries.STRUCTURE)
         val ENTITY_TYPE = !TagGenerator(Registries.ENTITY_TYPE) { output, registriesFuture ->
             // MIGRATION2612_0 ----- DELETE START ----- //
@@ -159,14 +168,14 @@ fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(elementGetter: () -
 }
 
 context(_: ModContext)
-fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(resourceLocation: Identifier) {
+fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(identifier: Identifier) {
     // MIGRATION2612_0 ----- DELETE START ----- //
     this.second.eventRegistry {
-        it(this.first).add(resourceLocation)
+        it(this.first).add(identifier)
     }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    this.registerChild(ResourceKey.create(this.first.registry(), resourceLocation))
+    this.registerChild(ResourceKey.create(this.first.registry(), identifier))
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 

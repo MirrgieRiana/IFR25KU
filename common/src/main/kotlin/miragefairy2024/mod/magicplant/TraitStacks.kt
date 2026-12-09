@@ -4,9 +4,14 @@ import com.mojang.serialization.Codec
 import miragefairy2024.util.bitCount
 import miragefairy2024.util.list
 import miragefairy2024.util.toNbtList
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import mirrg.kotlin.java.hydrogen.orNull
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.ListTag
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.nbt.Tag
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import java.util.SortedMap
@@ -41,8 +46,13 @@ class TraitStacks private constructor(val traitStackMap: SortedMap<Trait, Int>) 
         val EMPTY = of()
 
         fun readFromNbt(parent: CompoundTag, key: String = "TraitStacks"): TraitStacks? {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             if (!parent.contains(key, Tag.TAG_LIST.toInt())) return null
             return parent.getList(key, Tag.TAG_COMPOUND.toInt()).toTraitStacks()
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            return parent.getList(key).orNull?.toTraitStacks()
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
@@ -67,7 +77,12 @@ class TraitStacks private constructor(val traitStackMap: SortedMap<Trait, Int>) 
 
 fun ListTag.toTraitStacks(): TraitStacks {
     val traitStackList = (0..<this.size).mapNotNull {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         this.getCompound(it).toTraitStack()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        this.getCompound(it).orNull?.toTraitStack()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
     return TraitStacks.of(traitStackList)
 }

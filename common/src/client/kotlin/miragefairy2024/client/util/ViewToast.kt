@@ -78,11 +78,11 @@ class ViewToast(rootView: View) : Toast {
     override fun height() = size.y
 
     // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun render(guiGraphics: GuiGraphicsExtractor, toastComponent: ToastManager, timeSinceLastVisible: Long): Toast.Visibility {
+    override fun render(graphics: GuiGraphicsExtractor, toastComponent: ToastManager, timeSinceLastVisible: Long): Toast.Visibility {
         viewAdapter.beforeRender()
         val partialTick = Minecraft.getInstance().timer.getGameTimeDeltaPartialTick(true)
         widgetSlots.forEach {
-            it.widget.render(guiGraphics, -1000, -1000, partialTick)
+            it.widget.render(graphics, -1000, -1000, partialTick)
         }
         return if (timeSinceLastVisible >= 5000.0 * toastComponent.notificationDisplayTimeMultiplier) Toast.Visibility.HIDE else Toast.Visibility.SHOW
     }
