@@ -29,9 +29,12 @@ data class IngredientStack(val ingredient: Ingredient, val count: Int, val getDi
     }
 }
 
+// TODO Minecraft 26.1.2 への移行時には、表示候補を受け取らないこのヘルパーは削除されるのだ～🌱
+@Deprecated("Use the IngredientStack constructor with an explicit display item stack provider.")
 fun IngredientStack(ingredient: Ingredient) = ingredient.toIngredientStack()
 fun IngredientStack(itemStack: ItemStack, amount: Int = 1) = listOf(itemStack).toIngredientStack(amount)
 
+@Deprecated("Use the IngredientStack constructor with an explicit display item stack provider.")
 fun Ingredient.toIngredientStack(amount: Int = 1): IngredientStack {
     return IngredientStack(this, amount) {
         // TODO 表示候補を別途受け取れるようになったら、Minecraft 26.1.2 で消える Ingredient からの表示候補の取得を削除するのだ～🌱
