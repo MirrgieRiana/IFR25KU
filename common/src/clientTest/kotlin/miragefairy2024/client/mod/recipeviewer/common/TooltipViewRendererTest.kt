@@ -43,7 +43,12 @@ class TooltipViewRendererTest {
                 environment.render = { graphics, mouseX, mouseY, partialTick ->
                     graphics.enableScissor(10, 20, 50, 60)
                     try {
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         widget.render(graphics, mouseX, mouseY, partialTick)
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        widget.extractRenderState(graphics, mouseX, mouseY, partialTick)
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                         Assertions.assertTrue(environment.tooltips.isEmpty())
                     } finally {
                         graphics.disableScissor()
@@ -51,14 +56,24 @@ class TooltipViewRendererTest {
                     environment.events += "scissor-end"
                 }
 
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 environment.screen.renderWithTooltip(environment.graphics, 30, 25, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                environment.screen.extractRenderStateWithTooltipAndSubtitles(environment.graphics, 30, 25, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertTrue(widget.isHovered)
                 Assertions.assertEquals(listOf(listOf(tooltip.visualOrderText)), environment.tooltips)
                 Assertions.assertEquals(listOf("scissor-end", "screen-end", "tooltip"), environment.events.takeLast(3))
 
                 environment.events.clear()
                 environment.tooltips.clear()
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 environment.screen.renderWithTooltip(environment.graphics, 70, 25, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                environment.screen.extractRenderStateWithTooltipAndSubtitles(environment.graphics, 70, 25, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertFalse(widget.isHovered)
                 Assertions.assertTrue(environment.tooltips.isEmpty())
                 Assertions.assertFalse("tooltip" in environment.events)

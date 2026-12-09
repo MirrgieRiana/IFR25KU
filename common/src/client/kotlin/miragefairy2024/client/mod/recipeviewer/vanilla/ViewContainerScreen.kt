@@ -106,15 +106,15 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
 
     private var slotScissorEnabled = false
 
-    override fun render(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         viewAdapter.beforeRender()
         try {
-            super.render(guiGraphics, mouseX, mouseY, partialTick)
+            super.render(graphics, mouseX, mouseY, partialTick)
         } finally {
             // 通常は通らないのだ～🌱
-            disableSlotScissor(guiGraphics)
+            disableSlotScissor(graphics)
         }
-        renderTooltip(guiGraphics, mouseX, mouseY)
+        renderTooltip(graphics, mouseX, mouseY)
     }
 
     private fun getSlotClipBounds(slot: Slot): IntRectangle? {
@@ -123,13 +123,13 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         return placement.clipBounds()
     }
 
-    override fun renderSlot(guiGraphics: GuiGraphicsExtractor, slot: Slot) {
+    override fun renderSlot(graphics: GuiGraphicsExtractor, slot: Slot) {
         // 前のスロットの描画の終了処理なのだ～🌱
-        disableSlotScissor(guiGraphics)
+        disableSlotScissor(graphics)
         val clipBounds = getSlotClipBounds(slot)
         if (clipBounds != null) {
             val (x, y, sizeX, sizeY) = clipBounds
-            guiGraphics.enableScissor(x, y, x + sizeX, y + sizeY)
+            graphics.enableScissor(x, y, x + sizeX, y + sizeY)
             slotScissorEnabled = true
             // ドラッグ配布中は、親の描画処理が配布先と残数も更新するのだ～🌱
             if (!isQuickCrafting) {
@@ -140,13 +140,13 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
             }
         }
         // 親クラスが直後に描くハイライトにもこのスロットのクリップを適用するために、クリップの着脱を変なタイミングにしているのだ～🌱
-        super.renderSlot(guiGraphics, slot)
+        super.renderSlot(graphics, slot)
     }
 
-    private fun disableSlotScissor(guiGraphics: GuiGraphicsExtractor) {
+    private fun disableSlotScissor(graphics: GuiGraphicsExtractor) {
         if (!slotScissorEnabled) return
         slotScissorEnabled = false
-        guiGraphics.disableScissor()
+        graphics.disableScissor()
     }
 
     override fun removeWidget(listener: GuiEventListener) {
@@ -238,12 +238,12 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
     }
 
     /** 枠の絵はViewのツリーが描くのだ～🌱 */
-    override fun renderBg(guiGraphics: GuiGraphicsExtractor, partialTick: Float, mouseX: Int, mouseY: Int) = Unit
+    override fun renderBg(graphics: GuiGraphicsExtractor, partialTick: Float, mouseX: Int, mouseY: Int) = Unit
 
     /** 題名とインベントリの名前もViewのツリーが描くのだ～🌱 */
-    override fun renderLabels(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
+    override fun renderLabels(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
         // 最後のスロットのレンダリングの終了処理はここで受けるのだ～🌱
-        disableSlotScissor(guiGraphics)
+        disableSlotScissor(graphics)
     }
 
 }
