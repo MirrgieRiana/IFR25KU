@@ -10,17 +10,19 @@ import net.minecraft.Util
 import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.util.Util
 import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.MouseButtonInfo
+import net.minecraft.util.Util
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
-import org.mockito.Mockito
 import org.lwjgl.glfw.GLFW
+import org.mockito.Mockito
 
 class VanillaFlatScrollbarViewWidgetTest {
     @Test
@@ -40,12 +42,22 @@ class VanillaFlatScrollbarViewWidgetTest {
                     view.viewportLength = 100
                     val path = checkNotNull(widget.nextFocusPath(FocusNavigationEvent.TabNavigation(true)))
                     path.applyFocus(true)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     widget.render(environment.graphics, 0, 0, 0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    widget.extractRenderState(environment.graphics, 0, 0, 0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertEquals(listOf(GuiTestEnvironment.Outline(bounds, 0xFFFFFFFF.toInt())), environment.outlines)
 
                     environment.outlines.clear()
                     view.contentLength = view.viewportLength
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     widget.render(environment.graphics, 0, 0, 0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    widget.extractRenderState(environment.graphics, 0, 0, 0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertTrue(environment.outlines.isEmpty())
                 } finally {
                     widget.dispose()
@@ -70,10 +82,20 @@ class VanillaFlatScrollbarViewWidgetTest {
                 val firstWidget = attach()
                 try {
                     Assertions.assertTrue(scrollOffsetValue.toList().isEmpty())
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     firstWidget.render(environment.graphics, 50, 50, 0.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    firstWidget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertEquals(if (horizontal) IntRectangle(27, 200, 33, 5) else IntRectangle(200, 37, 5, 33), environment.fills.last())
                     scrollOffsetValue.value = 150.75
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     firstWidget.render(environment.graphics, 50, 50, 0.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    firstWidget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertEquals(if (horizontal) IntRectangle(61, 200, 33, 5) else IntRectangle(200, 71, 5, 33), environment.fills.last())
                     Assertions.assertTrue(firstWidget.mouseScrolled(if (horizontal) 50.0 else 202.0, if (horizontal) 202.0 else 50.0, 0.0, -0.25))
                     Assertions.assertEquals(154.5, scrollOffsetValue.value)
@@ -102,10 +124,20 @@ class VanillaFlatScrollbarViewWidgetTest {
                 try {
                     Assertions.assertEquals(200.0, scrollOffsetValue.value)
                     Assertions.assertTrue(scrollOffsetValue.toList().isEmpty())
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     secondWidget.render(environment.graphics, 50, 50, 0.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    secondWidget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertEquals(if (horizontal) IntRectangle(77, 200, 33, 5) else IntRectangle(200, 87, 5, 33), environment.fills.last())
                     scrollOffsetValue.value = -25.75
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     secondWidget.render(environment.graphics, 50, 50, 0.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    secondWidget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertEquals(-25.75, scrollOffsetValue.value)
                     Assertions.assertEquals(if (horizontal) IntRectangle(10, 200, 57, 5) else IntRectangle(200, 20, 5, 57), environment.fills.last())
                 } finally {
@@ -133,17 +165,33 @@ class VanillaFlatScrollbarViewWidgetTest {
                     val mouseX = if (horizontal) 20.0 else 12.0
                     val mouseY = if (horizontal) 22.0 else 30.0
                     Mockito.`when`(graphics.containsPointInScissor(mouseX.toInt(), mouseY.toInt())).thenReturn(true)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     widget.render(graphics, mouseX.toInt(), mouseY.toInt(), 0.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    widget.extractRenderState(graphics, mouseX.toInt(), mouseY.toInt(), 0.0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     if (horizontal) {
                         Mockito.verify(graphics).fill(10, 20, 43, 27, view.scrollbarColor)
                     } else {
                         Mockito.verify(graphics).fill(10, 20, 17, 53, view.scrollbarColor)
                     }
                     view.isAttachment = true
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertFalse(widget.mouseClicked(if (horizontal) 20.0 else 17.0, if (horizontal) 27.0 else 30.0, 0))
                     Assertions.assertTrue(widget.mouseClicked(mouseX, mouseY, 0))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Assertions.assertFalse(widget.mouseClicked(MouseButtonEvent(if (horizontal) 20.0 else 17.0, if (horizontal) 27.0 else 30.0, MouseButtonInfo(0, 0)), false))
+                    Assertions.assertTrue(widget.mouseClicked(MouseButtonEvent(mouseX, mouseY, MouseButtonInfo(0, 0)), false))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertTrue(widget.hasMouseCapture(0))
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     Assertions.assertTrue(widget.mouseReleased(mouseX, mouseY, 0))
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    Assertions.assertTrue(widget.mouseReleased(MouseButtonEvent(mouseX, mouseY, MouseButtonInfo(0, 0))))
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertNull(widget.nextFocusPath(FocusNavigationEvent.TabNavigation(true)))
                     view.isAttachment = false
                     val path = widget.nextFocusPath(FocusNavigationEvent.TabNavigation(true))
@@ -162,7 +210,12 @@ class VanillaFlatScrollbarViewWidgetTest {
                     Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_HOME, 0, 0)))
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                     Assertions.assertTrue(widget.mouseScrolled(mouseX, mouseY, 0.0, -1.0))
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     widget.render(graphics, mouseX.toInt(), mouseY.toInt(), 0.0F)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    widget.extractRenderState(graphics, mouseX.toInt(), mouseY.toInt(), 0.0F)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     if (horizontal) {
                         Mockito.verify(graphics).fill(15, 20, 48, 27, view.scrollbarColor)
                     } else {
@@ -197,7 +250,12 @@ class VanillaFlatScrollbarViewWidgetTest {
                     fun assertColor(at: Long, mouse: IntPoint, color: Int) {
                         now = at
                         Mockito.clearInvocations(graphics)
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         widget.render(graphics, mouse.x, mouse.y, 0.0F)
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        widget.extractRenderState(graphics, mouse.x, mouse.y, 0.0F)
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                         if (horizontal) {
                             Mockito.verify(graphics).fill(10, 20, 43, 27, color)
                         } else {
@@ -215,10 +273,20 @@ class VanillaFlatScrollbarViewWidgetTest {
                         assertColor(4125L, clipped, 0x50FFFFFF)
                         assertColor(4500L, clipped, 0x00FFFFFF)
 
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         Assertions.assertTrue(widget.mouseClicked(inside.x.toDouble(), inside.y.toDouble(), 0))
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        Assertions.assertTrue(widget.mouseClicked(MouseButtonEvent(inside.x.toDouble(), inside.y.toDouble(), MouseButtonInfo(0, 0)), false))
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                         assertColor(6500L, outside, view.scrollbarColor)
                         assertColor(8500L, outside, view.scrollbarColor)
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         Assertions.assertTrue(widget.mouseReleased(outside.x.toDouble(), outside.y.toDouble(), 0))
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        Assertions.assertTrue(widget.mouseReleased(MouseButtonEvent(outside.x.toDouble(), outside.y.toDouble(), MouseButtonInfo(0, 0))))
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                         assertColor(9250L, outside, view.scrollbarColor)
                         assertColor(9625L, outside, 0x50FFFFFF)
                         assertColor(10000L, outside, 0x00FFFFFF)
@@ -249,7 +317,12 @@ class VanillaFlatScrollbarViewWidgetTest {
                     fun assertColor(at: Long, color: Int) {
                         now = at
                         Mockito.clearInvocations(graphics)
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         widget.render(graphics, 0, 0, 0.0F)
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        widget.extractRenderState(graphics, 0, 0, 0.0F)
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                         if (horizontal) {
                             Mockito.verify(graphics).fill(77, 20, 110, 27, color)
                         } else {
@@ -296,12 +369,27 @@ class VanillaFlatScrollbarViewWidgetTest {
                 view.viewportLength = 100
                 val bounds = if (horizontal) IntRectangle(10, 20, 100, 0) else IntRectangle(10, 20, 0, 100)
                 val widget = if (horizontal) VanillaXFlatScrollbarViewWidget(view as XFlatScrollbarView, bounds) else VanillaYFlatScrollbarViewWidget(view as YFlatScrollbarView, bounds)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 10, 20, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 10, 20, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertTrue(environment.fills.isEmpty())
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertFalse(widget.mouseClicked(10.0, 20.0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertFalse(widget.mouseClicked(MouseButtonEvent(10.0, 20.0, MouseButtonInfo(0, 0)), false))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertFalse(widget.hasMouseCapture(0))
                 widget.isFocused = true
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 10, 20, 0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 10, 20, 0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertTrue(environment.outlines.isEmpty())
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_END, 0, 0))
@@ -336,14 +424,29 @@ class VanillaFlatScrollbarViewWidgetTest {
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_END, 0, 0)))
                 // MIGRATION2612_0 +++++ ADD END +++++ */
+                // MIGRATION2612_0 ----- DELETE START ----- //
 
                 widget.render(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(if (horizontal) IntRectangle(77, 200, 33, 5) else IntRectangle(200, 87, 5, 33), environment.fills.last())
                 view.contentLength = 150
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(if (horizontal) IntRectangle(77, 200, 33, 5) else IntRectangle(200, 87, 5, 33), environment.fills.last())
                 view.contentLength = 100
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(if (horizontal) IntRectangle(77, 200, 33, 5) else IntRectangle(200, 87, 5, 33), environment.fills.last())
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertFalse(widget.keyPressed(GLFW.GLFW_KEY_PAGE_DOWN, 0, 0))
@@ -357,8 +460,13 @@ class VanillaFlatScrollbarViewWidgetTest {
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_PAGE_UP, 0, 0)))
                 // MIGRATION2612_0 +++++ ADD END +++++ */
+                // MIGRATION2612_0 ----- DELETE START ----- //
 
                 widget.render(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(if (horizontal) IntRectangle(65, 200, 45, 5) else IntRectangle(200, 75, 5, 45), environment.fills.last())
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_HOME, 0, 0))
@@ -367,10 +475,20 @@ class VanillaFlatScrollbarViewWidgetTest {
                 Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_HOME, 0, 0)))
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 environment.fills.clear()
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertTrue(environment.fills.isEmpty())
                 view.contentLength = 300
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(listOf(if (horizontal) IntRectangle(10, 200, 33, 5) else IntRectangle(200, 20, 5, 33)), environment.fills)
                 widget.dispose()
             }
@@ -399,14 +517,27 @@ class VanillaFlatScrollbarViewWidgetTest {
                 val mouseY = if (horizontal) 202.0 else 95.0
                 val deltaX = if (horizontal) 1.0 else 0.0
                 val deltaY = if (horizontal) 0.0 else 1.0
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.mouseClicked(mouseX, mouseY, 0))
                 Assertions.assertTrue(widget.mouseDragged(mouseX - 10 * deltaX, mouseY - 10 * deltaY, 0, -10 * deltaX, -10 * deltaY))
                 widget.render(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.mouseClicked(MouseButtonEvent(mouseX, mouseY, MouseButtonInfo(0, 0)), false))
+                Assertions.assertTrue(widget.mouseDragged(MouseButtonEvent(mouseX - 10 * deltaX, mouseY - 10 * deltaY, MouseButtonInfo(0, 0)), -10 * deltaX, -10 * deltaY))
+                widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 val expectedThumb = if (horizontal) IntRectangle(54, 200, 56, 5) else IntRectangle(200, 64, 5, 56)
                 Assertions.assertEquals(expectedThumb, environment.fills.last())
 
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.mouseDragged(mouseX - 9 * deltaX, mouseY - 9 * deltaY, 0, deltaX, deltaY))
                 widget.render(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.mouseDragged(MouseButtonEvent(mouseX - 9 * deltaX, mouseY - 9 * deltaY, MouseButtonInfo(0, 0)), deltaX, deltaY))
+                widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(expectedThumb, environment.fills.last())
                 widget.dispose()
             }
@@ -422,7 +553,12 @@ class VanillaFlatScrollbarViewWidgetTest {
                 view.viewportLength = 100
                 val bounds = if (horizontal) IntRectangle(10, 200, 200, 5) else IntRectangle(200, 20, 5, 200)
                 val widget = if (horizontal) VanillaXFlatScrollbarViewWidget(view as XFlatScrollbarView, bounds) else VanillaYFlatScrollbarViewWidget(view as YFlatScrollbarView, bounds)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(listOf(if (horizontal) IntRectangle(10, 200, 67, 5) else IntRectangle(200, 20, 5, 67)), environment.fills)
                 widget.isFocused = true
                 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -431,8 +567,13 @@ class VanillaFlatScrollbarViewWidgetTest {
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_PAGE_DOWN, 0, 0)))
                 // MIGRATION2612_0 +++++ ADD END +++++ */
+                // MIGRATION2612_0 ----- DELETE START ----- //
 
                 widget.render(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(if (horizontal) IntRectangle(63, 200, 67, 5) else IntRectangle(200, 73, 5, 67), environment.fills.last())
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.keyPressed(GLFW.GLFW_KEY_PAGE_UP, 0, 0))
@@ -440,20 +581,47 @@ class VanillaFlatScrollbarViewWidgetTest {
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_PAGE_UP, 0, 0)))
                 // MIGRATION2612_0 +++++ ADD END +++++ */
+                // MIGRATION2612_0 ----- DELETE START ----- //
 
                 widget.render(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(if (horizontal) IntRectangle(10, 200, 67, 5) else IntRectangle(200, 20, 5, 67), environment.fills.last())
                 val mouseX = if (horizontal) 80.0 else 202.0
                 val mouseY = if (horizontal) 202.0 else 90.0
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.mouseClicked(mouseX, mouseY, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.mouseClicked(MouseButtonEvent(mouseX, mouseY, MouseButtonInfo(0, 0)), false))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertTrue(widget.hasMouseCapture(0))
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.mouseDragged(500.0, 500.0, 0, 500.0 - mouseX, 500.0 - mouseY))
                 widget.render(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.mouseDragged(MouseButtonEvent(500.0, 500.0, MouseButtonInfo(0, 0)), 500.0 - mouseX, 500.0 - mouseY))
+                widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(if (horizontal) IntRectangle(143, 200, 67, 5) else IntRectangle(200, 153, 5, 67), environment.fills.last())
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.mouseDragged(-100.0, -100.0, 0, -600.0, -600.0))
                 widget.render(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.mouseDragged(MouseButtonEvent(-100.0, -100.0, MouseButtonInfo(0, 0)), -600.0, -600.0))
+                widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(if (horizontal) IntRectangle(10, 200, 67, 5) else IntRectangle(200, 20, 5, 67), environment.fills.last())
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.mouseReleased(-100.0, -100.0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.mouseReleased(MouseButtonEvent(-100.0, -100.0, MouseButtonInfo(0, 0))))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertFalse(widget.hasMouseCapture(0))
                 widget.dispose()
             }
@@ -471,22 +639,57 @@ class VanillaFlatScrollbarViewWidgetTest {
                 val widget = if (horizontal) VanillaXFlatScrollbarViewWidget(view as XFlatScrollbarView, bounds) else VanillaYFlatScrollbarViewWidget(view as YFlatScrollbarView, bounds)
                 val mouseX = if (horizontal) 15.0 else 202.0
                 val mouseY = if (horizontal) 202.0 else 25.0
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.mouseClicked(mouseX, mouseY, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.mouseClicked(MouseButtonEvent(mouseX, mouseY, MouseButtonInfo(0, 0)), false))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 widget.setSize(if (horizontal) 100 else 0, if (horizontal) 0 else 100)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.mouseDragged(500.0, 500.0, 0, 500.0 - mouseX, 500.0 - mouseY))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.mouseDragged(MouseButtonEvent(500.0, 500.0, MouseButtonInfo(0, 0)), 500.0 - mouseX, 500.0 - mouseY))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertTrue(widget.hasMouseCapture(0))
                 widget.setSize(if (horizontal) 100 else 5, if (horizontal) 5 else 100)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(if (horizontal) IntRectangle(77, 200, 33, 5) else IntRectangle(200, 87, 5, 33), environment.fills.last())
                 widget.setSize(100, 100)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.mouseDragged(-100.0, -100.0, 0, -600.0, -600.0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.mouseDragged(MouseButtonEvent(-100.0, -100.0, MouseButtonInfo(0, 0)), -600.0, -600.0))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 widget.setSize(if (horizontal) 100 else 5, if (horizontal) 5 else 100)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 widget.render(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                widget.extractRenderState(environment.graphics, 50, 50, 0.0F)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertEquals(if (horizontal) IntRectangle(77, 200, 33, 5) else IntRectangle(200, 87, 5, 33), environment.fills.last())
                 widget.setSize(if (horizontal) 100 else 0, if (horizontal) 0 else 100)
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertTrue(widget.mouseReleased(500.0, 500.0, 0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertTrue(widget.mouseReleased(MouseButtonEvent(500.0, 500.0, MouseButtonInfo(0, 0))))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Assertions.assertFalse(widget.hasMouseCapture(0))
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Assertions.assertFalse(widget.mouseDragged(500.0, 500.0, 0, 0.0, 0.0))
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                Assertions.assertFalse(widget.mouseDragged(MouseButtonEvent(500.0, 500.0, MouseButtonInfo(0, 0)), 0.0, 0.0))
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 widget.dispose()
             }
         }
@@ -503,13 +706,30 @@ class VanillaFlatScrollbarViewWidgetTest {
             val inputRemover = view.onScrollInput.register {
                 scrollInputs += view.scrollOffset.value
             }
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertFalse(widget.mouseClicked(50.0, 50.0, 0))
             Assertions.assertFalse(widget.mouseClicked(202.0, 25.0, 1))
             Assertions.assertTrue(widget.mouseClicked(202.0, 110.0, 0))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertFalse(widget.mouseClicked(MouseButtonEvent(50.0, 50.0, MouseButtonInfo(0, 0)), false))
+            Assertions.assertFalse(widget.mouseClicked(MouseButtonEvent(202.0, 25.0, MouseButtonInfo(1, 0)), false))
+            Assertions.assertTrue(widget.mouseClicked(MouseButtonEvent(202.0, 110.0, MouseButtonInfo(0, 0)), false))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertEquals(200.0, view.scrollOffset.value)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             widget.render(environment.graphics, 202, 25, 0.0F)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            widget.extractRenderState(environment.graphics, 202, 25, 0.0F)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertEquals(IntRectangle(200, 87, 5, 33), environment.fills.last())
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertTrue(widget.mouseReleased(202.0, 110.0, 0))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertTrue(widget.mouseReleased(MouseButtonEvent(202.0, 110.0, MouseButtonInfo(0, 0))))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertFalse(widget.mouseScrolled(202.0, 25.0, 0.0, -1.0))
             widget.isFocused = true
             // MIGRATION2612_0 ----- DELETE START ----- //
@@ -525,21 +745,43 @@ class VanillaFlatScrollbarViewWidgetTest {
             Assertions.assertTrue(widget.keyPressed(KeyEvent(GLFW.GLFW_KEY_DOWN, 0, 0)))
             // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertEquals(15.0, view.scrollOffset.value)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             widget.render(environment.graphics, 202, 25, 0.0F)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            widget.extractRenderState(environment.graphics, 202, 25, 0.0F)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertEquals(IntRectangle(200, 25, 5, 33), environment.fills.last())
             Assertions.assertTrue(widget.mouseScrolled(202.0, 25.0, 0.0, -1.0))
             Assertions.assertEquals(30.0, view.scrollOffset.value)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             widget.render(environment.graphics, 202, 25, 0.0F)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            widget.extractRenderState(environment.graphics, 202, 25, 0.0F)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertEquals(IntRectangle(200, 30, 5, 33), environment.fills.last())
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertTrue(widget.mouseClicked(202.0, 40.0, 0))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertTrue(widget.mouseClicked(MouseButtonEvent(202.0, 40.0, MouseButtonInfo(0, 0)), false))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             inputRemover.remove()
             widget.dispose()
             Assertions.assertEquals(listOf(200.0, 0.0, 15.0, 30.0), scrollInputs)
             Assertions.assertTrue(view.onScrollInput.toList().isEmpty())
             Assertions.assertFalse(widget.hasMouseCapture(0))
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Assertions.assertFalse(widget.mouseDragged(500.0, 500.0, 0, 0.0, 0.0))
             Assertions.assertFalse(widget.mouseReleased(500.0, 500.0, 0))
             Assertions.assertFalse(widget.mouseClicked(202.0, 40.0, 0))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            Assertions.assertFalse(widget.mouseDragged(MouseButtonEvent(500.0, 500.0, MouseButtonInfo(0, 0)), 0.0, 0.0))
+            Assertions.assertFalse(widget.mouseReleased(MouseButtonEvent(500.0, 500.0, MouseButtonInfo(0, 0))))
+            Assertions.assertFalse(widget.mouseClicked(MouseButtonEvent(202.0, 40.0, MouseButtonInfo(0, 0)), false))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             Assertions.assertNull(widget.nextFocusPath(FocusNavigationEvent.TabNavigation(true)))
         }
     }
