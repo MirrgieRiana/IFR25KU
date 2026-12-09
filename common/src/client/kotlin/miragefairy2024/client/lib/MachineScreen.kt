@@ -34,7 +34,9 @@ open class MachineScreen<H : MachineScreenHandler>(private val card: MachineCard
     override fun render(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
         renderBackground(context, mouseX, mouseY, delta)
         super.render(context, mouseX, mouseY, delta)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         renderTooltip(context, mouseX, mouseY)
+        // MIGRATION2612_0 ----- DELETE END ----- //
     }
 
     override fun renderBg(context: GuiGraphicsExtractor, delta: Float, mouseX: Int, mouseY: Int) {
@@ -46,8 +48,14 @@ open class MachineScreen<H : MachineScreenHandler>(private val card: MachineCard
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun renderTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
         super.renderTooltip(context, x, y)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun extractTooltip(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
+        super.extractTooltip(graphics, mouseX, mouseY)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         run {
             val slot = hoveredSlot ?: return@run
             val tooltip = menu.getTooltip(slot) ?: return@run
@@ -55,7 +63,7 @@ open class MachineScreen<H : MachineScreenHandler>(private val card: MachineCard
             context.renderTooltip(font, tooltip, Optional.empty(), x, y)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            context.setTooltipForNextFrame(font, tooltip, Optional.empty(), x, y)
+            graphics.setTooltipForNextFrame(font, tooltip, Optional.empty(), mouseX, mouseY)
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
