@@ -53,7 +53,6 @@ import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.text
-import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toIngredientStack
 import miragefairy2024.util.weightedRandom
 import mirrg.kotlin.helium.join
@@ -313,13 +312,10 @@ enum class FairyQuestRecipeCard(
        """.formatFairyQuest(),
         "The Institute of Fairy Research\nEthics Department\nTirirknofe Herirmina", "妖精研究所\n倫理部\nティリルクノフェ・ヘリルミーナ",
         listOf {
-            IngredientStack(Items.NAME_TAG.toIngredient(), 1) {
-                val itemStack = Items.NAME_TAG.createItemStack().also {
-                    it[DataComponents.CUSTOM_NAME] = text { "From: Tirirknofe Herirmina"() }
-                    it[DataComponents.LORE] = ItemLore(listOf(text { "<@ifr.ethics.tirirknofe-herirmina>"().gray }))
-                }
-                listOf(itemStack)
-            }
+            Items.NAME_TAG.createItemStack().also {
+                it[DataComponents.CUSTOM_NAME] = text { "From: Tirirknofe Herirmina"() }
+                it[DataComponents.LORE] = ItemLore(listOf(text { "<@ifr.ethics.tirirknofe-herirmina>"().gray }))
+            }.toIngredientStack()
         },
         listOf {
             Items.NAME_TAG.createItemStack().also {

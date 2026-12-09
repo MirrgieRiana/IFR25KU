@@ -19,11 +19,9 @@ import miragefairy2024.mod.recipeviewer.views.ProgressView
 import miragefairy2024.mod.recipeviewer.views.TooltipView
 import miragefairy2024.mod.recipeviewer.views.YFlatScrollbarView
 import miragefairy2024.mod.recipeviewer.views.YScrollContainerView
-import miragefairy2024.util.IngredientStack
 import miragefairy2024.util.fire
 import miragefairy2024.util.invoke
 import miragefairy2024.util.text
-import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toIngredientStack
 import net.minecraft.SharedConstants
 import net.minecraft.core.Holder
@@ -80,12 +78,10 @@ class FairyQuestCardViewTest {
             override val inputs = listOf(
                 { Items.DIRT.toIngredientStack(8) },
                 {
-                    IngredientStack(Items.NAME_TAG.toIngredient(), 1) {
-                        val itemStack = ItemStack(Items.NAME_TAG)
-                        itemStack[DataComponents.CUSTOM_NAME] = nameTagName
-                        itemStack[DataComponents.LORE] = nameTagLore
-                        listOf(itemStack)
-                    }
+                    ItemStack(Items.NAME_TAG).also {
+                        it[DataComponents.CUSTOM_NAME] = nameTagName
+                        it[DataComponents.LORE] = nameTagLore
+                    }.toIngredientStack()
                 },
             )
             override val outputs = listOf(icon)
