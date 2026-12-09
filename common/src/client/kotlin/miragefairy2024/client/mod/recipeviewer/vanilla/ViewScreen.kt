@@ -15,7 +15,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.events.GuiEventListener
-import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.screens.Screen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
@@ -46,11 +45,6 @@ abstract class ViewScreen(title: Component) : Screen(title), ChildMouseClickList
 
         override fun init() = super@ViewScreen.init()
 
-        override fun <T> addWidget(widget: T): Remover where T : GuiEventListener, T : NarratableEntry {
-            this@ViewScreen.addWidget(widget)
-            return Remover { this@ViewScreen.removeWidget(widget) }
-        }
-
         override fun addRenderableWidget(widget: AbstractWidget): Remover {
             this@ViewScreen.addRenderableWidget(widget)
             return Remover { this@ViewScreen.removeWidget(widget) }
@@ -75,9 +69,9 @@ abstract class ViewScreen(title: Component) : Screen(title), ChildMouseClickList
         viewAdapter.tick()
     }
 
-    override fun render(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         viewAdapter.beforeRender()
-        super.render(guiGraphics, mouseX, mouseY, partialTick)
+        super.render(graphics, mouseX, mouseY, partialTick)
     }
 
     override fun removed() {
@@ -100,7 +94,6 @@ abstract class ViewScreen(title: Component) : Screen(title), ChildMouseClickList
         val mouseX = event.x()
         val mouseY = event.y()
     // MIGRATION2612_0 +++++ ADD END +++++ */
-        viewAdapter.beforeMouseClicked()
         return viewAdapter.mouseClicked(mouseX, mouseY) {
             // MIGRATION2612_0 ----- DELETE START ----- //
             super.mouseClicked(mouseX, mouseY, button)

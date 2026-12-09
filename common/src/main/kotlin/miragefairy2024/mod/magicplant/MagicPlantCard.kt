@@ -24,6 +24,9 @@ import miragefairy2024.util.blockPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.itemPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerComposterInput
@@ -39,7 +42,9 @@ import net.minecraft.resources.ResourceLocation as Identifier
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BlockTags
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.Item
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.IntegerProperty
@@ -68,7 +73,12 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
     abstract fun getItemPath(): String
     val itemIdentifier = MirageFairy2024.identifier(getItemPath())
     abstract val itemName: EnJa
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val item = Registration(BuiltInRegistries.ITEM, itemIdentifier) { MagicPlantSeedItem(block.await(), Item.Properties()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val item = Registration(BuiltInRegistries.ITEM, itemIdentifier) { MagicPlantSeedItem(block.await(), itemPropertiesOf(itemIdentifier)) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     private fun createBlockEntity(blockPos: BlockPos, blockState: BlockState) = MagicPlantBlockEntity(this, blockPos, blockState)
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, blockIdentifier) { BlockEntityType(::createBlockEntity, setOf(block.await())) }

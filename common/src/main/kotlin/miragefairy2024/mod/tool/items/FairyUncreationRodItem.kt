@@ -45,6 +45,9 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Tier
 import net.minecraft.world.item.TieredItem
 import net.minecraft.world.item.TooltipFlag
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.component.TooltipDisplay
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
 import net.minecraft.world.level.ClipContext
@@ -106,9 +109,15 @@ open class UncreationRodItem(toolMaterial: Tier, private val range: Int, setting
         val DESCRIPTION_SNEAKING_USE_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("uncreation_rod").toLanguageKey()}.description.sneaking_use" }, "While sneaking: Ignore block states", "スニーク中は状態の違いを無視")
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
         val builder = Consumer<Component> { tooltipComponents += it }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun appendHoverText(itemStack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(itemStack, context, display, builder, tooltipFlag)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         builder.accept(text { DESCRIPTION_TRANSLATION().yellow })
         builder.accept(text { DESCRIPTION_SNEAKING_USE_TRANSLATION().yellow })
     }

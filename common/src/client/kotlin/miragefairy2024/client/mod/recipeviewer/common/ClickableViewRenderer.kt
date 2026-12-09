@@ -23,7 +23,9 @@ import net.minecraft.client.gui.navigation.CommonInputs
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
 // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.RenderType
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.sounds.SoundEvents
 
@@ -53,7 +55,9 @@ object ClickableViewRenderer : ViewRenderer<ClickableView, Unit> {
         val color = view.hoverOverlayColor
         if (isHovered && color.alphaOfArgb != 0) {
             graphics.fill(
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 RenderType.guiOverlay(),
+                // MIGRATION2612_0 ----- DELETE END ----- //
                 bounds.x1,
                 bounds.y1,
                 bounds.x2,
