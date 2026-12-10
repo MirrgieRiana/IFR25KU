@@ -131,7 +131,14 @@ enum class ToolMaterialCard(
     }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val toolMaterial = ToolMaterial(miningLevel.toolMaterial.incorrectBlocksForDrops(), durability, miningSpeedMultiplier, attackDamage, enchantability, repairTag ?: miningLevel.toolMaterial.repairItems())
+    val toolMaterial = ToolMaterial(
+        miningLevel.toolMaterial.incorrectBlocksForDrops(),
+        durability,
+        miningSpeedMultiplier,
+        attackDamage,
+        enchantability,
+        repairTag ?: miningLevel.toolMaterial.repairItems(),
+    )
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
