@@ -30,10 +30,10 @@ open class FairyBattleAxeConfiguration(
     override fun createItem(properties: Item.Properties) = FairyBattleAxeItem(this, properties)
 
     init {
-        this.attackDamage = -toolMaterialCard.tier.attackDamageBonus + 7F + toolMaterialCard.axeAttackDamage
+        this.attackDamage = -toolMaterialCard.attackDamageBonus + 7F + toolMaterialCard.axeAttackDamageBonus
         // 素材の採掘速度が4のとき-3.2、8のとき-3.0で線形補間
         // それ以外は平坦
-        val a = ((toolMaterialCard.tier.speed atLeast 4F atMost 8F) - 4F) / 4F
+        val a = ((toolMaterialCard.speed atLeast 4F atMost 8F) - 4F) / 4F
         this.attackSpeed = -3.2F + 0.2F * a
         this.miningDamage = 2
         this.tags += ItemTags.AXES

@@ -38,10 +38,10 @@ enum class ToolMaterialCard(
     path: String,
     val title: EnJa,
     private val miningLevel: MiningLevel,
-    private val durability: Int,
+    private val maxDurability: Int,
     private val miningSpeedMultiplier: Float,
     private val attackDamage: Float,
-    val axeAttackDamage: Float,
+    val axeAttackDamageBonus: Float,
     private val enchantability: Int,
     private val repairTag: TagKey<Item>?,
 ) {
@@ -92,12 +92,17 @@ enum class ToolMaterialCard(
     val identifier = MirageFairy2024.identifier(path)
     val tag = identifier.toItemTag()
 
+    val durability get() = maxDurability
+    val speed get() = miningSpeedMultiplier
+    val attackDamageBonus get() = attackDamage
+    val enchantmentValue get() = enchantability
+
     val tier: Tier = object : Tier {
-        override fun getUses() = durability
-        override fun getSpeed() = miningSpeedMultiplier
-        override fun getAttackDamageBonus() = attackDamage
+        override fun getUses() = this@ToolMaterialCard.durability
+        override fun getSpeed() = this@ToolMaterialCard.speed
+        override fun getAttackDamageBonus() = this@ToolMaterialCard.attackDamageBonus
         override fun getIncorrectBlocksForDrops(): TagKey<Block> = miningLevel.tier.incorrectBlocksForDrops
-        override fun getEnchantmentValue() = enchantability
+        override fun getEnchantmentValue() = this@ToolMaterialCard.enchantmentValue
         override fun getRepairIngredient(): Ingredient = repairTag?.toIngredient() ?: miningLevel.tier.repairIngredient
     }
 }
