@@ -16,10 +16,6 @@ import kotlin.jvm.optionals.getOrNull
 
 private val itemStackLogger = getLogger(ItemStack::class.java)
 
-fun logInvalidItemStack(message: String) {
-    itemStackLogger.error("Tried to load invalid item: '{}'", message)
-}
-
 fun Item.createItemStack(count: Int = 1) = ItemStack(this, count atMost this.defaultMaxStackSize)
 
 val EMPTY_ITEM_STACK: ItemStack get() = ItemStack.EMPTY
@@ -36,7 +32,9 @@ fun ItemStack.toNbt(registries: HolderLookup.Provider, codec: Codec<ItemStack>):
 fun Tag.toItemStack(registries: HolderLookup.Provider) = this.toItemStack(registries, ItemStack.CODEC)
 
 fun Tag.toItemStack(registries: HolderLookup.Provider, codec: Codec<ItemStack>): ItemStack? {
-    return codec.parse(registries.createSerializationContext(NbtOps.INSTANCE), this).resultOrPartial(::logInvalidItemStack).getOrNull()
+    return codec.parse(registries.createSerializationContext(NbtOps.INSTANCE), this).resultOrPartial { message ->
+        itemStackLogger.error("Tried to load invalid item: '{}'", message)
+    }.getOrNull()
 }
 
 infix fun ItemStack.hasSameItem(other: ItemStack) = this.item == other.item
