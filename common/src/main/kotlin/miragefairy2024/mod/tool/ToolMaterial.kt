@@ -14,66 +14,73 @@ import miragefairy2024.util.registerChild
 import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toItemTag
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
+import net.minecraft.tags.BlockTags
 import net.minecraft.tags.TagKey
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.Tier
 import net.minecraft.world.item.Tiers
+import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.block.Block
 
 private val REPAIRS_MIRAGE_TOOLS_TAG = MirageFairy2024.identifier("repairs_mirage_tools").toItemTag()
 private val REPAIRS_NEUTRONIUM_TOOLS_TAG = MirageFairy2024.identifier("repairs_neutronium_tools").toItemTag()
 
 enum class FairyToolMaterials(
-    val tier: Tier,
+    private val incorrectBlocksForDrops: TagKey<Block>,
+    private val durability: Int,
+    private val miningSpeedMultiplier: Float,
+    private val attackDamage: Float,
     val axeAttackDamage: Float,
+    private val enchantability: Int,
+    private val repairIngredientGetter: () -> Ingredient,
 ) {
-    WOOD(Tiers.WOOD, 0.0F),
-    STONE(Tiers.STONE, 2.0F),
-    IRON(Tiers.IRON, 2.0F),
-    GOLD(Tiers.GOLD, 0.0F),
-    DIAMOND(Tiers.DIAMOND, 2.0F),
-    NETHERITE(Tiers.NETHERITE, 3.0F),
+    WOOD(BlockTags.INCORRECT_FOR_WOODEN_TOOL, Tiers.WOOD.uses, Tiers.WOOD.speed, Tiers.WOOD.attackDamageBonus, 0.0F, Tiers.WOOD.enchantmentValue, { Tiers.WOOD.repairIngredient }),
+    STONE(BlockTags.INCORRECT_FOR_STONE_TOOL, Tiers.STONE.uses, Tiers.STONE.speed, Tiers.STONE.attackDamageBonus, 2.0F, Tiers.STONE.enchantmentValue, { Tiers.STONE.repairIngredient }),
+    IRON(BlockTags.INCORRECT_FOR_IRON_TOOL, Tiers.IRON.uses, Tiers.IRON.speed, Tiers.IRON.attackDamageBonus, 2.0F, Tiers.IRON.enchantmentValue, { Tiers.IRON.repairIngredient }),
+    GOLD(BlockTags.INCORRECT_FOR_GOLD_TOOL, Tiers.GOLD.uses, Tiers.GOLD.speed, Tiers.GOLD.attackDamageBonus, 0.0F, Tiers.GOLD.enchantmentValue, { Tiers.GOLD.repairIngredient }),
+    DIAMOND(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, Tiers.DIAMOND.uses, Tiers.DIAMOND.speed, Tiers.DIAMOND.attackDamageBonus, 2.0F, Tiers.DIAMOND.enchantmentValue, { Tiers.DIAMOND.repairIngredient }),
+    NETHERITE(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, Tiers.NETHERITE.uses, Tiers.NETHERITE.speed, Tiers.NETHERITE.attackDamageBonus, 3.0F, Tiers.NETHERITE.enchantmentValue, { Tiers.NETHERITE.repairIngredient }),
 
-    COPPER(Tiers.IRON, 196, 5.0F, 1.0F, 2.0F, 18, tagOf(Shape.INGOT, Material.COPPER)),
-    GLASS(Tiers.STONE, 8, 6.0F, 4.0F, 3.5F, 14, ConventionalItemTags.GLASS_BLOCKS),
-    LAPIS_LAZULI(Tiers.STONE, 140, 4.0F, 1.0F, 1.5F, 21, tagOf(Shape.GEM, Material.LAPIS)),
-    AMETHYST(Tiers.IRON, 218, 5.5F, 2.0F, 2.5F, 23, tagOf(Shape.SHARD, Material.AMETHYST)),
-    OBSIDIAN(Tiers.IRON, 804, 5.0F, 4.5F, 3.0F, 20, ConventionalItemTags.OBSIDIANS),
-    EMERALD(Tiers.DIAMOND, 1192, 7.0F, 2.5F, 2.0F, 16, tagOf(Shape.GEM, Material.EMERALD)),
-    ECHO_SHARD(Tiers.NETHERITE, 1366, 12.0F, 4.0F, 3.0F, 12, ItemTagCard.ECHO_SHARDS.tag),
-    NETHER_STAR(Tiers.NETHERITE, 5048, 11.0F, 5.0F, 3.5F, 25, ConventionalItemTags.NETHER_STARS),
+    COPPER(BlockTags.INCORRECT_FOR_IRON_TOOL, 196, 5.0F, 1.0F, 2.0F, 18, tagOf(Shape.INGOT, Material.COPPER)),
+    GLASS(BlockTags.INCORRECT_FOR_STONE_TOOL, 8, 6.0F, 4.0F, 3.5F, 14, ConventionalItemTags.GLASS_BLOCKS),
+    LAPIS_LAZULI(BlockTags.INCORRECT_FOR_STONE_TOOL, 140, 4.0F, 1.0F, 1.5F, 21, tagOf(Shape.GEM, Material.LAPIS)),
+    AMETHYST(BlockTags.INCORRECT_FOR_IRON_TOOL, 218, 5.5F, 2.0F, 2.5F, 23, tagOf(Shape.SHARD, Material.AMETHYST)),
+    OBSIDIAN(BlockTags.INCORRECT_FOR_IRON_TOOL, 804, 5.0F, 4.5F, 3.0F, 20, ConventionalItemTags.OBSIDIANS),
+    EMERALD(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1192, 7.0F, 2.5F, 2.0F, 16, tagOf(Shape.GEM, Material.EMERALD)),
+    ECHO_SHARD(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 1366, 12.0F, 4.0F, 3.0F, 12, ItemTagCard.ECHO_SHARDS.tag),
+    NETHER_STAR(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 5048, 11.0F, 5.0F, 3.5F, 25, ConventionalItemTags.NETHER_STARS),
 
-    MAGNETITE(Tiers.STONE, 220, 5.0F, 1.5F, 2.0F, 3, tagOf(Shape.GEM, Material.MAGNETITE)),
-    BISMUTH(Tiers.IRON, 4, 4.0F, 1.0F, 1.5F, 19, tagOf(Shape.INGOT, Material.BISMUTH)),
-    FLUORITE(Tiers.STONE, 96, 3.0F, 1.0F, 1.5F, 20, tagOf(Shape.GEM, Material.FLUORITE)),
-    NEPHRITE(Tiers.IRON, 420, 1.2F, 1.0F, 2.0F, 16, tagOf(Shape.GEM, Material.NEPHRITE)),
-    TOPAZ(Tiers.DIAMOND, 1285, 6.5F, 4.0F, 1.5F, 12, tagOf(Shape.GEM, Material.TOPAZ)),
-    FLINT(Tiers.STONE, 150, 3.5F, 1.5F, 1.0F, 6, tagOf(Shape.GEM, Material.FLINT)),
+    MAGNETITE(BlockTags.INCORRECT_FOR_STONE_TOOL, 220, 5.0F, 1.5F, 2.0F, 3, tagOf(Shape.GEM, Material.MAGNETITE)),
+    BISMUTH(BlockTags.INCORRECT_FOR_IRON_TOOL, 4, 4.0F, 1.0F, 1.5F, 19, tagOf(Shape.INGOT, Material.BISMUTH)),
+    FLUORITE(BlockTags.INCORRECT_FOR_STONE_TOOL, 96, 3.0F, 1.0F, 1.5F, 20, tagOf(Shape.GEM, Material.FLUORITE)),
+    NEPHRITE(BlockTags.INCORRECT_FOR_IRON_TOOL, 420, 1.2F, 1.0F, 2.0F, 16, tagOf(Shape.GEM, Material.NEPHRITE)),
+    TOPAZ(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1285, 6.5F, 4.0F, 1.5F, 12, tagOf(Shape.GEM, Material.TOPAZ)),
+    FLINT(BlockTags.INCORRECT_FOR_STONE_TOOL, 150, 3.5F, 1.5F, 1.0F, 6, tagOf(Shape.GEM, Material.FLINT)),
 
-    MIRAGE(Tiers.WOOD, 48, 1.6F, 0.0F, 0.0F, 17, REPAIRS_MIRAGE_TOOLS_TAG),
-    MIRAGIUM(Tiers.IRON, 478, 2.0F, 2.0F, 0.0F, 26, tagOf(Shape.INGOT, Material.MIRAGIUM)),
-    LILAGIUM(Tiers.IRON, 505, 2.0F, 2.0F, 0.0F, 9, tagOf(Shape.INGOT, Material.LILAGIUM)),
-    MIRAGIDIAN(Tiers.NETHERITE, 7826, 7.0F, 2.5F, 1.5F, 2, tagOf(Shape.GEM, Material.MIRAGIDIAN)),
-    FAIRY_CRYSTAL(Tiers.IRON, 235, 5.0F, 1.5F, 1.5F, 23, tagOf(Shape.GEM, Material.FAIRY_CRYSTAL)),
-    PHANTOM_DROP(Tiers.NETHERITE, 777, 9.0F, 2.0F, 1.0F, 12, tagOf(Shape.GEM, Material.PHANTOM_DROP)),
-    LUMINITE(Tiers.DIAMOND, 1361, 9.0F, 4.0F, 3.0F, 21, tagOf(Shape.GEM, Material.LUMINITE)),
-    RESONITE(Tiers.NETHERITE, 2705, 16.0F, 9.0F, 7.0F, 7, tagOf(Shape.INGOT, Material.RESONITE)),
-    PROMINITE(Tiers.DIAMOND, 925, 7.0F, 2.0F, 0.0F, 13, tagOf(Shape.GEM, Material.PROMINITE)),
-    XARPITE(Tiers.IRON, 283, 1.2F, 2.0F, 2.0F, 1, tagOf(Shape.GEM, Material.XARPITE)),
-    MIRANAGITE(Tiers.IRON, 256, 6.5F, 2.0F, 2.5F, 24, tagOf(Shape.GEM, Material.MIRANAGITE)),
-    CHAOS_STONE(Tiers.NETHERITE, 666, 9.0F, 2.0F, 2.0F, 6, tagOf(Shape.GEM, Material.CHAOS_STONE)),
-    CALCULITE(Tiers.NETHERITE, 2048, 7.0F, 2.0F, 2.0F, 16, tagOf(Shape.GEM, Material.CALCULITE)),
-    NOISE(Tiers.NETHERITE, 101, 8.9F, 1.1F, 1.3F, 3, tagOf(Shape.GEM, Material.NOISE)),
-    HAIMEVISKA_ROSIN(Tiers.WOOD, 73, 1.2F, 0.0F, 0.0F, 16, tagOf(Shape.GEM, Material.HAIMEVISKA_ROSIN)),
-    COPAL(Tiers.IRON, 182, 5.0F, 1.5F, 1.5F, 19, tagOf(Shape.GEM, Material.COPAL)),
-    FAIRY_PLASTIC(Tiers.IRON, 966, 3.0F, 2.0F, 0.0F, 24, tagOf(Shape.GEM, Material.FAIRY_PLASTIC)),
+    MIRAGE(BlockTags.INCORRECT_FOR_WOODEN_TOOL, 48, 1.6F, 0.0F, 0.0F, 17, REPAIRS_MIRAGE_TOOLS_TAG),
+    MIRAGIUM(BlockTags.INCORRECT_FOR_IRON_TOOL, 478, 2.0F, 2.0F, 0.0F, 26, tagOf(Shape.INGOT, Material.MIRAGIUM)),
+    LILAGIUM(BlockTags.INCORRECT_FOR_IRON_TOOL, 505, 2.0F, 2.0F, 0.0F, 9, tagOf(Shape.INGOT, Material.LILAGIUM)),
+    MIRAGIDIAN(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 7826, 7.0F, 2.5F, 1.5F, 2, tagOf(Shape.GEM, Material.MIRAGIDIAN)),
+    FAIRY_CRYSTAL(BlockTags.INCORRECT_FOR_IRON_TOOL, 235, 5.0F, 1.5F, 1.5F, 23, tagOf(Shape.GEM, Material.FAIRY_CRYSTAL)),
+    PHANTOM_DROP(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 777, 9.0F, 2.0F, 1.0F, 12, tagOf(Shape.GEM, Material.PHANTOM_DROP)),
+    LUMINITE(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1361, 9.0F, 4.0F, 3.0F, 21, tagOf(Shape.GEM, Material.LUMINITE)),
+    RESONITE(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2705, 16.0F, 9.0F, 7.0F, 7, tagOf(Shape.INGOT, Material.RESONITE)),
+    PROMINITE(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 925, 7.0F, 2.0F, 0.0F, 13, tagOf(Shape.GEM, Material.PROMINITE)),
+    XARPITE(BlockTags.INCORRECT_FOR_IRON_TOOL, 283, 1.2F, 2.0F, 2.0F, 1, tagOf(Shape.GEM, Material.XARPITE)),
+    MIRANAGITE(BlockTags.INCORRECT_FOR_IRON_TOOL, 256, 6.5F, 2.0F, 2.5F, 24, tagOf(Shape.GEM, Material.MIRANAGITE)),
+    CHAOS_STONE(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 666, 9.0F, 2.0F, 2.0F, 6, tagOf(Shape.GEM, Material.CHAOS_STONE)),
+    CALCULITE(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2048, 7.0F, 2.0F, 2.0F, 16, tagOf(Shape.GEM, Material.CALCULITE)),
+    NOISE(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 101, 8.9F, 1.1F, 1.3F, 3, tagOf(Shape.GEM, Material.NOISE)),
+    HAIMEVISKA_ROSIN(BlockTags.INCORRECT_FOR_WOODEN_TOOL, 73, 1.2F, 0.0F, 0.0F, 16, tagOf(Shape.GEM, Material.HAIMEVISKA_ROSIN)),
+    COPAL(BlockTags.INCORRECT_FOR_IRON_TOOL, 182, 5.0F, 1.5F, 1.5F, 19, tagOf(Shape.GEM, Material.COPAL)),
+    FAIRY_PLASTIC(BlockTags.INCORRECT_FOR_IRON_TOOL, 966, 3.0F, 2.0F, 0.0F, 24, tagOf(Shape.GEM, Material.FAIRY_PLASTIC)),
 
-    NEUTRONIUM(Tiers.NETHERITE, Int.MAX_VALUE - 100, 8.0F, 3.0F, 3.0F, 10, REPAIRS_NEUTRONIUM_TOOLS_TAG),
+    NEUTRONIUM(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, Int.MAX_VALUE - 100, 8.0F, 3.0F, 3.0F, 10, REPAIRS_NEUTRONIUM_TOOLS_TAG),
     ;
 
     constructor(
-        miningLevel: Tiers,
+        incorrectBlocksForDrops: TagKey<Block>,
         durability: Int,
         miningSpeedMultiplier: Float,
         attackDamage: Float,
@@ -81,16 +88,23 @@ enum class FairyToolMaterials(
         enchantability: Int,
         repairTag: TagKey<Item>,
     ) : this(
-        object : Tier {
-            override fun getUses() = durability
-            override fun getSpeed() = miningSpeedMultiplier
-            override fun getAttackDamageBonus() = attackDamage
-            override fun getIncorrectBlocksForDrops(): TagKey<Block> = miningLevel.incorrectBlocksForDrops
-            override fun getEnchantmentValue() = enchantability
-            override fun getRepairIngredient() = repairTag.toIngredient()
-        },
+        incorrectBlocksForDrops,
+        durability,
+        miningSpeedMultiplier,
+        attackDamage,
         axeAttackDamage,
+        enchantability,
+        { repairTag.toIngredient() },
     )
+
+    val tier: Tier = object : Tier {
+        override fun getUses() = durability
+        override fun getSpeed() = miningSpeedMultiplier
+        override fun getAttackDamageBonus() = attackDamage
+        override fun getIncorrectBlocksForDrops(): TagKey<Block> = this@FairyToolMaterials.incorrectBlocksForDrops
+        override fun getEnchantmentValue() = enchantability
+        override fun getRepairIngredient() = repairIngredientGetter()
+    }
 }
 
 enum class ToolMaterialCard(val fairyToolMaterial: FairyToolMaterials, path: String, val title: EnJa) {
