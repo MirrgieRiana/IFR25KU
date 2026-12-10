@@ -10,7 +10,7 @@ import miragefairy2024.mod.entity.AntimatterBoltEntity
 import miragefairy2024.mod.tool.ToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.mod.tool.applyToolMaterialProperties
+import miragefairy2024.mod.tool.toolMaterial
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelDisplayData
@@ -121,7 +121,7 @@ class FairyShootingStaffItem(override val configuration: FairyShootingStaffConfi
 open class ShootingStaffItem(toolMaterialCard: ToolMaterialCard, private val basePower: Float, private val baseMaxDistance: Float, settings: Properties) : TieredItem(toolMaterialCard.tier, settings) {
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-open class ShootingStaffItem(toolMaterialCard: ToolMaterialCard, private val basePower: Float, private val baseMaxDistance: Float, settings: Properties) : Item(settings.applyToolMaterialProperties(toolMaterialCard.toolMaterial)) {
+open class ShootingStaffItem(toolMaterialCard: ToolMaterialCard, private val basePower: Float, private val baseMaxDistance: Float, settings: Properties) : Item(settings.toolMaterial(toolMaterialCard.toolMaterial)) {
 // MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         val NOT_ENOUGH_EXPERIENCE_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("fairy_tool_item").toLanguageKey()}.not_enough_experience" }, "Not enough experience", "経験値が足りません")

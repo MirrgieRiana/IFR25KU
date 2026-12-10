@@ -143,7 +143,7 @@ enum class ToolMaterialCard(
 }
 
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-fun Item.Properties.applyToolMaterialProperties(toolMaterial: ToolMaterial): Item.Properties = this
+fun Item.Properties.toolMaterial(toolMaterial: ToolMaterial): Item.Properties = this
     .durability(toolMaterial.durability())
     .enchantable(toolMaterial.enchantmentValue())
     .repairable(toolMaterial.repairItems())

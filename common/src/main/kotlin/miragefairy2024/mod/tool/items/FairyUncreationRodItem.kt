@@ -10,7 +10,7 @@ import miragefairy2024.mod.enchantment.UNCREATION_ROD_ITEM_TAG
 import miragefairy2024.mod.tool.ToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.mod.tool.applyToolMaterialProperties
+import miragefairy2024.mod.tool.toolMaterial
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.Translation
 import miragefairy2024.util.blockVisitor
@@ -111,7 +111,7 @@ class FairyUncreationRodItem(override val configuration: FairyUncreationRodConfi
 open class UncreationRodItem(toolMaterialCard: ToolMaterialCard, private val range: Int, settings: Properties) : TieredItem(toolMaterialCard.tier, settings), RenderBlockPosesOutlineListenerItem {
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-open class UncreationRodItem(toolMaterialCard: ToolMaterialCard, private val range: Int, settings: Properties) : Item(settings.applyToolMaterialProperties(toolMaterialCard.toolMaterial)), RenderBlockPosesOutlineListenerItem {
+open class UncreationRodItem(toolMaterialCard: ToolMaterialCard, private val range: Int, settings: Properties) : Item(settings.toolMaterial(toolMaterialCard.toolMaterial)), RenderBlockPosesOutlineListenerItem {
 // MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("uncreation_rod").toLanguageKey()}.description" }, "Break blocks when used", "使用時、ブロックを破壊")
