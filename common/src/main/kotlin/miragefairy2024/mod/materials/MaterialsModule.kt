@@ -1679,7 +1679,8 @@ class MaterialCard(
                     it.food(builder.build())
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    val consumableBuilder = foodConfiguration.consumableConfigurations.fold(if (foodConfiguration.isDrink) Consumables.defaultDrink() else Consumables.defaultFood()) { builder, configuration -> configuration(builder) }
+                    val initialConsumableBuilder = if (foodConfiguration.isDrink) Consumables.defaultDrink() else Consumables.defaultFood()
+                    val consumableBuilder = foodConfiguration.consumableConfigurations.fold(initialConsumableBuilder) { builder, configuration -> configuration(builder) }
                     it.food(builder.build(), consumableBuilder.build())
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                 } else {
