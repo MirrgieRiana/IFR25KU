@@ -3,6 +3,7 @@ package miragefairy2024.mod.tool.items
 import miragefairy2024.ModifyItemEnchantmentsHandler
 import miragefairy2024.mod.enchantment.EnchantmentCard
 import miragefairy2024.mod.tool.FairyMiningToolConfiguration
+import miragefairy2024.mod.tool.FairyToolMaterials
 import miragefairy2024.mod.tool.ToolMaterialCard
 import miragefairy2024.mod.tool.effects.enchantment
 import net.minecraft.core.BlockPos
@@ -19,7 +20,6 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.AxeItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Tier
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
@@ -43,7 +43,7 @@ open class FairyKnifeConfiguration(
 }
 
 class FairyKnifeItem(override val configuration: FairyKnifeConfiguration, settings: Properties) :
-    KnifeItem(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed, settings),
+    KnifeItem(configuration.toolMaterialCard.fairyToolMaterial, configuration.attackDamage, configuration.attackSpeed, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -76,7 +76,7 @@ class FairyKnifeItem(override val configuration: FairyKnifeConfiguration, settin
 
 }
 
-open class KnifeItem(material: Tier, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(material, settings.attributes(createAttributes(material, attackDamage, attackSpeed))) {
+open class KnifeItem(fairyToolMaterial: FairyToolMaterials, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(fairyToolMaterial.tier, settings.attributes(createAttributes(fairyToolMaterial.tier, attackDamage, attackSpeed))) {
     override fun useOn(context: UseOnContext) = InteractionResult.PASS
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND)

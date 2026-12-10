@@ -2,8 +2,8 @@ package miragefairy2024.mod.tool.items
 
 import miragefairy2024.ModifyItemEnchantmentsHandler
 import miragefairy2024.mod.tool.FairyMiningToolConfiguration
+import miragefairy2024.mod.tool.FairyToolMaterials
 import miragefairy2024.mod.tool.ToolMaterialCard
-import miragefairy2024.mod.tool.axeAttackDamageBonus
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
@@ -20,7 +20,6 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.AxeItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Tier
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
 import net.minecraft.world.level.Level
@@ -32,10 +31,10 @@ open class FairyBattleAxeConfiguration(
     override fun createItem(properties: Item.Properties) = FairyBattleAxeItem(this, properties)
 
     init {
-        this.attackDamage = -toolMaterialCard.toolMaterial.attackDamageBonus + 7F + toolMaterialCard.toolMaterial.axeAttackDamageBonus
+        this.attackDamage = -toolMaterialCard.fairyToolMaterial.tier.attackDamageBonus + 7F + toolMaterialCard.fairyToolMaterial.axeAttackDamage
         // 素材の採掘速度が4のとき-3.2、8のとき-3.0で線形補間
         // それ以外は平坦
-        val a = ((toolMaterialCard.toolMaterial.speed atLeast 4F atMost 8F) - 4F) / 4F
+        val a = ((toolMaterialCard.fairyToolMaterial.tier.speed atLeast 4F atMost 8F) - 4F) / 4F
         this.attackSpeed = -3.2F + 0.2F * a
         this.miningDamage = 2
         this.tags += ItemTags.AXES
@@ -45,7 +44,7 @@ open class FairyBattleAxeConfiguration(
 }
 
 class FairyBattleAxeItem(override val configuration: FairyBattleAxeConfiguration, settings: Properties) :
-    BattleAxeItem(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed, settings),
+    BattleAxeItem(configuration.toolMaterialCard.fairyToolMaterial, configuration.attackDamage, configuration.attackSpeed, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -78,7 +77,7 @@ class FairyBattleAxeItem(override val configuration: FairyBattleAxeConfiguration
 
 }
 
-open class BattleAxeItem(toolMaterial: Tier, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(toolMaterial, settings.attributes(createAttributes(toolMaterial, attackDamage, attackSpeed))) {
+open class BattleAxeItem(fairyToolMaterial: FairyToolMaterials, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(fairyToolMaterial.tier, settings.attributes(createAttributes(fairyToolMaterial.tier, attackDamage, attackSpeed))) {
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND)
     }

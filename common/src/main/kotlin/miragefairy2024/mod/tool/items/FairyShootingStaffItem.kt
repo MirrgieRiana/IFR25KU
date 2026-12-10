@@ -7,6 +7,7 @@ import miragefairy2024.mod.enchantment.EnchantmentCard
 import miragefairy2024.mod.enchantment.MAGIC_WEAPON_ITEM_TAG
 import miragefairy2024.mod.entity.AntimatterBoltCard
 import miragefairy2024.mod.entity.AntimatterBoltEntity
+import miragefairy2024.mod.tool.FairyToolMaterials
 import miragefairy2024.mod.tool.ToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
 import miragefairy2024.util.ModelData
@@ -53,7 +54,6 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Tier
 import net.minecraft.world.item.TieredItem
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -82,7 +82,7 @@ open class FairyShootingStaffConfiguration(
 }
 
 class FairyShootingStaffItem(override val configuration: FairyShootingStaffConfiguration, settings: Properties) :
-    ShootingStaffItem(configuration.toolMaterialCard.toolMaterial, configuration.basePower, configuration.baseMaxDistance, settings),
+    ShootingStaffItem(configuration.toolMaterialCard.fairyToolMaterial, configuration.basePower, configuration.baseMaxDistance, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -115,7 +115,7 @@ class FairyShootingStaffItem(override val configuration: FairyShootingStaffConfi
 
 }
 
-open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, private val baseMaxDistance: Float, settings: Properties) : TieredItem(toolMaterial, settings) {
+open class ShootingStaffItem(fairyToolMaterial: FairyToolMaterials, private val basePower: Float, private val baseMaxDistance: Float, settings: Properties) : TieredItem(fairyToolMaterial.tier, settings) {
     companion object {
         val NOT_ENOUGH_EXPERIENCE_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("fairy_tool_item").toLanguageKey()}.not_enough_experience" }, "Not enough experience", "経験値が足りません")
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("shooting_staff").toLanguageKey()}.description" }, "Perform a ranged attack when used", "使用時、射撃攻撃")

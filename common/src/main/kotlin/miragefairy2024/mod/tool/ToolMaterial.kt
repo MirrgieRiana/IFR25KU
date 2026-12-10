@@ -25,14 +25,16 @@ private val REPAIRS_MIRAGE_TOOLS_TAG = MirageFairy2024.identifier("repairs_mirag
 private val REPAIRS_NEUTRONIUM_TOOLS_TAG = MirageFairy2024.identifier("repairs_neutronium_tools").toItemTag()
 
 enum class FairyToolMaterials(
-    private val miningLevel: Tiers,
-    private val durability: Int,
-    private val miningSpeedMultiplier: Float,
-    private val attackDamage: Float,
+    val tier: Tier,
     val axeAttackDamage: Float,
-    private val enchantability: Int,
-    private val repairTag: TagKey<Item>,
-) : Tier {
+) {
+    WOOD(Tiers.WOOD, 0.0F),
+    STONE(Tiers.STONE, 2.0F),
+    IRON(Tiers.IRON, 2.0F),
+    GOLD(Tiers.GOLD, 0.0F),
+    DIAMOND(Tiers.DIAMOND, 2.0F),
+    NETHERITE(Tiers.NETHERITE, 3.0F),
+
     COPPER(Tiers.IRON, 196, 5.0F, 1.0F, 2.0F, 18, tagOf(Shape.INGOT, Material.COPPER)),
     GLASS(Tiers.STONE, 8, 6.0F, 4.0F, 3.5F, 14, ConventionalItemTags.GLASS_BLOCKS),
     LAPIS_LAZULI(Tiers.STONE, 140, 4.0F, 1.0F, 1.5F, 21, tagOf(Shape.GEM, Material.LAPIS)),
@@ -70,33 +72,34 @@ enum class FairyToolMaterials(
     NEUTRONIUM(Tiers.NETHERITE, Int.MAX_VALUE - 100, 8.0F, 3.0F, 3.0F, 10, REPAIRS_NEUTRONIUM_TOOLS_TAG),
     ;
 
-    override fun getUses() = durability
-    override fun getSpeed() = miningSpeedMultiplier
-    override fun getAttackDamageBonus() = attackDamage
-    override fun getIncorrectBlocksForDrops(): TagKey<Block> = miningLevel.incorrectBlocksForDrops
-    override fun getEnchantmentValue() = enchantability
-    override fun getRepairIngredient() = repairTag.toIngredient()
+    constructor(
+        miningLevel: Tiers,
+        durability: Int,
+        miningSpeedMultiplier: Float,
+        attackDamage: Float,
+        axeAttackDamage: Float,
+        enchantability: Int,
+        repairTag: TagKey<Item>,
+    ) : this(
+        object : Tier {
+            override fun getUses() = durability
+            override fun getSpeed() = miningSpeedMultiplier
+            override fun getAttackDamageBonus() = attackDamage
+            override fun getIncorrectBlocksForDrops(): TagKey<Block> = miningLevel.incorrectBlocksForDrops
+            override fun getEnchantmentValue() = enchantability
+            override fun getRepairIngredient() = repairTag.toIngredient()
+        },
+        axeAttackDamage,
+    )
 }
 
-val Tier.axeAttackDamageBonus
-    get() = when (this) {
-        Tiers.WOOD -> 0.0F
-        Tiers.STONE -> 2.0F
-        Tiers.IRON -> 2.0F
-        Tiers.DIAMOND -> 2.0F
-        Tiers.GOLD -> 0.0F
-        Tiers.NETHERITE -> 3.0F
-        is FairyToolMaterials -> this.axeAttackDamage
-        else -> throw IllegalArgumentException("Unsupported tool material: $this")
-    }
-
-enum class ToolMaterialCard(val toolMaterial: Tier, path: String, val title: EnJa) {
-    WOOD(Tiers.WOOD, "wooden_tool", EnJa("Wooden Tool", "木ツール")),
-    STONE(Tiers.STONE, "stone_tool", EnJa("Stone Tool", "石ツール")),
-    IRON(Tiers.IRON, "iron_tool", EnJa("Iron Tool", "鉄ツール")),
-    GOLD(Tiers.GOLD, "golden_tool", EnJa("Golden Tool", "金ツール")),
-    DIAMOND(Tiers.DIAMOND, "diamond_tool", EnJa("Diamond Tool", "ダイヤモンドツール")),
-    NETHERITE(Tiers.NETHERITE, "netherite_tool", EnJa("Netherite Tool", "ネザライトツール")),
+enum class ToolMaterialCard(val fairyToolMaterial: FairyToolMaterials, path: String, val title: EnJa) {
+    WOOD(FairyToolMaterials.WOOD, "wooden_tool", EnJa("Wooden Tool", "木ツール")),
+    STONE(FairyToolMaterials.STONE, "stone_tool", EnJa("Stone Tool", "石ツール")),
+    IRON(FairyToolMaterials.IRON, "iron_tool", EnJa("Iron Tool", "鉄ツール")),
+    GOLD(FairyToolMaterials.GOLD, "golden_tool", EnJa("Golden Tool", "金ツール")),
+    DIAMOND(FairyToolMaterials.DIAMOND, "diamond_tool", EnJa("Diamond Tool", "ダイヤモンドツール")),
+    NETHERITE(FairyToolMaterials.NETHERITE, "netherite_tool", EnJa("Netherite Tool", "ネザライトツール")),
 
     COPPER(FairyToolMaterials.COPPER, "copper_tool", EnJa("Copper Tool", "銅ツール")),
     GLASS(FairyToolMaterials.GLASS, "glass_tool", EnJa("Glass Tool", "ガラスツール")),

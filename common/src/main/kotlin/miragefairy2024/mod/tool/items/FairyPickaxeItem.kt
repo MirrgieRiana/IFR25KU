@@ -40,7 +40,7 @@ open class FairyPickaxeConfiguration(
 }
 
 class FairyPickaxeItem(override val configuration: FairyPickaxeConfiguration, settings: Properties) :
-    PickaxeItem(configuration.toolMaterialCard.toolMaterial, settings.attributes(createAttributes(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed))),
+    PickaxeItem(configuration.toolMaterialCard.fairyToolMaterial.tier, settings.attributes(createAttributes(configuration.toolMaterialCard.fairyToolMaterial.tier, configuration.attackDamage, configuration.attackSpeed))),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
