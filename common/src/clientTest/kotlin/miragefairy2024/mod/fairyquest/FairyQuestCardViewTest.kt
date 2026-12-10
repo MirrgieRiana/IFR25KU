@@ -1,6 +1,9 @@
 package miragefairy2024.mod.fairyquest
 
 import kotlinx.coroutines.runBlocking
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.bootstrapMinecraftTestRegistries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
@@ -24,7 +27,9 @@ import net.minecraft.SharedConstants
 import net.minecraft.core.Holder
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.server.Bootstrap
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.util.FormattedCharSequence
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.entity.EntityEquipment
@@ -46,7 +51,12 @@ class FairyQuestCardViewTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Bootstrap.bootStrap()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        bootstrapMinecraftTestRegistries()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val menuType = runBlocking { fairyQuestCardScreenHandlerType.creator() }
         fairyQuestCardScreenHandlerType.complete(menuType, Holder.direct(menuType))
     }

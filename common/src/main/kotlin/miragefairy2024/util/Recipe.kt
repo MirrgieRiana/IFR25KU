@@ -209,7 +209,7 @@ fun <T : RecipeBuilder> registerRecipeGeneration(
         builder.save(recipeOutput, identifier)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        builder.save(it.recipeOutput, ResourceKey.create(Registries.RECIPE, identifier))
+        builder.save(it.recipeOutput, Registries.RECIPE with identifier)
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
     return settings
@@ -262,7 +262,12 @@ fun registerSmeltingRecipeGeneration(
         }
         block(builder)
         val identifier = settings.idModifiers.fold(output().getIdentifier()) { id, idModifier -> idModifier(id) }
-        builder.save(it.recipeOutput, ResourceKey.create(Registries.RECIPE, identifier))
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        builder.save(recipeOutput, identifier)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        builder.save(it.recipeOutput, Registries.RECIPE with identifier)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
     return settings
 }
@@ -296,7 +301,12 @@ fun registerBlastingRecipeGeneration(
         }
         block(builder)
         val identifier = settings.idModifiers.fold(output().getIdentifier() * "_from_blasting") { id, idModifier -> idModifier(id) }
-        builder.save(it.recipeOutput, ResourceKey.create(Registries.RECIPE, identifier))
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        builder.save(recipeOutput, identifier)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        builder.save(it.recipeOutput, Registries.RECIPE with identifier)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
     return settings
 }

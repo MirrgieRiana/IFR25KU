@@ -1,13 +1,20 @@
 package miragefairy2024.mod.magicplant
 
+import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.util.Chance
 import miragefairy2024.util.compressWeight
 import miragefairy2024.util.filled
+import miragefairy2024.util.store
 import miragefairy2024.util.weightedRandom
 import mirrg.kotlin.helium.Single
+import mirrg.kotlin.java.hydrogen.toOptional
+import mirrg.kotlin.slf4j.hydrogen.getLogger
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtOps
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
@@ -19,6 +26,8 @@ import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
+import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
 import kotlin.math.pow
 import kotlin.math.sqrt
 
@@ -79,30 +88,52 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
         (state.block as? MagicPlantBlock)?.dropExperienceOnRemoval(level, pos, state, this)
     }
 
+    private class Data {
+        var traitStacks: Optional<TraitStacks> = Optional.empty()
+        var isRare = false
+        var isNatural = false
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    TraitStacks.LEGACY_NBT_CODEC.optionalFieldOf("TraitStacks").forGetter { it.traitStacks },
+                    Codec.BOOL.optionalFieldOf("Rare", false).orElse(false).forGetter { it.isRare },
+                    Codec.BOOL.optionalFieldOf("Natural", false).orElse(false).forGetter { it.isNatural },
+                ).apply(instance) { traitStacks, isRare, isNatural ->
+                    val data = Data()
+                    data.traitStacks = traitStacks
+                    data.isRare = isRare
+                    data.isNatural = isNatural
+                    data
+                }
+            }
+        }
+    }
+
     public override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
-        traitStacks?.let { traits ->
-            val list = output.list("TraitStacks", CompoundTag.CODEC)
-            traits.traitStackList.forEach { list.add(it.toNbt()) }
-        }
-        if (isRare) output.putBoolean("Rare", true)
-        if (isNatural) output.putBoolean("Natural", true)
+        val data = Data()
+        data.traitStacks = traitStacks.toOptional()
+        data.isRare = isRare
+        data.isNatural = isNatural
+        output.store(Data.CODEC, data)
     }
 
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
-        traitStacks = input.list("TraitStacks", CompoundTag.CODEC).orElse(null)?.let { traits ->
-            TraitStacks.of(traits.mapNotNull { it.toTraitStack() })
-        }
-        isRare = input.getBooleanOr("Rare", false)
-        isNatural = input.getBooleanOr("Natural", false)
+        val data: Data = input.read(Data.CODEC).orElseGet(::Data)
+        traitStacks = data.traitStacks.getOrNull()
+        isRare = data.isRare
+        isNatural = data.isNatural
     }
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
         val nbt = super.getUpdateTag(registries)
-        traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
-        if (isRare) nbt.putBoolean("Rare", true)
-        if (isNatural) nbt.putBoolean("Natural", true)
+        val data = Data()
+        data.traitStacks = traitStacks.toOptional()
+        data.isRare = isRare
+        data.isNatural = isNatural
+        nbt.store(Data.CODEC, data, registries)
         return nbt
     }
 

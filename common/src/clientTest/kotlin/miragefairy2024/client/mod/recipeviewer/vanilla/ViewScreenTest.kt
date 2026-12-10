@@ -141,9 +141,22 @@ class ViewScreenTest {
         }
     }
 
+    private fun withLegacyScreenMock(block: () -> Unit) {
+        val screenMock: AutoCloseable? =
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            Mockito.mockStatic(Screen::class.java)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            null
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+        screenMock.use {
+            block()
+        }
+    }
+
     @Test
     fun `画面のホイールを重なる子へ一度ずつ渡すのだ`() {
-        Mockito.mockStatic(Screen::class.java).use {
+        withLegacyScreenMock {
             val screen = KeyboardViewScreen()
             val background: AbstractWidget = Mockito.mock(AbstractWidget::class.java)
             val child: AbstractWidget = Mockito.mock(AbstractWidget::class.java)
@@ -165,7 +178,7 @@ class ViewScreenTest {
 
     @Test
     fun `入力欄の上下はフォーカスを移動し左右はカーソルを移動するのだ`() {
-        Mockito.mockStatic(Screen::class.java).use {
+        withLegacyScreenMock {
             val font: Font = Mockito.mock(Font::class.java)
             Mockito.`when`(font.plainSubstrByWidth(Mockito.anyString(), Mockito.anyInt())).thenAnswer { it.getArgument<String>(0) }
             Mockito.`when`(font.plainSubstrByWidth(Mockito.anyString(), Mockito.anyInt(), Mockito.anyBoolean())).thenAnswer { it.getArgument<String>(0) }
@@ -174,14 +187,18 @@ class ViewScreenTest {
             val editBox: EditBox = object : EditBox(font, 80, 80, 40, 20, text { empty() }) {
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-                    keys += keyCode
-                    return super.keyPressed(keyCode, scanCode, modifiers)
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 override fun keyPressed(event: KeyEvent): Boolean {
-                    keys += event.key()
-                    return super.keyPressed(event)
+                    val keyCode = event.key()
                 // MIGRATION2612_0 +++++ ADD END +++++ */
+                    keys += keyCode
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    return super.keyPressed(keyCode, scanCode, modifiers)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    return super.keyPressed(event)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                 }
             }
             val buttons = mapOf(
@@ -225,18 +242,18 @@ class ViewScreenTest {
 
     @Test
     fun `入力欄が消費した上下キーではフォーカスを移動しないのだ`() {
-        Mockito.mockStatic(Screen::class.java).use {
+        withLegacyScreenMock {
             val screen = KeyboardViewScreen()
             val keys = mutableListOf<Int>()
             val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 80, 80, 40, 20, text { empty() }) {
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-                    keys += keyCode
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 override fun keyPressed(event: KeyEvent): Boolean {
-                    keys += event.key()
+                    val keyCode = event.key()
                 // MIGRATION2612_0 +++++ ADD END +++++ */
+                    keys += keyCode
                     return true
                 }
             }
