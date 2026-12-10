@@ -19,11 +19,15 @@ import kotlin.math.sqrt
 
 class ChaosCubeEntityRenderer(context: EntityRendererProvider.Context) : MobRenderer<ChaosCubeEntity, ChaosCubeEntityModel>(context, ChaosCubeEntityModel(context.bakeLayer(ROOT.entityModelLayer)), 0.5F) {
     companion object {
-        val ROOT = EntityModelLayerCard(ChaosCubeCard.identifier, "root", 64, 64) {
+        private val ROLL = atan(sqrt(2.0F) / 2.0F)
+        private val PITCH = 45.0F / 180F * Mth.PI
+
+        val ROOT = EntityModelLayerCard(ChaosCubeCard.identifier, "root", 64, 64) { root ->
+            val tilt = root.addOrReplaceChild("tilt", CubeListBuilder.create(), PartPose.rotation(PITCH, 0F, ROLL))
             (0..1).forEach { x ->
                 (0..1).forEach { y ->
                     (0..1).forEach { z ->
-                        it.addOrReplaceChild(
+                        tilt.addOrReplaceChild(
                             "part${x * 4 + y * 2 + z}",
                             CubeListBuilder.create().texOffs(0 + x * 20, 0 + y * 20 + (1 - z) * 10).addBox(0F, 0F, 0F, 5F, 5F, 5F),
                             PartPose.offset(-5.5F + 6F * x, -5.5F + 6F * y, -5.5F + 6F * z),
@@ -46,12 +50,8 @@ private class ChaosCubeRenderState {
 }
 
 class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeEntity>() {
-    companion object {
-        private val ROLL = atan(sqrt(2.0F) / 2.0F)
-        private val PITCH = 45.0F / 180F * Mth.PI
-    }
-
-    private val parts = Array(8) { root.getChild("part$it") }
+    private val tilt = root.getChild("tilt")
+    private val parts = Array(8) { tilt.getChild("part$it") }
     private val renderState = ChaosCubeRenderState()
 
     override fun setupAnim(entity: ChaosCubeEntity, limbAngle: Float, limbDistance: Float, animationProgress: Float, headYaw: Float, headPitch: Float) {
@@ -75,7 +75,7 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
         matrices.stack {
             matrices.translate(0F, 0.5F, 0F)
             root.translateAndRotate(matrices)
-            matrices.mulPose(Quaternionf().rotateZYX(ROLL, 0F, PITCH))
+            tilt.translateAndRotate(matrices)
 
             repeat(8) { i ->
                 matrices.stack {
