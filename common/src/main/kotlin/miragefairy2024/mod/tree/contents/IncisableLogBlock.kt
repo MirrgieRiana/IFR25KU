@@ -42,10 +42,10 @@ abstract class IncisableLogBlock(settings: Properties) : RotatedPillarBlock(sett
         if (state[AXIS] != Direction.Axis.Y) @Suppress("DEPRECATION") return super.useItemOn(stack, state, level, pos, player, hand, hitResult) // 縦方向でなければスルー
         if (stack isNotIn ItemTags.SWORDS) @Suppress("DEPRECATION") return super.useItemOn(stack, state, level, pos, player, hand, hitResult) // 剣でなければスルー
         // MIGRATION2612_0 ----- DELETE START ----- //
-        if (level.isClientSide) return ItemInteractionResult.SUCCESS
+        if (level.isClientSide()) return ItemInteractionResult.SUCCESS
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        if (level.isClientSide) return InteractionResult.SUCCESS
+        if (level.isClientSide()) return InteractionResult.SUCCESS
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val direction = if (hitResult.direction.axis === Direction.Axis.Y) player.direction.opposite else hitResult.direction
 
