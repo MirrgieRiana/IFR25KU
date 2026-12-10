@@ -33,7 +33,6 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.valueproviders.ConstantInt
-import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.properties.BlockSetType
 import net.minecraft.world.level.block.state.properties.WoodType
 import net.minecraft.world.level.levelgen.feature.Feature
@@ -124,7 +123,7 @@ fun initHaimeviska() {
                 BlockStateProvider.simple(TreeBlockCard.LEAVES.block()),
                 SmallHaimeviskaFoliagePlacer(ConstantInt.of(1), ConstantInt.of(0), 0),
                 TwoLayersFeatureSize(1, 0, 1),
-            ).belowTrunkProvider(BlockStateProvider.simple(Blocks.DIRT)).ignoreVines().decorators(listOf(createTreeDecorator(), TrunkVineDecorator.INSTANCE, LeaveVineDecorator(0.05F))).build()
+            ).ignoreVines().decorators(listOf(createTreeDecorator(), TrunkVineDecorator.INSTANCE, LeaveVineDecorator(0.05F))).build()
         }.generator {
 
             // まばら
@@ -143,7 +142,7 @@ fun initHaimeviska() {
                 BlockStateProvider.simple(TreeBlockCard.LEAVES.block()),
                 GiantHaimeviskaFoliagePlacer,
                 TwoLayersFeatureSize(1, 1, 2),
-            ).belowTrunkProvider(BlockStateProvider.simple(Blocks.DIRT)).ignoreVines().decorators(listOf(createTreeDecorator(), TrunkVineDecorator.INSTANCE, LeaveVineDecorator(0.05F))).build()
+            ).ignoreVines().decorators(listOf(createTreeDecorator(), TrunkVineDecorator.INSTANCE, LeaveVineDecorator(0.05F))).build()
         }.generator {
 
             // まばら
