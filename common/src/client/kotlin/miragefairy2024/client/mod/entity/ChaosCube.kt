@@ -51,7 +51,7 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
         private val PITCH = 45.0F / 180F * Mth.PI
     }
 
-    private val parts = (0 until 8).map { root.getChild("part$it") }.toTypedArray()
+    private val parts = Array(8) { root.getChild("part$it") }
     private val renderState = ChaosCubeRenderState()
 
     override fun setupAnim(entity: ChaosCubeEntity, limbAngle: Float, limbDistance: Float, animationProgress: Float, headYaw: Float, headPitch: Float) {
