@@ -239,7 +239,7 @@ fun InventoryAccessor.insertItem(insertItemStack: ItemStack, indices: Iterable<I
 
 fun MutableList<ItemStack>.reset() = this.replaceAll { EMPTY_ITEM_STACK }
 
-// 旧形式では Slot と ItemStack のフィールドを同じ CompoundTag に保存するのだ～🌱
+// Items の各要素で Slot と ItemStack のフィールドを同じ CompoundTag に保存して、既存の NBT と互換性を保つのだ～🌱
 private val INVENTORY_SLOTS_CODEC: MapCodec<List<ItemStacks.Slot>> = RecordCodecBuilder.create<ItemStacks.Slot> { instance ->
     instance.group(
         MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial { message ->
