@@ -23,7 +23,8 @@ class ChaosCubeEntityRenderer(context: EntityRendererProvider.Context) : MobRend
         private val PITCH = 45.0F / 180F * Mth.PI
 
         val ROOT = EntityModelLayerCard(ChaosCubeCard.identifier, "root", 64, 64) { root ->
-            val tilt = root.addOrReplaceChild("tilt", CubeListBuilder.create(), PartPose.rotation(PITCH, 0F, ROLL))
+            val spin = root.addOrReplaceChild("spin", CubeListBuilder.create(), PartPose.ZERO)
+            val tilt = spin.addOrReplaceChild("tilt", CubeListBuilder.create(), PartPose.rotation(PITCH, 0F, ROLL))
             (0..1).forEach { x ->
                 (0..1).forEach { y ->
                     (0..1).forEach { z ->
@@ -50,7 +51,8 @@ private class ChaosCubeRenderState {
 }
 
 class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeEntity>() {
-    private val tilt = root.getChild("tilt")
+    private val spin = root.getChild("spin")
+    private val tilt = spin.getChild("tilt")
     private val parts = Array(8) { tilt.getChild("part$it") }
     private val renderState = ChaosCubeRenderState()
 
@@ -66,8 +68,7 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
                 Mth.lerp(delta, segment.prevRotation.w, segment.rotation.w),
             )
         }
-        val f = renderState.ageInTicks * 2 * Mth.PI / 100
-        root.yRot = f
+        spin.yRot = renderState.ageInTicks * 2 * Mth.PI / 100
     }
 
     override fun renderToBuffer(matrices: PoseStack, vertices: VertexConsumer, light: Int, overlay: Int, color: Int) {
@@ -75,6 +76,7 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
         matrices.stack {
             matrices.translate(0F, 0.5F, 0F)
             root.translateAndRotate(matrices)
+            spin.translateAndRotate(matrices)
             tilt.translateAndRotate(matrices)
 
             repeat(8) { i ->
