@@ -13,8 +13,11 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder
 import net.minecraft.client.renderer.entity.EntityRendererProvider
 import net.minecraft.client.renderer.entity.MobRenderer
 import net.minecraft.util.Mth
+import org.joml.Matrix3d
+import org.joml.Quaterniond
 import org.joml.Quaternionf
 import kotlin.math.atan
+import kotlin.math.atan2
 import kotlin.math.sqrt
 
 class ChaosCubeEntityRenderer(context: EntityRendererProvider.Context) : MobRenderer<ChaosCubeEntity, ChaosCubeEntityModel>(context, ChaosCubeEntityModel(context.bakeLayer(ROOT.entityModelLayer)), 0.5F) {
@@ -72,6 +75,8 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
     private val parts = Array(8) { tilt.getChild("part$it") }
     private val renderState = ChaosCubeRenderState()
     private val renderOrder = IntArray(parts.size) { it }
+    private val matrix = Matrix3d()
+    private val quaternion = Quaterniond()
 
     override fun setupAnim(entity: ChaosCubeEntity, limbAngle: Float, limbDistance: Float, animationProgress: Float, headYaw: Float, headPitch: Float) {
         renderState.ageInTicks = animationProgress
@@ -95,8 +100,26 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
 
             renderOrder.forEach { partIndex ->
                 matrices.stack {
-                    matrices.mulPose(renderState.rotations[partIndex])
-                    parts[partIndex].render(matrices, vertices, light, overlay, color)
+                    val part = parts[partIndex]
+                    val rotation = renderState.rotations[partIndex]
+                    val scale = rotation.lengthSquared()
+                    matrix.rotation(quaternion.set(rotation))
+                    val cosY = sqrt(matrix.m00() * matrix.m00() + matrix.m01() * matrix.m01())
+                    val y = atan2(-matrix.m02(), cosY).toFloat()
+                    // Y が ±90 度に近いと、丸め誤差で X と Z の分離が不安定になるので、Z にまとめるのだ～🌱
+                    if (cosY <= 1e-5 * scale) {
+                        part.setRotation(0F, y, atan2(-matrix.m10(), matrix.m11()).toFloat())
+                    } else {
+                        part.setRotation(atan2(matrix.m12(), matrix.m22()).toFloat(), y, atan2(matrix.m01(), matrix.m00()).toFloat())
+                    }
+                    // 正規化せずに補間したクォータニオンが作っていた拡縮も保持するのだ～🌱
+                    part.xScale = scale
+                    part.yScale = scale
+                    part.zScale = scale
+
+                    // 一様拡縮は法線行列に適用されないので、従来のクォータニオンが持っていた倍率を補うのだ～🌱
+                    matrices.last().normal().scale(part.xScale)
+                    part.render(matrices, vertices, light, overlay, color)
                 }
             }
         }
