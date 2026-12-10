@@ -780,7 +780,7 @@ class MaterialCard(
                     criterion = AdvancementCard.hasItem(item),
                     type = AdvancementCardType.CHALLENGE,
                 )
-            }
+            },
         )
         val MIRAGE_FLOUR_OF_TIME: MaterialCard = !MaterialCard(
             "mirage_flour_of_time", "Mirage Flour of Time", "時空のミラージュの花粉",
@@ -814,7 +814,7 @@ class MaterialCard(
 
         val FAIRY_QUEST_CARD_BASE: MaterialCard = !MaterialCard(
             "fairy_quest_card_base", "Fairy Quest Card Base", "フェアリークエストカードベース",
-            PoemList(1).poem("Am I hopeful in the parallel world?", "存在したかもしれない僕たちのかたち。")
+            PoemList(1).poem("Am I hopeful in the parallel world?", "存在したかもしれない僕たちのかたち。"),
         )
 
         val ASH: MaterialCard = !MaterialCard(

@@ -32,7 +32,7 @@ object ImageMain1 {
                 "y",
                 *conversions.map { (name, _) -> "${name}1" }.toTypedArray(),
                 *conversions.map { (name, _) -> "${name}2" }.toTypedArray(),
-            ).join(",")
+            ).join(","),
         )
         (0 until 16).forEach { x ->
             (0 until 16).forEach { y ->
@@ -50,7 +50,7 @@ object ImageMain1 {
                         y.toString(),
                         *conversions.map { (_, f) -> f(x, y, r1, g1, b1).toString() }.toTypedArray(),
                         *conversions.map { (_, f) -> f(x, y, r2, g2, b2).toString() }.toTypedArray(),
-                    ).join(",")
+                    ).join(","),
                 )
             }
         }

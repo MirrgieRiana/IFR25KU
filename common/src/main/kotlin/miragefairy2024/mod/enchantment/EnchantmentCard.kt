@@ -132,7 +132,7 @@ enum class EnchantmentCard(
                     Enchantment.dynamicCost(basePower + powerRange, powerPerLevel),
                     rarity.anvilCost,
                     EquipmentSlotGroup.MAINHAND,
-                )
+                ),
             )
                 .build(identifier)
         }

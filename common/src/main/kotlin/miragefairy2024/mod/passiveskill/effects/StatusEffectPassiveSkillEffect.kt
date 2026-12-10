@@ -67,7 +67,7 @@ object StatusEffectPassiveSkillEffect : AbstractPassiveSkillEffect<StatusEffectP
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
                     identifier * "/" * statusEffect.key().identifier().pathString,
                     // MIGRATION2612_0 +++++ ADD END +++++ */
-                    text { Emoji.POTION() + " "() + statusEffect.value().displayName }
+                    text { Emoji.POTION() + " "() + statusEffect.value().displayName },
                 ) { statusEffect in it.map.keys }
             }
     }

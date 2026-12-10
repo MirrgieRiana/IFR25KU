@@ -40,8 +40,8 @@ fun (() -> Block).registerVariantsBlockStateGeneration(entriesGetter: VariantsBl
                 }
                 .sortedBy { (propertiesString, _) -> propertiesString }
                 .map { (propertiesString, value) -> propertiesString to value.toJson() }
-                .toTypedArray()
-        )
+                .toTypedArray(),
+        ),
     )
 }
 

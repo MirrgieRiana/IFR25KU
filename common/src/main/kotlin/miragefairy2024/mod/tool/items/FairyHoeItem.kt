@@ -124,7 +124,7 @@ open class AdvancedHoeItem(toolMaterialCard: ToolMaterialCard, private val tilli
                 Blocks.MOSSY_STONE_BRICKS to com.mojang.datafixers.util.Pair.of(Predicate { true }, changeIntoState(Blocks.STONE_BRICKS.defaultBlockState())),
                 Blocks.INFESTED_MOSSY_STONE_BRICKS to com.mojang.datafixers.util.Pair.of(Predicate { true }, changeIntoState(Blocks.INFESTED_STONE_BRICKS.defaultBlockState())),
                 Blocks.MUDDY_MANGROVE_ROOTS to com.mojang.datafixers.util.Pair.of(Predicate { true }, changeIntoStateAndDropItem(Blocks.MUD.defaultBlockState(), Items.MANGROVE_ROOTS)),
-            )
+            ),
         )
         val CREATIVE_RECIPE = object : TillingRecipe {
             private val target = Blocks.FARMLAND.defaultBlockState().with(FarmlandBlock.MOISTURE, FarmlandBlock.MAX_MOISTURE)
