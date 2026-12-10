@@ -32,13 +32,15 @@ fun initFairyToolItem() {
 }
 
 
-class FairyToolProperties(private val tool: Tool) : Item.Properties() {
-    override fun <T : Any> component(component: DataComponentType<T>, value: T): Item.Properties {
-        return if (component == DataComponents.TOOL) {
-            super.component(DataComponents.TOOL, tool)
-        } else {
-            super.component(component, value)
-        }
+class FairyToolProperties(
+    private val miningRules: List<Tool.Rule>,
+    private val miningDamage: Int,
+    private val attackDurabilityCost: Int?,
+) : Item.Properties() {
+    override fun <T : Any> component(component: DataComponentType<T>, value: T): Item.Properties = when (value) {
+        is Tool -> super.component(DataComponents.TOOL, Tool(miningRules, 1F, miningDamage, value.canDestroyBlocksInCreative()))
+        is Weapon -> super.component(DataComponents.WEAPON, if (attackDurabilityCost != null) Weapon(attackDurabilityCost, value.disableBlockingForSeconds()) else value)
+        else -> super.component(component, value)
     }
 }
 
@@ -75,7 +77,7 @@ fun <I> I.inventoryTickImpl(stack: ItemStack, level: Level, entity: Entity) wher
     }
 }
 
-fun <I> I.modifyItemEnchantmentsImpl(itemStack: ItemStack, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) where I : Item, I : FairyToolItem {
+fun <I> I.modifyItemEnchantmentsImpl(itemStack: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) where I : Item, I : FairyToolItem {
     configuration.modifyItemEnchantmentsHandlers.forEach {
         it.modifyItemEnchantments(itemStack, mutableItemEnchantments, enchantmentLookup)
     }

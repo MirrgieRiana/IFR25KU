@@ -113,19 +113,19 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
         }
     }
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        val data = nbt.read(Data.CODEC, registries)
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        val data: Data = input.read(Data.CODEC).orElseGet(::Data)
         folia = data.folia
         foliaCollectionCooldown = data.foliaCollectionCooldown
     }
 
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
         val data = Data()
         data.folia = folia
         data.foliaCollectionCooldown = foliaCollectionCooldown
-        nbt.store(Data.CODEC, data, registries)
+        output.store(Data.CODEC, data)
     }
 
 
@@ -177,9 +177,9 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
     override fun renderRotated(renderingProxy: RenderingProxy, tickDelta: Float, light: Int, overlay: Int) {
         super.renderRotated(renderingProxy, tickDelta, light, overlay)
         if (blockState[FairyFactoryBlock.STATUS].isLit) {
-            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN.identifier, null, 1.0F, 1.0F, 1.0F, (light and 0x0000FF) or 0xF00000, overlay)
+            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN.identifier, (light and 0x0000FF) or 0xF00000, overlay)
         } else {
-            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN_OFF.identifier, null, 1.0F, 1.0F, 1.0F, light, overlay)
+            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN_OFF.identifier, light, overlay)
         }
     }
 

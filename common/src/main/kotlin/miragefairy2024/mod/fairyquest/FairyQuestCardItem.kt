@@ -216,7 +216,7 @@ fun ItemStack.setFairyQuestRecipe(recipe: FairyQuestRecipe) = unit { this.set(FA
 
 private fun createFairyQuestCardModel(): ModelData {
     return ModelData(
-        parent = ResourceLocation("item/generated"),
+        parent = Identifier("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/fairy_quest_card_background").string,
             "layer1" to MirageFairy2024.identifier("item/fairy_quest_card_frame").string,
@@ -245,12 +245,13 @@ object FairyQuestCardIngredient : CustomIngredient {
     override fun items(): Stream<Holder<Item>> = Stream.of(FairyQuestCardCard.item().builtInRegistryHolder())
 
     // MIGRATION2612_0 +++++ ADD END +++++ */
-    override fun getMatchingStacks(): List<ItemStack> {
-        return fairyQuestRecipeRegistry.sortedEntrySet.map {
+    override fun display(): SlotDisplay {
+        val displays = fairyQuestRecipeRegistry.sortedEntrySet.map {
             val itemStack = FairyQuestCardCard.item().createItemStack()
             itemStack.setFairyQuestRecipe(it.value)
-            itemStack
+            SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(itemStack))
         }
+        return SlotDisplay.Composite(displays)
     }
 
     override fun getSerializer() = SERIALIZER

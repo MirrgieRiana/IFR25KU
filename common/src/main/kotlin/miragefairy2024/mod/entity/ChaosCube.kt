@@ -156,7 +156,7 @@ object ChaosCubeCard {
 
         spawnEggItem.register()
         spawnEggItem.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
-        spawnEggItem.registerGeneratedModelGeneration()
+        if (isModelDataGeneration) spawnEggItem.registerGeneratedModelGeneration()
         spawnEggItem.enJa(EnJa("${name.en} Spawn Egg", "${name.ja}のスポーンエッグ"))
 
         advancement.init()

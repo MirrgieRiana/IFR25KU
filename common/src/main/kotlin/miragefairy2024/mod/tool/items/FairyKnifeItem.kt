@@ -35,6 +35,7 @@ open class FairyKnifeConfiguration(
     init {
         this.attackDamage = 2.0F
         this.attackSpeed = -2.4F
+        this.attackDurabilityCost = 1
         this.tags += ItemTags.SWORDS
         this.superEffectiveBlocks += Blocks.COBWEB
         this.effectiveBlockTags += BlockTags.SWORD_EFFICIENT
@@ -53,10 +54,9 @@ class FairyKnifeItem(override val configuration: FairyKnifeConfiguration, settin
         return true
     }
 
-    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
+    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         super.hurtEnemy(stack, target, attacker)
         postHitImpl(stack, target, attacker)
-        return true
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -70,15 +70,12 @@ class FairyKnifeItem(override val configuration: FairyKnifeConfiguration, settin
         inventoryTickImpl(stack, level, entity)
     }
 
-    override fun modifyItemEnchantments(itemStack: ItemStack, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
+    override fun modifyItemEnchantments(itemStack: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
 
     override fun isFoil(stack: ItemStack) = super.isFoil(stack) || hasGlintImpl(stack)
 
 }
 
-open class KnifeItem(material: Tier, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(material, settings.attributes(createAttributes(material, attackDamage, attackSpeed))) {
+open class KnifeItem(material: ToolMaterial, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(material, attackDamage, attackSpeed, settings) {
     override fun useOn(context: UseOnContext) = InteractionResult.PASS
-    override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
-        stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND)
-    }
 }

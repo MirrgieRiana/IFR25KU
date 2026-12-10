@@ -29,29 +29,42 @@ data class IngredientStack(val ingredient: Ingredient, val count: Int, val getDi
     }
 }
 
-// TODO Minecraft 26.1.2 への移行時には、表示候補を受け取らないこのヘルパーは削除されるのだ～🌱
-@Deprecated("Use the IngredientStack constructor with an explicit display item stack provider.")
-fun IngredientStack(ingredient: Ingredient) = ingredient.toIngredientStack()
+private val emptyDisplayContext = ContextMap.Builder().create(ContextKeySet.Builder().build())
+
+fun Ingredient.toIngredientStack(amount: Int = 1): IngredientStack {
+    return IngredientStack(this, amount) {
+        val customIngredient = this.customIngredient
+        if (customIngredient != null) {
+            customIngredient.display().resolveForStacks(emptyDisplayContext).map { it.copyWithCount(amount) }
+        } else {
+            this.items().map { ItemStack(it, amount) }.toList()
+        }
+    }
+}
 
 fun IngredientStack(itemStack: ItemStack, amount: Int = 1): IngredientStack {
     val itemStacks = listOf(itemStack).filter { it.isNotEmpty }
     return IngredientStack(itemStack.toIngredient(), amount) { itemStacks.map { it.copyWithCount(amount) } }
 }
 
-@Deprecated("Use the IngredientStack constructor with an explicit display item stack provider.")
-fun Ingredient.toIngredientStack(amount: Int = 1): IngredientStack {
-    return IngredientStack(this, amount) {
-        // TODO 表示候補を別途受け取れるようになったら、Minecraft 26.1.2 で消える Ingredient からの表示候補の取得を削除するのだ～🌱
-        this.items.map { it.copyWithCount(amount) }
-    }
+fun ItemStack.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
+fun Item.toIngredientStack(amount: Int = 1): IngredientStack {
+    return IngredientStack(this.toIngredient(), amount) { listOf(this.createItemStack().copyWithCount(amount)).filter { it.isNotEmpty } }
 }
 
-fun ItemStack.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
-fun Item.toIngredientStack(amount: Int = 1) = this.defaultInstance.toIngredientStack(amount)
-fun TagKey<Item>.toIngredientStack(amount: Int = 1) = IngredientStack(this.toIngredient(), amount) { BuiltInRegistries.ITEM.getTagOrEmpty(this).map { it.value().createItemStack(amount) } }
+fun TagKey<Item>.toIngredientStack(items: HolderGetter<Item>, amount: Int = 1): IngredientStack {
+    val holders: HolderSet.Named<Item> = items.getOrThrow(this)
+    return IngredientStack(Ingredient.of(holders), amount) { holders.map { it.value().createItemStack(amount) } }
+}
 
 @JvmName("toIngredientStackFromItems")
 fun Iterable<Item>.toIngredientStack(amount: Int = 1): IngredientStack {
-    val itemStacks = this.map { it.createItemStack() }.filter { it.isNotEmpty }
+    val items = this.filter { it != Items.AIR }
+    return IngredientStack(items.toIngredient(), amount) { items.map { it.createItemStack().copyWithCount(amount) } }
+}
+
+@JvmName("toIngredientStackFromItemStacks")
+fun Iterable<ItemStack>.toIngredientStack(amount: Int = 1): IngredientStack {
+    val itemStacks = this.filter { it.isNotEmpty }
     return IngredientStack(itemStacks.toIngredient(), amount) { itemStacks.map { it.copyWithCount(amount) } }
 }

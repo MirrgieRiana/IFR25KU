@@ -31,8 +31,6 @@ import kotlin.jvm.optionals.getOrNull
 import kotlin.math.pow
 import kotlin.math.sqrt
 
-private val magicPlantBlockEntityLogger = getLogger(MagicPlantBlockEntity::class.java)
-
 class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, state: BlockState) : BlockEntity(card.blockEntityType(), pos, state) {
 
     private var traitStacks: TraitStacks? = null
@@ -84,6 +82,12 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
         }
     }
 
+    override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
+        super.preRemoveSideEffects(pos, state)
+        val level = level as? ServerLevel ?: return
+        (state.block as? MagicPlantBlock)?.dropExperienceOnRemoval(level, pos, state, this)
+    }
+
     private class Data {
         var traitStacks: Optional<TraitStacks> = Optional.empty()
         var isRare = false
@@ -106,20 +110,18 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
         }
     }
 
-    public override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
+    public override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
         val data = Data()
         data.traitStacks = traitStacks.toOptional()
         data.isRare = isRare
         data.isNatural = isNatural
-        nbt.store(Data.CODEC, data, registries)
+        output.store(Data.CODEC, data)
     }
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        val data = Data.CODEC.codec().parse(registries.createSerializationContext(NbtOps.INSTANCE), nbt).resultOrPartial { message ->
-            magicPlantBlockEntityLogger.warn("Tried to load invalid magic plant traits: {}", message)
-        }.orElseThrow()
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        val data: Data = input.read(Data.CODEC).orElseGet(::Data)
         traitStacks = data.traitStacks.getOrNull()
         isRare = data.isRare
         isNatural = data.isNatural
@@ -136,15 +138,7 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
     }
 
     override fun getUpdatePacket(): Packet<ClientGamePacketListener>? = ClientboundBlockEntityDataPacket.create(this)
-
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-
-    override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
-        super.preRemoveSideEffects(pos, state)
-        val level = level as? ServerLevel ?: return
-        val block = state.block as? MagicPlantBlock ?: return
-        block.dropExperienceOnRemoval(level, pos, state, this)
-    }
 
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }

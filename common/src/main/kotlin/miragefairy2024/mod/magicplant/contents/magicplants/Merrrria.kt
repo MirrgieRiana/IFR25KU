@@ -186,7 +186,7 @@ class MerrrriaBlock(settings: Properties) : SimpleMagicPlantBlock(MerrrriaCard, 
         super.animateTick(state, level, pos, random)
         if (getAge(state) == 4) {
             if (random.nextInt(50) == 0) {
-                // クライアント側ではisNightが機能しないので夜だけ演奏はできない
+                // 夜を判定する処理はサーバー側で実行されるのだ～🌱
                 val pitch = PITCHES[random.nextInt(PITCHES.size)]
                 level.playLocalSound(
                     pos.x.toDouble() + 0.5,

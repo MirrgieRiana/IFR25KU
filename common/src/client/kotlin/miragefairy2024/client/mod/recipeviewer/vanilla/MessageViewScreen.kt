@@ -21,13 +21,7 @@ class MessageViewScreen<T>(private val parent: Screen?, private val definition: 
 
     override fun createRootView(screenEventSource: ScreenEventSource) = definition.rootViewFactory(screenEventSource, state)
 
-    override fun renderBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        if (definition.transparentBackground) {
-            renderTransparentBackground(graphics)
-        } else {
-            super.renderBackground(graphics, mouseX, mouseY, partialTick)
-        }
-    }
+    override fun isInGameUi() = definition.transparentBackground
 
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {

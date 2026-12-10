@@ -16,21 +16,21 @@ logoFile = "assets/miragefairy2024/icon.png"
 [[dependencies.miragefairy2024]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.1,)"
+versionRange = "[26.1.2.117,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.miragefairy2024]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.1,)"
+versionRange = "[26.1.2,26.2)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.miragefairy2024]]
 modId = "architectury"
 type = "required"
-versionRange = "[13.0.8,)"
+versionRange = "[20.1.17,)"
 ordering = "AFTER"
 side = "BOTH"
 

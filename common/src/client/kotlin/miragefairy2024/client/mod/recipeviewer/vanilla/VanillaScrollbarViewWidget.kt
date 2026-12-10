@@ -81,7 +81,7 @@ abstract class VanillaScrollbarViewWidget<V : ScrollbarView>(
 
     // 描画なのだ～🌱
 
-    final override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    final override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         renderScrollbar(graphics)
         if (isActive && isFocused && !view.isAttachment && width > 0 && height > 0) {
             val range = evaluateScrollRange()

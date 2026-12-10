@@ -170,7 +170,7 @@ fun initBagModule() {
     BagCard.entries.forEach { card ->
         card.item.register()
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
-        card.item.registerGeneratedModelGeneration()
+        if (isModelDataGeneration) card.item.registerGeneratedModelGeneration()
         card.item.enJa(card.itemName)
         val poemList = PoemList(card.tier)
             .poem(card.poem)

@@ -40,6 +40,7 @@ interface ClientProxy<S : Any> {
     fun getFoliageBlockColorProvider(): BlockColorProvider
     fun getItemColorProvider(item: Item): ItemColorProvider?
     fun registerItemColorProvider(item: Item, provider: ItemColorProvider)
+    fun registerCutoutModel(identifier: Identifier)
     fun <T> registerRenderingProxyBlockEntityRendererFactory(blockEntityType: BlockEntityType<T>) where T : BlockEntity, T : RenderingProxyBlockEntity
     fun <M, T> registerViewScreen(menuType: MenuType<M>) where M : AbstractContainerMenu, M : ViewProviderMenu<T>
     fun getCurrentScreen(): S?
@@ -74,7 +75,7 @@ interface RenderingProxy {
 
     fun renderItemStack(itemStack: ItemStack)
     fun renderFixedItemStack(itemStack: ItemStack)
-    fun renderCutoutBlock(identifier: Identifier, variant: String?, red: Float, green: Float, blue: Float, light: Int, overlay: Int)
+    fun renderCutoutBlock(identifier: Identifier, light: Int, overlay: Int)
 }
 
 interface RenderingProxyBlockEntity {

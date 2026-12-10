@@ -133,7 +133,7 @@ class ModelFaceData(
 
 fun createEmptyModel(particleTexture: Identifier): ModelData {
     return ModelData(
-        parent = ResourceLocation("block/block"),
+        parent = Identifier("block/block"),
         textures = ModelTexturesData("particle" to particleTexture.string),
         elements = ModelElementsData(),
     )

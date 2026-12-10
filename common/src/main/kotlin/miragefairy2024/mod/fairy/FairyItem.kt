@@ -233,7 +233,7 @@ fun initFairyItem() {
 
 private fun createFairyModel(): ModelData {
     return ModelData(
-        parent = ResourceLocation("item/generated"),
+        parent = Identifier("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/fairy_skin").string,
             "layer1" to MirageFairy2024.identifier("item/fairy_front").string,
@@ -477,7 +477,7 @@ class FairyMotifIngredient(val motif: Motif) : CustomIngredient {
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun items(): Stream<Holder<Item>> = Stream.of(FairyCard.item().builtInRegistryHolder())
     // MIGRATION2612_0 +++++ ADD END +++++ */
-    override fun getMatchingStacks() = listOf(motif.createFairyItemStack())
+    override fun display() = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(motif.createFairyItemStack()))
     override fun getSerializer() = SERIALIZER
 }
 

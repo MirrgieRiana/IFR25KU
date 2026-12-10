@@ -155,7 +155,10 @@ object MirageFlowerCard : AbstractMirageFlowerCard<MirageFlowerBlock>() {
             }
         }
         FAIRY_RING_FEATURE.generator(blockIdentifier) {
-            registerConfiguredFeature("fairy_ring") { FairyRingFeatureConfig(100, 6F, 8F, 3, placer) }.generator { // Fairy Ring
+            registerConfiguredFeature("fairy_ring") {
+                val placedFeature: Holder<PlacedFeature> = PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK, SimpleBlockConfiguration(BlockStateProvider.simple(maxAgedBlockState)))
+                FairyRingFeatureConfig(100, 6F, 8F, 3, placedFeature)
+            }.generator { // Fairy Ring
                 registerPlacedFeature("fairy_ring") { per(600) + flower(center, surface) }.placeWhenVegetalDecoration { overworld * defaultTraits }  // 地上にFairy Ring
             }
         }

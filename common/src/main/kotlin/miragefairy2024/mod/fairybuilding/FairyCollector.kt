@@ -148,20 +148,20 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
         }
     }
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        val data = nbt.read(Data.CODEC, registries)
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        val data: Data = input.read(Data.CODEC).orElseGet(::Data)
         collectionProgress = data.collectionProgress
         sortProgress = data.sortProgress
         updateCache()
     }
 
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
         val data = Data()
         data.collectionProgress = collectionProgress
         data.sortProgress = sortProgress
-        nbt.store(Data.CODEC, data, registries)
+        output.store(Data.CODEC, data)
     }
 
 

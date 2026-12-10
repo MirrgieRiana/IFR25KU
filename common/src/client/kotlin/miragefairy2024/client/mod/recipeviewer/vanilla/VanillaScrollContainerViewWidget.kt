@@ -192,7 +192,7 @@ abstract class VanillaScrollContainerViewWidget(
         return super.getChildAt(mouseX, mouseY)
     }
 
-    override fun renderWidget(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
 
         // 子要素の描画なのだ～🌱
         val xMin = x
@@ -230,7 +230,7 @@ abstract class VanillaScrollContainerViewWidget(
 
                 }
 
-                widget.render(graphics, mouseX, mouseY, partialTick)
+                widget.extractRenderState(graphics, mouseX, mouseY, partialTick)
             }
         } finally {
             graphics.disableScissor()

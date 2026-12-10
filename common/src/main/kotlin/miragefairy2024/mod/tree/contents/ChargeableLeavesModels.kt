@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Block
 
 fun createUnchargedChargeableLeavesBlockModel(block: Block): ModelData {
     return ModelData(
-        parent = ResourceLocation("minecraft", "block/block"),
+        parent = Identifier("minecraft", "block/block"),
         textures = ModelTexturesData(
             "particle" to "#back",
             "back" to ("block/" * block.getIdentifier()).string,
@@ -38,7 +38,7 @@ fun createUnchargedChargeableLeavesBlockModel(block: Block): ModelData {
 
 fun createChargedChargeableLeavesBlockModel(block: Block): ModelData {
     return ModelData(
-        parent = ResourceLocation("minecraft", "block/block"),
+        parent = Identifier("minecraft", "block/block"),
         textures = ModelTexturesData(
             "particle" to "#back",
             "back" to ("block/" * block.getIdentifier()).string,

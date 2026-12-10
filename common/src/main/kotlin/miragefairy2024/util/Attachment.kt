@@ -62,7 +62,7 @@ fun AttachmentType<*>.register() {
                 AttachmentDelegate(handler.player, this).sync()
             }
         }
-        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register { player, _, _ ->
+        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register { player, _, _ ->
             AttachmentDelegate(player, this).sync()
         }
     }

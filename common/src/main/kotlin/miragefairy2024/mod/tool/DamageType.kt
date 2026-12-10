@@ -18,8 +18,8 @@ import net.minecraft.tags.DamageTypeTags
 import net.minecraft.tags.TagKey
 import net.minecraft.world.damagesource.DamageType
 
-val C_IS_MAGIC_DAMAGE_TYPE_TAG = ResourceLocation("c", "is_magic").toDamageTypeTag()
-val NEOFORGE_IS_MAGIC_DAMAGE_TYPE_TAG = ResourceLocation("neoforge", "is_magic").toDamageTypeTag()
+val C_IS_MAGIC_DAMAGE_TYPE_TAG = Identifier("c", "is_magic").toDamageTypeTag()
+val NEOFORGE_IS_MAGIC_DAMAGE_TYPE_TAG = Identifier("neoforge", "is_magic").toDamageTypeTag()
 val IS_MAGIC_DAMAGE_TYPE_TAG = MirageFairy2024.identifier("is_magic").toDamageTypeTag()
 
 context(_: ModContext)

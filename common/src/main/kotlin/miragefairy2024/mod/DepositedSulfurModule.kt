@@ -234,7 +234,7 @@ fun initDepositedSulfurModule() {
                 ),
             )
         }
-        card.item.registerBlockGeneratedModelGeneration(card.block)
+        if (isModelDataGeneration) card.item.registerBlockGeneratedModelGeneration(card.block)
         card.block.registerCutoutRenderLayer()
 
         card.block.enJa(EnJa("Deposited Sulfur", "析出した硫黄"))

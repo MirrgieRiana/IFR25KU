@@ -89,7 +89,7 @@ class FairyCrystalGlassBlock(properties: Properties) : TransparentBlock(properti
 
 fun createFairyCrystalGlassFrameBlockModel(texture: Identifier): ModelData {
     return ModelData(
-        parent = ResourceLocation("block/block"),
+        parent = Identifier("block/block"),
         textures = ModelTexturesData(
             "particle" to texture.string,
             "texture" to texture.string,
@@ -123,7 +123,7 @@ fun createFairyCrystalGlassBlockModel(texture: Identifier): ModelData {
         ),
     )
     return ModelData(
-        parent = ResourceLocation("block/block"),
+        parent = Identifier("block/block"),
         textures = ModelTexturesData(
             "particle" to texture.string,
             "texture" to texture.string,

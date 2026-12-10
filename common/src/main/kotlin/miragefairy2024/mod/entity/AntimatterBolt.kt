@@ -127,7 +127,7 @@ class AntimatterBoltEntity(entityType: EntityType<out AntimatterBoltEntity>, lev
         if (hitResult.type != HitResult.Type.MISS) onHit(hitResult)
         if (isRemoved) return
 
-        checkInsideBlocks()
+        applyEffectsFromBlocks()
         if (isRemoved) return
 
         val vec3d = deltaMovement

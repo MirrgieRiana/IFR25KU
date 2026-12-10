@@ -167,13 +167,7 @@ fun GuiGraphicsExtractor.drawScrollingString(
     } else {
         minX.toDouble()
     }
-    val input0 = Vector3f(minX.toFloat(), y.toFloat(), 0F)
-    val output0 = Vector3f()
-    this.pose().last().pose().transformPosition(input0, output0)
-    val input1 = Vector3f(maxX.toFloat(), (y + font.lineHeight).toFloat(), 0F)
-    val output1 = Vector3f()
-    this.pose().last().pose().transformPosition(input1, output1)
-    this.enableScissor(output0.x.roundToInt(), output0.y.roundToInt(), output1.x.roundToInt(), output1.y.roundToInt())
+    this.enableScissor(minX, y, maxX, y + font.lineHeight)
     try {
         // MIGRATION2612_0 ----- DELETE START ----- //
         this.drawString(font, text, x.roundToInt(), y, color, dropShadow)
@@ -223,7 +217,6 @@ fun GuiGraphicsExtractor.drawNinePatchImage(bounds: IntRectangle, ninePatchTextu
     /** 9 分割画像のパッチ 1 枚を描くための 4 頂点をバッファに追加するのだ～🌱 */
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    /** 9 分割画像のパッチ 1 枚分の描画を追加するのだ～🌱 */
     // MIGRATION2612_0 +++++ ADD END +++++ */
     fun addQuad(x: Int, y: Int, width: Int, height: Int, u: Int, v: Int, uWidth: Int, vHeight: Int) {
         val minU = u.toFloat() / sw0

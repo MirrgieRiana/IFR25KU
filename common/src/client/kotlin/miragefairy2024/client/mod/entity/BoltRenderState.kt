@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState
 class BoltRenderState {
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+
 class BoltRenderState : EntityRenderState() {
 // MIGRATION2612_0 +++++ ADD END +++++ */
     var yRotation = 0F

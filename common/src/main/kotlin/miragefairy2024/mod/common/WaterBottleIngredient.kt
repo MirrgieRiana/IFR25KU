@@ -41,7 +41,7 @@ object WaterBottleIngredient : CustomIngredient {
     override fun test(stack: ItemStack): Boolean {
         if (stack isIn Items.POTION) {
             val potionContents = stack.get(DataComponents.POTION_CONTENTS) ?: return false
-            if (potionContents isIn Potions.WATER) {
+            if (potionContents.`is`(Potions.WATER)) {
                 return true
             }
         }
@@ -52,6 +52,11 @@ object WaterBottleIngredient : CustomIngredient {
     override fun items(): Stream<Holder<Item>> = Stream.of(Items.POTION.builtInRegistryHolder())
 
     // MIGRATION2612_0 +++++ ADD END +++++ */
-    override fun getMatchingStacks() = listOf(PotionContents.createItemStack(Items.POTION, Potions.WATER))
+    override fun display() = SlotDisplay.ItemStackSlotDisplay(
+        ItemStackTemplate(
+            Items.POTION,
+            DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, PotionContents(Potions.WATER)).build(),
+        ),
+    )
     override fun getSerializer() = SERIALIZER
 }

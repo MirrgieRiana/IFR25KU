@@ -63,7 +63,7 @@ context(_: ModContext)
 fun registerBlockFamily(baseBlock: () -> Block, hasSeparateSideTexture: Boolean, initializer: (BlockFamily.Builder) -> BlockFamily.Builder) {
     val family by lazy { initializer(BlockFamily.Builder(baseBlock())).family }
     DataGenerationEvents.onGenerateBlockFamilyBlockModel { Pair(family, hasSeparateSideTexture) }
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
-        RecipeProvider.generateRecipes(recipeOutput, family, FeatureFlagSet.of(FeatureFlags.VANILLA))
+    DataGenerationEvents.onGenerateRecipe {
+        it.generateBlockFamily(family, FeatureFlagSet.of(FeatureFlags.VANILLA))
     }
 }

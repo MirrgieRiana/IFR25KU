@@ -81,7 +81,7 @@ fun initPlacedItemBlock() {
         card.blockEntityType.register()
 
         card.block.registerSingletonBlockStateGeneration()
-        card.block.registerModelGeneration { createEmptyModel(ResourceLocation("block/glass")) }
+        card.block.registerModelGeneration { createEmptyModel(Identifier("block/glass")) }
         card.blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
 
         BlockTags.MINEABLE_WITH_HOE.generator.registerChild(card.block)
@@ -196,8 +196,8 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
         }
     }
 
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
         val data = Data()
         data.itemStack = itemStack
         data.itemX = itemX
@@ -205,12 +205,12 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
         data.itemZ = itemZ
         data.itemRotateX = itemRotateX
         data.itemRotateY = itemRotateY
-        nbt.store(Data.CODEC, data, registries)
+        output.store(Data.CODEC, data)
     }
 
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        val data = nbt.read(Data.CODEC, registries)
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        val data: Data = input.read(Data.CODEC).orElseGet(::Data)
         itemStack = data.itemStack
         itemX = data.itemX
         itemY = data.itemY

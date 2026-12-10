@@ -32,7 +32,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.Slot
 
 /** 中身をViewのツリーで組むメニューの画面の土台なのだ～🌱 */
-abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInventory: Inventory, title: Component) : AbstractContainerScreen<T>(menu, playerInventory, title), SlotHovering, ChildMouseClickListener {
+abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInventory: Inventory, title: Component) : AbstractContainerScreen<T>(menu, playerInventory, title), SlotHovering, ContainerScreenLayout, ChildMouseClickListener {
 
     protected abstract fun createRootView(screenEventSource: ScreenEventSource): View
 
@@ -43,6 +43,7 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
      * キーが存在して値が `null` の場合、そのスロットは配置解除済みなのだ～🌱
      */
     private val slotPlacementMap = mutableMapOf<Int, SlotPlacement?>()
+    private var viewSize = IntPoint.ZERO
 
     private val viewAdapter = ViewAdapter(object : ViewAdapterHost {
 
@@ -58,8 +59,7 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
 
         override fun getUiOffset() = IntPoint(this@ViewContainerScreen.leftPos, this@ViewContainerScreen.topPos)
         override fun setUiSize(uiSize: IntPoint) {
-            this@ViewContainerScreen.imageWidth = uiSize.x
-            this@ViewContainerScreen.imageHeight = uiSize.y
+            viewSize = uiSize
         }
 
         override fun init() {
@@ -104,17 +104,9 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         viewAdapter.tick()
     }
 
-    private var slotScissorEnabled = false
-
-    override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         viewAdapter.beforeRender()
-        try {
-            super.render(graphics, mouseX, mouseY, partialTick)
-        } finally {
-            // 通常は通らないのだ～🌱
-            disableSlotScissor(graphics)
-        }
-        renderTooltip(graphics, mouseX, mouseY)
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick)
     }
 
     private fun getSlotClipBounds(slot: Slot): IntRectangle? {
@@ -123,30 +115,37 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         return placement.clipBounds()
     }
 
-    override fun renderSlot(graphics: GuiGraphicsExtractor, slot: Slot) {
-        // 前のスロットの描画の終了処理なのだ～🌱
-        disableSlotScissor(graphics)
-        val clipBounds = getSlotClipBounds(slot)
-        if (clipBounds != null) {
-            val (x, y, sizeX, sizeY) = clipBounds
-            graphics.enableScissor(x, y, x + sizeX, y + sizeY)
-            slotScissorEnabled = true
-            // ドラッグ配布中は、親の描画処理が配布先と残数も更新するのだ～🌱
-            if (!isQuickCrafting) {
+    override fun extractSlot(graphics: GuiGraphicsExtractor, slot: Slot, mouseX: Int, mouseY: Int) {
+        `mirageFairy2024$withSlotScissor`(graphics, slot) slotScissor@{
+            val clipBounds = getSlotClipBounds(slot)
+            if (clipBounds != null && !isQuickCrafting) {
                 // スロットから大きくはみ出すアイテムの描画も許容するため、上下左右にアイテム 1 個分の 16 px を足すのだ～🌱
                 val itemBounds = IntRectangle(leftPos + slot.x, topPos + slot.y, 16, 16)
                 val visibleBounds = itemBounds.grow(16).intersect(clipBounds)
-                if (visibleBounds.sizeX == 0 || visibleBounds.sizeY == 0) return
+                if (visibleBounds.sizeX == 0 || visibleBounds.sizeY == 0) return@slotScissor
             }
+            super.extractSlot(graphics, slot, mouseX, mouseY)
         }
-        // 親クラスが直後に描くハイライトにもこのスロットのクリップを適用するために、クリップの着脱を変なタイミングにしているのだ～🌱
-        super.renderSlot(graphics, slot)
     }
 
-    private fun disableSlotScissor(graphics: GuiGraphicsExtractor) {
-        if (!slotScissorEnabled) return
-        slotScissorEnabled = false
-        graphics.disableScissor()
+    override fun `mirageFairy2024$getImageWidth`(vanillaWidth: Int) = viewSize.x
+    override fun `mirageFairy2024$getImageHeight`(vanillaHeight: Int) = viewSize.y
+
+    override fun `mirageFairy2024$withSlotScissor`(graphics: GuiGraphicsExtractor, slot: Slot?, draw: Runnable) {
+        val clipBounds = slot?.let { getSlotClipBounds(it) }
+        if (clipBounds == null) {
+            draw.run()
+            return
+        }
+        // 描画原点は画面の左上からメニューの左上に移っているのだ～🌱
+        val x = clipBounds.x - leftPos
+        val y = clipBounds.y - topPos
+        graphics.enableScissor(x, y, x + clipBounds.sizeX, y + clipBounds.sizeY)
+        try {
+            draw.run()
+        } finally {
+            graphics.disableScissor()
+        }
     }
 
     override fun removeWidget(listener: GuiEventListener) {
@@ -237,13 +236,7 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         return clipBounds.contains(mouseX, mouseY)
     }
 
-    /** 枠の絵はViewのツリーが描くのだ～🌱 */
-    override fun renderBg(graphics: GuiGraphicsExtractor, partialTick: Float, mouseX: Int, mouseY: Int) = Unit
-
     /** 題名とインベントリの名前もViewのツリーが描くのだ～🌱 */
-    override fun renderLabels(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
-        // 最後のスロットのレンダリングの終了処理はここで受けるのだ～🌱
-        disableSlotScissor(graphics)
-    }
+    override fun extractLabels(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) = Unit
 
 }

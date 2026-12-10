@@ -378,11 +378,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 override fun getName() = "Recipes"
 
-                override fun createRecipeProvider(registries: HolderLookup.Provider, recipeOutput: RecipeOutput): RecipeProvider {
-                    return object : RecipeProvider(registries, recipeOutput) {
-                        override fun buildRecipes() = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
-                    }
-                }
+                override fun createRecipeProvider(registries: HolderLookup.Provider, recipeOutput: RecipeOutput) = ModRecipeProvider(registries, recipeOutput)
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
@@ -499,29 +495,23 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
         // レポート
         /** @see [net.minecraft.data.Main.createStandardGenerator] */
         pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
-            val itemListReport = ItemListReport(output, registriesFuture)
             object : DataProvider {
-                override fun getName() = itemListReport.name
+                override fun getName() = "Item List"
                 override fun run(writer: CachedOutput): CompletableFuture<*> {
-                    val futures = mutableListOf<CompletableFuture<*>>()
-                    return itemListReport.run { filePath, data, _ ->
-                        val root = data.decodeToString().toJsonElement().toJsonWrapper()
-
-                        // MODのコンテンツでないものを削除するのだ～🌱
-                        root.asJsonObject().keySet().toList().forEach { key ->
-                            if (key.toIdentifier().namespace != MirageFairy2024.MOD_ID) {
-                                root.asJsonObject().remove(key)
+                    return registriesFuture.thenCompose { registries ->
+                        val ops = registries.createSerializationContext(JsonOps.INSTANCE)
+                        val report = JsonObject()
+                        BuiltInRegistries.ITEM.listElements().forEach { holder ->
+                            val id = holder.key().identifier()
+                            if (id.namespace == MirageFairy2024.MOD_ID) {
+                                report.add(id.string, JsonObject().also {
+                                    it.add("components", DataComponentMap.CODEC.encodeStart(ops, holder.components()).getOrThrow())
+                                    it.addProperty("class", holder.value().javaClass.name)
+                                })
                             }
                         }
-
-                        // アイテムのクラスはバニラのレポートに出力されないから、足すのだ～🌱
-                        val registries = registriesFuture.join()
-                        root.asJsonObject().entrySet().toList().forEach { (key, item) ->
-                            item.asJsonObject.addProperty("class", registries[Registries.ITEM, Registries.ITEM with key.toIdentifier()].value().javaClass.name)
-                        }
-
-                        futures.add(DataProvider.saveStable(writer, root.jsonElement!!, filePath))
-                    }.thenCompose { CompletableFuture.allOf(*futures.toTypedArray()) }
+                        DataProvider.saveStable(writer, report, output.outputFolder.resolve("reports/items.json"))
+                    }
                 }
             }
         }
@@ -531,7 +521,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 override fun getName() = blockListReport.name
                 override fun run(writer: CachedOutput): CompletableFuture<*> {
                     val futures = mutableListOf<CompletableFuture<*>>()
-                    return blockListReport.run { filePath, data, _ ->
+                    return blockListReport.run(CachedOutput { filePath, data, _ ->
                         val root = data.decodeToString().toJsonElement().toJsonWrapper()
 
                         // MODのコンテンツでないものを削除するのだ～🌱
@@ -549,7 +539,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         }
 
                         futures.add(DataProvider.saveStable(writer, root.jsonElement!!, filePath))
-                    }.thenCompose { CompletableFuture.allOf(*futures.toTypedArray()) }
+                    }).thenCompose { CompletableFuture.allOf(*futures.toTypedArray()) }
                 }
             }
         }

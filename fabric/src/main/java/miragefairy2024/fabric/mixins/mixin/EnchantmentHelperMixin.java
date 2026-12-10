@@ -38,7 +38,7 @@ public class EnchantmentHelperMixin {
         method = "getItemEnchantmentLevel",
         at = @At(
             value = "INVOKE_ASSIGN",
-            target = "Lnet/minecraft/world/item/ItemStack;getOrDefault(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;",
+            target = "Lnet/minecraft/world/item/ItemInstance;getOrDefault(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;",
             ordinal = 0,
             shift = At.Shift.BY,
             by = 2
@@ -46,7 +46,7 @@ public class EnchantmentHelperMixin {
     )
     private static void getItemEnchantmentLevel(
         Holder<Enchantment> enchantment,
-        ItemStack stack,
+        ItemInstance stack,
         CallbackInfoReturnable<Integer> cir,
         @Local(ordinal = 0) LocalRef<ItemEnchantments> itemEnchantments
     ) {

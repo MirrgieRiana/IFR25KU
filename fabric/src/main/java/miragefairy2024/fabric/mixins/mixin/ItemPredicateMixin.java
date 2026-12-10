@@ -17,8 +17,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ItemPredicate.class)
 public class ItemPredicateMixin {
-    @Inject(method = "test(Lnet/minecraft/world/item/ItemStack;)Z", at = @At(value = "HEAD"))
-    public void test(ItemStack itemStack, CallbackInfoReturnable<Boolean> cir, @Local(ordinal = 0, argsOnly = true) LocalRef<ItemStack> itemStack2) {
+    @Inject(method = "test(Lnet/minecraft/world/item/ItemInstance;)Z", at = @At(value = "HEAD"))
+    public void test(ItemInstance itemStack, CallbackInfoReturnable<Boolean> cir, @Local(ordinal = 0, argsOnly = true) LocalRef<ItemInstance> itemStack2) {
         itemStack2.set(ItemEnchantmentsConverterHelper.convertItemStack(itemStack2.get()));
     }
 }

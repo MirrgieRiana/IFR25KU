@@ -69,9 +69,9 @@ abstract class ViewScreen(title: Component) : Screen(title), ChildMouseClickList
         viewAdapter.tick()
     }
 
-    override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         viewAdapter.beforeRender()
-        super.render(graphics, mouseX, mouseY, partialTick)
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick)
     }
 
     override fun removed() {
@@ -139,7 +139,8 @@ abstract class ViewScreen(title: Component) : Screen(title), ChildMouseClickList
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun keyPressed(event: KeyEvent): Boolean {
-        when (event.key()) {
+        val keyCode = event.key()
+        when (keyCode) {
             GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT -> return super.keyPressed(event)
     // MIGRATION2612_0 +++++ ADD END +++++ */
         }

@@ -23,5 +23,5 @@ enum class Shape(val path: String, val title: EnJa) {
     STORAGE_BLOCK("storage_blocks", EnJa("Blocks", "ブロック")),
 }
 
-val Shape.tag get() = ResourceLocation("c", this.path).toItemTag()
-val Shape.blockTag get() = ResourceLocation("c", this.path).toBlockTag()
+val Shape.tag get() = Identifier("c", this.path).toItemTag()
+val Shape.blockTag get() = Identifier("c", this.path).toBlockTag()

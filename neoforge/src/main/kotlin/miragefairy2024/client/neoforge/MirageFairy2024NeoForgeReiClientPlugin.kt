@@ -29,7 +29,6 @@ class MirageFairy2024NeoForgeReiClientPlugin : REIClientPlugin {
         ReiEvents.onRegisterItemComparators.fire { it(registry) }
     }
     // MIGRATION2612_0 ----- DELETE END ----- //
-
     override fun registerScreens(registry: ScreenRegistry) {
         ReiClientEvents.onRegisterScreens.fire { it(registry) }
     }

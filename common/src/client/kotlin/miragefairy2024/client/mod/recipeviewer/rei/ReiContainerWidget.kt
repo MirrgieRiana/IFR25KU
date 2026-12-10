@@ -174,9 +174,9 @@ class ReiContainerWidget : Widget() {
     }
 
 
-    override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
         widgets.forEach {
-            it.render(graphics, mouseX, mouseY, partialTick)
+            it.extractRenderState(graphics, mouseX, mouseY, delta)
         }
     }
 

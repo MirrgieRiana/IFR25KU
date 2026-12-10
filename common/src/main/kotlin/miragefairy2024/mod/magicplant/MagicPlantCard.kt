@@ -111,7 +111,7 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
 
         // 見た目
         block.registerCutoutRenderLayer()
-        item.registerGeneratedModelGeneration()
+        if (isModelDataGeneration) item.registerGeneratedModelGeneration()
 
         // 翻訳
         block.enJa(blockName)

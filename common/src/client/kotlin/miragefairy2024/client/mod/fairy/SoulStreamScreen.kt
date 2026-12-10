@@ -110,8 +110,8 @@ fun initSoulStreamClientModule() {
             // MIGRATION2612_0 +++++ ADD END +++++ */
 
             fun updatePosition() {
-                val recipeBook = screen.children().filterIsInstance(RecipeBookComponent::class.java).firstOrNull()
-                val offsetX = if (recipeBook?.isVisible == true) 130 else 53
+                val recipeBookComponent = screen.children().filterIsInstance(RecipeBookComponent::class.java).firstOrNull()
+                val offsetX = if (recipeBookComponent?.isVisible == true) 130 else 53
                 button.setPosition(screen.width / 2 + offsetX, screen.height / 2 - 23)
             }
             updatePosition()
@@ -194,7 +194,7 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
 
     // カーソルをインベントリ画面での位置に戻す
     private var isFirst = true
-    override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         if (isFirst) {
             isFirst = false
             val mousePosition = lastMousePositionInInventory
@@ -207,7 +207,7 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
-        super.render(graphics, mouseX, mouseY, partialTick)
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick)
     }
 
     // キー入力で閉じる
