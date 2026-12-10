@@ -15,5 +15,5 @@ class FoodComponentCreator {
 fun FoodComponentCreator.configure(configuration: suspend (FoodProperties.Builder) -> FoodProperties.Builder) = this.also { it.configurations += configuration }
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 
-fun FoodComponentCreator.configureConsumable(configuration: suspend (Consumable.Builder) -> Consumable.Builder) = this.also { it.consumableConfigurations += configuration }
+fun FoodComponentCreator.consumable(configuration: suspend (Consumable.Builder) -> Consumable.Builder) = this.also { it.consumableConfigurations += configuration }
 // MIGRATION2612_0 +++++ ADD END +++++ */

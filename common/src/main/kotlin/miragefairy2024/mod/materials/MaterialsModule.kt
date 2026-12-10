@@ -348,8 +348,8 @@ class MaterialCard(
                 .configure { it.effect(MobEffectInstance(MobEffects.LUCK, 20 * 60 * 5), 1.0F) }
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.REGENERATION, 20 * 30), 1.0F)) }
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.LUCK, 20 * 60 * 5), 1.0F)) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.REGENERATION, 20 * 30), 1.0F)) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.LUCK, 20 * 60 * 5), 1.0F)) }
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 .configure { it.alwaysEdible() },
             creator = { FoodItem(it) },
@@ -481,9 +481,9 @@ class MaterialCard(
                 .configure { it.effect(MobEffectInstance(MobEffects.CONFUSION, 20 * 20), 0.01F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.consumeSeconds(0.8F) }
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.REGENERATION, 20 * 3), 1.0F)) }
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.NAUSEA, 20 * 20), 0.01F)) },
+                .consumable { it.consumeSeconds(0.8F) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.REGENERATION, 20 * 3), 1.0F)) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.NAUSEA, 20 * 20), 0.01F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { FoodItem(it) },
             tags = listOf(ConventionalItemTags.BERRY_FOODS),
@@ -573,14 +573,14 @@ class MaterialCard(
                 .configure { it.fast() }
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.consumeSeconds(0.8F) }
+                .consumable { it.consumeSeconds(0.8F) }
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 .configure { it.alwaysEdible() }
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 .configure { it.effect(MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 5), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 5), 1.0F)) },
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 5), 1.0F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { FoodItem(it) },
             tags = listOf(ConventionalItemTags.BERRY_FOODS),
@@ -617,14 +617,14 @@ class MaterialCard(
                 .configure { it.fast() }
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.consumeSeconds(0.8F) }
+                .consumable { it.consumeSeconds(0.8F) }
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 .configure { it.alwaysEdible() }
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 .configure { it.effect(MobEffectInstance(MobEffects.ABSORPTION, 20 * 120), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.ABSORPTION, 20 * 120), 1.0F)) },
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.ABSORPTION, 20 * 120), 1.0F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { FoodItem(it) },
             tags = listOf(ItemTags.PIGLIN_LOVED, ConventionalItemTags.BERRY_FOODS, ConventionalItemTags.GOLDEN_FOODS),
@@ -644,7 +644,7 @@ class MaterialCard(
                 .configure { it.effect(MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 60 * 5 + 20 * 10), 1.0F) }
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 60 * 5 + 20 * 10), 1.0F)) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 60 * 5 + 20 * 10), 1.0F)) }
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 .configure { it.alwaysEdible() },
             creator = { FoodItem(it) },
@@ -672,7 +672,7 @@ class MaterialCard(
                 .configure { it.effect(MobEffectInstance(stickyMiningStatusEffect.awaitHolder(), 20 * 60 * 5), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(stickyMiningStatusEffect.awaitHolder(), 20 * 60 * 5), 1.0F)) },
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(stickyMiningStatusEffect.awaitHolder(), 20 * 60 * 5), 1.0F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { FoodItem(it) },
             tags = listOf(ItemTagCard.SAP.tag, ConventionalItemTags.FOODS),
@@ -688,7 +688,7 @@ class MaterialCard(
                 .configure { it.effect(MobEffectInstance(experienceStatusEffect.awaitHolder(), 40), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(experienceStatusEffect.awaitHolder(), 40), 1.0F)) },
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(experienceStatusEffect.awaitHolder(), 40), 1.0F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { FoodItem(it) },
             tags = listOf(ItemTagCard.SAP.tag, ConventionalItemTags.FOODS),
@@ -1162,8 +1162,8 @@ class MaterialCard(
                 .configure { it.effect(MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 30), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.hasConsumeParticles(false) }
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.SPEED, 20 * 30), 1.0F)) },
+                .consumable { it.hasConsumeParticles(false) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.SPEED, 20 * 30), 1.0F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { DrinkItem(it) },
             tags = listOf(ConventionalItemTags.FOODS, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
@@ -1217,9 +1217,9 @@ class MaterialCard(
                 .configure { it.effect(MobEffectInstance(MobEffects.CONFUSION, 20 * 60), 0.1F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.hasConsumeParticles(false) }
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.STRENGTH, 20 * 60, 1), 1.0F)) }
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.NAUSEA, 20 * 60), 0.1F)) },
+                .consumable { it.hasConsumeParticles(false) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.STRENGTH, 20 * 60, 1), 1.0F)) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.NAUSEA, 20 * 60), 0.1F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { DrinkItem(it) },
         ) {
@@ -1247,8 +1247,8 @@ class MaterialCard(
                 .configure { it.effect(MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.hasConsumeParticles(false) }
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60), 1.0F)) },
+                .consumable { it.hasConsumeParticles(false) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60), 1.0F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { DrinkItem(it) },
             tags = listOf(ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
@@ -1279,9 +1279,9 @@ class MaterialCard(
                 .configure { it.effect(MobEffectInstance(MobEffects.POISON, 20 * 60), 0.1F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.hasConsumeParticles(false) }
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 1), 1.0F)) }
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.POISON, 20 * 60), 0.1F)) },
+                .consumable { it.hasConsumeParticles(false) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 1), 1.0F)) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.POISON, 20 * 60), 0.1F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { DrinkItem(it) },
         ) {
@@ -1309,8 +1309,8 @@ class MaterialCard(
                 .configure { it.effect(MobEffectInstance(experienceStatusEffect.awaitHolder(), 40 * 8, 1), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.hasConsumeParticles(false) }
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(experienceStatusEffect.awaitHolder(), 40 * 8, 1), 1.0F)) },
+                .consumable { it.hasConsumeParticles(false) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(experienceStatusEffect.awaitHolder(), 40 * 8, 1), 1.0F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { DrinkItem(it, flaming = 5) },
         ) {
@@ -1341,9 +1341,9 @@ class MaterialCard(
                 .configure { it.effect(MobEffectInstance(MobEffects.BLINDNESS, 20 * 60), 0.1F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.hasConsumeParticles(false) }
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.REGENERATION, 20 * 60), 1.0F)) }
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.BLINDNESS, 20 * 60), 0.1F)) },
+                .consumable { it.hasConsumeParticles(false) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.REGENERATION, 20 * 60), 1.0F)) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.BLINDNESS, 20 * 60), 0.1F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { DrinkItem(it) },
         ) {
@@ -1373,9 +1373,9 @@ class MaterialCard(
                 .configure { it.effect(MobEffectInstance(MobEffects.WITHER, 20 * 60, 4), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.hasConsumeParticles(false) }
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 9), 1.0F)) }
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.WITHER, 20 * 60, 4), 1.0F)) },
+                .consumable { it.hasConsumeParticles(false) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 9), 1.0F)) }
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.WITHER, 20 * 60, 4), 1.0F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { DrinkItem(it) },
             tags = listOf(ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
@@ -1492,7 +1492,7 @@ class MaterialCard(
                 .configure { it.effect(MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 40), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 40), 1.0F)) },
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 40), 1.0F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { FoodItem(it) },
             tags = listOf(ConventionalItemTags.FOODS),
@@ -1545,7 +1545,7 @@ class MaterialCard(
                 .configure { it.effect(MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 5), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configureConsumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 5), 1.0F)) },
+                .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 5), 1.0F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { FoodItem(it) },
             tags = listOf(ConventionalItemTags.FOODS),
@@ -1576,7 +1576,7 @@ class MaterialCard(
                     .configure { effect(it) },
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    .configureConsumable { effect(it) },
+                    .consumable { effect(it) },
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                 creator = { FoodItem(it) },
                 tags = listOf(ConventionalItemTags.CANDY_FOODS),
