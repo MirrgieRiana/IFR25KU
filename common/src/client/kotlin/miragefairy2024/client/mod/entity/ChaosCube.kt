@@ -90,9 +90,8 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
     private fun setupAnim(state: ChaosCubeRenderState) {
         spin.yRot = state.ageInTicks * 2 * Mth.PI / 100
 
-        renderOrder.forEach { partIndex ->
+        state.rotations.forEachIndexed { partIndex, rotation ->
             val part = parts[partIndex]
-            val rotation = state.rotations[partIndex]
             val scale = rotation.lengthSquared()
             matrix.rotation(quaternion.set(rotation))
             val cosY = sqrt(matrix.m00() * matrix.m00() + matrix.m01() * matrix.m01())
