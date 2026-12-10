@@ -323,8 +323,7 @@ class FairyQuestCardScreenContent(menu: FairyQuestCardScreenHandler, title: Comp
                                 val input = menu.recipe.inputs.getOrNull(i)?.invoke()
 
                                 view += menuSlotView(slot, SlotType.NORMAL)
-                                val itemStacks = if (input == null) emptyList() else input.ingredient.items.map { it.copyWithCount(input.count) }
-                                view += GhostRecipeItemView(itemStacks).configure {
+                                view += GhostRecipeItemView(input?.getDisplayItemStacks?.invoke().orEmpty()).configure {
                                     view.overlayArgb = 0x20FF0000
                                     screenEventSource.onBeforeRender.observe(screenEventSource.onDisposing) {
                                         val itemStack: ItemStack = slot.item

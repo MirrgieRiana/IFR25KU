@@ -69,9 +69,9 @@ abstract class ViewScreen(title: Component) : Screen(title), ChildMouseClickList
         viewAdapter.tick()
     }
 
-    override fun render(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         viewAdapter.beforeRender()
-        super.render(guiGraphics, mouseX, mouseY, partialTick)
+        super.render(graphics, mouseX, mouseY, partialTick)
     }
 
     override fun removed() {

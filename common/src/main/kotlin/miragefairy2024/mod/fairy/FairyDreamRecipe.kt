@@ -21,13 +21,18 @@ import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.mod.recipeviewer.views.tooltip
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.IngredientStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.createItemStack
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.darkRed
 import miragefairy2024.util.getOrDefault
 import miragefairy2024.util.invoke
 import miragefairy2024.util.pairCodecOf
 import miragefairy2024.util.plus
 import miragefairy2024.util.text
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.toIngredient
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.toIngredientStack
 import mirrg.kotlin.helium.or
 import mirrg.kotlin.helium.unit
@@ -98,15 +103,16 @@ abstract class FairyDreamRecipeRecipeViewerCategoryCard<T : Any> : RecipeViewerC
     override fun getName() = EnJa("Fairy Dream: ${getTypeName().en}", "妖精の夢：${getTypeName().ja}")
     abstract fun getIconMotif(): Motif
     override fun getIcon() = getIconMotif().createFairyItemStack()
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getWorkstations() = MIRAGE_FLOUR_TAG.toIngredient().items.toList()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getWorkstations() = BuiltInRegistries.ITEM.getTagOrEmpty(MIRAGE_FLOUR_TAG).map { it.value().createItemStack() }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     abstract fun getTypeCodec(): Codec<T>
     override fun getRecipeCodec(registryAccess: RegistryAccess) = pairCodecOf(motifRegistry.byNameCodec(), getTypeCodec().listOf())
     abstract fun getIngredientStack(keys: List<T>): IngredientStack?
-    override fun getInputs(recipeEntry: RecipeEntry<Pair<Motif, List<T>>>): List<Input> {
-        val ingredientStack = getIngredientStack(recipeEntry.recipe.second) ?: return listOf()
-        val itemStacks = ingredientStack.ingredient.items.map { it.copyWithCount(ingredientStack.count) }
-        return listOf(Input(itemStacks, true))
-    }
+    override fun getInputs(recipeEntry: RecipeEntry<Pair<Motif, List<T>>>) = getIngredientStack(recipeEntry.recipe.second)?.let { listOf(Input(it.getDisplayItemStacks(), true)) } ?: listOf()
     override fun getOutputs(recipeEntry: RecipeEntry<Pair<Motif, List<T>>>) = listOf(recipeEntry.recipe.first.createFairyItemStack())
 
     abstract fun getFairyDreamTable(): FairyDreamTable<T>
@@ -128,8 +134,7 @@ abstract class FairyDreamRecipeRecipeViewerCategoryCard<T : Any> : RecipeViewerC
                 .let { if (!gained) it.darkRed else it }
             val ingredientStack = getIngredientStack(recipeEntry.recipe.second)
             if (ingredientStack != null) {
-                val itemStacks = ingredientStack.ingredient.items.map { it.copyWithCount(ingredientStack.count) }
-                view += CatalystSlotView(itemStacks).noBackground()
+                view += CatalystSlotView(ingredientStack.getDisplayItemStacks()).noBackground()
                 view += XSpaceView(2)
             }
             view += TextView(text).configure {
@@ -154,7 +159,12 @@ object ItemFairyDreamRecipeRecipeViewerCategoryCard : FairyDreamRecipeRecipeView
     override fun getTypeCodec(): Codec<Item> = BuiltInRegistries.ITEM.byNameCodec()
     override fun getIngredientStack(keys: List<Item>) = keys.toIngredientStack()
     override fun getFairyDreamTable() = FairyDreamRecipes.ITEM
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getName(key: Item): Component = key.description
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getName(key: Item): Component = text { translate(key.descriptionId) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 object BlockFairyDreamRecipeRecipeViewerCategoryCard : FairyDreamRecipeRecipeViewerCategoryCard<Block>() {

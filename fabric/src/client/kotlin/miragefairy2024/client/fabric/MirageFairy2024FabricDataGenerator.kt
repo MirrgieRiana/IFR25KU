@@ -52,6 +52,9 @@ import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
 import net.minecraft.core.RegistrySetBuilder
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.registries.BuiltInRegistries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.CachedOutput
 import net.minecraft.data.DataProvider
@@ -81,9 +84,7 @@ import net.minecraft.client.renderer.block.dispatch.Variant
 import net.minecraft.client.resources.model.sprite.Material
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeOutput
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.data.recipes.RecipeProvider
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -100,6 +101,12 @@ import java.util.function.Consumer
 
 object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
     override fun onInitializeDataGenerator(fabricDataGenerator: FabricDataGenerator) {
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(fabricDataGenerator.registries.join()).forEach {
+            it.apply()
+        }
+
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         DataGenerationEvents.onInitializeDataGenerator.fire { it() }
 
         val pack = fabricDataGenerator.createPack()
@@ -364,14 +371,22 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
             // MIGRATION2612_0 ----- DELETE END ----- //
             object : FabricRecipeProvider(output, registriesFuture) {
                 // MIGRATION2612_0 ----- DELETE START ----- //
-                override fun buildRecipes(recipeOutput: RecipeOutput) = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
+                override fun buildRecipes(recipeOutput: RecipeOutput) {
+                    DataGenerationEvents.onGenerateRecipe.fire { listener ->
+                        listener(recipeOutput, registries) { family, features -> RecipeProvider.generateRecipes(recipeOutput, family, features) }
+                    }
+                }
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 override fun getName() = "Recipes"
 
                 override fun createRecipeProvider(registries: HolderLookup.Provider, recipeOutput: RecipeOutput): RecipeProvider {
                     return object : RecipeProvider(registries, recipeOutput) {
-                        override fun buildRecipes() = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
+                        override fun buildRecipes() {
+                            DataGenerationEvents.onGenerateRecipe.fire { listener ->
+                                listener(recipeOutput, registries) { family, features -> generateRecipes(family, features) }
+                            }
+                        }
                     }
                 }
                 // MIGRATION2612_0 +++++ ADD END +++++ */

@@ -42,7 +42,6 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Tier
 import net.minecraft.world.item.TieredItem
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -70,7 +69,7 @@ open class FairyUncreationRodConfiguration(
 }
 
 class FairyUncreationRodItem(override val configuration: FairyUncreationRodConfiguration, settings: Properties) :
-    UncreationRodItem(configuration.toolMaterialCard.toolMaterial, configuration.range, settings),
+    UncreationRodItem(configuration.toolMaterialCard, configuration.range, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -103,7 +102,7 @@ class FairyUncreationRodItem(override val configuration: FairyUncreationRodConfi
 
 }
 
-open class UncreationRodItem(toolMaterial: Tier, private val range: Int, settings: Properties) : TieredItem(toolMaterial, settings), RenderBlockPosesOutlineListenerItem {
+open class UncreationRodItem(toolMaterialCard: ToolMaterialCard, private val range: Int, settings: Properties) : TieredItem(toolMaterialCard.tier, settings), RenderBlockPosesOutlineListenerItem {
     companion object {
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("uncreation_rod").toLanguageKey()}.description" }, "Break blocks when used", "使用時、ブロックを破壊")
         val DESCRIPTION_SNEAKING_USE_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("uncreation_rod").toLanguageKey()}.description.sneaking_use" }, "While sneaking: Ignore block states", "スニーク中は状態の違いを無視")

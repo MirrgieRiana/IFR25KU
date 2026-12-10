@@ -46,7 +46,6 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Tier
 import net.minecraft.world.item.TieredItem
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -75,7 +74,7 @@ open class FairyBuildersRodConfiguration(
 }
 
 class FairyBuildersRodItem(override val configuration: FairyBuildersRodConfiguration, settings: Properties) :
-    BuildersRodItem(configuration.toolMaterialCard.toolMaterial, configuration.range, settings),
+    BuildersRodItem(configuration.toolMaterialCard, configuration.range, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -108,7 +107,7 @@ class FairyBuildersRodItem(override val configuration: FairyBuildersRodConfigura
 
 }
 
-open class BuildersRodItem(toolMaterial: Tier, private val range: Int, settings: Properties) : TieredItem(toolMaterial, settings), RenderBlockPosesOutlineListenerItem {
+open class BuildersRodItem(toolMaterialCard: ToolMaterialCard, private val range: Int, settings: Properties) : TieredItem(toolMaterialCard.tier, settings), RenderBlockPosesOutlineListenerItem {
     companion object {
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("builders_rod").toLanguageKey()}.description" }, "Place blocks when used", "使用時、ブロックを設置")
         val NO_PLACEABLE_BLOCK_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("builders_rod").toLanguageKey()}.no_placeable_block" }, "No placeable block in the other hand", "逆の手に設置可能なブロックがありません")
@@ -263,10 +262,10 @@ open class BuildersRodItem(toolMaterial: Tier, private val range: Int, settings:
         }
 
         // MIGRATION2612_0 ----- DELETE START ----- //
-        return if (count > 0) InteractionResultHolder(lazySuccessInteractionResultOf(level.isClientSide), toolItemStack) else InteractionResultHolder.fail(toolItemStack)
+        return if (count > 0) InteractionResultHolder(lazySuccessInteractionResultOf(level.isClientSide()), toolItemStack) else InteractionResultHolder.fail(toolItemStack)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        return if (count > 0) lazySuccessInteractionResultOf(level.isClientSide) else InteractionResult.FAIL
+        return if (count > 0) lazySuccessInteractionResultOf(level.isClientSide()) else InteractionResult.FAIL
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
