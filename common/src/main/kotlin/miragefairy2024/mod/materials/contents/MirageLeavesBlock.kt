@@ -17,7 +17,7 @@ class MirageLeavesBlock(settings: Properties) : Block(settings) {
 
     override fun playerWillDestroy(level: Level, pos: BlockPos, state: BlockState, player: Player): BlockState {
         run {
-            if (level.isClientSide) return@run
+            if (level.isClientSide()) return@run
             if (player.isCreative) return@run
             if (player.mainHandItem.isEmpty) {
                 player.hurt(level.damageSources().source(MirageLeavesDamageTypeCard.registryKey), 1.0F)

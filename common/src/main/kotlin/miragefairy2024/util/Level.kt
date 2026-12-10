@@ -22,7 +22,7 @@ import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
 
-val Level.isServer get() = !this.isClientSide
+val Level.isServer get() = !this.isClientSide()
 
 fun Level.isOutdoor(blockPos: BlockPos) = blockPos.y >= this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos).y
 
@@ -291,7 +291,7 @@ fun collectItem(
 class LightProxy(val level: Level) {
 
     fun getLightLevel(blockPos: BlockPos): Int {
-        if (level.isClientSide) level.updateSkyBrightness()
+        if (level.isClientSide()) level.updateSkyBrightness()
         return level.getMaxLocalRawBrightness(blockPos)
     }
 
@@ -308,7 +308,7 @@ class LightProxy(val level: Level) {
     }
 
     fun getSkyDarken(): Int {
-        if (level.isClientSide) level.updateSkyBrightness()
+        if (level.isClientSide()) level.updateSkyBrightness()
         return level.skyDarken
     }
 

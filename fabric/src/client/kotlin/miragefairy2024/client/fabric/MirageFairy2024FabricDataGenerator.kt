@@ -46,7 +46,6 @@ import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.advancements.AdvancementHolder
-import net.minecraft.core.Holder
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
 import net.minecraft.core.RegistrySetBuilder
@@ -101,6 +100,12 @@ import java.util.function.Consumer
 
 object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
     override fun onInitializeDataGenerator(fabricDataGenerator: FabricDataGenerator) {
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(fabricDataGenerator.registries.join()).forEach {
+            it.apply()
+        }
+
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         DataGenerationEvents.onInitializeDataGenerator.fire { it() }
 
         val pack = fabricDataGenerator.createPack()
@@ -497,34 +502,16 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     return registriesFuture.thenCompose { registries ->
                         val ops = registries.createSerializationContext(JsonOps.INSTANCE)
                         val report = JsonObject()
-                        fun addItem(holder: Holder.Reference<*>, components: DataComponentMap) {
-                            // MIGRATION2612_0 ----- DELETE START ----- //
+                        registries.lookupOrThrow(Registries.ITEM).listElements().forEach { holder ->
                             val identifier = holder.key().location()
-                            // MIGRATION2612_0 ----- DELETE END ----- //
-                            /* MIGRATION2612_0 +++++ ADD START +++++ //
-                            val identifier = holder.key().identifier()
-                            // MIGRATION2612_0 +++++ ADD END +++++ */
-                            if (identifier.namespace != MirageFairy2024.MOD_ID) return
+                            if (identifier.namespace != MirageFairy2024.MOD_ID) return@forEach
+                            val item = holder.value()
                             report.add(identifier.string, JsonObject().also {
-                                it.add("components", DataComponentMap.CODEC.encodeStart(ops, components).getOrThrow())
-                                it.addProperty("class", holder.value().javaClass.name)
+                                it.add("components", DataComponentMap.CODEC.encodeStart(ops, item.components()).getOrThrow())
+                                it.addProperty("class", item.javaClass.name)
                             })
                         }
-
-                        // MIGRATION2612_0 ----- DELETE START ----- //
-                        registries.lookupOrThrow(Registries.ITEM).listElements().forEach { holder ->
-                            addItem(holder, holder.value().components())
-                        }
-                        // MIGRATION2612_0 ----- DELETE END ----- //
-                        /* MIGRATION2612_0 +++++ ADD START +++++ //
-                        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries).forEach { pendingComponents ->
-                            if (pendingComponents.key() != Registries.ITEM) return@forEach
-                            pendingComponents.forEach { holder, components ->
-                                addItem(holder, components)
-                            }
-                        }
-                        // MIGRATION2612_0 +++++ ADD END +++++ */
-                        return@thenCompose DataProvider.saveStable(writer, report, output.getOutputFolder(PackOutput.Target.REPORTS).resolve("items.json"))
+                        DataProvider.saveStable(writer, report, output.getOutputFolder(PackOutput.Target.REPORTS).resolve("items.json"))
                     }
                 }
             }

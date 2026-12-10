@@ -1,6 +1,6 @@
 package miragefairy2024.util
-
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+
 import net.minecraft.core.component.DataComponentPatch
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStackTemplate
