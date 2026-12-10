@@ -503,7 +503,12 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         val ops = registries.createSerializationContext(JsonOps.INSTANCE)
                         val report = JsonObject()
                         registries.lookupOrThrow(Registries.ITEM).listElements().forEach { holder ->
+                            // MIGRATION2612_0 ----- DELETE START ----- //
                             val identifier = holder.key().location()
+                            // MIGRATION2612_0 ----- DELETE END ----- //
+                            /* MIGRATION2612_0 +++++ ADD START +++++ //
+                            val identifier = holder.key().identifier()
+                            // MIGRATION2612_0 +++++ ADD END +++++ */
                             if (identifier.namespace != MirageFairy2024.MOD_ID) return@forEach
                             val item = holder.value()
                             report.add(identifier.string, JsonObject().also {
