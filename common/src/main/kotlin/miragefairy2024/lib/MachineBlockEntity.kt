@@ -6,7 +6,7 @@ import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.INVENTORY_ITEMS_CODEC
-import miragefairy2024.util.copyInventoryItems
+import miragefairy2024.util.copyItemStacksFrom
 import miragefairy2024.util.read
 import miragefairy2024.util.store
 import miragefairy2024.util.toNonNullList
@@ -288,7 +288,7 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
 
     override fun load(nbt: CompoundTag, registries: HolderLookup.Provider) {
         val data = nbt.read(Data.CODEC, registries)
-        inventory.copyInventoryItems(data.inventory)
+        inventory.copyItemStacksFrom(data.inventory)
     }
 
     override fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor {

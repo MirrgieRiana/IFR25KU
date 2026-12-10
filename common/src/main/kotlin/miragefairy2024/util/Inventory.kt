@@ -254,7 +254,7 @@ val INVENTORY_ITEMS_CODEC: MapCodec<List<ItemStack>> = INVENTORY_SLOTS_CODEC.xma
     { ItemStacks.toSlots(ItemStacks(it)) },
 )
 
-fun MutableList<ItemStack>.copyInventoryItems(items: List<ItemStack>) {
+fun MutableList<ItemStack>.copyItemStacksFrom(items: List<ItemStack>) {
     this.indices.forEach { index ->
         this[index] = items.getOrElse(index) { EMPTY_ITEM_STACK }
     }
