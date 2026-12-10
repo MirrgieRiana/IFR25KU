@@ -8,6 +8,7 @@ import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.unit
 import mirrg.kotlin.slf4j.hydrogen.getLogger
 import net.minecraft.core.Direction
+import net.minecraft.util.ExtraCodecs
 import net.minecraft.world.Container
 import net.minecraft.world.WorldlyContainer
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -244,7 +245,7 @@ private val INVENTORY_SLOT_CODEC: Codec<ItemStacks.Slot> = RecordCodecBuilder.cr
         MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial { message ->
             getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
         }).orElse(EMPTY_ITEM_STACK).forGetter { it.item },
-        Codec.BYTE.fieldOf("Slot").orElse(0).xmap({ it.toInt() and 255 }, { it.toByte() }).forGetter { it.slot },
+        ExtraCodecs.UNSIGNED_BYTE.validate(Codec.checkRange(0, 255)).fieldOf("Slot").orElse(0).forGetter { it.slot },
     ).apply(instance) { item, slot -> ItemStacks.Slot(item, slot) }
 }
 
