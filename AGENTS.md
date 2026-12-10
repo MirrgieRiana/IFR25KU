@@ -42,6 +42,7 @@ Forgified Fabric API を新たに使用するような移植を行ってはい�
 ### マイグレーション後リファクタリング
 
 - Fabric と NeoForge の空になったクライアント側の `ParticleEngineMixin` クラスを、それぞれの Mixin 設定から登録ごと削除します。
+- 空になったクライアント側の `ItemRendererMixin` を Mixin 設定の登録ごと削除し、対応する `RenderItemHandler.kt` も削除します。
 - 関数の開幕で、引数そのものや、引数の軽量なプロパティを、無意味にローカル変数に格納している個所を展開します。
 
 ### 削除マーカー
