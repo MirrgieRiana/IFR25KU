@@ -1,20 +1,17 @@
 package miragefairy2024.util
 
+import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.unit
 import net.minecraft.core.Direction
-import net.minecraft.core.HolderLookup
-import net.minecraft.nbt.ByteTag
-import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.NbtOps
 import net.minecraft.world.Container
 import net.minecraft.world.WorldlyContainer
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
-import kotlin.experimental.and
 
 operator fun Container.get(slot: Int): ItemStack = this.getItem(slot)
 operator fun Container.set(slot: Int, stack: ItemStack) = this.setItem(slot, stack)
@@ -241,20 +238,21 @@ fun InventoryAccessor.insertItem(insertItemStack: ItemStack, indices: Iterable<I
 
 fun MutableList<ItemStack>.reset() = this.replaceAll { EMPTY_ITEM_STACK }
 
-val INVENTORY_ITEMS_CODEC: MapCodec<List<CompoundTag>> = CompoundTag.CODEC.listOf().fieldOf("Items").orElse(emptyList())
+// 旧形式では Slot と ItemStack のフィールドを同じ CompoundTag に保存するのだ～🌱
+private val INVENTORY_SLOTS_CODEC: MapCodec<List<ItemStacks.Slot>> = RecordCodecBuilder.create<ItemStacks.Slot> { instance ->
+    instance.group(
+        MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial(::logInvalidItemStack)).orElse(EMPTY_ITEM_STACK).forGetter { it.item },
+        Codec.BYTE.fieldOf("Slot").orElse(0).xmap({ it.toInt() and 255 }, { it.toByte() }).forGetter { it.slot },
+    ).apply(instance) { item, slot -> ItemStacks.Slot(item, slot) }
+}.listOf().fieldOf("Items").orElse(emptyList())
 
-fun MutableList<ItemStack>.readInventoryItems(items: List<CompoundTag>, registries: HolderLookup.Provider) {
-    items.forEach { item ->
-        val slotIndex = (item.wrapper["Slot"].byte.orDefault { 0 }.get() and 255.toByte()).toInt()
-        if (slotIndex in this.indices) this[slotIndex] = item.toItemStack(registries) ?: EMPTY_ITEM_STACK
-    }
-}
+val INVENTORY_ITEMS_CODEC: MapCodec<List<ItemStack>> = INVENTORY_SLOTS_CODEC.xmap(
+    { ItemStacks.fromSlots(it).itemStacks },
+    { ItemStacks.toSlots(ItemStacks(it)) },
+)
 
-fun List<ItemStack>.writeInventoryItems(registries: HolderLookup.Provider): List<CompoundTag> {
-    val ops = registries.createSerializationContext(NbtOps.INSTANCE)
-    return this.mapIndexedNotNull { slotIndex, itemStack ->
-        if (itemStack.isEmpty) return@mapIndexedNotNull null
-        val item = CompoundTag("Slot" to ByteTag.valueOf(slotIndex.toByte()))
-        ItemStack.CODEC.encode(itemStack, ops, item).getOrThrow() as CompoundTag
+fun MutableList<ItemStack>.copyInventoryItems(items: List<ItemStack>) {
+    this.indices.forEach { index ->
+        this[index] = items.getOrElse(index) { EMPTY_ITEM_STACK }
     }
 }
