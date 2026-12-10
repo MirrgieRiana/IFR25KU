@@ -91,7 +91,7 @@ abstract class SimpleMachineRecipeCard<R : SimpleMachineRecipe> {
     }
 
     @Suppress("LeakingThis")
-    val serializer: RecipeSerializer<R> = SimpleMachineRecipe.createSerializer(this)
+    val serializer = SimpleMachineRecipe.createSerializer(this)
 
     abstract val recipeClass: Class<R>
 
