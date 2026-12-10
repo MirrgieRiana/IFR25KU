@@ -2,7 +2,6 @@ package miragefairy2024.mod.tool.items
 
 import miragefairy2024.ModifyItemEnchantmentsHandler
 import miragefairy2024.mod.tool.FairyMiningToolConfiguration
-import miragefairy2024.mod.tool.FairyToolMaterials
 import miragefairy2024.mod.tool.ToolMaterialCard
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
@@ -31,10 +30,10 @@ open class FairyBattleAxeConfiguration(
     override fun createItem(properties: Item.Properties) = FairyBattleAxeItem(this, properties)
 
     init {
-        this.attackDamage = -toolMaterialCard.fairyToolMaterial.tier.attackDamageBonus + 7F + toolMaterialCard.fairyToolMaterial.axeAttackDamage
+        this.attackDamage = -toolMaterialCard.tier.attackDamageBonus + 7F + toolMaterialCard.axeAttackDamage
         // 素材の採掘速度が4のとき-3.2、8のとき-3.0で線形補間
         // それ以外は平坦
-        val a = ((toolMaterialCard.fairyToolMaterial.tier.speed atLeast 4F atMost 8F) - 4F) / 4F
+        val a = ((toolMaterialCard.tier.speed atLeast 4F atMost 8F) - 4F) / 4F
         this.attackSpeed = -3.2F + 0.2F * a
         this.miningDamage = 2
         this.tags += ItemTags.AXES
@@ -44,7 +43,7 @@ open class FairyBattleAxeConfiguration(
 }
 
 class FairyBattleAxeItem(override val configuration: FairyBattleAxeConfiguration, settings: Properties) :
-    BattleAxeItem(configuration.toolMaterialCard.fairyToolMaterial, configuration.attackDamage, configuration.attackSpeed, settings),
+    BattleAxeItem(configuration.toolMaterialCard, configuration.attackDamage, configuration.attackSpeed, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -77,7 +76,7 @@ class FairyBattleAxeItem(override val configuration: FairyBattleAxeConfiguration
 
 }
 
-open class BattleAxeItem(fairyToolMaterial: FairyToolMaterials, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(fairyToolMaterial.tier, settings.attributes(createAttributes(fairyToolMaterial.tier, attackDamage, attackSpeed))) {
+open class BattleAxeItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(toolMaterialCard.tier, settings.attributes(createAttributes(toolMaterialCard.tier, attackDamage, attackSpeed))) {
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND)
     }
