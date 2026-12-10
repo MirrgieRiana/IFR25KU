@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.unit
+import mirrg.kotlin.slf4j.hydrogen.getLogger
 import net.minecraft.core.Direction
 import net.minecraft.world.Container
 import net.minecraft.world.WorldlyContainer
@@ -241,7 +242,9 @@ fun MutableList<ItemStack>.reset() = this.replaceAll { EMPTY_ITEM_STACK }
 // 旧形式では Slot と ItemStack のフィールドを同じ CompoundTag に保存するのだ～🌱
 private val INVENTORY_SLOTS_CODEC: MapCodec<List<ItemStacks.Slot>> = RecordCodecBuilder.create<ItemStacks.Slot> { instance ->
     instance.group(
-        MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial(::logInvalidItemStack)).orElse(EMPTY_ITEM_STACK).forGetter { it.item },
+        MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial { message ->
+            getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
+        }).orElse(EMPTY_ITEM_STACK).forGetter { it.item },
         Codec.BYTE.fieldOf("Slot").orElse(0).xmap({ it.toInt() and 255 }, { it.toByte() }).forGetter { it.slot },
     ).apply(instance) { item, slot -> ItemStacks.Slot(item, slot) }
 }.listOf().fieldOf("Items").orElse(emptyList())
