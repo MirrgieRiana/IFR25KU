@@ -239,15 +239,17 @@ fun InventoryAccessor.insertItem(insertItemStack: ItemStack, indices: Iterable<I
 
 fun MutableList<ItemStack>.reset() = this.replaceAll { EMPTY_ITEM_STACK }
 
-// Items の各要素で Slot と ItemStack のフィールドを同じ CompoundTag に保存して、既存の NBT と互換性を保つのだ～🌱
-val INVENTORY_ITEM_STACKS_CODEC: Codec<List<ItemStack>> = RecordCodecBuilder.create<ItemStacks.Slot> { instance ->
+private val INVENTORY_SLOT_CODEC: Codec<ItemStacks.Slot> = RecordCodecBuilder.create { instance ->
     instance.group(
         MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial { message ->
             getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
         }).orElse(EMPTY_ITEM_STACK).forGetter { it.item },
         Codec.BYTE.fieldOf("Slot").orElse(0).xmap({ it.toInt() and 255 }, { it.toByte() }).forGetter { it.slot },
     ).apply(instance) { item, slot -> ItemStacks.Slot(item, slot) }
-}.listOf().xmap(
+}
+
+// バニラの Items キーの中の格納方式と同じなのだ～🌱
+val INVENTORY_ITEM_STACKS_CODEC: Codec<List<ItemStack>> = INVENTORY_SLOT_CODEC.listOf().xmap(
     { ItemStacks.fromSlots(it).itemStacks },
     { ItemStacks.toSlots(ItemStacks(it)) },
 )
