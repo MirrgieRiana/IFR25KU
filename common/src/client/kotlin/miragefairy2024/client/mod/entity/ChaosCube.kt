@@ -79,7 +79,11 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
         entity.segments.forEachIndexed { index, segment ->
             renderOrder[index] = segment.partIndex
         }
-        spin.yRot = renderState.ageInTicks * 2 * Mth.PI / 100
+        setupAnim(renderState)
+    }
+
+    private fun setupAnim(state: ChaosCubeRenderState) {
+        spin.yRot = state.ageInTicks * 2 * Mth.PI / 100
     }
 
     override fun renderToBuffer(matrices: PoseStack, vertices: VertexConsumer, light: Int, overlay: Int, color: Int) {
