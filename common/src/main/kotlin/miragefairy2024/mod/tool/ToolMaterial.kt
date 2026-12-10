@@ -96,9 +96,9 @@ enum class ToolMaterialCard(
         override fun getUses() = this@ToolMaterialCard.durability
         override fun getSpeed() = this@ToolMaterialCard.speed
         override fun getAttackDamageBonus() = this@ToolMaterialCard.attackDamageBonus
-        override fun getIncorrectBlocksForDrops(): TagKey<Block> = miningLevel.tier.incorrectBlocksForDrops
+        override fun getIncorrectBlocksForDrops(): TagKey<Block> = this@ToolMaterialCard.miningLevel.tier.incorrectBlocksForDrops
         override fun getEnchantmentValue() = this@ToolMaterialCard.enchantmentValue
-        override fun getRepairIngredient(): Ingredient = repairTag?.toIngredient() ?: miningLevel.tier.repairIngredient
+        override fun getRepairIngredient(): Ingredient = this@ToolMaterialCard.repairTag?.toIngredient() ?: this@ToolMaterialCard.miningLevel.tier.repairIngredient
     }
 }
 
