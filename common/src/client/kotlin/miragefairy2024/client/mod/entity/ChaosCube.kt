@@ -23,7 +23,7 @@ class ChaosCubeEntityRenderer(context: EntityRendererProvider.Context) : MobRend
         private val PITCH = 45.0F / 180F * Mth.PI
 
         val ROOT = EntityModelLayerCard(ChaosCubeCard.identifier, "root", 64, 64) { root ->
-            val spin = root.addOrReplaceChild("spin", CubeListBuilder.create(), PartPose.ZERO)
+            val spin = root.addOrReplaceChild("spin", CubeListBuilder.create(), PartPose.offset(0F, 8F, 0F))
             val tilt = spin.addOrReplaceChild("tilt", CubeListBuilder.create(), PartPose.rotation(PITCH, 0F, ROLL))
             (0..1).forEach { x ->
                 (0..1).forEach { y ->
@@ -74,7 +74,6 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
     override fun renderToBuffer(matrices: PoseStack, vertices: VertexConsumer, light: Int, overlay: Int, color: Int) {
         if (!root.visible) return
         matrices.stack {
-            matrices.translate(0F, 0.5F, 0F)
             root.translateAndRotate(matrices)
             spin.translateAndRotate(matrices)
             tilt.translateAndRotate(matrices)
