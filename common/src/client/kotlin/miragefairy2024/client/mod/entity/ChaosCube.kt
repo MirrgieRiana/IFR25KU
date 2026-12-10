@@ -55,8 +55,8 @@ private class ChaosCubeRenderState {
 
     fun updateSegments(entity: ChaosCubeEntity) {
         val delta = ageInTicks - entity.tickCount
-        entity.segments.forEachIndexed { i, segment ->
-            rotations[i].set(
+        entity.segments.forEach { segment ->
+            rotations[segment.partIndex].set(
                 Mth.lerp(delta, segment.prevRotation.x, segment.rotation.x),
                 Mth.lerp(delta, segment.prevRotation.y, segment.rotation.y),
                 Mth.lerp(delta, segment.prevRotation.z, segment.rotation.z),
@@ -89,10 +89,10 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
             spin.translateAndRotate(matrices)
             tilt.translateAndRotate(matrices)
 
-            repeat(8) { i ->
+            renderOrder.forEach { partIndex ->
                 matrices.stack {
-                    matrices.mulPose(renderState.rotations[i])
-                    parts[renderOrder[i]].render(matrices, vertices, light, overlay, color)
+                    matrices.mulPose(renderState.rotations[partIndex])
+                    parts[partIndex].render(matrices, vertices, light, overlay, color)
                 }
             }
         }
