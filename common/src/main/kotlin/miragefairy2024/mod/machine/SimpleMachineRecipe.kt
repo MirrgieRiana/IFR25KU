@@ -306,10 +306,10 @@ fun <R : SimpleMachineRecipe> registerSimpleMachineRecipeGeneration(
     require(outputs.isNotEmpty())
     val settings = RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<R>>()
     // MIGRATION2612_0 ----- DELETE START ----- //
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, _, _ ->
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries ->
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
     // MIGRATION2612_0 +++++ ADD END +++++ */
         val builder = SimpleMachineRecipeJsonBuilder(card, RecipeCategory.MISC, inputs.map { p -> p() }, outputs.map { p -> p() }, duration)
         builder.group(outputs.first()().item)
