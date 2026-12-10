@@ -1,6 +1,7 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
 import com.mojang.blaze3d.platform.Window
+import miragefairy2024.client.mixins.api.ChildMouseClickListener
 import miragefairy2024.client.mixins.api.SlotHovering
 import miragefairy2024.client.mod.recipeviewer.renderingProxy
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
@@ -20,7 +21,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.events.GuiEventListener
-import net.minecraft.client.gui.narration.NarratableEntry
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
@@ -32,7 +32,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.Slot
 
 /** 中身をViewのツリーで組むメニューの画面の土台なのだ～🌱 */
-abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInventory: Inventory, title: Component) : AbstractContainerScreen<T>(menu, playerInventory, title), SlotHovering {
+abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInventory: Inventory, title: Component) : AbstractContainerScreen<T>(menu, playerInventory, title), SlotHovering, ChildMouseClickListener {
 
     protected abstract fun createRootView(screenEventSource: ScreenEventSource): View
 
@@ -65,11 +65,6 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         override fun init() {
             slotPlacementMap.clear()
             super@ViewContainerScreen.init()
-        }
-
-        override fun <T> addWidget(widget: T): Remover where T : GuiEventListener, T : NarratableEntry {
-            this@ViewContainerScreen.addWidget(widget)
-            return Remover { this@ViewContainerScreen.removeWidget(widget) }
         }
 
         override fun addRenderableWidget(widget: AbstractWidget): Remover {
@@ -111,15 +106,15 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
 
     private var slotScissorEnabled = false
 
-    override fun render(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         viewAdapter.beforeRender()
         try {
-            super.render(guiGraphics, mouseX, mouseY, partialTick)
+            super.render(graphics, mouseX, mouseY, partialTick)
         } finally {
             // 通常は通らないのだ～🌱
-            disableSlotScissor(guiGraphics)
+            disableSlotScissor(graphics)
         }
-        renderTooltip(guiGraphics, mouseX, mouseY)
+        renderTooltip(graphics, mouseX, mouseY)
     }
 
     private fun getSlotClipBounds(slot: Slot): IntRectangle? {
@@ -128,13 +123,13 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         return placement.clipBounds()
     }
 
-    override fun renderSlot(guiGraphics: GuiGraphicsExtractor, slot: Slot) {
+    override fun renderSlot(graphics: GuiGraphicsExtractor, slot: Slot) {
         // 前のスロットの描画の終了処理なのだ～🌱
-        disableSlotScissor(guiGraphics)
+        disableSlotScissor(graphics)
         val clipBounds = getSlotClipBounds(slot)
         if (clipBounds != null) {
             val (x, y, sizeX, sizeY) = clipBounds
-            guiGraphics.enableScissor(x, y, x + sizeX, y + sizeY)
+            graphics.enableScissor(x, y, x + sizeX, y + sizeY)
             slotScissorEnabled = true
             // ドラッグ配布中は、親の描画処理が配布先と残数も更新するのだ～🌱
             if (!isQuickCrafting) {
@@ -145,13 +140,13 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
             }
         }
         // 親クラスが直後に描くハイライトにもこのスロットのクリップを適用するために、クリップの着脱を変なタイミングにしているのだ～🌱
-        super.renderSlot(guiGraphics, slot)
+        super.renderSlot(graphics, slot)
     }
 
-    private fun disableSlotScissor(guiGraphics: GuiGraphicsExtractor) {
+    private fun disableSlotScissor(graphics: GuiGraphicsExtractor) {
         if (!slotScissorEnabled) return
         slotScissorEnabled = false
-        guiGraphics.disableScissor()
+        graphics.disableScissor()
     }
 
     override fun removeWidget(listener: GuiEventListener) {
@@ -159,12 +154,25 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         viewAdapter.removeWidget(listener)
     }
 
+    override fun `mirageFairy2024$onChildMouseClickConsumed`() = viewAdapter.onChildMouseClickConsumed()
+
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        viewAdapter.beforeMouseClicked()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        val mouseX = event.x()
+        val mouseY = event.y()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         clearInvalidHoveredSlot(mouseX, mouseY)
-        val handled = super.mouseClicked(mouseX, mouseY, button)
-        viewAdapter.mouseClicked(mouseX, mouseY)
-        return handled
+        return viewAdapter.mouseClicked(mouseX, mouseY) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            super.mouseClicked(mouseX, mouseY, button)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            super.mouseClicked(event, doubleClick)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+        }
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -230,12 +238,12 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
     }
 
     /** 枠の絵はViewのツリーが描くのだ～🌱 */
-    override fun renderBg(guiGraphics: GuiGraphicsExtractor, partialTick: Float, mouseX: Int, mouseY: Int) = Unit
+    override fun renderBg(graphics: GuiGraphicsExtractor, partialTick: Float, mouseX: Int, mouseY: Int) = Unit
 
     /** 題名とインベントリの名前もViewのツリーが描くのだ～🌱 */
-    override fun renderLabels(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
+    override fun renderLabels(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
         // 最後のスロットのレンダリングの終了処理はここで受けるのだ～🌱
-        disableSlotScissor(guiGraphics)
+        disableSlotScissor(graphics)
     }
 
 }

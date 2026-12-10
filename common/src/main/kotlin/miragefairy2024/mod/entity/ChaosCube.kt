@@ -28,6 +28,9 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isValid
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.itemPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerGeneratedModelGeneration
@@ -61,7 +64,9 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal
 import net.minecraft.world.entity.monster.Monster
 import net.minecraft.world.entity.player.Player
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.Item
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.SpawnEggItem
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.biome.Biomes
@@ -93,8 +98,13 @@ object ChaosCubeCard {
             .build(Registries.ENTITY_TYPE with identifier)
             // MIGRATION2612_0 +++++ ADD END +++++ */
     }
+    // MIGRATION2612_0 ----- DELETE START ----- //
     // テクスチャの色を維持するため、スポーンエッグの着色には白を使うのだ～🌱
     val spawnEggItem = Registration(BuiltInRegistries.ITEM, identifier * "_egg") { SpawnEggItem(entityType.await(), 0xFFFFFF, 0xFFFFFF, Item.Properties()) }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val spawnEggItem = Registration(BuiltInRegistries.ITEM, identifier * "_egg") { SpawnEggItem(itemPropertiesOf(identifier * "_egg").spawnEgg(entityType.await())) }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     val advancement = AdvancementCard(
         identifier = identifier,
@@ -250,7 +260,7 @@ class ChaosCubeEntity(entityType: EntityType<out ChaosCubeEntity>, level: Level)
 
         if (!onGround() && deltaMovement.y < 0.0) deltaMovement = deltaMovement.multiply(1.0, 0.6, 1.0)
 
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
 
             if (isFirstClientTick) {
                 isFirstClientTick = false
@@ -373,7 +383,7 @@ class ChaosCubeEntity(entityType: EntityType<out ChaosCubeEntity>, level: Level)
 
                         // 発射体の生成
                         val projectileEntity = EtheroballisticBoltEntity(EtheroballisticBoltCard.entityType(), entity.level())
-                        projectileEntity.owner = entity
+                        projectileEntity.setOwner(entity)
                         projectileEntity.setPos(shootingX, shootingY, shootingZ)
                         projectileEntity.setDeltaMovement(
                             0.8 * entity.getRandom().triangle(diffX / distance, 0.05),

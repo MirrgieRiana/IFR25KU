@@ -59,6 +59,9 @@ import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.toBlockTag
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.withId
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.helium.toUpperCamelCase
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.registries.BuiltInRegistries
@@ -564,11 +567,11 @@ class ToolCard(
 
     val item = Registration(BuiltInRegistries.ITEM, identifier) {
         configuration.createItem(run {
-            val miningSpeedMultiplier = configuration.miningSpeedMultiplierOverride ?: configuration.toolMaterialCard.toolMaterial.speed
+            val miningSpeedMultiplier = configuration.miningSpeedMultiplierOverride ?: configuration.toolMaterialCard.tier.speed
 
             val rules = mutableListOf<Tool.Rule>()
 
-            rules += Tool.Rule.deniesDrops(configuration.toolMaterialCard.toolMaterial.incorrectBlocksForDrops) // ツールレベル不足で掘れない
+            rules += Tool.Rule.deniesDrops(configuration.toolMaterialCard.tier.incorrectBlocksForDrops) // ツールレベル不足で掘れない
             if (configuration.superEffectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(configuration.superEffectiveBlocks, miningSpeedMultiplier * 10F) // 剣の蜘蛛の巣特効とか
             if (configuration.effectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(configuration.effectiveBlocks, miningSpeedMultiplier) // 特別に対応してるブロック
             configuration.effectiveBlockTags.forEach { // タグによる適正
@@ -576,6 +579,9 @@ class ToolCard(
             }
 
             FairyToolProperties(Tool(rules, 1F, configuration.miningDamage))
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                .withId(identifier)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 .let { if (configuration.fireResistant) it.fireResistant() else it }
         })
     }

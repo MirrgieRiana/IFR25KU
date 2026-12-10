@@ -53,13 +53,16 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Tier
 import net.minecraft.world.item.TieredItem
 import net.minecraft.world.item.TooltipFlag
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.component.TooltipDisplay
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
+import java.util.function.Consumer
 
 open class FairyShootingStaffConfiguration(
     override val toolMaterialCard: ToolMaterialCard,
@@ -78,7 +81,7 @@ open class FairyShootingStaffConfiguration(
 }
 
 class FairyShootingStaffItem(override val configuration: FairyShootingStaffConfiguration, settings: Properties) :
-    ShootingStaffItem(configuration.toolMaterialCard.toolMaterial, configuration.basePower, configuration.baseMaxDistance, settings),
+    ShootingStaffItem(configuration.toolMaterialCard, configuration.basePower, configuration.baseMaxDistance, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -111,16 +114,23 @@ class FairyShootingStaffItem(override val configuration: FairyShootingStaffConfi
 
 }
 
-open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, private val baseMaxDistance: Float, settings: Properties) : TieredItem(toolMaterial, settings) {
+open class ShootingStaffItem(toolMaterialCard: ToolMaterialCard, private val basePower: Float, private val baseMaxDistance: Float, settings: Properties) : TieredItem(toolMaterialCard.tier, settings) {
     companion object {
         val NOT_ENOUGH_EXPERIENCE_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("fairy_tool_item").toLanguageKey()}.not_enough_experience" }, "Not enough experience", "経験値が足りません")
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("shooting_staff").toLanguageKey()}.description" }, "Perform a ranged attack when used", "使用時、射撃攻撃")
         const val BASE_EXPERIENCE_COST = 2
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
-        tooltipComponents += text { DESCRIPTION_TRANSLATION().yellow }
+        val builder = Consumer<Component> { tooltipComponents += it }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun appendHoverText(itemStack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(itemStack, context, display, builder, tooltipFlag)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+        builder.accept(text { DESCRIPTION_TRANSLATION().yellow })
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -131,10 +141,10 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
     // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStack = user.getItemInHand(hand)
         // MIGRATION2612_0 ----- DELETE START ----- //
-        if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+        if (level.isClientSide()) return InteractionResultHolder.success(itemStack)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        if (level.isClientSide) return InteractionResult.SUCCESS
+        if (level.isClientSide()) return InteractionResult.SUCCESS
         // MIGRATION2612_0 +++++ ADD END +++++ */
 
         val damage = basePower + 0.5F * level.registryAccess()[Registries.ENCHANTMENT, EnchantmentCard.MAGIC_POWER.key].getLevel(itemStack).toFloat()
@@ -164,7 +174,7 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
         val entity = AntimatterBoltEntity(AntimatterBoltCard.entityType(), level)
         entity.setPos(user.x, user.eyeY - 0.3, user.z)
         entity.shootFromRotation(user, user.xRot, user.yRot, 0.0F, speed, 1.0F)
-        entity.owner = user
+        entity.setOwner(user)
         entity.damage = damage
         entity.maxDistance = maxDistance
         level.addFreshEntity(entity)
@@ -178,7 +188,12 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
         // MIGRATION2612_0 +++++ ADD END +++++ */
         if (!user.isCreative) user.giveExperiencePoints(-experienceCost)
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         user.cooldowns.addCooldown(this, level.random.randomInt(10.0 / frequency))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        user.cooldowns.addCooldown(itemStack, level.random.randomInt(10.0 / frequency))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 統計
         user.awardStat(Stats.ITEM_USED.get(this))

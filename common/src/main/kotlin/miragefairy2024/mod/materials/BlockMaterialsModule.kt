@@ -41,6 +41,9 @@ import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
 import miragefairy2024.util.ResourceLocation
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.blockItemPropertiesOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.from
@@ -78,6 +81,9 @@ import miragefairy2024.util.times
 import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toItemTag
 import miragefairy2024.util.with
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.withId
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.gson.hydrogen.jsonArray
 import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
@@ -1033,13 +1039,23 @@ open class BlockMaterialCard(
 
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         val properties = blockPropertiesConverters.fold(createBlockProperties()) { properties, converter -> converter(properties) }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         createBlock(properties)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        createBlock(properties.withId(identifier))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     val itemPropertiesConverters = mutableListOf<(Item.Properties) -> Item.Properties>()
 
     val item = Registration(BuiltInRegistries.ITEM, identifier) {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val properties = itemPropertiesConverters.fold(Item.Properties()) { properties, converter -> converter(properties) }
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val properties = itemPropertiesConverters.fold(blockItemPropertiesOf(identifier)) { properties, converter -> converter(properties) }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         BlockItem(block.await(), properties)
     }
 

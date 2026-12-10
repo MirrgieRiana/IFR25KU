@@ -1,23 +1,37 @@
 package miragefairy2024.mod.magicplant
 
+import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.util.Chance
 import miragefairy2024.util.compressWeight
 import miragefairy2024.util.filled
+import miragefairy2024.util.store
 import miragefairy2024.util.weightedRandom
 import mirrg.kotlin.helium.Single
+import mirrg.kotlin.java.hydrogen.toOptional
+import mirrg.kotlin.slf4j.hydrogen.getLogger
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtOps
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.server.level.ServerLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.RandomSource
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
+import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
 import kotlin.math.pow
 import kotlin.math.sqrt
+
+private val magicPlantBlockEntityLogger = getLogger(MagicPlantBlockEntity::class.java)
 
 class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, state: BlockState) : BlockEntity(card.blockEntityType(), pos, state) {
 
@@ -71,29 +85,42 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
     }
 
     private class Data {
-        var traitStacks: TraitStacks? = null
+        var traitStacks: Optional<TraitStacks> = Optional.empty()
         var isRare = false
         var isNatural = false
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    TraitStacks.LEGACY_NBT_CODEC.optionalFieldOf("TraitStacks").forGetter { it.traitStacks },
+                    Codec.BOOL.optionalFieldOf("Rare", false).orElse(false).forGetter { it.isRare },
+                    Codec.BOOL.optionalFieldOf("Natural", false).orElse(false).forGetter { it.isNatural },
+                ).apply(instance) { traitStacks, isRare, isNatural ->
+                    val data = Data()
+                    data.traitStacks = traitStacks
+                    data.isRare = isRare
+                    data.isNatural = isNatural
+                    data
+                }
+            }
+        }
     }
 
     public override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
         val data = Data()
-        data.traitStacks = traitStacks
+        data.traitStacks = traitStacks.toOptional()
         data.isRare = isRare
         data.isNatural = isNatural
-        data.traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
-        if (data.isRare) nbt.putBoolean("Rare", true)
-        if (data.isNatural) nbt.putBoolean("Natural", true)
+        nbt.store(Data.CODEC, data, registries)
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.traitStacks = TraitStacks.readFromNbt(nbt)
-        data.isRare = nbt.getBoolean("Rare")
-        data.isNatural = nbt.getBoolean("Natural")
-        traitStacks = data.traitStacks
+        val data = Data.CODEC.codec().parse(registries.createSerializationContext(NbtOps.INSTANCE), nbt).resultOrPartial { message ->
+            magicPlantBlockEntityLogger.warn("Tried to load invalid magic plant traits: {}", message)
+        }.orElseThrow()
+        traitStacks = data.traitStacks.getOrNull()
         isRare = data.isRare
         isNatural = data.isNatural
     }
@@ -101,17 +128,25 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
         val nbt = super.getUpdateTag(registries)
         val data = Data()
-        data.traitStacks = traitStacks
+        data.traitStacks = traitStacks.toOptional()
         data.isRare = isRare
         data.isNatural = isNatural
-        data.traitStacks?.let { nbt.put("TraitStacks", it.toNbt()) }
-        if (data.isRare) nbt.putBoolean("Rare", true)
-        if (data.isNatural) nbt.putBoolean("Natural", true)
+        nbt.store(Data.CODEC, data, registries)
         return nbt
     }
 
     override fun getUpdatePacket(): Packet<ClientGamePacketListener>? = ClientboundBlockEntityDataPacket.create(this)
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+
+    override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
+        super.preRemoveSideEffects(pos, state)
+        val level = level as? ServerLevel ?: return
+        val block = state.block as? MagicPlantBlock ?: return
+        block.dropExperienceOnRemoval(level, pos, state, this)
+    }
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 fun BlockGetter.getMagicPlantBlockEntity(blockPos: BlockPos) = this.getBlockEntity(blockPos) as? MagicPlantBlockEntity
