@@ -105,7 +105,7 @@ object WeatheredAncientRemnantsCard {
                                 .setDestination(onMapsTag)
                                 .setMapDecoration(MapDecorationTypes.BROWN_BANNER)
                                 .setZoom(3)
-                                .setSkipKnownStructures(false)
+                                .setSkipKnownStructures(false),
                         )
                         apply(SetNameFunction.setName(text { MAP_TRANSLATION(DripstoneCavesRuinCard.translation()) }, SetNameFunction.Target.ITEM_NAME))
                     }.setWeight(2),

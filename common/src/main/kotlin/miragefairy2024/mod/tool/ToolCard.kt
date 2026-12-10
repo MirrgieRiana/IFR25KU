@@ -123,27 +123,27 @@ class ToolCard(
 
         private fun pickaxe(path: String, jaName: String, toolMaterialCard: ToolMaterialCard, input: TagKey<Item>, configurator: Configurator<FairyPickaxeConfiguration>) = !ToolCard(
             "${path}_pickaxe", EnJa("${path.toUpperCamelCase("_", " ")} Pickaxe", "${jaName}のツルハシ"),
-            FairyPickaxeConfiguration(toolMaterialCard).also { configurator.configure(it) }
+            FairyPickaxeConfiguration(toolMaterialCard).also { configurator.configure(it) },
         ) { registerPickaxeRecipeGeneration(item, input) }
 
         private fun axe(path: String, jaName: String, toolMaterialCard: ToolMaterialCard, input: TagKey<Item>, configurator: Configurator<FairyAxeConfiguration>) = !ToolCard(
             "${path}_axe", EnJa("${path.toUpperCamelCase("_", " ")} Axe", "${jaName}の斧"),
-            FairyAxeConfiguration(toolMaterialCard).also { configurator.configure(it) }
+            FairyAxeConfiguration(toolMaterialCard).also { configurator.configure(it) },
         ) { registerAxeRecipeGeneration(item, input) }
 
         private fun shovel(path: String, jaName: String, toolMaterialCard: ToolMaterialCard, input: TagKey<Item>, configurator: Configurator<FairyShovelConfiguration>) = !ToolCard(
             "${path}_shovel", EnJa("${path.toUpperCamelCase("_", " ")} Shovel", "${jaName}のシャベル"),
-            FairyShovelConfiguration(toolMaterialCard).also { configurator.configure(it) }
+            FairyShovelConfiguration(toolMaterialCard).also { configurator.configure(it) },
         ) { registerShovelRecipeGeneration(item, input) }
 
         private fun hoe(path: String, jaName: String, toolMaterialCard: ToolMaterialCard, input: TagKey<Item>, configurator: Configurator<FairyHoeConfiguration>) = !ToolCard(
             "${path}_hoe", EnJa("${path.toUpperCamelCase("_", " ")} Hoe", "${jaName}のクワ"),
-            FairyHoeConfiguration(toolMaterialCard).also { configurator.configure(it) }
+            FairyHoeConfiguration(toolMaterialCard).also { configurator.configure(it) },
         ) { registerHoeRecipeGeneration(item, input) }
 
         private fun sword(path: String, jaName: String, toolMaterialCard: ToolMaterialCard, input: TagKey<Item>, configurator: Configurator<FairySwordConfiguration>) = !ToolCard(
             "${path}_sword", EnJa("${path.toUpperCamelCase("_", " ")} Sword", "${jaName}の剣"),
-            FairySwordConfiguration(toolMaterialCard).also { configurator.configure(it) }
+            FairySwordConfiguration(toolMaterialCard).also { configurator.configure(it) },
         ) { registerSwordRecipeGeneration(item, input) }
 
         class ToolSet(val pickaxe: ToolCard, val axe: ToolCard, val shovel: ToolCard, val hoe: ToolCard, val sword: ToolCard)

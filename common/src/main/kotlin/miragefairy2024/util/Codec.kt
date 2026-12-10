@@ -29,7 +29,7 @@ val BIG_INTEGER_CODEC: Codec<BigInteger> = Codec.withAlternative(
                 val bigInteger = it.toBigIntegerOrNull() ?: return@a DataResult.error { "invalid BigInteger: $it" }
                 DataResult.success(bigInteger)
             },
-            BigInteger::toString
+            BigInteger::toString,
         ),
         Codec.LONG,
         Long::toBigInteger,
@@ -43,7 +43,7 @@ fun <A, B> pairCodecOf(codecA: Codec<A>, codecB: Codec<B>): Codec<Pair<A, B>> {
     return RecordCodecBuilder.create { instance ->
         instance.group(
             codecA.fieldOf("A").forGetter { it.first },
-            codecB.fieldOf("B").forGetter { it.second }
+            codecB.fieldOf("B").forGetter { it.second },
         ).apply(instance, ::Pair)
     }
 }
@@ -76,7 +76,7 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
             val CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
                 instance.group(
                     ItemStack.CODEC.fieldOf("item").forGetter { it.item },
-                    Codec.INT.fieldOf("slot").forGetter { it.slot }
+                    Codec.INT.fieldOf("slot").forGetter { it.slot },
                 ).apply(instance, ::Slot)
             }
             val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Slot> = StreamCodec.composite(
@@ -84,7 +84,7 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
                 { it.item },
                 ByteBufCodecs.INT,
                 { it.slot },
-                ::Slot
+                ::Slot,
             )
         }
     }

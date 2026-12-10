@@ -52,7 +52,7 @@ class FairyCrystalGlassBlock(properties: Properties) : TransparentBlock(properti
                 .with(BlockStateProperties.SOUTH, false)
                 .with(BlockStateProperties.WEST, false)
                 .with(BlockStateProperties.UP, false)
-                .with(BlockStateProperties.DOWN, false)
+                .with(BlockStateProperties.DOWN, false),
         )
     }
 

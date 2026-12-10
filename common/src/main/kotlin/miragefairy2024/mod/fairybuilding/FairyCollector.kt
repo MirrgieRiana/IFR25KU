@@ -229,7 +229,7 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
                 this.toInventoryDelegate(),
                 this.toInventoryDelegate(),
                 srcIndices = FairyCollectorCard.TABLE_SLOT_INDICES,
-                destIndices = FairyCollectorCard.CHEST_SLOT_INDICES
+                destIndices = FairyCollectorCard.CHEST_SLOT_INDICES,
             )
             folia -= 20 * result.movedItemCount
 

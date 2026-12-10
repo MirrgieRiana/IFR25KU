@@ -29,7 +29,7 @@ sealed class BiomeCondition {
                     "tag" -> BiomeTag.CODEC
                     else -> throw IllegalArgumentException("Unknown BiomeCondition type: $type")
                 }
-            }
+            },
         )
     }
 
