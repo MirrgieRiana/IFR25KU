@@ -115,7 +115,7 @@ class MaterialCard(
     val fuelValue: Int? = null,
     val soulStreamContainable: Boolean = false,
     val fireResistant: Boolean = false,
-    val foodComponentCreator: FoodComponentCreator? = null,
+    val foodConfiguration: FoodConfiguration? = null,
     val recipeRemainder: Item? = null,
     val tags: List<TagKey<Item>>? = null,
     val ore: Ore? = null,
@@ -335,12 +335,12 @@ class MaterialCard(
             "phantom_drop", "Phantom Drop", "幻想の雫",
             PoemList(4).poem("Beyond the end of the world", "祈りを形に、再生の蜜。"),
             soulStreamContainable = true, ore = Ore(Shape.GEM, Material.PHANTOM_DROP),
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(2) }
-                .configure { it.saturationModifier(0.3F) }
-                .configure { it.effect(MobEffectInstance(MobEffects.REGENERATION, 20 * 30), 1.0F) }
-                .configure { it.effect(MobEffectInstance(MobEffects.LUCK, 20 * 60 * 5), 1.0F) }
-                .configure { it.alwaysEdible() },
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(2) }
+                .food { it.saturationModifier(0.3F) }
+                .food { it.effect(MobEffectInstance(MobEffects.REGENERATION, 20 * 30), 1.0F) }
+                .food { it.effect(MobEffectInstance(MobEffects.LUCK, 20 * 60 * 5), 1.0F) }
+                .food { it.alwaysEdible() },
             creator = { FoodItem(it) },
             tags = listOf(ConventionalItemTags.FOODS),
             advancementCreator = {
@@ -461,13 +461,13 @@ class MaterialCard(
         val VEROPEDA_BERRIES: MaterialCard = !MaterialCard(
             "veropeda_berries", "Veropeda Berries", "ヴェロペダの実",
             PoemList(1).poem("Has analgesic and stimulant effects", "悪魔の囁きを喰らう。"),
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(1) }
-                .configure { it.saturationModifier(0.1F) }
-                .configure { it.fast() }
-                .configure { it.effect(MobEffectInstance(MobEffects.REGENERATION, 20 * 3), 1.0F) }
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(1) }
+                .food { it.saturationModifier(0.1F) }
+                .food { it.fast() }
+                .food { it.effect(MobEffectInstance(MobEffects.REGENERATION, 20 * 3), 1.0F) }
                 // MIGRATION2612_0 ----- DELETE START ----- //
-                .configure { it.effect(MobEffectInstance(MobEffects.CONFUSION, 20 * 20), 0.01F) },
+                .food { it.effect(MobEffectInstance(MobEffects.CONFUSION, 20 * 20), 0.01F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 .configure { it.effect(MobEffectInstance(MobEffects.NAUSEA, 20 * 20), 0.01F) },
@@ -553,12 +553,12 @@ class MaterialCard(
             "prominaria_berry", "Prominaria Berry", "プロミナリアの実",
             PoemList(3).poem("Guardian flame of lost souls.", "心頭滅却のプロミネンス。"),
             fireResistant = true, fuelValue = 200,
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(1) }
-                .configure { it.saturationModifier(0.1F) }
-                .configure { it.fast() }
-                .configure { it.alwaysEdible() }
-                .configure { it.effect(MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 5), 1.0F) },
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(1) }
+                .food { it.saturationModifier(0.1F) }
+                .food { it.fast() }
+                .food { it.alwaysEdible() }
+                .food { it.effect(MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 5), 1.0F) },
             creator = { FoodItem(it) },
             tags = listOf(ConventionalItemTags.BERRY_FOODS),
         ) {
@@ -587,12 +587,12 @@ class MaterialCard(
             "gold_prominaria_berry", "Gold Prominaria Berry", "ゴールドプロミナリアの実",
             PoemList(3).poem("Gold-plated prominence.", "摂氏100度の金環食。"),
             fireResistant = true, fuelValue = 200,
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(1) }
-                .configure { it.saturationModifier(0.1F) }
-                .configure { it.fast() }
-                .configure { it.alwaysEdible() }
-                .configure { it.effect(MobEffectInstance(MobEffects.ABSORPTION, 20 * 120), 1.0F) },
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(1) }
+                .food { it.saturationModifier(0.1F) }
+                .food { it.fast() }
+                .food { it.alwaysEdible() }
+                .food { it.effect(MobEffectInstance(MobEffects.ABSORPTION, 20 * 120), 1.0F) },
             creator = { FoodItem(it) },
             tags = listOf(ItemTags.PIGLIN_LOVED, ConventionalItemTags.BERRY_FOODS, ConventionalItemTags.GOLDEN_FOODS),
         ) {
@@ -604,11 +604,11 @@ class MaterialCard(
         val MERRRRIA_DROP: MaterialCard = !MaterialCard(
             "merrrria_drop", "Merrrria Drop", "月のしずく",
             PoemList(3).poem("Tales of latex that charm fairies.", "闇夜に響く、月鈴の詩。"),
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(2) }
-                .configure { it.saturationModifier(0.3F) }
-                .configure { it.effect(MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 60 * 5 + 20 * 10), 1.0F) }
-                .configure { it.alwaysEdible() },
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(2) }
+                .food { it.saturationModifier(0.3F) }
+                .food { it.effect(MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 60 * 5 + 20 * 10), 1.0F) }
+                .food { it.alwaysEdible() },
             creator = { FoodItem(it) },
             tags = listOf(ConventionalItemTags.FOODS),
             advancementCreator = {
@@ -627,10 +627,10 @@ class MaterialCard(
             "plastic_tree_sap", "Plastic Tree Sap", "プラノキの樹液",
             PoemList(1).poem("Hydroxyl groups deplete the free water.", "粘り強い、その甘さ。"),
             fuelValue = 200,
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(1) }
-                .configure { it.saturationModifier(0.1F) }
-                .configure { it.effect(MobEffectInstance(stickyMiningStatusEffect.awaitHolder(), 20 * 60 * 5), 1.0F) },
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(1) }
+                .food { it.saturationModifier(0.1F) }
+                .food { it.effect(MobEffectInstance(stickyMiningStatusEffect.awaitHolder(), 20 * 60 * 5), 1.0F) },
             creator = { FoodItem(it) },
             tags = listOf(ItemTagCard.SAP.tag, ConventionalItemTags.FOODS),
         )
@@ -638,10 +638,10 @@ class MaterialCard(
             "haimeviska_sap", "Haimeviska Sap", "ハイメヴィスカの樹液",
             PoemList(1).poem("Smooth and mellow on the palate", "口福のアナムネシス。"),
             fuelValue = 200,
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(1) }
-                .configure { it.saturationModifier(0.1F) }
-                .configure { it.effect(MobEffectInstance(experienceStatusEffect.awaitHolder(), 40), 1.0F) },
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(1) }
+                .food { it.saturationModifier(0.1F) }
+                .food { it.effect(MobEffectInstance(experienceStatusEffect.awaitHolder(), 40), 1.0F) },
             creator = { FoodItem(it) },
             tags = listOf(ItemTagCard.SAP.tag, ConventionalItemTags.FOODS),
         )
@@ -1107,11 +1107,11 @@ class MaterialCard(
             "black_treacle", "Black Treacle", "黒蜜",
             null,
             recipeRemainder = Items.GLASS_BOTTLE,
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(6) }
-                .configure { it.saturationModifier(0.1F) }
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(6) }
+                .food { it.saturationModifier(0.1F) }
                 // MIGRATION2612_0 ----- DELETE START ----- //
-                .configure { it.effect(MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 30), 1.0F) },
+                .food { it.effect(MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 30), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 .configure { it.effect(MobEffectInstance(MobEffects.SPEED, 20 * 30), 1.0F) },
@@ -1160,12 +1160,12 @@ class MaterialCard(
             "rum", "Rum", "ラム酒",
             null,
             fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(6) }
-                .configure { it.saturationModifier(0.1F) }
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(6) }
+                .food { it.saturationModifier(0.1F) }
                 // MIGRATION2612_0 ----- DELETE START ----- //
-                .configure { it.effect(MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 60, 1), 1.0F) }
-                .configure { it.effect(MobEffectInstance(MobEffects.CONFUSION, 20 * 60), 0.1F) },
+                .food { it.effect(MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 60, 1), 1.0F) }
+                .food { it.effect(MobEffectInstance(MobEffects.CONFUSION, 20 * 60), 0.1F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 .configure { it.effect(MobEffectInstance(MobEffects.STRENGTH, 20 * 60, 1), 1.0F) }
@@ -1190,11 +1190,11 @@ class MaterialCard(
             "cidre", "Cidre", "シードル",
             null,
             recipeRemainder = Items.GLASS_BOTTLE,
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(6) }
-                .configure { it.saturationModifier(0.1F) }
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(6) }
+                .food { it.saturationModifier(0.1F) }
                 // MIGRATION2612_0 ----- DELETE START ----- //
-                .configure { it.effect(MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60), 1.0F) },
+                .food { it.effect(MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 .configure { it.effect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60), 1.0F) },
@@ -1220,16 +1220,16 @@ class MaterialCard(
             "apple_brandy", "Apple Brandy", "アップルブランデー",
             null,
             fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(6) }
-                .configure { it.saturationModifier(0.1F) }
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(6) }
+                .food { it.saturationModifier(0.1F) }
                 // MIGRATION2612_0 ----- DELETE START ----- //
-                .configure { it.effect(MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60, 1), 1.0F) }
+                .food { it.effect(MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60, 1), 1.0F) }
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 .configure { it.effect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 1), 1.0F) }
                 // MIGRATION2612_0 +++++ ADD END +++++ */
-                .configure { it.effect(MobEffectInstance(MobEffects.POISON, 20 * 60), 0.1F) },
+                .food { it.effect(MobEffectInstance(MobEffects.POISON, 20 * 60), 0.1F) },
             creator = { DrinkItem(it) },
         ) {
             registerSimpleMachineRecipeGeneration(
@@ -1249,10 +1249,10 @@ class MaterialCard(
             "fairy_liqueur", "Fairy Liqueur", "妖精のリキュール",
             PoemList(2).poem("Fairies get high, humans get burned", "妖精はハイになり、人間は火傷する。"),
             fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(6) }
-                .configure { it.saturationModifier(0.1F) }
-                .configure { it.effect(MobEffectInstance(experienceStatusEffect.awaitHolder(), 40 * 8, 1), 1.0F) },
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(6) }
+                .food { it.saturationModifier(0.1F) }
+                .food { it.effect(MobEffectInstance(experienceStatusEffect.awaitHolder(), 40 * 8, 1), 1.0F) },
             creator = { DrinkItem(it, flaming = 5) },
         ) {
             // TODO 醸造樽で作れるのは原酒で、リキュールはマンドレイクを使ってクラフト
@@ -1274,11 +1274,11 @@ class MaterialCard(
             "veropedeliquora", "Veropedeliquora", "ヴェロペデリコラ",
             PoemList(2).poem("A dark flavour from the underworld.", "冥界へといざなう、暗黒の味。"),
             fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(6) }
-                .configure { it.saturationModifier(0.1F) }
-                .configure { it.effect(MobEffectInstance(MobEffects.REGENERATION, 20 * 60), 1.0F) }
-                .configure { it.effect(MobEffectInstance(MobEffects.BLINDNESS, 20 * 60), 0.1F) },
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(6) }
+                .food { it.saturationModifier(0.1F) }
+                .food { it.effect(MobEffectInstance(MobEffects.REGENERATION, 20 * 60), 1.0F) }
+                .food { it.effect(MobEffectInstance(MobEffects.BLINDNESS, 20 * 60), 0.1F) },
             creator = { DrinkItem(it) },
         ) {
             registerSimpleMachineRecipeGeneration(
@@ -1299,16 +1299,16 @@ class MaterialCard(
             "poison", "Poison", "毒薬",
             null,
             recipeRemainder = Items.GLASS_BOTTLE,
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(1) }
-                .configure { it.saturationModifier(0.1F) }
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(1) }
+                .food { it.saturationModifier(0.1F) }
                 // MIGRATION2612_0 ----- DELETE START ----- //
-                .configure { it.effect(MobEffectInstance(MobEffects.HARM, 1, 9), 1.0F) }
+                .food { it.effect(MobEffectInstance(MobEffects.HARM, 1, 9), 1.0F) }
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 .configure { it.effect(MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 9), 1.0F) }
                 // MIGRATION2612_0 +++++ ADD END +++++ */
-                .configure { it.effect(MobEffectInstance(MobEffects.WITHER, 20 * 60, 4), 1.0F) },
+                .food { it.effect(MobEffectInstance(MobEffects.WITHER, 20 * 60, 4), 1.0F) },
             creator = { DrinkItem(it) },
             tags = listOf(ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
             advancementCreator = {
@@ -1417,10 +1417,10 @@ class MaterialCard(
             "solid_fuel", "Solid Fuel", "固形燃料",
             PoemList(2).poem("Caramelized Ethanol", "なぜかこれを食べる妖精が続出した"),
             fuelValue = 200 * 8,
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(4) }
-                .configure { it.saturationModifier(0.8F) }
-                .configure { it.effect(MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 40), 1.0F) },
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(4) }
+                .food { it.saturationModifier(0.8F) }
+                .food { it.effect(MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 40), 1.0F) },
             creator = { FoodItem(it) },
             tags = listOf(ConventionalItemTags.FOODS),
         ) {
@@ -1465,10 +1465,10 @@ class MaterialCard(
             "tiny_solid_fuel", "1/8 Solid Fuel", "1/8の固形燃料",
             PoemList(2).poem("Chewing Fuel", "ひとくちサイズの固形燃料"),
             fuelValue = 200,
-            foodComponentCreator = FoodComponentCreator()
-                .configure { it.nutrition(1) }
-                .configure { it.saturationModifier(0.1F) }
-                .configure { it.effect(MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 5), 1.0F) },
+            foodConfiguration = FoodConfiguration()
+                .food { it.nutrition(1) }
+                .food { it.saturationModifier(0.1F) }
+                .food { it.effect(MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 5), 1.0F) },
             creator = { FoodItem(it) },
             tags = listOf(ConventionalItemTags.FOODS),
         ) {
@@ -1486,10 +1486,10 @@ class MaterialCard(
             return !MaterialCard(
                 path, enName, jaName,
                 poemList,
-                foodComponentCreator = FoodComponentCreator()
-                    .configure { it.nutrition(5) }
-                    .configure { it.saturationModifier(0.6F) }
-                    .configure { effect(it) },
+                foodConfiguration = FoodConfiguration()
+                    .food { it.nutrition(5) }
+                    .food { it.saturationModifier(0.6F) }
+                    .food { effect(it) },
                 creator = { FoodItem(it) },
                 tags = listOf(ConventionalItemTags.CANDY_FOODS),
             ) {
@@ -1571,8 +1571,8 @@ class MaterialCard(
         itemPropertiesOf(identifier)
         // MIGRATION2612_0 +++++ ADD END +++++ */
             .let {
-                if (foodComponentCreator != null) {
-                    val builder = foodComponentCreator.configurations.fold(FoodProperties.Builder()) { builder, configuration -> configuration(builder) }
+                if (foodConfiguration != null) {
+                    val builder = foodConfiguration.foodPropertiesConfigurations.fold(FoodProperties.Builder()) { builder, configuration -> configuration(builder) }
                     it.food(builder.build())
                 } else {
                     it
