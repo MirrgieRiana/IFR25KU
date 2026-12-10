@@ -31,15 +31,19 @@ open class MachineScreen<H : MachineScreenHandler>(private val card: MachineCard
         titleLabelX = (imageWidth - font.width(title)) / 2
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun render(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
         renderBackground(context, mouseX, mouseY, delta)
         super.render(context, mouseX, mouseY, delta)
-        // MIGRATION2612_0 ----- DELETE START ----- //
         renderTooltip(context, mouseX, mouseY)
-        // MIGRATION2612_0 ----- DELETE END ----- //
     }
 
     override fun renderBg(context: GuiGraphicsExtractor, delta: Float, mouseX: Int, mouseY: Int) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        extractTransparentBackground(context)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         // MIGRATION2612_0 ----- DELETE START ----- //
         context.blit(card.backgroundTexture, leftPos, topPos, 0, 0, imageWidth, imageHeight)
         // MIGRATION2612_0 ----- DELETE END ----- //
