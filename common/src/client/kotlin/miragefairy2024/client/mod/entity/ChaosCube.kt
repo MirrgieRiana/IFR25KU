@@ -28,8 +28,13 @@ class ChaosCubeEntityRenderer(context: EntityRendererProvider.Context) : MobRend
             (0..1).forEach { x ->
                 (0..1).forEach { y ->
                     (0..1).forEach { z ->
-                        tilt.addOrReplaceChild(
+                        val part = tilt.addOrReplaceChild(
                             "part${x * 4 + y * 2 + z}",
+                            CubeListBuilder.create(),
+                            PartPose.ZERO,
+                        )
+                        part.addOrReplaceChild(
+                            "cube",
                             CubeListBuilder.create().texOffs(0 + x * 20, 0 + y * 20 + (1 - z) * 10).addBox(0F, 0F, 0F, 5F, 5F, 5F),
                             PartPose.offset(-5.5F + 6F * x, -5.5F + 6F * y, -5.5F + 6F * z),
                         )
