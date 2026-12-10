@@ -52,6 +52,18 @@ class ChaosCubeEntityRenderer(context: EntityRendererProvider.Context) : MobRend
 private class ChaosCubeRenderState {
     var ageInTicks = 0F
     val rotations = Array(8) { Quaternionf() }
+
+    fun updateSegments(entity: ChaosCubeEntity) {
+        val delta = ageInTicks - entity.tickCount
+        entity.segments.forEachIndexed { i, segment ->
+            rotations[i].set(
+                Mth.lerp(delta, segment.prevRotation.x, segment.rotation.x),
+                Mth.lerp(delta, segment.prevRotation.y, segment.rotation.y),
+                Mth.lerp(delta, segment.prevRotation.z, segment.rotation.z),
+                Mth.lerp(delta, segment.prevRotation.w, segment.rotation.w),
+            )
+        }
+    }
 }
 
 class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeEntity>() {
@@ -63,15 +75,9 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
 
     override fun setupAnim(entity: ChaosCubeEntity, limbAngle: Float, limbDistance: Float, animationProgress: Float, headYaw: Float, headPitch: Float) {
         renderState.ageInTicks = animationProgress
-        val delta = renderState.ageInTicks - entity.tickCount
-        entity.segments.forEachIndexed { i, segment ->
-            renderOrder[i] = segment.partIndex
-            renderState.rotations[i].set(
-                Mth.lerp(delta, segment.prevRotation.x, segment.rotation.x),
-                Mth.lerp(delta, segment.prevRotation.y, segment.rotation.y),
-                Mth.lerp(delta, segment.prevRotation.z, segment.rotation.z),
-                Mth.lerp(delta, segment.prevRotation.w, segment.rotation.w),
-            )
+        renderState.updateSegments(entity)
+        entity.segments.forEachIndexed { index, segment ->
+            renderOrder[index] = segment.partIndex
         }
         spin.yRot = renderState.ageInTicks * 2 * Mth.PI / 100
     }
