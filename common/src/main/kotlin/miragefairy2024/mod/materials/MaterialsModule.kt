@@ -470,7 +470,7 @@ class MaterialCard(
                 .food { it.effect(MobEffectInstance(MobEffects.CONFUSION, 20 * 20), 0.01F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configure { it.effect(MobEffectInstance(MobEffects.NAUSEA, 20 * 20), 0.01F) },
+                .food { it.effect(MobEffectInstance(MobEffects.NAUSEA, 20 * 20), 0.01F) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { FoodItem(it) },
             tags = listOf(ConventionalItemTags.BERRY_FOODS),
@@ -1114,7 +1114,7 @@ class MaterialCard(
                 .food { it.effect(MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 30), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configure { it.effect(MobEffectInstance(MobEffects.SPEED, 20 * 30), 1.0F) },
+                .food { it.effect(MobEffectInstance(MobEffects.SPEED, 20 * 30), 1.0F) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { DrinkItem(it) },
             tags = listOf(ConventionalItemTags.FOODS, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
@@ -1168,8 +1168,8 @@ class MaterialCard(
                 .food { it.effect(MobEffectInstance(MobEffects.CONFUSION, 20 * 60), 0.1F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configure { it.effect(MobEffectInstance(MobEffects.STRENGTH, 20 * 60, 1), 1.0F) }
-                .configure { it.effect(MobEffectInstance(MobEffects.NAUSEA, 20 * 60), 0.1F) },
+                .food { it.effect(MobEffectInstance(MobEffects.STRENGTH, 20 * 60, 1), 1.0F) }
+                .food { it.effect(MobEffectInstance(MobEffects.NAUSEA, 20 * 60), 0.1F) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { DrinkItem(it) },
         ) {
@@ -1197,7 +1197,7 @@ class MaterialCard(
                 .food { it.effect(MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configure { it.effect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60), 1.0F) },
+                .food { it.effect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60), 1.0F) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { DrinkItem(it) },
             tags = listOf(ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
@@ -1227,7 +1227,7 @@ class MaterialCard(
                 .food { it.effect(MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60, 1), 1.0F) }
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configure { it.effect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 1), 1.0F) }
+                .food { it.effect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 1), 1.0F) }
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 .food { it.effect(MobEffectInstance(MobEffects.POISON, 20 * 60), 0.1F) },
             creator = { DrinkItem(it) },
@@ -1306,7 +1306,7 @@ class MaterialCard(
                 .food { it.effect(MobEffectInstance(MobEffects.HARM, 1, 9), 1.0F) }
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .configure { it.effect(MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 9), 1.0F) }
+                .food { it.effect(MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 9), 1.0F) }
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 .food { it.effect(MobEffectInstance(MobEffects.WITHER, 20 * 60, 4), 1.0F) },
             creator = { DrinkItem(it) },
