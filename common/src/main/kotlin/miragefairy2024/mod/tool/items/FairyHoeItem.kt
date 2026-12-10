@@ -52,14 +52,8 @@ open class FairyHoeConfiguration(
     var tillingRecipe: TillingRecipe? = null
 
     init {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        this.attackDamage = -toolMaterialCard.tier.attackDamageBonus
-        this.attackSpeed = -4F + (toolMaterialCard.tier.attackDamageBonus + 1F) atMost 0F
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        this.attackDamage = -toolMaterialCard.toolMaterial.attackDamageBonus()
-        this.attackSpeed = -4F + (toolMaterialCard.toolMaterial.attackDamageBonus() + 1F) atMost 0F
-        // MIGRATION2612_0 +++++ ADD END +++++ */
+        this.attackDamage = -toolMaterialCard.attackDamageBonus
+        this.attackSpeed = -4F + (toolMaterialCard.attackDamageBonus + 1F) atMost 0F
         this.tags += ItemTags.HOES
         this.effectiveBlockTags += BlockTags.MINEABLE_WITH_HOE
     }
