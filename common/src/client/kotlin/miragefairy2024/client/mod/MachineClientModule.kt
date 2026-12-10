@@ -209,14 +209,17 @@ abstract class SimpleMachineScreen<H : SimpleMachineScreenHandler>(card: SimpleM
         super.renderBg(context, delta, mouseX, mouseY)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
-        super.extractBackground(context, mouseX, mouseY, delta)
+    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(graphics, mouseX, mouseY, delta)
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
         if (menu.progressMax > 0) {
             val w = (arrowBound.width.toDouble() * (menu.progress.toDouble() / menu.progressMax.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
+            // MIGRATION2612_0 ----- DELETE START ----- //
             context.blit(
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 arrowTexture,
@@ -275,14 +278,17 @@ class AuraReflectorFurnaceScreen(card: AuraReflectorFurnaceCard, arguments: Argu
         super.renderBg(context, delta, mouseX, mouseY)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
-        super.extractBackground(context, mouseX, mouseY, delta)
+    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(graphics, mouseX, mouseY, delta)
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
         if (menu.fuelMax > 0) {
             val h = (fuelBound.height.toDouble() * (menu.fuel.toDouble() / menu.fuelMax.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
+            // MIGRATION2612_0 ----- DELETE START ----- //
             context.blit(
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 BlueFuelViewRenderer.TEXTURE,
@@ -309,14 +315,17 @@ class AthanorScreen(card: AthanorCard, arguments: Arguments<AthanorScreenHandler
         super.renderBg(context, delta, mouseX, mouseY)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
-        super.extractBackground(context, mouseX, mouseY, delta)
+    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(graphics, mouseX, mouseY, delta)
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
         if (menu.fuelMax > 0) {
             val h = (fuelBound.height.toDouble() * (menu.fuel.toDouble() / menu.fuelMax.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
+            // MIGRATION2612_0 ----- DELETE START ----- //
             context.blit(
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 FuelViewRenderer.TEXTURE,

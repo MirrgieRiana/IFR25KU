@@ -41,14 +41,14 @@ open class MachineScreen<H : MachineScreenHandler>(private val card: MachineCard
     override fun renderBg(context: GuiGraphicsExtractor, delta: Float, mouseX: Int, mouseY: Int) {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
-        extractTransparentBackground(context)
+    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(graphics, mouseX, mouseY, delta)
     // MIGRATION2612_0 +++++ ADD END +++++ */
         // MIGRATION2612_0 ----- DELETE START ----- //
         context.blit(card.backgroundTexture, leftPos, topPos, 0, 0, imageWidth, imageHeight)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        context.blit(RenderPipelines.GUI_TEXTURED, card.backgroundTexture, leftPos, topPos, 0F, 0F, imageWidth, imageHeight, 256, 256)
+        graphics.blit(RenderPipelines.GUI_TEXTURED, card.backgroundTexture, leftPos, topPos, 0F, 0F, imageWidth, imageHeight, 256, 256)
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
