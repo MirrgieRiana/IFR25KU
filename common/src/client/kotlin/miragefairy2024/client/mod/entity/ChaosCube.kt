@@ -18,15 +18,11 @@ import net.minecraft.client.renderer.entity.MobRenderer
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.Mth
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import org.joml.Matrix3d
 import org.joml.Quaterniond
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.joml.Quaternionf
 import kotlin.math.atan
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import kotlin.math.atan2
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import kotlin.math.sqrt
 
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -112,6 +108,10 @@ class ChaosCubeEntityModel(root: ModelPart) : EntityModel<ChaosCubeRenderState>(
     // MIGRATION2612_0 ----- DELETE START ----- //
     private val renderState = ChaosCubeRenderState()
     private val renderOrder = IntArray(parts.size) { it }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    private val matrix = Matrix3d()
+    private val quaternion = Quaterniond()
+    // MIGRATION2612_0 ----- DELETE START ----- //
 
     override fun setupAnim(entity: ChaosCubeEntity, limbAngle: Float, limbDistance: Float, animationProgress: Float, headYaw: Float, headPitch: Float) {
         renderState.ageInTicks = animationProgress
@@ -125,14 +125,11 @@ class ChaosCubeEntityModel(root: ModelPart) : EntityModel<ChaosCubeRenderState>(
     private fun setupAnim(state: ChaosCubeRenderState) {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    private val matrix = Matrix3d()
-    private val quaternion = Quaterniond()
 
     override fun setupAnim(state: ChaosCubeRenderState) {
         super.setupAnim(state)
     // MIGRATION2612_0 +++++ ADD END +++++ */
         spin.yRot = state.ageInTicks * 2 * Mth.PI / 100
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
 
         state.rotations.forEachIndexed { partIndex, rotation ->
             val part = parts[partIndex]
@@ -140,9 +137,9 @@ class ChaosCubeEntityModel(root: ModelPart) : EntityModel<ChaosCubeRenderState>(
             matrix.rotation(quaternion.set(rotation))
             val cosY = sqrt(matrix.m00() * matrix.m00() + matrix.m01() * matrix.m01())
             val y = atan2(-matrix.m02(), cosY).toFloat()
-            // Y が ±90 度のときは X と Z の回転が重なるので、Z にまとめるのだ～🌱
-            if (cosY <= 1e-12 * scale) {
-                part.setRotation(0F, y, atan2(-matrix.m10(), matrix.m00()).toFloat())
+            // Y が ±90 度に近いと、丸め誤差で X と Z の分離が不安定になるので、Z にまとめるのだ～🌱
+            if (cosY <= 1e-5 * scale) {
+                part.setRotation(0F, y, atan2(-matrix.m10(), matrix.m11()).toFloat())
             } else {
                 part.setRotation(atan2(matrix.m12(), matrix.m22()).toFloat(), y, atan2(matrix.m01(), matrix.m00()).toFloat())
             }
@@ -151,7 +148,6 @@ class ChaosCubeEntityModel(root: ModelPart) : EntityModel<ChaosCubeRenderState>(
             part.yScale = scale
             part.zScale = scale
         }
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
     // MIGRATION2612_0 ----- DELETE START ----- //
 
@@ -164,8 +160,10 @@ class ChaosCubeEntityModel(root: ModelPart) : EntityModel<ChaosCubeRenderState>(
 
             renderOrder.forEach { partIndex ->
                 matrices.stack {
-                    matrices.mulPose(renderState.rotations[partIndex])
-                    parts[partIndex].render(matrices, vertices, light, overlay, color)
+                    val part = parts[partIndex]
+                    // 一様拡縮は法線行列に適用されないので、従来のクォータニオンが持っていた倍率を補うのだ～🌱
+                    matrices.last().normal().scale(part.xScale)
+                    part.render(matrices, vertices, light, overlay, color)
                 }
             }
         }

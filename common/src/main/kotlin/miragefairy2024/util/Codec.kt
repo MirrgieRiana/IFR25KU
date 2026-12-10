@@ -53,8 +53,8 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
     companion object {
         val EMPTY = ItemStacks(listOf())
 
-        val CODEC: Codec<ItemStacks> = Slot.CODEC.listOf().xmap(::fromSlots, ::toSlots)
-        val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, ItemStacks> = Slot.STREAM_CODEC.list().map(::fromSlots, ::toSlots)
+        val LEGACY_INT_CODEC: Codec<ItemStacks> = Slot.LEGACY_INT_CODEC.listOf().xmap(::fromSlots, ::toSlots)
+        val INT_STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, ItemStacks> = Slot.INT_STREAM_CODEC.list().map(::fromSlots, ::toSlots)
 
         fun fromSlots(slots: List<Slot>): ItemStacks {
             val maxSlot = slots.maxOfOrNull { it.slot } ?: return EMPTY
@@ -73,13 +73,13 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
 
     data class Slot(val item: ItemStack, val slot: Int) {
         companion object {
-            val CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
+            val LEGACY_INT_CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
                 instance.group(
                     ItemStack.CODEC.fieldOf("item").forGetter { it.item },
                     Codec.INT.fieldOf("slot").forGetter { it.slot }
                 ).apply(instance, ::Slot)
             }
-            val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Slot> = StreamCodec.composite(
+            val INT_STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Slot> = StreamCodec.composite(
                 ItemStack.STREAM_CODEC,
                 { it.item },
                 ByteBufCodecs.INT,
