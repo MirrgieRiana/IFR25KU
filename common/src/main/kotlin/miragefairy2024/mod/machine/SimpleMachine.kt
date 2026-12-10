@@ -10,13 +10,14 @@ import miragefairy2024.lib.MachineCard
 import miragefairy2024.lib.MachineScreenHandler
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
-import miragefairy2024.util.INVENTORY_ITEMS_CODEC
-import miragefairy2024.util.copyItemStacksFrom
+import miragefairy2024.util.INVENTORY_QUEUE_CODEC
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.mergeInventory
 import miragefairy2024.util.normal
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.read
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerVariantsBlockStateGeneration
@@ -35,6 +36,9 @@ import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.state.BlockState
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.storage.ValueInput
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import kotlin.jvm.optionals.getOrNull
 
 abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockEntity<E>, H : SimpleMachineScreenHandler, R : SimpleMachineRecipe> : MachineCard<B, E, H>() {
@@ -112,8 +116,8 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
         companion object {
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
-                    INVENTORY_ITEMS_CODEC.codec().fieldOf("CraftingInventory").orElse(emptyList()).forGetter { it.craftingInventory },
-                    INVENTORY_ITEMS_CODEC.codec().fieldOf("WaitingInventory").orElse(emptyList()).forGetter { it.waitingInventory },
+                    INVENTORY_QUEUE_CODEC.codec().fieldOf("CraftingInventory").orElse(emptyList()).forGetter { it.craftingInventory },
+                    INVENTORY_QUEUE_CODEC.codec().fieldOf("WaitingInventory").orElse(emptyList()).forGetter { it.waitingInventory },
                     Codec.INT.fieldOf("ProgressMax").orElse(0).forGetter { it.progressMax },
                     Codec.INT.fieldOf("Progress").orElse(0).forGetter { it.progress },
                 ).apply(instance) { craftingInventory, waitingInventory, progressMax, progress ->
@@ -128,11 +132,20 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
         val data = nbt.read(Data.CODEC, registries)
-        craftingInventory.copyItemStacksFrom(data.craftingInventory)
-        waitingInventory.copyItemStacksFrom(data.waitingInventory)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        val data: Data = input.read(Data.CODEC).orElseGet(::Data)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+        craftingInventory.clear()
+        craftingInventory += data.craftingInventory
+        waitingInventory.clear()
+        waitingInventory += data.waitingInventory
         progressMax = data.progressMax
         progress = data.progress
     }
