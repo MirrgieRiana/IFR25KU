@@ -13,7 +13,7 @@ import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelDisplayData
 import miragefairy2024.util.ModelDisplayEntryData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.Translation
 import miragefairy2024.util.get
 import miragefairy2024.util.getLevel
@@ -226,7 +226,7 @@ open class ShootingStaffItem(toolMaterialCard: ToolMaterialCard, private val bas
  */
 private fun createShootingStaffModel(texture: Identifier): ModelData {
     return ModelData(
-        parent = ResourceLocation("item/handheld"),
+        parent = identifierOf("item/handheld"),
         textures = ModelTexturesData(
             "layer0" to texture.string,
         ),
