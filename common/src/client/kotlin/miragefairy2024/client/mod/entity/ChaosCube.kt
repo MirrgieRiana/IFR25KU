@@ -51,7 +51,6 @@ class ChaosCubeEntityRenderer(context: EntityRendererProvider.Context) : MobRend
 
 private class ChaosCubeRenderState {
     var ageInTicks = 0F
-    val partIndices = IntArray(8) { it }
     val rotations = Array(8) { Quaternionf() }
 }
 
@@ -60,12 +59,13 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
     private val tilt = spin.getChild("tilt")
     private val parts = Array(8) { tilt.getChild("part$it") }
     private val renderState = ChaosCubeRenderState()
+    private val renderOrder = IntArray(parts.size) { it }
 
     override fun setupAnim(entity: ChaosCubeEntity, limbAngle: Float, limbDistance: Float, animationProgress: Float, headYaw: Float, headPitch: Float) {
         renderState.ageInTicks = animationProgress
         val delta = renderState.ageInTicks - entity.tickCount
         entity.segments.forEachIndexed { i, segment ->
-            renderState.partIndices[i] = segment.partIndex
+            renderOrder[i] = segment.partIndex
             renderState.rotations[i].set(
                 Mth.lerp(delta, segment.prevRotation.x, segment.rotation.x),
                 Mth.lerp(delta, segment.prevRotation.y, segment.rotation.y),
@@ -86,7 +86,7 @@ class ChaosCubeEntityModel(private val root: ModelPart) : EntityModel<ChaosCubeE
             repeat(8) { i ->
                 matrices.stack {
                     matrices.mulPose(renderState.rotations[i])
-                    parts[renderState.partIndices[i]].render(matrices, vertices, light, overlay, color)
+                    parts[renderOrder[i]].render(matrices, vertices, light, overlay, color)
                 }
             }
         }
