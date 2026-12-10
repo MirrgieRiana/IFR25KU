@@ -5,15 +5,19 @@ import net.minecraft.world.food.FoodProperties
 import net.minecraft.world.item.component.Consumable
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
-class FoodComponentCreator {
-    val configurations = mutableListOf<suspend (FoodProperties.Builder) -> FoodProperties.Builder>()
+class FoodConfiguration {
+    val foodPropertiesConfigurations = mutableListOf<suspend (FoodProperties.Builder) -> FoodProperties.Builder>()
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     val consumableConfigurations = mutableListOf<suspend (Consumable.Builder) -> Consumable.Builder>()
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
-fun FoodComponentCreator.configure(configuration: suspend (FoodProperties.Builder) -> FoodProperties.Builder) = this.also { it.configurations += configuration }
+fun FoodConfiguration.food(configuration: suspend (FoodProperties.Builder) -> FoodProperties.Builder) = this.also {
+    it.foodPropertiesConfigurations += configuration
+}
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 
-fun FoodComponentCreator.consumable(configuration: suspend (Consumable.Builder) -> Consumable.Builder) = this.also { it.consumableConfigurations += configuration }
+fun FoodConfiguration.consumable(configuration: suspend (Consumable.Builder) -> Consumable.Builder) = this.also {
+    it.consumableConfigurations += configuration
+}
 // MIGRATION2612_0 +++++ ADD END +++++ */
