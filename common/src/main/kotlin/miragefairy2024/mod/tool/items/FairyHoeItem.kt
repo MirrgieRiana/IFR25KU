@@ -2,7 +2,6 @@ package miragefairy2024.mod.tool.items
 
 import miragefairy2024.ModifyItemEnchantmentsHandler
 import miragefairy2024.mod.tool.FairyMiningToolConfiguration
-import miragefairy2024.mod.tool.FairyToolMaterials
 import miragefairy2024.mod.tool.ToolMaterialCard
 import miragefairy2024.util.immediateSuccessInteractionResultOf
 import miragefairy2024.util.with
@@ -53,15 +52,15 @@ open class FairyHoeConfiguration(
     var tillingRecipe: TillingRecipe? = null
 
     init {
-        this.attackDamage = -toolMaterialCard.fairyToolMaterial.tier.attackDamageBonus
-        this.attackSpeed = -4F + (toolMaterialCard.fairyToolMaterial.tier.attackDamageBonus + 1F) atMost 0F
+        this.attackDamage = -toolMaterialCard.tier.attackDamageBonus
+        this.attackSpeed = -4F + (toolMaterialCard.tier.attackDamageBonus + 1F) atMost 0F
         this.tags += ItemTags.HOES
         this.effectiveBlockTags += BlockTags.MINEABLE_WITH_HOE
     }
 }
 
 class FairyHoeItem(override val configuration: FairyHoeConfiguration, settings: Properties) :
-    AdvancedHoeItem(configuration.toolMaterialCard.fairyToolMaterial, configuration.tillingRecipe ?: VANILLA_RECIPE, settings.attributes(createAttributes(configuration.toolMaterialCard.fairyToolMaterial.tier, configuration.attackDamage, configuration.attackSpeed))),
+    AdvancedHoeItem(configuration.toolMaterialCard, configuration.tillingRecipe ?: VANILLA_RECIPE, settings.attributes(createAttributes(configuration.toolMaterialCard.tier, configuration.attackDamage, configuration.attackSpeed))),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -107,7 +106,7 @@ class MapTillingRecipe(private val map: Map<Block, com.mojang.datafixers.util.Pa
     }
 }
 
-open class AdvancedHoeItem(fairyToolMaterial: FairyToolMaterials, private val tillingRecipe: TillingRecipe, settings: Properties) : HoeItem(fairyToolMaterial.tier, settings) {
+open class AdvancedHoeItem(toolMaterialCard: ToolMaterialCard, private val tillingRecipe: TillingRecipe, settings: Properties) : HoeItem(toolMaterialCard.tier, settings) {
     companion object {
         val VANILLA_RECIPE = MapTillingRecipe(TILLABLES)
         val ROUGHEN_RECIPE = MapTillingRecipe(

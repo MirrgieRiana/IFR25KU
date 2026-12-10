@@ -7,7 +7,6 @@ import miragefairy2024.mod.common.RenderBlockPosesOutlineContext
 import miragefairy2024.mod.common.RenderBlockPosesOutlineListenerItem
 import miragefairy2024.mod.enchantment.EnchantmentCard
 import miragefairy2024.mod.enchantment.UNCREATION_ROD_ITEM_TAG
-import miragefairy2024.mod.tool.FairyToolMaterials
 import miragefairy2024.mod.tool.ToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
 import miragefairy2024.util.Translation
@@ -70,7 +69,7 @@ open class FairyUncreationRodConfiguration(
 }
 
 class FairyUncreationRodItem(override val configuration: FairyUncreationRodConfiguration, settings: Properties) :
-    UncreationRodItem(configuration.toolMaterialCard.fairyToolMaterial, configuration.range, settings),
+    UncreationRodItem(configuration.toolMaterialCard, configuration.range, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -103,7 +102,7 @@ class FairyUncreationRodItem(override val configuration: FairyUncreationRodConfi
 
 }
 
-open class UncreationRodItem(fairyToolMaterial: FairyToolMaterials, private val range: Int, settings: Properties) : TieredItem(fairyToolMaterial.tier, settings), RenderBlockPosesOutlineListenerItem {
+open class UncreationRodItem(toolMaterialCard: ToolMaterialCard, private val range: Int, settings: Properties) : TieredItem(toolMaterialCard.tier, settings), RenderBlockPosesOutlineListenerItem {
     companion object {
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("uncreation_rod").toLanguageKey()}.description" }, "Break blocks when used", "使用時、ブロックを破壊")
         val DESCRIPTION_SNEAKING_USE_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("uncreation_rod").toLanguageKey()}.description.sneaking_use" }, "While sneaking: Ignore block states", "スニーク中は状態の違いを無視")
