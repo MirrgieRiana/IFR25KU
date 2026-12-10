@@ -37,7 +37,7 @@ open class FairyShovelConfiguration(
 }
 
 class FairyShovelItem(override val configuration: FairyShovelConfiguration, settings: Properties) :
-    ShovelItem(configuration.toolMaterialCard.toolMaterial, settings.attributes(createAttributes(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed))),
+    ShovelItem(configuration.toolMaterialCard.fairyToolMaterial.tier, settings.attributes(createAttributes(configuration.toolMaterialCard.fairyToolMaterial.tier, configuration.attackDamage, configuration.attackSpeed))),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 

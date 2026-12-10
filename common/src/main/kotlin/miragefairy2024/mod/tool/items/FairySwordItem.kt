@@ -43,7 +43,7 @@ open class FairySwordConfiguration(
 }
 
 class FairySwordItem(override val configuration: FairySwordConfiguration, settings: Properties) :
-    SwordItem(configuration.toolMaterialCard.toolMaterial, settings.attributes(createAttributes(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage.toInt(), configuration.attackSpeed))),
+    SwordItem(configuration.toolMaterialCard.fairyToolMaterial.tier, settings.attributes(createAttributes(configuration.toolMaterialCard.fairyToolMaterial.tier, configuration.attackDamage.toInt(), configuration.attackSpeed))),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
