@@ -19,12 +19,6 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.AxeItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.item.Tier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.world.item.ToolMaterial
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
@@ -48,7 +42,7 @@ open class FairyKnifeConfiguration(
 }
 
 class FairyKnifeItem(override val configuration: FairyKnifeConfiguration, settings: Properties) :
-    KnifeItem(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed, settings),
+    KnifeItem(configuration.toolMaterialCard, configuration.attackDamage, configuration.attackSpeed, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -82,10 +76,10 @@ class FairyKnifeItem(override val configuration: FairyKnifeConfiguration, settin
 }
 
 // MIGRATION2612_0 ----- DELETE START ----- //
-open class KnifeItem(material: Tier, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(material, settings.attributes(createAttributes(material, attackDamage, attackSpeed))) {
+open class KnifeItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(toolMaterialCard.tier, settings.attributes(createAttributes(toolMaterialCard.tier, attackDamage, attackSpeed))) {
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-open class KnifeItem(material: ToolMaterial, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(material, attackDamage, attackSpeed, settings) {
+open class KnifeItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(toolMaterialCard.toolMaterial, attackDamage, attackSpeed, settings) {
 // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun useOn(context: UseOnContext) = InteractionResult.PASS
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {

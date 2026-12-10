@@ -46,7 +46,7 @@ open class FairySwordConfiguration(
 
 class FairySwordItem(override val configuration: FairySwordConfiguration, settings: Properties) :
     // MIGRATION2612_0 ----- DELETE START ----- //
-    SwordItem(configuration.toolMaterialCard.toolMaterial, settings.attributes(createAttributes(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage.toInt(), configuration.attackSpeed))),
+    SwordItem(configuration.toolMaterialCard.tier, settings.attributes(createAttributes(configuration.toolMaterialCard.tier, configuration.attackDamage.toInt(), configuration.attackSpeed))),
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     Item(settings.sword(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage.toInt().toFloat(), configuration.attackSpeed)),

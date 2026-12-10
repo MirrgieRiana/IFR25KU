@@ -50,12 +50,8 @@ import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 // MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.item.Tier
 import net.minecraft.world.item.TieredItem
 // MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.world.item.ToolMaterial
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
@@ -83,7 +79,7 @@ open class FairyBuildersRodConfiguration(
 }
 
 class FairyBuildersRodItem(override val configuration: FairyBuildersRodConfiguration, settings: Properties) :
-    BuildersRodItem(configuration.toolMaterialCard.toolMaterial, configuration.range, settings),
+    BuildersRodItem(configuration.toolMaterialCard, configuration.range, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -117,10 +113,10 @@ class FairyBuildersRodItem(override val configuration: FairyBuildersRodConfigura
 }
 
 // MIGRATION2612_0 ----- DELETE START ----- //
-open class BuildersRodItem(toolMaterial: Tier, private val range: Int, settings: Properties) : TieredItem(toolMaterial, settings), RenderBlockPosesOutlineListenerItem {
+open class BuildersRodItem(toolMaterialCard: ToolMaterialCard, private val range: Int, settings: Properties) : TieredItem(toolMaterialCard.tier, settings), RenderBlockPosesOutlineListenerItem {
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-open class BuildersRodItem(toolMaterial: ToolMaterial, private val range: Int, settings: Properties) : Item(settings.applyToolMaterialProperties(toolMaterial)), RenderBlockPosesOutlineListenerItem {
+open class BuildersRodItem(toolMaterialCard: ToolMaterialCard, private val range: Int, settings: Properties) : Item(settings.applyToolMaterialProperties(toolMaterialCard.toolMaterial)), RenderBlockPosesOutlineListenerItem {
 // MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("builders_rod").toLanguageKey()}.description" }, "Place blocks when used", "使用時、ブロックを設置")

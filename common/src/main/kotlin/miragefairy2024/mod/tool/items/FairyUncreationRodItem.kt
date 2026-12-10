@@ -46,12 +46,8 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 // MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.item.Tier
 import net.minecraft.world.item.TieredItem
 // MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.world.item.ToolMaterial
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
@@ -78,7 +74,7 @@ open class FairyUncreationRodConfiguration(
 }
 
 class FairyUncreationRodItem(override val configuration: FairyUncreationRodConfiguration, settings: Properties) :
-    UncreationRodItem(configuration.toolMaterialCard.toolMaterial, configuration.range, settings),
+    UncreationRodItem(configuration.toolMaterialCard, configuration.range, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -112,10 +108,10 @@ class FairyUncreationRodItem(override val configuration: FairyUncreationRodConfi
 }
 
 // MIGRATION2612_0 ----- DELETE START ----- //
-open class UncreationRodItem(toolMaterial: Tier, private val range: Int, settings: Properties) : TieredItem(toolMaterial, settings), RenderBlockPosesOutlineListenerItem {
+open class UncreationRodItem(toolMaterialCard: ToolMaterialCard, private val range: Int, settings: Properties) : TieredItem(toolMaterialCard.tier, settings), RenderBlockPosesOutlineListenerItem {
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-open class UncreationRodItem(toolMaterial: ToolMaterial, private val range: Int, settings: Properties) : Item(settings.applyToolMaterialProperties(toolMaterial)), RenderBlockPosesOutlineListenerItem {
+open class UncreationRodItem(toolMaterialCard: ToolMaterialCard, private val range: Int, settings: Properties) : Item(settings.applyToolMaterialProperties(toolMaterialCard.toolMaterial)), RenderBlockPosesOutlineListenerItem {
 // MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("uncreation_rod").toLanguageKey()}.description" }, "Break blocks when used", "使用時、ブロックを破壊")

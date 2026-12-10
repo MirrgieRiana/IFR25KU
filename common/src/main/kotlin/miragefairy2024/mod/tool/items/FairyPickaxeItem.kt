@@ -43,7 +43,7 @@ open class FairyPickaxeConfiguration(
 
 class FairyPickaxeItem(override val configuration: FairyPickaxeConfiguration, settings: Properties) :
     // MIGRATION2612_0 ----- DELETE START ----- //
-    PickaxeItem(configuration.toolMaterialCard.toolMaterial, settings.attributes(createAttributes(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed))),
+    PickaxeItem(configuration.toolMaterialCard.tier, settings.attributes(createAttributes(configuration.toolMaterialCard.tier, configuration.attackDamage, configuration.attackSpeed))),
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     Item(settings.pickaxe(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed)),
