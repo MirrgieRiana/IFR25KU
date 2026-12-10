@@ -5,7 +5,7 @@ import net.minecraft.world.food.FoodProperties
 import net.minecraft.world.item.component.Consumable
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
-class FoodConfiguration {
+class FoodConfiguration(val isDrink: Boolean = false) {
     val foodPropertiesConfigurations = mutableListOf<suspend (FoodProperties.Builder) -> FoodProperties.Builder>()
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     val consumableConfigurations = mutableListOf<suspend (Consumable.Builder) -> Consumable.Builder>()

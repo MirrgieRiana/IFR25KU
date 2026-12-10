@@ -1155,14 +1155,13 @@ class MaterialCard(
             "black_treacle", "Black Treacle", "黒蜜",
             null,
             recipeRemainder = Items.GLASS_BOTTLE,
-            foodConfiguration = FoodConfiguration()
+            foodConfiguration = FoodConfiguration(isDrink = true)
                 .food { it.nutrition(6) }
                 .food { it.saturationModifier(0.1F) }
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 .food { it.effect(MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 30), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .consumable { it.hasConsumeParticles(false) }
                 .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.SPEED, 20 * 30), 1.0F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { DrinkItem(it) },
@@ -1209,7 +1208,7 @@ class MaterialCard(
             "rum", "Rum", "ラム酒",
             null,
             fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
-            foodConfiguration = FoodConfiguration()
+            foodConfiguration = FoodConfiguration(isDrink = true)
                 .food { it.nutrition(6) }
                 .food { it.saturationModifier(0.1F) }
                 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -1217,7 +1216,6 @@ class MaterialCard(
                 .food { it.effect(MobEffectInstance(MobEffects.CONFUSION, 20 * 60), 0.1F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .consumable { it.hasConsumeParticles(false) }
                 .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.STRENGTH, 20 * 60, 1), 1.0F)) }
                 .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.NAUSEA, 20 * 60), 0.1F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -1240,14 +1238,13 @@ class MaterialCard(
             "cidre", "Cidre", "シードル",
             null,
             recipeRemainder = Items.GLASS_BOTTLE,
-            foodConfiguration = FoodConfiguration()
+            foodConfiguration = FoodConfiguration(isDrink = true)
                 .food { it.nutrition(6) }
                 .food { it.saturationModifier(0.1F) }
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 .food { it.effect(MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .consumable { it.hasConsumeParticles(false) }
                 .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60), 1.0F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { DrinkItem(it) },
@@ -1271,7 +1268,7 @@ class MaterialCard(
             "apple_brandy", "Apple Brandy", "アップルブランデー",
             null,
             fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
-            foodConfiguration = FoodConfiguration()
+            foodConfiguration = FoodConfiguration(isDrink = true)
                 .food { it.nutrition(6) }
                 .food { it.saturationModifier(0.1F) }
                 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -1279,7 +1276,6 @@ class MaterialCard(
                 .food { it.effect(MobEffectInstance(MobEffects.POISON, 20 * 60), 0.1F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .consumable { it.hasConsumeParticles(false) }
                 .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 1), 1.0F)) }
                 .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.POISON, 20 * 60), 0.1F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -1302,14 +1298,13 @@ class MaterialCard(
             "fairy_liqueur", "Fairy Liqueur", "妖精のリキュール",
             PoemList(2).poem("Fairies get high, humans get burned", "妖精はハイになり、人間は火傷する。"),
             fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
-            foodConfiguration = FoodConfiguration()
+            foodConfiguration = FoodConfiguration(isDrink = true)
                 .food { it.nutrition(6) }
                 .food { it.saturationModifier(0.1F) }
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 .food { it.effect(MobEffectInstance(experienceStatusEffect.awaitHolder(), 40 * 8, 1), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .consumable { it.hasConsumeParticles(false) }
                 .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(experienceStatusEffect.awaitHolder(), 40 * 8, 1), 1.0F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             creator = { DrinkItem(it, flaming = 5) },
@@ -1333,7 +1328,7 @@ class MaterialCard(
             "veropedeliquora", "Veropedeliquora", "ヴェロペデリコラ",
             PoemList(2).poem("A dark flavour from the underworld.", "冥界へといざなう、暗黒の味。"),
             fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
-            foodConfiguration = FoodConfiguration()
+            foodConfiguration = FoodConfiguration(isDrink = true)
                 .food { it.nutrition(6) }
                 .food { it.saturationModifier(0.1F) }
                 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -1341,7 +1336,6 @@ class MaterialCard(
                 .food { it.effect(MobEffectInstance(MobEffects.BLINDNESS, 20 * 60), 0.1F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .consumable { it.hasConsumeParticles(false) }
                 .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.REGENERATION, 20 * 60), 1.0F)) }
                 .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.BLINDNESS, 20 * 60), 0.1F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -1365,7 +1359,7 @@ class MaterialCard(
             "poison", "Poison", "毒薬",
             null,
             recipeRemainder = Items.GLASS_BOTTLE,
-            foodConfiguration = FoodConfiguration()
+            foodConfiguration = FoodConfiguration(isDrink = true)
                 .food { it.nutrition(1) }
                 .food { it.saturationModifier(0.1F) }
                 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -1373,7 +1367,6 @@ class MaterialCard(
                 .food { it.effect(MobEffectInstance(MobEffects.WITHER, 20 * 60, 4), 1.0F) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                .consumable { it.hasConsumeParticles(false) }
                 .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 9), 1.0F)) }
                 .consumable { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.WITHER, 20 * 60, 4), 1.0F)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -1686,7 +1679,7 @@ class MaterialCard(
                     it.food(builder.build())
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    val consumableBuilder = foodConfiguration.consumableConfigurations.fold(Consumables.defaultFood()) { builder, configuration -> configuration(builder) }
+                    val consumableBuilder = foodConfiguration.consumableConfigurations.fold(if (foodConfiguration.isDrink) Consumables.defaultDrink() else Consumables.defaultFood()) { builder, configuration -> configuration(builder) }
                     it.food(builder.build(), consumableBuilder.build())
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                 } else {
