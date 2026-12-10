@@ -40,11 +40,9 @@ import net.minecraft.core.HolderLookup
 import net.minecraft.core.HolderSet
 import net.minecraft.core.NonNullList
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.component.DataComponents
 import net.minecraft.core.component.predicates.DataComponentPredicates
 import net.minecraft.core.component.predicates.EnchantmentsPredicate
-// MIGRATION2612_0 +++++ ADD END +++++ */
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.core.component.DataComponents
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
