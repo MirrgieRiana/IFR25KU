@@ -48,15 +48,15 @@ open class FairyFactoryScreen<H : FairyFactoryScreenHandler>(private val card: F
         context.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 164, topPos + imageHeight - 94 + (9 - h), 32F, 0F + (9 - h).toFloat(), 5, h, 64, 64)
     }
 
-    override fun extractTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
-        super.extractTooltip(context, x, y)
+    override fun extractTooltip(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
+        super.extractTooltip(graphics, mouseX, mouseY)
         run {
-            if (x in this.leftPos + 164 until this.leftPos + 164 + 5 && y in this.topPos + imageHeight - 94 until this.topPos + imageHeight - 94 + 9) {
+            if (mouseX in this.leftPos + 164 until this.leftPos + 164 + 5 && mouseY in this.topPos + imageHeight - 94 until this.topPos + imageHeight - 94 + 9) {
                 val texts = listOf(
                     text { FOLIA_TRANSLATION() },
                     text { "${menu.folia} / ${card.maxFolia}"() },
                 )
-                context.setTooltipForNextFrame(font, texts, Optional.empty(), x, y)
+                graphics.setTooltipForNextFrame(font, texts, Optional.empty(), mouseX, mouseY)
             }
         }
     }
@@ -71,14 +71,14 @@ class FairyCollectorScreen(card: FairyCollectorCard, arguments: Arguments<FairyC
         context.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 80, topPos + 28, 0F, 0F, (18.0 * (menu.sortProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
     }
 
-    override fun extractTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
-        super.extractTooltip(context, x, y)
+    override fun extractTooltip(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
+        super.extractTooltip(graphics, mouseX, mouseY)
         run {
-            if (x in this.leftPos + 14 until this.leftPos + 14 + 18 && y in this.topPos + 28 until this.topPos + 28 + 4) {
-                context.setTooltipForNextFrame(font, listOf(text { "${menu.collectionProgress} / 10000 (+${menu.collectionSpeed * 20}/s)"() }), Optional.empty(), x, y)
+            if (mouseX in this.leftPos + 14 until this.leftPos + 14 + 18 && mouseY in this.topPos + 28 until this.topPos + 28 + 4) {
+                graphics.setTooltipForNextFrame(font, listOf(text { "${menu.collectionProgress} / 10000 (+${menu.collectionSpeed * 20}/s)"() }), Optional.empty(), mouseX, mouseY)
             }
-            if (x in this.leftPos + 80 until this.leftPos + 80 + 18 && y in this.topPos + 28 until this.topPos + 28 + 4) {
-                context.setTooltipForNextFrame(font, listOf(text { "${menu.sortProgress} / 10000 (+${menu.sortSpeed * 20}/s)"() }), Optional.empty(), x, y)
+            if (mouseX in this.leftPos + 80 until this.leftPos + 80 + 18 && mouseY in this.topPos + 28 until this.topPos + 28 + 4) {
+                graphics.setTooltipForNextFrame(font, listOf(text { "${menu.sortProgress} / 10000 (+${menu.sortSpeed * 20}/s)"() }), Optional.empty(), mouseX, mouseY)
             }
         }
     }

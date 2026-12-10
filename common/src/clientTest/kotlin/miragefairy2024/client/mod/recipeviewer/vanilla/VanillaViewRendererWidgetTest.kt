@@ -1,9 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
 import miragefairy2024.bootstrapMinecraftTestRegistries
-import net.minecraft.client.input.MouseButtonInfo
-import net.minecraft.client.input.MouseButtonEvent
-import net.minecraft.client.input.KeyEvent
 import miragefairy2024.client.mod.recipeviewer.ViewRenderer
 import miragefairy2024.client.mod.recipeviewer.common.ClickableViewRenderer
 import miragefairy2024.client.mod.recipeviewer.common.FilledRectangleViewRenderer
@@ -44,6 +41,9 @@ import net.minecraft.client.gui.narration.ScreenNarrationCollector
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
 import net.minecraft.client.gui.navigation.ScreenDirection
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.MouseButtonInfo
 import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.client.sounds.SoundManager
 import net.minecraft.resources.Identifier

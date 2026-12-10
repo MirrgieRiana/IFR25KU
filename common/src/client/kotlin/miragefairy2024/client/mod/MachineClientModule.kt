@@ -188,8 +188,8 @@ abstract class SimpleMachineScreen<H : SimpleMachineScreenHandler>(card: SimpleM
         }
     }
 
-    override fun extractTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
-        super.extractTooltip(context, x, y)
+    override fun extractTooltip(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
+        super.extractTooltip(graphics, mouseX, mouseY)
         run {
             val bound = Rect2i(
                 this.leftPos + arrowBound.x,
@@ -197,8 +197,8 @@ abstract class SimpleMachineScreen<H : SimpleMachineScreenHandler>(card: SimpleM
                 arrowBound.width - 1,
                 arrowBound.height - 1,
             )
-            if (bound.contains(x, y)) {
-                context.setTooltipForNextFrame(font, listOf(text { "${menu.progress} / ${menu.progressMax}"() }), Optional.empty(), x, y + 17)
+            if (bound.contains(mouseX, mouseY)) {
+                graphics.setTooltipForNextFrame(font, listOf(text { "${menu.progress} / ${menu.progressMax}"() }), Optional.empty(), mouseX, mouseY + 17)
             }
         }
     }

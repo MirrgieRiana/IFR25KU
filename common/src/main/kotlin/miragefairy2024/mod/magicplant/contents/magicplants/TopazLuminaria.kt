@@ -16,7 +16,7 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.getOr
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
-import miragefairy2024.util.plantConfiguration
+import miragefairy2024.util.plantConfigurationOf
 import miragefairy2024.util.registerFlowerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.scatter
@@ -92,7 +92,7 @@ object TopazLuminariaCard : AbstractLuminariaCard<TopazLuminariaBlock>() {
     override fun init() {
         super.init()
         Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
-            registerFlowerConfiguredFeature("cluster") { plantConfiguration(maxAgedBlockState) }.generator {
+            registerFlowerConfiguredFeature("cluster") { plantConfigurationOf(maxAgedBlockState) }.generator {
                 registerPlacedFeature("cluster") { per(128) + flower(square, surface) + scatter(1, 0, 0) }.placeWhenVegetalDecoration { +ConventionalBiomeTags.IS_DESERT * defaultTraits }
             }
         }

@@ -1,7 +1,9 @@
 package miragefairy2024.mod.placeditem
 
+import com.mojang.serialization.Codec
 import miragefairy2024.isModelDataGeneration
 import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.RenderingProxy
@@ -12,7 +14,6 @@ import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Identifier
 import miragefairy2024.util.blockPropertiesOf
-import miragefairy2024.util.compound
 import miragefairy2024.util.createEmptyModel
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.generator
@@ -27,6 +28,7 @@ import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.castOrNull
 import mirrg.kotlin.helium.max
 import mirrg.kotlin.helium.min
+import mirrg.kotlin.slf4j.hydrogen.getLogger
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
@@ -102,6 +104,8 @@ class PlacedItemBlock(settings: Properties) : Block(settings), EntityBlock {
     override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState, includeData: Boolean) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack?.copy() ?: EMPTY_ITEM_STACK
 }
 
+private val placedItemBlockEntityLogger = getLogger(PlacedItemBlockEntity::class.java)
+
 // TODO 右クリックで立てたりする
 class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(PlacedItemCard.blockEntityType(), pos, state), RenderingProxyBlockEntity {
     companion object {
@@ -124,24 +128,60 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
         Block.popResource(level, pos, itemStack)
     }
 
+    private class Data {
+        var itemStack = EMPTY_ITEM_STACK
+        var itemX = 0.0
+        var itemY = 0.0
+        var itemZ = 0.0
+        var itemRotateX = 0.0
+        var itemRotateY = 0.0
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    ItemStack.OPTIONAL_CODEC.promotePartial { message ->
+                        placedItemBlockEntityLogger.error("Tried to load invalid item: '{}'", message)
+                    }.fieldOf("ItemStack").orElse(EMPTY_ITEM_STACK).forGetter { it.itemStack },
+                    Codec.DOUBLE.fieldOf("ItemX").orElse(0.0).forGetter { it.itemX },
+                    Codec.DOUBLE.fieldOf("ItemY").orElse(0.0).forGetter { it.itemY },
+                    Codec.DOUBLE.fieldOf("ItemZ").orElse(0.0).forGetter { it.itemZ },
+                    Codec.DOUBLE.fieldOf("ItemRotateX").orElse(0.0).forGetter { it.itemRotateX },
+                    Codec.DOUBLE.fieldOf("ItemRotateY").orElse(0.0).forGetter { it.itemRotateY },
+                ).apply(instance) { itemStack, itemX, itemY, itemZ, itemRotateX, itemRotateY ->
+                    val data = Data()
+                    data.itemStack = itemStack
+                    data.itemX = itemX
+                    data.itemY = itemY
+                    data.itemZ = itemZ
+                    data.itemRotateX = itemRotateX
+                    data.itemRotateY = itemRotateY
+                    data
+                }
+            }
+        }
+    }
+
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
-        output.store("ItemStack", ItemStack.OPTIONAL_CODEC, itemStack)
-        output.putDouble("ItemX", itemX)
-        output.putDouble("ItemY", itemY)
-        output.putDouble("ItemZ", itemZ)
-        output.putDouble("ItemRotateX", itemRotateX)
-        output.putDouble("ItemRotateY", itemRotateY)
+        val data = Data()
+        data.itemStack = itemStack
+        data.itemX = itemX
+        data.itemY = itemY
+        data.itemZ = itemZ
+        data.itemRotateX = itemRotateX
+        data.itemRotateY = itemRotateY
+        output.store(Data.CODEC, data)
     }
 
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
-        itemStack = input.read("ItemStack", ItemStack.OPTIONAL_CODEC).orElse(EMPTY_ITEM_STACK)
-        itemX = input.getDoubleOr("ItemX", 0.0)
-        itemY = input.getDoubleOr("ItemY", 0.0)
-        itemZ = input.getDoubleOr("ItemZ", 0.0)
-        itemRotateX = input.getDoubleOr("ItemRotateX", 0.0)
-        itemRotateY = input.getDoubleOr("ItemRotateY", 0.0)
+        val data: Data = input.read(Data.CODEC).orElseGet(::Data)
+        itemStack = data.itemStack
+        itemX = data.itemX
+        itemY = data.itemY
+        itemZ = data.itemZ
+        itemRotateX = data.itemRotateX
+        itemRotateY = data.itemRotateY
         updateShapeCache()
     }
 

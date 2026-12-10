@@ -71,7 +71,9 @@ class TooltipViewerScreenContentTest {
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
         Bootstrap.bootStrap()
-        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistries.createLookup()).forEach { it.apply() }
+        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistries.createLookup()).forEach {
+            it.apply()
+        }
     }
 
     @Test

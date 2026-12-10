@@ -44,7 +44,6 @@ import miragefairy2024.util.registerViewScreen
 import miragefairy2024.util.set
 import miragefairy2024.util.size
 import miragefairy2024.util.text
-import miragefairy2024.util.toItemStacks
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
@@ -309,7 +308,7 @@ class FairyQuestCardScreenContent(menu: FairyQuestCardScreenHandler, title: Comp
                                 val input = menu.recipe.inputs.getOrNull(i)?.invoke()
 
                                 view += menuSlotView(slot, SlotType.NORMAL)
-                                view += GhostRecipeItemView(input?.toItemStacks().orEmpty()).configure {
+                                view += GhostRecipeItemView(input?.getDisplayItemStacks?.invoke().orEmpty()).configure {
                                     view.overlayArgb = 0x20FF0000
                                     screenEventSource.onBeforeRender.observe(screenEventSource.onDisposing) {
                                         val itemStack: ItemStack = slot.item

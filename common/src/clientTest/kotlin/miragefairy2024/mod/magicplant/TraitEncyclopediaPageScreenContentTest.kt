@@ -1,8 +1,8 @@
 package miragefairy2024.mod.magicplant
 
-import miragefairy2024.bootstrapMinecraftTestRegistries
 import com.mojang.serialization.Lifecycle
 import miragefairy2024.MirageFairy2024
+import miragefairy2024.bootstrapMinecraftTestRegistries
 import miragefairy2024.mod.NinePatchTextureCard
 import miragefairy2024.mod.magicplant.contents.TraitEffectKeyCard
 import miragefairy2024.mod.recipeviewer.view.Alignment

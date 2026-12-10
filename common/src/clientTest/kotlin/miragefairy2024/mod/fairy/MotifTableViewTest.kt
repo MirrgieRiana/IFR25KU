@@ -3,6 +3,7 @@ package miragefairy2024.mod.fairy
 import miragefairy2024.bootstrapMinecraftTestRegistries
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.ClientProxy
+import miragefairy2024.bootstrapMinecraftTestRegistries
 import miragefairy2024.clientProxy
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.view.Alignment

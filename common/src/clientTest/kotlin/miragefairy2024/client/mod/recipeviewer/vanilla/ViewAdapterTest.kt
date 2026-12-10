@@ -31,7 +31,6 @@ import net.minecraft.client.gui.components.MultiLineEditBox
 import net.minecraft.client.gui.components.events.GuiEventListener
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
-import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.util.FormattedCharSequence
 import org.junit.jupiter.api.AfterEach
@@ -44,8 +43,8 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.mockito.Mockito
 import org.lwjgl.glfw.GLFW
+import org.mockito.Mockito
 
 private fun ViewAdapter.pressKey(keyCode: Int) =
     this.keyPressed(KeyEvent(keyCode, 0, 0))
@@ -59,10 +58,10 @@ private val ADAPTER_RENDERING_PROXY: RenderingProxy = object : RenderingProxy {
 
 private class TestView(val interactive: Boolean, val beforeRender: (() -> Unit)? = null) : FixedWidgetView(IntPoint(10, 20))
 
-private class RecordingWidget(bounds: IntRectangle) : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, Component.empty()) {
+private class RecordingWidget(bounds: IntRectangle) : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
     var onClick: () -> Unit = { }
 
-    override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
     override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
@@ -83,7 +82,7 @@ private class AdapterFixture(vararg views: TestView) {
     var disposals = 0
     var removals = 0
     var closes = 0
-    val screen: Screen = object : Screen(Mockito.mock(Minecraft::class.java), Mockito.mock(Font::class.java), Component.empty()) {
+    val screen: Screen = object : Screen(Mockito.mock(Minecraft::class.java), Mockito.mock(Font::class.java), text { empty() }) {
         override fun children() = interactiveWidgets
         override fun onClose() {
             closes += 1
@@ -208,7 +207,7 @@ class ViewAdapterTest {
         var consume = true
         fun widget(label: String, x: Int, handles: () -> Boolean): AbstractWidget {
             return object : AbstractWidget(x, 40, 20, 20, text { empty() }) {
-                override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
                 override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
                 override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
                     Assertions.assertEquals(listOf(35.0, 45.0, 2.0, -3.0), listOf(mouseX, mouseY, scrollX, scrollY))
@@ -254,8 +253,8 @@ class ViewAdapterTest {
         editBox.visible = true
         val container: AbstractContainerWidget = object : AbstractContainerWidget(0, 0, 100, 100, text { empty() }, scrollbarSettings()) {
             override fun children() = listOf(editBox)
-            override fun contentHeight() = 0
-            override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+            override fun contentHeight() = height
+            override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
             override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
         }
         container.focused = editBox
@@ -525,7 +524,7 @@ class ViewAdapterTest {
     @Test
     fun `ホストの文字入力中は Escape と Tab 以外の未処理キーを消費するのだ`() {
         val fixture = AdapterFixture()
-        val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 10, 20, Component.empty()) {
+        val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 10, 20, text { empty() }) {
             private var focused2 = false
             override fun setFocused(focused: Boolean) {
                 focused2 = focused
@@ -561,8 +560,8 @@ class ViewAdapterTest {
         fun wrap(child: GuiEventListener): AbstractContainerWidget {
             return object : AbstractContainerWidget(0, 0, 100, 100, text { empty() }, scrollbarSettings()) {
                 override fun children() = listOf(child)
-                override fun contentHeight() = 0
-                override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+                override fun contentHeight() = height
+                override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
                 override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
             }.also {
                 it.focused = child
@@ -623,10 +622,12 @@ class ViewAdapterTest {
         fixture.interactiveWidgets += nextEditBox
         fixture.interactiveWidgets += lastEditBox
         fixture.screen.focused = editBox
+
         fun press(keyCode: Int, modifiers: Int) {
             val event = KeyEvent(keyCode, 0, modifiers)
             if (!fixture.adapter.keyPressed(event)) fixture.screen.keyPressed(event)
         }
+
         try {
             press(GLFW.GLFW_KEY_TAB, 0)
             Assertions.assertSame(editBox, fixture.screen.focused)
@@ -655,20 +656,14 @@ class ViewAdapterTest {
         var releases = 0
         val widget: AbstractWidget = object : AbstractWidget(0, 0, 10, 10, text { empty() }), MouseCaptureContainer {
             override fun hasMouseCapture(button: Int) = captured && button == 1
-            override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+            override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
             override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit
             override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
-                val mouseX = event.x()
-                val mouseY = event.y()
-                val button = event.button()
                 drags += 1
                 return true
             }
 
             override fun mouseReleased(event: MouseButtonEvent): Boolean {
-                val mouseX = event.x()
-                val mouseY = event.y()
-                val button = event.button()
                 captured = false
                 releases += 1
                 return true

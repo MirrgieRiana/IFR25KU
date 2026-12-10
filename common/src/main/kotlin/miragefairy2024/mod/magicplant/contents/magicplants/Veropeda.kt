@@ -18,7 +18,7 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.nether
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
-import miragefairy2024.util.plantConfiguration
+import miragefairy2024.util.plantConfigurationOf
 import miragefairy2024.util.plus
 import miragefairy2024.util.registerFlowerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
@@ -99,10 +99,10 @@ object VeropedaCard : AbstractVeropedaCard<VeropedaBlock>() {
     override fun init() {
         super.init()
         Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
-            registerFlowerConfiguredFeature("cluster") { plantConfiguration(maxAgedBlockState) }.generator { // 小さな塊
+            registerFlowerConfiguredFeature("cluster") { plantConfigurationOf(maxAgedBlockState) }.generator { // 小さな塊
                 registerPlacedFeature("cluster") { per(16) + flower(square, surface) + scatter(6, 6, 2) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_DESERT + +ConventionalBiomeTags.IS_SAVANNA + +ConventionalBiomeTags.IS_BADLANDS) * defaultTraits } // 地上用クラスタ
             }
-            registerFlowerConfiguredFeature("large_cluster") { plantConfiguration(maxAgedBlockState) }.generator { // 大きな塊
+            registerFlowerConfiguredFeature("large_cluster") { plantConfigurationOf(maxAgedBlockState) }.generator { // 大きな塊
                 registerPlacedFeature("nether_cluster") { per(8) + flower(center, nether) + scatter(40, 8, 3) }.placeWhenVegetalDecoration { nether * defaultTraits } // ネザー用クラスタ
             }
         }

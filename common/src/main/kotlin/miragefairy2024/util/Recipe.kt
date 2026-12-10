@@ -135,7 +135,7 @@ fun <T : RecipeBuilder> registerRecipeGeneration(
         if (!settings.noGroup) builder.group(item())
         block(builder)
         val identifier = settings.idModifiers.fold(item().getIdentifier()) { id, idModifier -> idModifier(id) }
-        builder.save(it.recipeOutput, ResourceKey.create(Registries.RECIPE, identifier))
+        builder.save(it.recipeOutput, Registries.RECIPE with identifier)
     }
     return settings
 }
@@ -177,7 +177,7 @@ fun registerSmeltingRecipeGeneration(
         }
         block(builder)
         val identifier = settings.idModifiers.fold(output().getIdentifier()) { id, idModifier -> idModifier(id) }
-        builder.save(it.recipeOutput, ResourceKey.create(Registries.RECIPE, identifier))
+        builder.save(it.recipeOutput, Registries.RECIPE with identifier)
     }
     return settings
 }
@@ -201,7 +201,7 @@ fun registerBlastingRecipeGeneration(
         }
         block(builder)
         val identifier = settings.idModifiers.fold(output().getIdentifier() * "_from_blasting") { id, idModifier -> idModifier(id) }
-        builder.save(it.recipeOutput, ResourceKey.create(Registries.RECIPE, identifier))
+        builder.save(it.recipeOutput, Registries.RECIPE with identifier)
     }
     return settings
 }

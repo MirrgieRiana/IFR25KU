@@ -27,12 +27,12 @@ open class MachineScreen<H : MachineScreenHandler>(private val card: MachineCard
         context.blit(RenderPipelines.GUI_TEXTURED, card.backgroundTexture, leftPos, topPos, 0F, 0F, imageWidth, imageHeight, 256, 256)
     }
 
-    override fun extractTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
-        super.extractTooltip(context, x, y)
+    override fun extractTooltip(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
+        super.extractTooltip(graphics, mouseX, mouseY)
         run {
             val slot = hoveredSlot ?: return@run
             val tooltip = menu.getTooltip(slot) ?: return@run
-            context.setTooltipForNextFrame(font, tooltip, Optional.empty(), x, y)
+            graphics.setTooltipForNextFrame(font, tooltip, Optional.empty(), mouseX, mouseY)
         }
     }
 

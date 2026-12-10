@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner
 import net.minecraft.client.renderer.state.gui.GuiRenderState
 import net.minecraft.client.renderer.texture.TextureAtlas
 import net.minecraft.client.resources.model.sprite.AtlasManager
@@ -20,7 +21,7 @@ import org.mockito.MockedStatic
 import org.mockito.Mockito
 
 /** GPU 呼び出しをモックに置き換え、バニラのクリッピングとツールチップ予約を実行するのだ～🌱 */
-internal class GuiTestEnvironment() : AutoCloseable {
+internal class GuiTestEnvironment : AutoCloseable {
     private val minecraft: Minecraft = Mockito.mock(Minecraft::class.java)
     private val minecraftMock: MockedStatic<Minecraft> = Mockito.mockStatic(Minecraft::class.java)
     val scissors = mutableListOf<IntRectangle>()
@@ -29,8 +30,8 @@ internal class GuiTestEnvironment() : AutoCloseable {
     val events = mutableListOf<String>()
     val fills = mutableListOf<IntRectangle>()
     val outlines = mutableListOf<Outline>()
-    val tooltips = mutableListOf<List<FormattedCharSequence>>()
     var onOutline: () -> Unit = {}
+    val tooltips = mutableListOf<List<FormattedCharSequence>>()
     var render: (GuiGraphicsExtractor, Int, Int, Float) -> Unit = { _, _, _, _ -> }
 
     init {
@@ -47,12 +48,11 @@ internal class GuiTestEnvironment() : AutoCloseable {
         minecraftMock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
     }
 
-
     val screen: Screen = object : Screen(minecraft, Mockito.mock(Font::class.java), text { empty() }) {
-        override fun extractBackground(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
+        override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) = Unit
 
-        override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-            this@GuiTestEnvironment.render(guiGraphics, mouseX, mouseY, partialTick)
+        override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+            this@GuiTestEnvironment.render(graphics, mouseX, mouseY, partialTick)
             events += "screen-end"
         }
     }
@@ -82,15 +82,16 @@ internal class GuiTestEnvironment() : AutoCloseable {
         }
 
         override fun setTooltipForNextFrame(lines: List<FormattedCharSequence>, mouseX: Int, mouseY: Int) {
-            pendingTooltip = lines.toList()
+            if (pendingTooltip == null) pendingTooltip = lines.toList()
         }
 
         override fun extractDeferredElements(mouseX: Int, mouseY: Int, partialTick: Float) {
-            pendingTooltip?.let {
-                tooltips += it
+            val tooltip = pendingTooltip
+            if (tooltip != null) {
+                tooltips += tooltip
                 events += "tooltip"
+                pendingTooltip = null
             }
-            pendingTooltip = null
         }
 
         override fun blit(texture: Identifier, x1: Int, y1: Int, x2: Int, y2: Int, u1: Float, u2: Float, v1: Float, v2: Float) {
@@ -108,11 +109,17 @@ internal class GuiTestEnvironment() : AutoCloseable {
     })
 
     init {
-        Mockito.doAnswer { invocation ->
-            val itemStack: ItemStack = invocation.getArgument(1)
-            pendingTooltip = Screen.getTooltipFromItem(minecraft, itemStack).map { it.visualOrderText }
+        Mockito.doAnswer {
+            val itemStack = it.getArgument<ItemStack>(1)
+            if (pendingTooltip == null) pendingTooltip = Screen.getTooltipFromItem(minecraft, itemStack).map { line -> line.visualOrderText }
             null
         }.`when`(graphics).setTooltipForNextFrame(Mockito.nullable(Font::class.java), Mockito.any(ItemStack::class.java), Mockito.anyInt(), Mockito.anyInt())
+        Mockito.doAnswer {
+            val tooltip = it.getArgument<List<FormattedCharSequence>>(1)
+            val replaceExisting = it.getArgument<Boolean>(5)
+            if (replaceExisting || pendingTooltip == null) pendingTooltip = tooltip.toList()
+            null
+        }.`when`(graphics).setTooltipForNextFrame(Mockito.nullable(Font::class.java), Mockito.anyList<FormattedCharSequence>(), Mockito.any(ClientTooltipPositioner::class.java), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyBoolean())
     }
 
 
@@ -122,11 +129,6 @@ internal class GuiTestEnvironment() : AutoCloseable {
 
     data class TexturedDraw(val texture: Identifier, val quads: List<List<TexturedVertex>>)
 
-    fun holdControl() {
-        Mockito.`when`(minecraft.hasControlDown()).thenReturn(true)
-        Mockito.`when`(minecraft.deltaTracker).thenReturn(DeltaTracker.ONE)
-    }
-
     fun <T> withTexturedDraws(block: (MutableList<TexturedDraw>) -> T): T {
         val draws = mutableListOf<TexturedDraw>()
         texturedDraws = draws
@@ -135,6 +137,11 @@ internal class GuiTestEnvironment() : AutoCloseable {
         } finally {
             texturedDraws = null
         }
+    }
+
+    fun holdControl() {
+        Mockito.`when`(minecraft.hasControlDown()).thenReturn(true)
+        Mockito.`when`(minecraft.deltaTracker).thenReturn(DeltaTracker.ONE)
     }
 
     override fun close() {

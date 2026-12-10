@@ -21,7 +21,7 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
-import miragefairy2024.util.plantConfiguration
+import miragefairy2024.util.plantConfigurationOf
 import miragefairy2024.util.registerFlowerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.scatter
@@ -115,10 +115,10 @@ object MerrrriaCard : SimpleMagicPlantCard<MerrrriaBlock>() {
     override fun init() {
         super.init()
         Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
-            registerFlowerConfiguredFeature("cluster") { plantConfiguration(maxAgedBlockState) }.generator {
+            registerFlowerConfiguredFeature("cluster") { plantConfigurationOf(maxAgedBlockState) }.generator {
                 registerPlacedFeature("cluster") { per(8) + flower(square, surface) + scatter(1, 0, 0) }.placeWhenVegetalDecoration { +ConventionalBiomeTags.IS_WINDSWEPT * defaultTraits }
             }
-            registerFlowerConfiguredFeature("large_cluster") { plantConfiguration(maxAgedBlockState) }.generator {
+            registerFlowerConfiguredFeature("large_cluster") { plantConfigurationOf(maxAgedBlockState) }.generator {
                 registerPlacedFeature("large_cluster") { per(64) + flower(center, surface) + scatter(40, 8, 3) }.placeWhenVegetalDecoration { +ConventionalBiomeTags.IS_WINDSWEPT * defaultTraits }
             }
         }

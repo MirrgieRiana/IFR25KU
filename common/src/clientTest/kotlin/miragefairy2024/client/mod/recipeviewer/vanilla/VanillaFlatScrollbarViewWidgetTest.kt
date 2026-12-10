@@ -8,13 +8,13 @@ import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.XFlatScrollbarView
 import miragefairy2024.mod.recipeviewer.views.YFlatScrollbarView
 import miragefairy2024.util.register
-import net.minecraft.util.Util
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
+import net.minecraft.util.Util
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
-import org.mockito.Mockito
 import org.lwjgl.glfw.GLFW
+import org.mockito.Mockito
 
 class VanillaFlatScrollbarViewWidgetTest {
     @Test

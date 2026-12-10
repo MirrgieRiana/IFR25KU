@@ -1,5 +1,8 @@
 package miragefairy2024.mod.fairybuilding
 
+import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.RenderingProxy
 import miragefairy2024.mod.fairy.FairyCard
 import miragefairy2024.mod.fairy.Motif
@@ -11,14 +14,10 @@ import miragefairy2024.mod.tree.contents.ChargeableLeavesBlock
 import miragefairy2024.util.NeighborType
 import miragefairy2024.util.blockVisitor
 import miragefairy2024.util.get
-import miragefairy2024.util.int
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.with
-import miragefairy2024.util.wrapper
 import net.minecraft.core.BlockPos
-import net.minecraft.core.HolderLookup
-import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.level.storage.ValueInput
 import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.util.StringRepresentable
@@ -93,16 +92,38 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
     }
 
 
+    private class Data {
+        var folia = 0
+        var foliaCollectionCooldown = 0
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    Codec.INT.fieldOf("Folia").orElse(0).forGetter { it.folia },
+                    Codec.INT.fieldOf("FoliaCollectionCooldown").orElse(0).forGetter { it.foliaCollectionCooldown },
+                ).apply(instance) { folia, foliaCollectionCooldown ->
+                    val data = Data()
+                    data.folia = folia
+                    data.foliaCollectionCooldown = foliaCollectionCooldown
+                    data
+                }
+            }
+        }
+    }
+
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
-        folia = input.getIntOr("Folia", 0)
-        foliaCollectionCooldown = input.getIntOr("FoliaCollectionCooldown", 0)
+        val data: Data = input.read(Data.CODEC).orElseGet(::Data)
+        folia = data.folia
+        foliaCollectionCooldown = data.foliaCollectionCooldown
     }
 
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
-        output.putInt("Folia", folia)
-        output.putInt("FoliaCollectionCooldown", foliaCollectionCooldown)
+        val data = Data()
+        data.folia = folia
+        data.foliaCollectionCooldown = foliaCollectionCooldown
+        output.store(Data.CODEC, data)
     }
 
 

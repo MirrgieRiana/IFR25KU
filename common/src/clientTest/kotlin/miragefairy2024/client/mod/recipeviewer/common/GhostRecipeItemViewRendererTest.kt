@@ -9,6 +9,7 @@ import miragefairy2024.util.text
 import mirrg.kotlin.helium.Slot
 import net.minecraft.SharedConstants
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
@@ -188,6 +189,7 @@ class GhostRecipeItemViewRendererTest {
                 view.showItemStack = false
                 environment.screen.extractRenderStateWithTooltipAndSubtitles(graphics, 15, 25, 0.0F)
                 Mockito.verify(graphics, Mockito.never()).fakeItem(Mockito.any(ItemStack::class.java), Mockito.anyInt(), Mockito.anyInt())
+                Mockito.verify(graphics, Mockito.never()).itemDecorations(Mockito.nullable(Font::class.java), Mockito.any(ItemStack::class.java), Mockito.anyInt(), Mockito.anyInt())
                 Assertions.assertTrue(environment.tooltips.isEmpty())
                 Assertions.assertEquals(listOf("scissor-end", "screen-end"), environment.events)
                 screen.verify({ Screen.getTooltipFromItem(Mockito.any(Minecraft::class.java), Mockito.same(second)) }, Mockito.times(1))

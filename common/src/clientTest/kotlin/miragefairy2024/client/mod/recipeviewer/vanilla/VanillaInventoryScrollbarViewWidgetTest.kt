@@ -1,8 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
-import net.minecraft.client.input.MouseButtonInfo
-import net.minecraft.client.input.MouseButtonEvent
-import net.minecraft.client.input.KeyEvent
+import kotlin.math.roundToInt
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.view.x2
@@ -11,12 +9,14 @@ import miragefairy2024.mod.recipeviewer.views.InventoryScrollbarView
 import miragefairy2024.mod.recipeviewer.views.XInventoryScrollbarView
 import miragefairy2024.mod.recipeviewer.views.YInventoryScrollbarView
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.MouseButtonInfo
 import net.minecraft.resources.Identifier
 import org.joml.Matrix3x2fStack
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.lwjgl.glfw.GLFW
-import kotlin.math.roundToInt
 
 private val BACKGROUND_TEXTURE = MirageFairy2024.identifier("textures/gui/inventory_scrollbar_background.png")
 private val THUMB_TEXTURE = MirageFairy2024.identifier("textures/gui/inventory_scrollbar_scroller.png")
@@ -33,6 +33,10 @@ private class ScrollbarGraphics(val graphics: GuiGraphicsExtractor, val outlines
         Assertions.assertEquals(listOf(BACKGROUND_TEXTURE, thumbTexture), draws.map { it.texture })
         assertPaintedBounds(background, draws[0])
         assertPaintedBounds(thumb, draws[1])
+        assertPoseStackRestored()
+    }
+
+    fun assertPoseStackRestored() {
         Assertions.assertEquals(Matrix3x2fStack(1), graphics.pose())
     }
 
@@ -58,11 +62,10 @@ private class ScrollbarGraphics(val graphics: GuiGraphicsExtractor, val outlines
 
 private fun withScrollbarGraphics(block: (ScrollbarGraphics) -> Unit) {
     GuiTestEnvironment().use { environment ->
-        environment.onOutline = {
-            Assertions.assertEquals(Matrix3x2fStack(1), environment.graphics.pose())
-        }
         environment.withTexturedDraws { draws ->
-            block(ScrollbarGraphics(environment.graphics, environment.outlines, draws))
+            val graphics = ScrollbarGraphics(environment.graphics, environment.outlines, draws)
+            environment.onOutline = { graphics.assertPoseStackRestored() }
+            block(graphics)
         }
     }
 }

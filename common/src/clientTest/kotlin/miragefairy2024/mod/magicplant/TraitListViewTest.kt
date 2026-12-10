@@ -1,10 +1,10 @@
 package miragefairy2024.mod.magicplant
 
-import miragefairy2024.bootstrapMinecraftTestRegistries
 import net.minecraft.world.entity.EntityEquipment
 import com.mojang.serialization.Lifecycle
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.MirageFairy2024
+import miragefairy2024.bootstrapMinecraftTestRegistries
 import miragefairy2024.client.mod.recipeviewer.common.ClickableViewRenderer
 import miragefairy2024.mod.common.guiFullScreenTranslation
 import miragefairy2024.mod.magicplant.contents.TraitEffectKeyCard

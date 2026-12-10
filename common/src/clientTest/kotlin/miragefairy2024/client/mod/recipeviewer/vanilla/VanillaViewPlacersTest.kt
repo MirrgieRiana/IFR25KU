@@ -57,7 +57,6 @@ import miragefairy2024.util.observe
 import miragefairy2024.util.register
 import miragefairy2024.util.text
 import net.minecraft.SharedConstants
-import net.minecraft.util.Util
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.GameNarrator
 import net.minecraft.client.InputType
@@ -73,6 +72,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 import net.minecraft.util.FormattedCharSequence
+import net.minecraft.util.Util
 import net.minecraft.world.Container
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.player.Inventory
@@ -145,7 +145,7 @@ class VanillaViewPlacersTest {
         }
         VANILLA_VIEW_PLACER_REGISTRY.register { context, view: PlacerTestView, bounds ->
             val widget: AbstractWidget = object : AbstractWidget(bounds.x, bounds.y, bounds.sizeX, bounds.sizeY, text { empty() }) {
-                override fun extractWidgetRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+                override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
                     view.renders += 1
                 }
                 override fun updateWidgetNarration(narrationElementOutput: NarrationElementOutput) = Unit

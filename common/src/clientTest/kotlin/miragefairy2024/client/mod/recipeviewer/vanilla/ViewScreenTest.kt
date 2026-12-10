@@ -131,10 +131,8 @@ class ViewScreenTest {
         val editBox: EditBox = object : EditBox(font, 80, 80, 40, 20, text { empty() }) {
             override fun keyPressed(event: KeyEvent): Boolean {
                 val keyCode = event.key()
-                val scanCode = event.scancode()
-                val modifiers = event.modifiers()
                 keys += keyCode
-                return super.keyPressed(KeyEvent(keyCode, scanCode, modifiers))
+                return super.keyPressed(event)
             }
         }
         val buttons = mapOf(
@@ -182,8 +180,6 @@ class ViewScreenTest {
         val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 80, 80, 40, 20, text { empty() }) {
             override fun keyPressed(event: KeyEvent): Boolean {
                 val keyCode = event.key()
-                val scanCode = event.scancode()
-                val modifiers = event.modifiers()
                 keys += keyCode
                 return true
             }

@@ -3,6 +3,7 @@ package miragefairy2024.mod.fairyquest
 import miragefairy2024.bootstrapMinecraftTestRegistries
 import net.minecraft.world.entity.EntityEquipment
 import kotlinx.coroutines.runBlocking
+import miragefairy2024.bootstrapMinecraftTestRegistries
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.IntRectangle

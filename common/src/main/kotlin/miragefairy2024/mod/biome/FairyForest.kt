@@ -14,7 +14,7 @@ import miragefairy2024.util.count
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.flower
 import miragefairy2024.util.generator
-import miragefairy2024.util.plantConfiguration
+import miragefairy2024.util.plantConfigurationOf
 import miragefairy2024.util.registerFlowerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
 import miragefairy2024.util.scatter
@@ -126,7 +126,7 @@ object FairyForestBiomeCard : BiomeCard(
 
         // ミラメラ
         Feature.SIMPLE_BLOCK.generator(MirageFairy2024.identifier("miramera_fairy_forest")) {
-            registerFlowerConfiguredFeature { plantConfiguration(BlockMaterialCard.MIRAMERA.block().defaultBlockState()) }.generator {
+            registerFlowerConfiguredFeature { plantConfigurationOf(BlockMaterialCard.MIRAMERA.block().defaultBlockState()) }.generator {
                 registerPlacedFeature(mirameraPlacedFeatureKey) { count(3) + flower(square, surface) + scatter(4, 7, 3) }
             }
         }

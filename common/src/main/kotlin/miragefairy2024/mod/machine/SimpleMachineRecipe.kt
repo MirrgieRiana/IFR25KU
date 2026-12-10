@@ -17,7 +17,6 @@ import miragefairy2024.util.register
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.toIngredientStack
-import miragefairy2024.util.toNonNullList
 import miragefairy2024.util.with
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.min
@@ -26,8 +25,6 @@ import net.minecraft.advancements.AdvancementRequirements
 import net.minecraft.advancements.AdvancementRewards
 import net.minecraft.advancements.Criterion
 import net.minecraft.advancements.criterion.RecipeUnlockedTrigger
-import net.minecraft.core.NonNullList
-import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.recipes.RecipeBuilder
@@ -47,6 +44,7 @@ import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.item.crafting.PlacementInfo
 import net.minecraft.world.item.crafting.Recipe
 import net.minecraft.world.item.crafting.RecipeBookCategories
+import net.minecraft.world.item.crafting.RecipeBookCategory
 import net.minecraft.world.item.crafting.RecipeInput
 import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.item.crafting.RecipeType
@@ -130,8 +128,8 @@ open class SimpleMachineRecipe(
 
     override fun group() = group
     override fun showNotification() = true
-    override fun placementInfo() = PlacementInfo.create(inputs.map { it.ingredient })
-    override fun recipeBookCategory() = RecipeBookCategories.CRAFTING_MISC
+    override fun placementInfo(): PlacementInfo = PlacementInfo.create(inputs.map { it.ingredient })
+    override fun recipeBookCategory(): RecipeBookCategory = RecipeBookCategories.CRAFTING_MISC
 
     interface MatchResult {
         fun craft(random: RandomSource?, isSimulating: Boolean): CraftResult
@@ -257,7 +255,7 @@ fun <R : SimpleMachineRecipe> registerSimpleMachineRecipeGeneration(
         }
         block(builder)
         val identifier = settings.idModifiers.fold(outputs.first()().item.getIdentifier()) { id, idModifier -> idModifier(id) }
-        builder.save(it.recipeOutput, ResourceKey.create(Registries.RECIPE, identifier))
+        builder.save(it.recipeOutput, Registries.RECIPE with identifier)
     }
     return settings
 }
