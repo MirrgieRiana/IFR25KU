@@ -52,8 +52,8 @@ open class FairyHoeConfiguration(
     var tillingRecipe: TillingRecipe? = null
 
     init {
-        this.attackDamage = -toolMaterialCard.tier.attackDamageBonus
-        this.attackSpeed = -4F + (toolMaterialCard.tier.attackDamageBonus + 1F) atMost 0F
+        this.attackDamage = -toolMaterialCard.attackDamageBonus
+        this.attackSpeed = -4F + (toolMaterialCard.attackDamageBonus + 1F) atMost 0F
         this.tags += ItemTags.HOES
         this.effectiveBlockTags += BlockTags.MINEABLE_WITH_HOE
     }

@@ -38,11 +38,11 @@ enum class ToolMaterialCard(
     path: String,
     val title: EnJa,
     private val miningLevel: MiningLevel,
-    private val durability: Int,
-    private val miningSpeedMultiplier: Float,
-    private val attackDamage: Float,
-    val axeAttackDamage: Float,
-    private val enchantability: Int,
+    val durability: Int,
+    val speed: Float,
+    val attackDamageBonus: Float,
+    val axeAttackDamageBonus: Float,
+    val enchantmentValue: Int,
     private val repairTag: TagKey<Item>?,
 ) {
     WOOD("wooden_tool", EnJa("Wooden Tool", "木ツール"), MiningLevel.WOOD, Tiers.WOOD.uses, Tiers.WOOD.speed, Tiers.WOOD.attackDamageBonus, 0.0F, Tiers.WOOD.enchantmentValue, null),
@@ -93,12 +93,12 @@ enum class ToolMaterialCard(
     val tag = identifier.toItemTag()
 
     val tier: Tier = object : Tier {
-        override fun getUses() = durability
-        override fun getSpeed() = miningSpeedMultiplier
-        override fun getAttackDamageBonus() = attackDamage
-        override fun getIncorrectBlocksForDrops(): TagKey<Block> = miningLevel.tier.incorrectBlocksForDrops
-        override fun getEnchantmentValue() = enchantability
-        override fun getRepairIngredient(): Ingredient = repairTag?.toIngredient() ?: miningLevel.tier.repairIngredient
+        override fun getUses() = this@ToolMaterialCard.durability
+        override fun getSpeed() = this@ToolMaterialCard.speed
+        override fun getAttackDamageBonus() = this@ToolMaterialCard.attackDamageBonus
+        override fun getIncorrectBlocksForDrops(): TagKey<Block> = this@ToolMaterialCard.miningLevel.tier.incorrectBlocksForDrops
+        override fun getEnchantmentValue() = this@ToolMaterialCard.enchantmentValue
+        override fun getRepairIngredient(): Ingredient = this@ToolMaterialCard.repairTag?.toIngredient() ?: this@ToolMaterialCard.miningLevel.tier.repairIngredient
     }
 }
 
