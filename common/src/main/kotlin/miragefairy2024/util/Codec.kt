@@ -82,13 +82,6 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
                     Codec.INT.fieldOf("slot").forGetter { it.slot }
                 ).apply(instance, ::Slot)
             }
-            val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Slot> = StreamCodec.composite(
-                ItemStack.STREAM_CODEC,
-                { it.item },
-                ByteBufCodecs.INT,
-                { it.slot },
-                ::Slot
-            )
 
             val INVENTORY_SLOT_CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
                 instance.group(
@@ -96,8 +89,16 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
                         getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
                     }).orElse(EMPTY_ITEM_STACK).forGetter { it.item },
                     ExtraCodecs.UNSIGNED_BYTE.validate(Codec.checkRange(0, 255)).fieldOf("Slot").orElse(0).forGetter { it.slot },
-                ).apply(instance) { item, slot -> Slot(item, slot) }
+                ).apply(instance, ::Slot)
             }
+
+            val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Slot> = StreamCodec.composite(
+                ItemStack.STREAM_CODEC,
+                { it.item },
+                ByteBufCodecs.INT,
+                { it.slot },
+                ::Slot
+            )
         }
     }
 }
