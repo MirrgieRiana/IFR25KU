@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.EMPTY_ITEM_STACK
-import miragefairy2024.util.INVENTORY_ITEM_STACKS_CODEC
+import miragefairy2024.util.ItemStacks
 import miragefairy2024.util.copyItemStacksFrom
 import miragefairy2024.util.read
 import miragefairy2024.util.store
@@ -270,10 +270,10 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
         companion object {
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
-                    INVENTORY_ITEM_STACKS_CODEC.fieldOf("Items").orElse(emptyList()).forGetter { it.inventory },
-                ).apply(instance) { inventory ->
+                    ItemStacks.CODEC.fieldOf("Items").orElse(ItemStacks.EMPTY).forGetter { ItemStacks(it.inventory) },
+                ).apply(instance) { itemStacks ->
                     val data = Data()
-                    data.inventory = inventory
+                    data.inventory = itemStacks.itemStacks
                     data
                 }
             }

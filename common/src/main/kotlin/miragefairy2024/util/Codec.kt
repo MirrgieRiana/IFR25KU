@@ -56,6 +56,8 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
     companion object {
         val EMPTY = ItemStacks(listOf())
 
+        // バニラの Items キーの中の格納方式と同じなのだ～🌱
+        val CODEC: Codec<ItemStacks> = Slot.CODEC.listOf().xmap(::fromSlots, ::toSlots)
         val LEGACY_INT_CODEC: Codec<ItemStacks> = Slot.LEGACY_INT_CODEC.listOf().xmap(::fromSlots, ::toSlots)
         val INT_STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, ItemStacks> = Slot.INT_STREAM_CODEC.list().map(::fromSlots, ::toSlots)
 
