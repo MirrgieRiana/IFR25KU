@@ -48,9 +48,7 @@ import net.minecraft.core.HolderLookup
 import net.minecraft.core.NonNullList
 // MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.registries.BuiltInRegistries
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.core.registries.Registries
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeBuilder
 import net.minecraft.data.recipes.RecipeCategory
 import net.minecraft.data.recipes.RecipeOutput
