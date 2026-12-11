@@ -3,6 +3,9 @@ package miragefairy2024.mod.magicplant
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.isModelDataGeneration
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.HarvestNotation
 import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
@@ -111,7 +114,12 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
 
         // 見た目
         block.registerCutoutRenderLayer()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         item.registerGeneratedModelGeneration()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (isModelDataGeneration) item.registerGeneratedModelGeneration()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 翻訳
         block.enJa(blockName)

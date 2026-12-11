@@ -36,6 +36,10 @@ object ModEvents {
     val onTerraBlenderInitialized = InitializationEventRegistry<() -> Unit>()
 }
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+val isModelDataGeneration get() = System.getProperty("fabric-api.datagen") != null
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
 object DataGenerationEvents {
     val onInitializeDataGenerator = InitializationEventRegistry<() -> Unit>()
 
