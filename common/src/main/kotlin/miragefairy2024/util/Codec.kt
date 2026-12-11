@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.DataResult
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import io.netty.buffer.ByteBuf
+import mirrg.kotlin.slf4j.hydrogen.getLogger
 import net.minecraft.core.HolderSet
 import net.minecraft.core.Registry
 import net.minecraft.core.RegistryCodecs
@@ -75,8 +76,10 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
         companion object {
             val LEGACY_INT_CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
                 instance.group(
-                    ItemStack.CODEC.fieldOf("item").forGetter { it.item },
-                    Codec.INT.fieldOf("slot").forGetter { it.slot }
+                    ItemStack.CODEC.promotePartial { message ->
+                        getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
+                    }.fieldOf("item").orElse(EMPTY_ITEM_STACK).forGetter { it.item },
+                    Codec.INT.fieldOf("slot").forGetter { it.slot },
                 ).apply(instance, ::Slot)
             }
             val INT_STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Slot> = StreamCodec.composite(
