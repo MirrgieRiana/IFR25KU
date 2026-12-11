@@ -23,6 +23,10 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
 import net.neoforged.fml.loading.FMLEnvironment
 import net.neoforged.neoforge.registries.RegisterEvent
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.util.CuboidItemModelOverlay
+import net.neoforged.neoforge.client.event.RegisterItemModelsEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 @Mod(MirageFairy2024.MOD_ID)
 class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContainer) {
@@ -35,7 +39,14 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             if (FMLEnvironment.dist == Dist.CLIENT) initClientModules()
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            if (FMLEnvironment.getDist() == Dist.CLIENT) initClientModules()
+            if (FMLEnvironment.getDist() == Dist.CLIENT) {
+                initClientModules()
+                modEventBus.addListener(RegisterItemModelsEvent::class.java) { event ->
+                    CuboidItemModelOverlay.Type.entries.forEach { type ->
+                        event.register(type.identifier, type.codec)
+                    }
+                }
+            }
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
