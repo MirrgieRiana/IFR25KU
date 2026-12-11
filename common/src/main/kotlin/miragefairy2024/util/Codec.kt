@@ -85,7 +85,7 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
                 ).apply(instance, ::Slot)
             }
 
-            val INVENTORY_SLOT_CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
+            val CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
                 instance.group(
                     MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial { message ->
                         getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)

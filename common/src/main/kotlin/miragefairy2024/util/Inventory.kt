@@ -237,7 +237,7 @@ fun InventoryAccessor.insertItem(insertItemStack: ItemStack, indices: Iterable<I
 fun MutableList<ItemStack>.reset() = this.replaceAll { EMPTY_ITEM_STACK }
 
 // バニラの Items キーの中の格納方式と同じなのだ～🌱
-val INVENTORY_ITEM_STACKS_CODEC: Codec<List<ItemStack>> = ItemStacks.Slot.INVENTORY_SLOT_CODEC.listOf().xmap(
+val INVENTORY_ITEM_STACKS_CODEC: Codec<List<ItemStack>> = ItemStacks.Slot.CODEC.listOf().xmap(
     { ItemStacks.fromSlots(it).itemStacks },
     { ItemStacks.toSlots(ItemStacks(it)) },
 )
