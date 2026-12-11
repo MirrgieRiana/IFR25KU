@@ -20,14 +20,16 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.isNotIn
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.read
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerRenderingProxyBlockEntityRendererFactory
 import miragefairy2024.util.registerSingletonBlockStateGeneration
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.store
+// MIGRATION2612_0 ----- DELETE END ----- //
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.castOrNull
@@ -57,6 +59,10 @@ import net.minecraft.world.level.block.state.BlockBehaviour
 // MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.PushReaction
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
@@ -196,8 +202,14 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val data = Data()
         data.itemStack = itemStack
         data.itemX = itemX
@@ -205,12 +217,24 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
         data.itemZ = itemZ
         data.itemRotateX = itemRotateX
         data.itemRotateY = itemRotateY
+        // MIGRATION2612_0 ----- DELETE START ----- //
         nbt.store(Data.CODEC, data, registries)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        output.store(Data.CODEC, data)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
         val data = nbt.read(Data.CODEC, registries)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        val data: Data = input.read(Data.CODEC).orElseThrow()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         itemStack = data.itemStack
         itemX = data.itemX
         itemY = data.itemY
