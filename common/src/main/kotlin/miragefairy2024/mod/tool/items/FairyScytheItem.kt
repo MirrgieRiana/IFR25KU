@@ -45,7 +45,6 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.SwordItem
-import net.minecraft.world.item.Tier
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
@@ -80,7 +79,7 @@ open class FairyScytheConfiguration(
 }
 
 class FairyScytheItem(override val configuration: FairyScytheConfiguration, range: Int, settings: Properties) :
-    ScytheItem(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed, range, settings),
+    ScytheItem(configuration.toolMaterialCard, configuration.attackDamage, configuration.attackSpeed, range, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -113,7 +112,7 @@ class FairyScytheItem(override val configuration: FairyScytheConfiguration, rang
 
 }
 
-open class ScytheItem(material: Tier, attackDamage: Float, attackSpeed: Float, private val range: Int, settings: Properties) : SwordItem(material, settings.attributes(createAttributes(material, attackDamage.toInt(), attackSpeed))), PostTryPickHandlerItem, RenderBlockPosesOutlineListenerItem {
+open class ScytheItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, private val range: Int, settings: Properties) : SwordItem(toolMaterialCard.tier, settings.attributes(createAttributes(toolMaterialCard.tier, attackDamage.toInt(), attackSpeed))), PostTryPickHandlerItem, RenderBlockPosesOutlineListenerItem {
     companion object {
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("scythe").toLanguageKey()}.description" }, "Perform area harvesting when used %s", "使用時、範囲収穫 %s")
     }
