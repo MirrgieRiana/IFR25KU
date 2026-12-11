@@ -1497,15 +1497,12 @@ class MaterialCard(
             "kohakuto", "Kohakuto", "琥珀糖",
             null,
             { Items.SUGAR },
-            {
-                it
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    .effect(1.0F) { MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 2) }
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    .effect(1.0F) { MobEffectInstance(MobEffects.SPEED, 20 * 60 * 2) }
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
-            },
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            { it.effect(1.0F) { MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 2) } },
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            { it.effect(1.0F) { MobEffectInstance(MobEffects.SPEED, 20 * 60 * 2) } },
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         )
         val PLASTIC_TREE_SAP_KOHAKUTO = createKohakuto(
             "plastic_tree_sap_kohakuto", "Plastic Tree Sap Kohakuto", "プラノキの樹液の琥珀糖",
@@ -1523,15 +1520,12 @@ class MaterialCard(
             "black_treacle_kohakuto", "Black Treacle Kohakuto", "黒蜜の琥珀糖",
             null,
             BLACK_TREACLE.item,
-            {
-                it
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    .effect(1.0F) { MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 2, 1) }
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    .effect(1.0F) { MobEffectInstance(MobEffects.SPEED, 20 * 60 * 2, 1) }
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
-            },
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            { it.effect(1.0F) { MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 2, 1) } },
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            { it.effect(1.0F) { MobEffectInstance(MobEffects.SPEED, 20 * 60 * 2, 1) } },
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         )
         val MERRRRIA_DROP_KOHAKUTO = createKohakuto(
             "merrrria_drop_kohakuto", "Merrrria Drop Kohakuto", "月のしずくの琥珀糖",
