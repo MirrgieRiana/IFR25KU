@@ -61,15 +61,7 @@ context(_: ModContext)
 fun initReiSupport() {
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     RecipeViewerEvents.recipeViewerCategoryCardRecipeManagerBridges.subscribe { bridge ->
-        ReiEvents.onRegisterDisplays { registry ->
-            fun <I : RecipeInput, R : Recipe<I>> f(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
-                val support = ReiSupport.get(bridge.card)
-                registry.beginRecipeFiller<R, SupportedDisplay<R>>(bridge.recipeClass).filterType(bridge.recipeType).fill { holder ->
-                    support.createDisplay(holder)
-                }
-            }
-            f(bridge)
-        }
+        ReiEvents.onRegisterDisplays { registry -> registry.registerRecipeDisplays(bridge) }
     }
 
     // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -92,6 +84,13 @@ fun initReiSupport() {
     }
 }
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+private fun <I : RecipeInput, R : Recipe<I>> ServerDisplayRegistry.registerRecipeDisplays(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
+    val support = ReiSupport.get(bridge.card)
+    this.beginRecipeFiller<R, SupportedDisplay<R>>(bridge.recipeClass).filterType(bridge.recipeType).fill { support.createDisplay(it) }
+}
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
 class ReiSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {
     companion object {
         private val table = mutableMapOf<RecipeViewerCategoryCard<*>, ReiSupport<*>>()
