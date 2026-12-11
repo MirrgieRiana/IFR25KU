@@ -255,7 +255,7 @@ val INVENTORY_ITEM_STACKS_CODEC: Codec<List<ItemStack>> = INVENTORY_SLOT_CODEC.l
     { ItemStacks.toSlots(ItemStacks(it)) },
 )
 
-val INVENTORY_CODEC: MapCodec<List<ItemStack>> = INVENTORY_ITEM_STACKS_CODEC.fieldOf("Items").orElse(emptyList())
+val INVENTORY_CODEC: Codec<List<ItemStack>> = INVENTORY_ITEM_STACKS_CODEC.fieldOf("Items").orElse(emptyList()).codec()
 
 fun MutableList<ItemStack>.copyItemStacksFrom(items: List<ItemStack>) {
     this.indices.forEach { index ->

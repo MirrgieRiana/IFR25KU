@@ -1,20 +1,17 @@
 package miragefairy2024.lib
 
-import com.mojang.serialization.MapCodec
-import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.INVENTORY_CODEC
 import miragefairy2024.util.copyItemStacksFrom
-import miragefairy2024.util.read
-import miragefairy2024.util.store
 import miragefairy2024.util.toNonNullList
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.NonNullList
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtOps
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
@@ -264,31 +261,16 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
     private var isDataChanged = false
     private var isViewChanged = false
 
-    private class Data {
-        var inventory = emptyList<ItemStack>()
-
-        companion object {
-            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
-                instance.group(
-                    INVENTORY_CODEC.forGetter { it.inventory },
-                ).apply(instance) { inventory ->
-                    val data = Data()
-                    data.inventory = inventory
-                    data
-                }
-            }
-        }
-    }
-
     override fun save(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        val data = Data()
-        data.inventory = inventory
-        nbt.store(Data.CODEC, data, registries)
+        val ops = registries.createSerializationContext(NbtOps.INSTANCE)
+        val encoded = INVENTORY_CODEC.encodeStart(ops, inventory).getOrThrow() as CompoundTag
+        nbt.merge(encoded)
     }
 
     override fun load(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        val data = nbt.read(Data.CODEC, registries)
-        inventory.copyItemStacksFrom(data.inventory)
+        val ops = registries.createSerializationContext(NbtOps.INSTANCE)
+        val itemStacks = INVENTORY_CODEC.parse(ops, nbt).getOrThrow()
+        inventory.copyItemStacksFrom(itemStacks)
     }
 
     override fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor {
