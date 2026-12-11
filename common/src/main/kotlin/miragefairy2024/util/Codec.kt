@@ -84,7 +84,6 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
                     Codec.INT.fieldOf("slot").forGetter { it.slot },
                 ).apply(instance, ::Slot)
             }
-
             val CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
                 instance.group(
                     MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial { message ->
@@ -93,7 +92,6 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
                     ExtraCodecs.UNSIGNED_BYTE.validate(Codec.checkRange(0, 255)).fieldOf("Slot").orElse(0).forGetter { it.slot },
                 ).apply(instance, ::Slot)
             }
-
             val INT_STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Slot> = StreamCodec.composite(
                 ItemStack.STREAM_CODEC,
                 { it.item },
