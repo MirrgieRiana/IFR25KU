@@ -1,14 +1,10 @@
 package miragefairy2024.util
 
 import com.mojang.serialization.Codec
-import com.mojang.serialization.MapCodec
-import com.mojang.serialization.codecs.RecordCodecBuilder
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.unit
-import mirrg.kotlin.slf4j.hydrogen.getLogger
 import net.minecraft.core.Direction
-import net.minecraft.util.ExtraCodecs
 import net.minecraft.world.Container
 import net.minecraft.world.WorldlyContainer
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -240,17 +236,8 @@ fun InventoryAccessor.insertItem(insertItemStack: ItemStack, indices: Iterable<I
 
 fun MutableList<ItemStack>.reset() = this.replaceAll { EMPTY_ITEM_STACK }
 
-private val INVENTORY_SLOT_CODEC: Codec<ItemStacks.Slot> = RecordCodecBuilder.create { instance ->
-    instance.group(
-        MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial { message ->
-            getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
-        }).orElse(EMPTY_ITEM_STACK).forGetter { it.item },
-        ExtraCodecs.UNSIGNED_BYTE.validate(Codec.checkRange(0, 255)).fieldOf("Slot").orElse(0).forGetter { it.slot },
-    ).apply(instance) { item, slot -> ItemStacks.Slot(item, slot) }
-}
-
 // バニラの Items キーの中の格納方式と同じなのだ～🌱
-val INVENTORY_ITEM_STACKS_CODEC: Codec<List<ItemStack>> = INVENTORY_SLOT_CODEC.listOf().xmap(
+val INVENTORY_ITEM_STACKS_CODEC: Codec<List<ItemStack>> = ItemStacks.Slot.INVENTORY_SLOT_CODEC.listOf().xmap(
     { ItemStacks.fromSlots(it).itemStacks },
     { ItemStacks.toSlots(ItemStacks(it)) },
 )
