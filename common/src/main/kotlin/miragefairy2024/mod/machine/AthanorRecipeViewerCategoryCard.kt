@@ -24,6 +24,7 @@ import miragefairy2024.mod.recipeviewer.views.noBackground
 import miragefairy2024.mod.recipeviewer.views.noMargin
 import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.util.EnJa
+import miragefairy2024.util.lookupOrThrow2
 import net.minecraft.core.registries.Registries
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
@@ -32,12 +33,7 @@ object AthanorRecipeViewerCategoryCard : SimpleMachineRecipeViewerCategoryCard<A
     override fun getId() = MirageFairy2024.identifier("athanor")
     override fun getName() = EnJa("Athanor", "アタノール")
     private fun getFuelItemStacks(level: Level): List<ItemStack> {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        val items = level.registryAccess().registryOrThrow(Registries.ITEM)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val items = level.registryAccess().lookupOrThrow(Registries.ITEM)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
+        val items = level.registryAccess().lookupOrThrow2(Registries.ITEM)
         return items.mapNotNull { it.defaultInstance.takeIf { itemStack -> AthanorCard.getFuelValue(itemStack, level) != 0 } }
     }
     override fun getRecipeCard() = AthanorRecipeCard

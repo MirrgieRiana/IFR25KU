@@ -22,6 +22,7 @@ import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.humidityCategory
 import miragefairy2024.util.invoke
+import miragefairy2024.util.lookupOrThrow2
 import miragefairy2024.util.register
 import miragefairy2024.util.registerClientDebugItem
 import miragefairy2024.util.registerServerDebugItem
@@ -105,7 +106,12 @@ fun initCommonModule() {
 
     registerClientDebugItem("dump_biome_attributes", Blocks.OAK_SAPLING.toTextureSource(), 0xFFFF00FF.toInt()) { level, player, _, _ ->
         val lines = mutableListOf<List<String>>()
-        level.registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach { biome ->
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        level.registryAccess().lookupOrThrow2(Registries.BIOME).holders().forEach { biome ->
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        level.registryAccess().lookupOrThrow2(Registries.BIOME).listElements().forEach { biome ->
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             lines += listOf(
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 text { translate(biome.key().location().toLanguageKey("biome")) }.string,
@@ -124,7 +130,12 @@ fun initCommonModule() {
         writeAction(player, "dump_biome_attributes.csv", table.map { line -> line.join(",") + "\n" }.join(""))
     }
     registerServerDebugItem("dump_biome_features", Blocks.SPRUCE_SAPLING.toTextureSource(), 0xFFFF00FF.toInt()) { level, player, _, _ ->
-        fun Level.getBiomes() = this.registryAccess().lookupOrThrow(Registries.BIOME).listElements().toList()
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        fun Level.getBiomes() = this.registryAccess().lookupOrThrow2(Registries.BIOME).holders().toList()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        fun Level.getBiomes() = this.registryAccess().lookupOrThrow2(Registries.BIOME).listElements().toList()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         // MIGRATION2612_0 ----- DELETE START ----- //
         fun Holder<*>.getId() = this.unwrapKey().getOrNull()?.location()?.string
         // MIGRATION2612_0 ----- DELETE END ----- //
