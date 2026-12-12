@@ -11,6 +11,8 @@ import miragefairy2024.util.compound
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.int
+import miragefairy2024.util.isNotEmpty
+import miragefairy2024.util.list
 import miragefairy2024.util.mergeInventory
 import miragefairy2024.util.normal
 import miragefairy2024.util.registerDefaultLootTableGeneration
