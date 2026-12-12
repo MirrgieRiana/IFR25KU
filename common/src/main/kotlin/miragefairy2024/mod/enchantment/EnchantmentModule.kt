@@ -43,12 +43,7 @@ fun initEnchantmentModule() {
     AREA_MINING_ENCHANTABLE_ITEM_TAG.enJa(EnJa("Area Mining Enchantable", "範囲採掘エンチャント可能"))
 
     // これが無いと 26.1.2 環境でエラーになるのだ～🌱
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    TagGenerator.ITEM.eventRegistry { tagBuilder ->
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     TagGenerator.ITEM.eventRegistry { tagBuilder, _ ->
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         tagBuilder(NONE_ITEM_TAG)
     }
 

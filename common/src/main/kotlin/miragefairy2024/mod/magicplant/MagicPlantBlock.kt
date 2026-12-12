@@ -6,6 +6,7 @@ import miragefairy2024.mod.tool.CarnivorousPlantDamageTypeCard
 import miragefairy2024.mod.tool.DamageTypeCard
 import miragefairy2024.mod.tool.SpineDamageTypeCard
 import miragefairy2024.util.EMPTY_ITEM_STACK
+import miragefairy2024.util.MenuOpeningDataProvider
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.immediateSuccessInteractionResultOf
 import miragefairy2024.util.invoke
@@ -16,18 +17,13 @@ import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
 // MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.isServer
+import miragefairy2024.util.openExtendedMenu
 import miragefairy2024.util.orEmpty
 import miragefairy2024.util.randomInt
 import miragefairy2024.util.text
 import miragefairy2024.util.toBlockPos
 import miragefairy2024.util.toBox
 import mirrg.kotlin.helium.or
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
@@ -338,7 +334,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
                     val blockEntity = level.getMagicPlantBlockEntity(pos) ?: return@run TraitStacks.EMPTY
                     blockEntity.getTraitStacks() ?: TraitStacks.EMPTY
                 }
-                player.openMenu(object : ExtendedMenuProvider<Pair<TraitStacks, BlockPos>> {
+                player.openExtendedMenu(TraitListScreenHandler.STREAM_CODEC, object : MenuOpeningDataProvider<Pair<TraitStacks, BlockPos>> {
                     override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
                         return TraitListScreenHandler(syncId, playerInventory, ContainerLevelAccess.create(level, player.blockPosition()), traitStacks, pos)
                     }

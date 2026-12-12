@@ -40,7 +40,9 @@ import miragefairy2024.mod.passiveskill.effects.RegenerationPassiveSkillEffect
 import miragefairy2024.mod.passiveskill.effects.StatusEffectPassiveSkillEffect
 import miragefairy2024.mod.tool.ToolMaterialCard
 import miragefairy2024.mod.tree.TreeBlockCard
+import miragefairy2024.platformProxy
 import miragefairy2024.util.BiomeCondition
+import miragefairy2024.util.ConventionalBiomeTags
 import miragefairy2024.util.IngredientStack
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
@@ -59,9 +61,6 @@ import miragefairy2024.util.toTextureSource
 import miragefairy2024.util.using
 import miragefairy2024.util.writeAction
 import mirrg.kotlin.helium.join
-import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder
-import net.fabricmc.fabric.api.event.registry.RegistryAttribute
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.minecraft.core.Holder
 import net.minecraft.core.Registry
 import net.minecraft.network.chat.Component
@@ -89,12 +88,7 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 
 val motifRegistryKey: ResourceKey<Registry<Motif>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("motif"))
-// MIGRATION2612_0 ----- DELETE START ----- //
-val motifRegistry: Registry<Motif> = FabricRegistryBuilder.createSimple(motifRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-val motifRegistry: Registry<Motif> = FabricRegistryBuilder.create(motifRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
-// MIGRATION2612_0 +++++ ADD END +++++ */
+val motifRegistry: Registry<Motif> = platformProxy!!.createSyncedRegistry(motifRegistryKey)
 
 fun Motif.getIdentifier() = motifRegistry.getKey(this)
 // MIGRATION2612_0 ----- DELETE START ----- //

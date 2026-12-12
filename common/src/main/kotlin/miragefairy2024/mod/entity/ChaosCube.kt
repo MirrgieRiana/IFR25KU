@@ -36,6 +36,7 @@ import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
+import miragefairy2024.platformProxy
 import miragefairy2024.util.registerSpawn
 import miragefairy2024.util.sendToAround
 import miragefairy2024.util.times
@@ -55,7 +56,6 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.entity.SpawnPlacementTypes
-import net.minecraft.world.entity.SpawnPlacements
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.ai.goal.Goal
 import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal
@@ -92,7 +92,7 @@ object ChaosCubeCard {
         EntityType.Builder.of({ entityType, level -> createEntity(entityType, level) }, spawnGroup)
             .sized(width, height)
             // MIGRATION2612_0 ----- DELETE START ----- //
-            .build()
+            .build(identifier.toString())
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             .build(Registries.ENTITY_TYPE with identifier)
@@ -150,9 +150,7 @@ object ChaosCubeCard {
         }
 
         entityType.registerSpawn(MobCategory.MONSTER, 2, 2, 4) { +Biomes.DRIPSTONE_CAVES }
-        ModEvents.onInitialize {
-            SpawnPlacements.register(entityType(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules)
-        }
+        platformProxy!!.registerSpawnPlacement(entityType, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules)
 
         spawnEggItem.register()
         spawnEggItem.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)

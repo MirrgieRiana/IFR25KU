@@ -29,10 +29,12 @@ import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.FilteringSlot
+import miragefairy2024.util.MenuOpeningDataProvider
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
+import miragefairy2024.util.extendedMenuType
 import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.hasSameItemAndComponentsAndCount
@@ -45,6 +47,7 @@ import miragefairy2024.util.itemPropertiesOf
 import miragefairy2024.util.itemStacks
 import miragefairy2024.util.mergeTo
 import miragefairy2024.util.on
+import miragefairy2024.util.openExtendedMenu
 import miragefairy2024.util.plus
 import miragefairy2024.util.quickMove
 import miragefairy2024.util.register
@@ -57,14 +60,6 @@ import miragefairy2024.util.set
 import miragefairy2024.util.text
 import miragefairy2024.util.toItemTag
 import mirrg.kotlin.helium.castOrNull
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType as ExtendedMenuType
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
@@ -125,7 +120,7 @@ enum class BagCard(
 
     companion object {
         val screenHandlerType = Registration(BuiltInRegistries.MENU, MirageFairy2024.identifier("bag")) {
-            ExtendedMenuType({ syncId, playerInventory, buf ->
+            extendedMenuType({ syncId, playerInventory, buf ->
                 createBagScreenHandler(syncId, playerInventory, buf)
             }, ByteBufCodecs.INT)
         }
@@ -291,7 +286,7 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
         } else {
             -1
         }
-        user.openMenu(object : ExtendedMenuProvider<Int> {
+        user.openExtendedMenu(ByteBufCodecs.INT, object : MenuOpeningDataProvider<Int> {
             override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
                 return createBagScreenHandler(syncId, playerInventory, slotIndex)
             }

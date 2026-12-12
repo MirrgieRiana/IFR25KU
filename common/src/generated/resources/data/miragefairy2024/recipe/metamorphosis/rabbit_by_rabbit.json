@@ -7,6 +7,7 @@
       "Amount": 1,
       "Ingredient": {
         "fabric:type": "miragefairy2024:fairy_motif",
+        "type": "miragefairy2024:fairy_motif",
         "motif": "miragefairy2024:rabbit"
       },
       "consumptionChance": 0.0

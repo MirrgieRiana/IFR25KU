@@ -9,6 +9,7 @@ import miragefairy2024.DataGenerationEvents
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
+import miragefairy2024.util.BlockLootGeneration
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.string
@@ -82,6 +83,7 @@ import net.minecraft.client.resources.model.sprite.Material
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.data.recipes.RecipeProvider
+import net.minecraft.data.tags.TagsProvider
 import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -89,9 +91,17 @@ import net.minecraft.resources.ResourceLocation as Identifier
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.util.StringRepresentable
+import net.minecraft.world.level.ItemLike
 import net.minecraft.world.level.biome.FeatureSorter
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.properties.Property
 import net.minecraft.world.level.storage.loot.LootTable
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer
+import net.minecraft.world.level.storage.loot.functions.FunctionUserBuilder
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets
+import net.minecraft.world.level.storage.loot.predicates.ConditionUserBuilder
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition
 import java.util.concurrent.CompletableFuture
 import java.util.function.BiConsumer
 import java.util.function.Consumer
@@ -308,10 +318,22 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
         }
 
         // タグ
-        TagGenerator.entries.forEach {
+        fun <T : Any> addTagProvider(generator: TagGenerator<T>) {
             pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
-                it.createProvider(output, registriesFuture)
+                object : TagsProvider<T>(output, generator.registryKey, registriesFuture) {
+                    override fun addTags(provider: HolderLookup.Provider) {
+                        val keysByValue by lazy {
+                            provider.lookupOrThrow(generator.registryKey).listElements().toList().associate { it.value() to it.key() }
+                        }
+                        generator.eventRegistry.fire { listener ->
+                            listener({ tag -> getOrCreateRawBuilder(tag) }, keysByValue::getValue)
+                        }
+                    }
+                }
             }
+        }
+        TagGenerator.entries.forEach { generator ->
+            addTagProvider(generator)
         }
 
         // 戦利品
@@ -319,7 +341,25 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
             val registries = registriesFuture.join()
             object : FabricBlockLootSubProvider(output, registriesFuture) {
                 override fun generate() {
-                    DataGenerationEvents.onGenerateBlockLootTable.fire { it(this, registries) }
+                    val provider = this
+                    val generation = object : BlockLootGeneration {
+                        override fun hasSilkTouch(): LootItemCondition.Builder = provider.hasSilkTouch()
+                        override fun doesNotHaveSilkTouch(): LootItemCondition.Builder = provider.doesNotHaveSilkTouch()
+                        override fun doesNotHaveShearsOrSilkTouch(): LootItemCondition.Builder = provider.doesNotHaveShearsOrSilkTouch()
+                        override fun add(block: Block, builder: LootTable.Builder) = provider.add(block, builder)
+                        override fun createSingleItemTable(item: ItemLike): LootTable.Builder = provider.createSingleItemTable(item)
+                        override fun createSilkTouchOnlyTable(item: ItemLike): LootTable.Builder = provider.createSilkTouchOnlyTable(item)
+                        override fun createSilkTouchDispatchTable(block: Block, builder: LootPoolEntryContainer.Builder<*>): LootTable.Builder = provider.createSilkTouchDispatchTable(block, builder)
+                        override fun createShearsDispatchTable(block: Block, builder: LootPoolEntryContainer.Builder<*>): LootTable.Builder = provider.createShearsDispatchTable(block, builder)
+                        override fun createSlabItemTable(block: Block): LootTable.Builder = provider.createSlabItemTable(block)
+                        override fun createDoorTable(doorBlock: Block): LootTable.Builder = provider.createDoorTable(doorBlock)
+                        override fun createGrassDrops(block: Block): LootTable.Builder = provider.createGrassDrops(block)
+                        override fun createLeavesDrops(leavesBlock: Block, saplingBlock: Block, vararg chances: Float): LootTable.Builder = provider.createLeavesDrops(leavesBlock, saplingBlock, *chances)
+                        override fun <T> createSinglePropConditionTable(block: Block, property: Property<T>, value: T): LootTable.Builder where T : Comparable<T>, T : StringRepresentable = provider.createSinglePropConditionTable(block, property, value)
+                        override fun <T : FunctionUserBuilder<T>> applyExplosionDecay(item: ItemLike, functionBuilder: FunctionUserBuilder<T>): T = provider.applyExplosionDecay(item, functionBuilder)
+                        override fun <T : ConditionUserBuilder<T>> applyExplosionCondition(item: ItemLike, conditionBuilder: ConditionUserBuilder<T>): T = provider.applyExplosionCondition(item, conditionBuilder)
+                    }
+                    DataGenerationEvents.onGenerateBlockLootTable.fire { it(generation, registries) }
                 }
             }
         }
@@ -422,12 +462,12 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
         // 翻訳
         pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             object : FabricLanguageProvider(output, "en_us", registriesFuture) {
-                override fun generateTranslations(holderLookupProvider: HolderLookup.Provider, translationBuilder: TranslationBuilder) = DataGenerationEvents.onGenerateEnglishTranslation.fire { it(translationBuilder) }
+                override fun generateTranslations(holderLookupProvider: HolderLookup.Provider, translationBuilder: TranslationBuilder) = DataGenerationEvents.onGenerateEnglishTranslation.fire { it(translationBuilder::add) }
             }
         }
         pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
             object : FabricLanguageProvider(output, "ja_jp", registriesFuture) {
-                override fun generateTranslations(holderLookupProvider: HolderLookup.Provider, translationBuilder: TranslationBuilder) = DataGenerationEvents.onGenerateJapaneseTranslation.fire { it(translationBuilder) }
+                override fun generateTranslations(holderLookupProvider: HolderLookup.Provider, translationBuilder: TranslationBuilder) = DataGenerationEvents.onGenerateJapaneseTranslation.fire { it(translationBuilder::add) }
             }
         }
 

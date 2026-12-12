@@ -30,6 +30,7 @@ import miragefairy2024.mod.recipeviewer.views.onClick
 import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.mod.recipeviewer.views.tooltip
 import miragefairy2024.mod.tree.TreeBlockCard
+import miragefairy2024.platformProxy
 import miragefairy2024.util.Chance
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.EventRegistry
@@ -56,8 +57,6 @@ import miragefairy2024.util.text
 import miragefairy2024.util.toIngredientStack
 import miragefairy2024.util.weightedRandom
 import mirrg.kotlin.helium.join
-import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder
-import net.fabricmc.fabric.api.event.registry.RegistryAttribute
 import net.minecraft.core.Registry
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.component.DataComponents
@@ -86,12 +85,7 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition
 
 val fairyQuestRecipeRegistryKey: ResourceKey<Registry<FairyQuestRecipe>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("fairy_quest_recipe"))
-// MIGRATION2612_0 ----- DELETE START ----- //
-val fairyQuestRecipeRegistry: Registry<FairyQuestRecipe> = FabricRegistryBuilder.createSimple(fairyQuestRecipeRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-val fairyQuestRecipeRegistry: Registry<FairyQuestRecipe> = FabricRegistryBuilder.create(fairyQuestRecipeRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
-// MIGRATION2612_0 +++++ ADD END +++++ */
+val fairyQuestRecipeRegistry: Registry<FairyQuestRecipe> = platformProxy!!.createSyncedRegistry(fairyQuestRecipeRegistryKey)
 
 interface FairyQuestRecipe {
     val color: Int

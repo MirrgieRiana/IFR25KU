@@ -337,7 +337,7 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                             }
                             screenEventSource.onOpened.observe(screenEventSource.onDisposing) {
                                 AttachmentChangedEvent.eventRegistry.observe(screenEventSource.onDisposing) { identifier ->
-                                    if (identifier == COLLECTION_ENABLED_ATTACHMENT_TYPE.identifier()) {
+                                    if (identifier == COLLECTION_ENABLED_ATTACHMENT_TYPE.identifier) {
                                         update()
                                     }
                                 }

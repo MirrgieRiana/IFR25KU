@@ -3,14 +3,13 @@ package miragefairy2024.mod.magicplant
 import com.mojang.serialization.Codec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.platformProxy
 import miragefairy2024.util.en
 import miragefairy2024.util.ja
 import miragefairy2024.util.text
 import miragefairy2024.util.times
 import miragefairy2024.util.translate
 import mirrg.kotlin.helium.cmp
-import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder
-import net.fabricmc.fabric.api.event.registry.RegistryAttribute
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Registry
 import net.minecraft.network.RegistryFriendlyByteBuf
@@ -30,12 +29,7 @@ import net.minecraft.world.level.Level
 // api
 
 val traitRegistryKey: ResourceKey<Registry<Trait>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("trait"))
-// MIGRATION2612_0 ----- DELETE START ----- //
-val traitRegistry: Registry<Trait> = FabricRegistryBuilder.createSimple(traitRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-val traitRegistry: Registry<Trait> = FabricRegistryBuilder.create(traitRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
-// MIGRATION2612_0 +++++ ADD END +++++ */
+val traitRegistry: Registry<Trait> = platformProxy!!.createSyncedRegistry(traitRegistryKey)
 
 abstract class Trait(val style: Style, val text: Component) : Comparable<Trait> {
     companion object {

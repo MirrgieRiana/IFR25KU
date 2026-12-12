@@ -1,19 +1,16 @@
 package miragefairy2024.lib
 
+import miragefairy2024.util.MenuOpeningDataProvider
 import miragefairy2024.util.checkType
+import miragefairy2024.util.dummyUnitStreamCodec
 import miragefairy2024.util.getOrNull
 import miragefairy2024.util.immediateSuccessInteractionResultOf
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.isNotIn
 // MIGRATION2612_0 ----- DELETE END ----- //
+import miragefairy2024.util.openExtendedMenu
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.withId
-// MIGRATION2612_0 +++++ ADD END +++++ */
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -101,7 +98,7 @@ abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, 
     protected fun openMenu(level: Level, pos: BlockPos, player: Player) {
         if (level.isClientSide()) return
         val blockEntity = card.blockEntityAccessor.castOrNull(level.getBlockEntity(pos)) ?: return
-        player.openMenu(object : ExtendedMenuProvider<Unit> {
+        player.openExtendedMenu(dummyUnitStreamCodec(), object : MenuOpeningDataProvider<Unit> {
             override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player) = blockEntity.createMenu(syncId, playerInventory, player)
             override fun getDisplayName() = blockEntity.displayName
             override fun getScreenOpeningData(player: ServerPlayer) = Unit

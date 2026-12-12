@@ -3,10 +3,10 @@ package miragefairy2024.mod
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.util.Channel
+import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.EventRegistry
 import miragefairy2024.util.registerServerToClientPayloadType
 import miragefairy2024.util.sendToClient
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.minecraft.network.RegistryFriendlyByteBuf
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -29,7 +29,7 @@ object AttachmentChangedEvent {
     val eventRegistry = EventRegistry<(Identifier) -> Unit>()
 }
 
-fun ServerPlayer.sendAttachmentChangedEvent(attachmentType: AttachmentType<*>) = AttachmentChangedEventChannel.sendToClient(this, attachmentType.identifier())
+fun ServerPlayer.sendAttachmentChangedEvent(attachmentType: EntityAttachmentType<*>) = AttachmentChangedEventChannel.sendToClient(this, attachmentType.identifier)
 
 context(_: ModContext)
 fun initAttachmentChangedEventModule() {

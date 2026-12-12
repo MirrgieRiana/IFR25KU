@@ -9,7 +9,10 @@ import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.mod.recipeviewer.registerIdentificationDataComponentTypes
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
+import miragefairy2024.util.CustomIngredient
+import miragefairy2024.util.CustomIngredientType
 import miragefairy2024.util.EnJa
+import miragefairy2024.util.MenuOpeningDataProvider
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
@@ -24,6 +27,7 @@ import miragefairy2024.util.isIn
 import miragefairy2024.util.itemPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.on
+import miragefairy2024.util.openExtendedMenu
 import miragefairy2024.util.red
 import miragefairy2024.util.register
 import miragefairy2024.util.registerColorProvider
@@ -35,14 +39,6 @@ import miragefairy2024.util.string
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.unit
 import mirrg.kotlin.hydrogen.argbOf
-import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
-import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
-// MIGRATION2612_0 +++++ ADD END +++++ */
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.core.Holder
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -135,7 +131,7 @@ fun initFairyQuestCardItem() {
         requires(FairyQuestCardIngredient.toVanilla())
     } on FairyQuestCardCard.item from FairyQuestCardCard.item
 
-    FairyQuestCardIngredient.SERIALIZER.register()
+    FairyQuestCardIngredient.TYPE.register()
 
     Registration(BuiltInRegistries.DATA_COMPONENT_TYPE, MirageFairy2024.identifier("fairy_quest_recipe")) { FAIRY_QUEST_RECIPE_DATA_COMPONENT_TYPE }.register()
 }
@@ -186,7 +182,7 @@ class FairyQuestCardItem(settings: Properties) : Item(settings) {
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (level.isClientSide()) return InteractionResult.SUCCESS
         // MIGRATION2612_0 +++++ ADD END +++++ */
-        user.openMenu(object : ExtendedMenuProvider<Identifier> {
+        user.openExtendedMenu(Identifier.STREAM_CODEC, object : MenuOpeningDataProvider<Identifier> {
             override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
                 return FairyQuestCardScreenHandler(syncId, playerInventory, recipe, ContainerLevelAccess.create(level, player.blockPosition()))
             }
@@ -224,20 +220,12 @@ private fun createFairyQuestCardModel(): ModelData {
 }
 
 object FairyQuestCardIngredient : CustomIngredient {
-    val ID = MirageFairy2024.identifier("fairy_quest_card")
-    val SERIALIZER = object : CustomIngredientSerializer<FairyQuestCardIngredient> {
-        override fun getIdentifier() = ID
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        override fun getCodec(allowEmpty: Boolean): MapCodec<FairyQuestCardIngredient> = MapCodec.unit(FairyQuestCardIngredient)
-        override fun getPacketCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyQuestCardIngredient> = StreamCodec.unit(FairyQuestCardIngredient)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        override fun getCodec(): MapCodec<FairyQuestCardIngredient> = MapCodec.unit(FairyQuestCardIngredient)
-        override fun getStreamCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyQuestCardIngredient> = StreamCodec.unit(FairyQuestCardIngredient)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
-    }
+    val TYPE = CustomIngredientType(
+        MirageFairy2024.identifier("fairy_quest_card"),
+        MapCodec.unit(FairyQuestCardIngredient),
+        StreamCodec.unit(FairyQuestCardIngredient),
+    )
 
-    override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyQuestCardCard.item()
 
     /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -252,5 +240,5 @@ object FairyQuestCardIngredient : CustomIngredient {
         }
     }
 
-    override fun getSerializer() = SERIALIZER
+    fun toVanilla() = TYPE.toVanilla(this)
 }

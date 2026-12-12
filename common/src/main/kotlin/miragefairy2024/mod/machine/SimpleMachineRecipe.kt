@@ -3,15 +3,13 @@ package miragefairy2024.mod.machine
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import dev.architectury.platform.Platform
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.ModEvents
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.common.CustomizedRemainderRegistry
+import miragefairy2024.platformProxy
 import miragefairy2024.util.RecipeGenerationSettings
 import miragefairy2024.util.Registration
 import miragefairy2024.util.getIdentifier
@@ -31,7 +29,7 @@ import miragefairy2024.util.with
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.min
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization
+import dev.architectury.platform.Platform
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.advancements.AdvancementRequirements
 import net.minecraft.advancements.AdvancementRewards
@@ -106,7 +104,7 @@ abstract class SimpleMachineRecipeCard<R : SimpleMachineRecipe> {
         ModEvents.onInitialize {
             // PF-EMI は Fabric では IFR のシリアライザー登録前に同期対象を走査し、NeoForge ではデータパック同期時にレシピを送信するのだ～🌱
             // PF-EMI のないサーバーが機械レシピだけを送ると、クライアントの PF-EMI がバニラレシピの代替表示をやめるのだ～🌱
-            if (Platform.isFabric() && Platform.isModLoaded("emi")) RecipeSynchronization.synchronizeRecipeSerializer(serializer)
+            if (Platform.isModLoaded("emi")) platformProxy!!.synchronizeRecipeSerializer(serializer)
         }
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
@@ -241,7 +239,7 @@ open class SimpleMachineRecipe(
 
     open fun getCustomizedRemainder(itemStack: ItemStack): ItemStack {
         // MIGRATION2612_0 ----- DELETE START ----- //
-        val remainder = itemStack.item.getRecipeRemainder(itemStack)
+        val remainder = platformProxy!!.getCraftingRemainder(itemStack)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         val remainder = itemStack.getCraftingRemainder()?.create() ?: ItemStack.EMPTY

@@ -2,6 +2,8 @@ package miragefairy2024.client
 
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
+import dev.architectury.event.events.client.ClientTooltipEvent
+import dev.architectury.registry.client.rendering.ColorHandlerRegistry
 import dev.architectury.registry.client.rendering.RenderTypeRegistry
 import miragefairy2024.BlockColorProvider
 import miragefairy2024.ClientProxy
@@ -17,10 +19,7 @@ import miragefairy2024.client.util.stack
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
-import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.screens.MenuScreens
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.renderer.BiomeColors
 import net.minecraft.client.renderer.MultiBufferSource
@@ -53,7 +52,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 
 class ClientProxyImpl : ClientProxy<Screen> {
     override fun registerItemTooltipCallback(block: (stack: ItemStack, context: Item.TooltipContext, lines: MutableList<Component>) -> Unit) {
-        ItemTooltipCallback.EVENT.register { stack, context, _, lines ->
+        ClientTooltipEvent.ITEM.register { stack, lines, context, _ ->
             block(stack, context, lines)
         }
     }
@@ -77,7 +76,7 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun registerBlockColorProvider(block: () -> Block, provider: BlockColorProvider) {
-        ColorProviderRegistry.BLOCK.register({ blockState, world, blockPos, tintIndex ->
+        ColorHandlerRegistry.registerBlockColors({ blockState, world, blockPos, tintIndex ->
             provider(blockState, world, blockPos, tintIndex)
         }, block())
     }
@@ -95,15 +94,8 @@ class ClientProxyImpl : ClientProxy<Screen> {
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
-    override fun getItemColorProvider(item: Item): ItemColorProvider? {
-        val provider = ColorProviderRegistry.ITEM.get(item) ?: return null
-        return ItemColorProvider { itemStack, tintIndex ->
-            provider.getColor(itemStack, tintIndex)
-        }
-    }
-
     override fun registerItemColorProvider(item: Item, provider: ItemColorProvider) {
-        ColorProviderRegistry.ITEM.register({ itemStack, tintIndex ->
+        ColorHandlerRegistry.registerItemColors({ itemStack, tintIndex ->
             provider(itemStack, tintIndex)
         }, item)
     }
@@ -113,7 +105,7 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun <M, T> registerViewScreen(menuType: MenuType<M>) where M : AbstractContainerMenu, M : ViewProviderMenu<T> {
-        MenuScreens.register(menuType) { menu, playerInventory, title ->
+        clientPlatform.registerMenuScreen(menuType) { menu, playerInventory, title ->
             object : ViewContainerScreen<M>(menu, playerInventory, title) {
                 private val state = menu.createScreenState()
 
@@ -174,7 +166,7 @@ class RenderingProxyBlockEntityRenderer<T>(
                 val bakedModel = if (variant != null) {
                     Minecraft.getInstance().modelManager.getModel(ModelResourceLocation(identifier, variant))
                 } else {
-                    Minecraft.getInstance().modelManager.getModel(identifier)
+                    clientPlatform.getStandaloneModel(identifier)
                 }
                 Minecraft.getInstance().blockRenderer.modelRenderer.renderModel(matrices.last(), vertexConsumer, null, bakedModel, red, green, blue, light, overlay)
             }

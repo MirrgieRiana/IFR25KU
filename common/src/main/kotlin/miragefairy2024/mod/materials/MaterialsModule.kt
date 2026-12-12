@@ -38,7 +38,12 @@ import miragefairy2024.mod.magicplant.contents.magicplants.MirageFlowerCard
 import miragefairy2024.mod.magicplant.contents.magicplants.PhantomFlowerCard
 import miragefairy2024.mod.magicplant.contents.magicplants.ProminariaCard
 import miragefairy2024.mod.magicplant.contents.magicplants.XarpaLuminariaCard
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.platformProxy
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.mod.materials.contents.ApostleWandItem
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.materials.contents.DrinkItem
 import miragefairy2024.mod.materials.contents.FoodItem
 import miragefairy2024.mod.materials.contents.MinaItem
@@ -52,6 +57,7 @@ import miragefairy2024.mod.translation
 import miragefairy2024.mod.tree.contents.haimeviska.haimeviskaAdvancement
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
+import miragefairy2024.util.ConventionalItemTags
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.RecipeGenerationSettings
 import miragefairy2024.util.Registration
@@ -89,7 +95,6 @@ import miragefairy2024.util.registerSpecialRecipe
 import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toItemTag
 import miragefairy2024.util.using
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.tags.ItemTags
 import net.minecraft.tags.TagKey
@@ -1086,7 +1091,12 @@ class MaterialCard(
         val APOSTLE_WAND: MaterialCard = !MaterialCard(
             "apostle_wand", "Apostle's Wand", "使徒のステッキ",
             PoemList(2).poem("The key to the fairy world", "妖精界への鍵。"),
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            creator = { platformProxy!!.createApostleWandItem(it.stacksTo(1)) },
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             creator = { ApostleWandItem(it.stacksTo(1)) },
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         ) {
             registerShapedRecipeGeneration(item) {
                 pattern(" G")

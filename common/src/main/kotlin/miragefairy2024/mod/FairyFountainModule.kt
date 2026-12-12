@@ -7,6 +7,7 @@ import miragefairy2024.lib.SimpleHorizontalFacingBlock
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.fairy.CondensedMotifChance
 import miragefairy2024.mod.fairy.FairyStatueCard
+import miragefairy2024.mod.fairy.MOTIF_TABLE_STREAM_CODEC
 import miragefairy2024.mod.fairy.Motif
 import miragefairy2024.mod.fairy.MotifCard
 import miragefairy2024.mod.fairy.MotifTableScreenHandler
@@ -19,6 +20,7 @@ import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.Chance
 import miragefairy2024.util.CondensedItem
 import miragefairy2024.util.EnJa
+import miragefairy2024.util.MenuOpeningDataProvider
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -39,6 +41,7 @@ import miragefairy2024.util.lazySuccessInteractionResultOf
 import miragefairy2024.util.normal
 import miragefairy2024.util.obtain
 import miragefairy2024.util.on
+import miragefairy2024.util.openExtendedMenu
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerCutoutRenderLayer
@@ -51,12 +54,6 @@ import miragefairy2024.util.times
 import miragefairy2024.util.weightedRandom
 import miragefairy2024.util.withHorizontalRotation
 import mirrg.kotlin.helium.Single
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.server.level.ServerPlayer
@@ -281,7 +278,7 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
                 )
             }
 
-            player.openMenu(object : ExtendedMenuProvider<List<CondensedMotifChance>> {
+            player.openExtendedMenu(MOTIF_TABLE_STREAM_CODEC, object : MenuOpeningDataProvider<List<CondensedMotifChance>> {
                 override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player) = MotifTableScreenHandler(syncId, chanceTable)
                 override fun getDisplayName() = name
                 override fun getScreenOpeningData(player: ServerPlayer) = chanceTable

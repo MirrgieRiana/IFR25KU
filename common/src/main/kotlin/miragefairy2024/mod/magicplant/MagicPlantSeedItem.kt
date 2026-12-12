@@ -3,11 +3,13 @@ package miragefairy2024.mod.magicplant
 import miragefairy2024.clientProxy
 import miragefairy2024.mod.Emoji
 import miragefairy2024.mod.invoke
+import miragefairy2024.util.MenuOpeningDataProvider
 import miragefairy2024.util.darkGray
 import miragefairy2024.util.darkRed
 import miragefairy2024.util.green
 import miragefairy2024.util.invoke
 import miragefairy2024.util.join
+import miragefairy2024.util.openExtendedMenu
 import miragefairy2024.util.plus
 import miragefairy2024.util.style
 import miragefairy2024.util.text
@@ -15,12 +17,6 @@ import miragefairy2024.util.toBlockPos
 import miragefairy2024.util.yellow
 import mirrg.kotlin.helium.max
 import mirrg.kotlin.helium.unit
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
@@ -195,7 +191,7 @@ class MagicPlantSeedItem(block: Block, settings: Properties) : BlockItem(block, 
             if (level.isClientSide()) return InteractionResult.SUCCESS
             // MIGRATION2612_0 +++++ ADD END +++++ */
             val traitStacks = itemStack.getTraitStacks() ?: TraitStacks.EMPTY
-            user.openMenu(object : ExtendedMenuProvider<Pair<TraitStacks, BlockPos>> {
+            user.openExtendedMenu(TraitListScreenHandler.STREAM_CODEC, object : MenuOpeningDataProvider<Pair<TraitStacks, BlockPos>> {
                 override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player): AbstractContainerMenu {
                     return TraitListScreenHandler(syncId, playerInventory, ContainerLevelAccess.create(level, player.blockPosition()), traitStacks, player.position().add(0.0, 0.5, 0.0).toBlockPos())
                 }

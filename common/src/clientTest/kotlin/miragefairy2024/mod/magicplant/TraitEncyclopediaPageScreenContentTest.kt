@@ -27,21 +27,11 @@ import miragefairy2024.util.register
 import miragefairy2024.util.style
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.atLeast
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.mixin.registry.sync.RegistriesAccessor
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.mixin.registry.sync.BuiltInRegistriesAccessor
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.SharedConstants
 import net.minecraft.core.BlockPos
-import net.minecraft.core.MappedRegistry
 import net.minecraft.core.Registry
-import net.minecraft.core.WritableRegistry
-import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
-import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.server.Bootstrap
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -93,16 +83,7 @@ class TraitEncyclopediaPageScreenContentTest {
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         bootstrapMinecraftTestRegistries()
         // MIGRATION2612_0 +++++ ADD END +++++ */
-        val rootRegistry: MappedRegistry<WritableRegistry<*>> = MappedRegistry(ResourceKey.createRegistryKey(Registries.ROOT_REGISTRY_NAME), Lifecycle.stable(), false)
-        // テスト JVM では Fabric の Mixin が適用されないので、アクセサーがテスト用のルートレジストリを返すようにするのだ～🌱
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Mockito.mockStatic(RegistriesAccessor::class.java).use { registries ->
-            registries.`when`<WritableRegistry<WritableRegistry<*>>> { RegistriesAccessor.getROOT() }.thenReturn(rootRegistry)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        Mockito.mockStatic(BuiltInRegistriesAccessor::class.java).use { registries ->
-            registries.`when`<WritableRegistry<WritableRegistry<*>>> { BuiltInRegistriesAccessor.getWRITABLE_REGISTRY() }.thenReturn(rootRegistry)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
+        withTestSyncedRegistries {
             trait = object : Trait(Style.EMPTY.withBold(true), text { "message".repeat(200)() }) {
                 override val conditions = emptyList<TraitCondition>()
                 override val primaryEffect = TraitEffectKeyCard.TEMPERATURE.traitEffectKey

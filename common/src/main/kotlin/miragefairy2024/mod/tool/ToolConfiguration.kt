@@ -3,6 +3,7 @@ package miragefairy2024.mod.tool
 import miragefairy2024.ModContext
 import miragefairy2024.ModifyItemEnchantmentsHandler
 import miragefairy2024.mixins.api.BlockCallback
+import miragefairy2024.mixins.api.LivingDeathCallback
 import miragefairy2024.mod.Poem
 import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.plus
@@ -12,7 +13,6 @@ import miragefairy2024.mod.tool.items.onKilled
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.generator
 import miragefairy2024.util.registerChild
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents
 import net.minecraft.core.BlockPos
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -41,7 +41,7 @@ fun initToolConfiguration() {
         item.onAfterBreakBlock(level, player, pos, state, blockEntity, tool)
     }
 
-    ServerLivingEntityEvents.AFTER_DEATH.register { entity, damageSource ->
+    LivingDeathCallback.EVENT.register { entity, damageSource ->
         val attacker = damageSource.entity as? LivingEntity ?: return@register
         val item = attacker.mainHandItem.item
         if (item !is FairyToolItem) return@register
