@@ -46,7 +46,9 @@ fun Ingredient.toIngredientStack(amount: Int = 1): IngredientStack {
     }
 }
 
-fun ItemStack.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
+fun ItemStack.toIngredientStack(amount: Int = 1): IngredientStack {
+    return IngredientStack(this, amount)
+}
 
 fun Item.toIngredientStack(amount: Int = 1): IngredientStack {
     return IngredientStack(this.toIngredient(), amount) {
@@ -55,7 +57,9 @@ fun Item.toIngredientStack(amount: Int = 1): IngredientStack {
     }
 }
 
-fun TagKey<Item>.toIngredientStack(amount: Int = 1) = IngredientStack(this.toIngredient(), amount) { BuiltInRegistries.ITEM.getTagOrEmpty(this).map { it.value().createItemStack(amount) } }
+fun TagKey<Item>.toIngredientStack(amount: Int = 1): IngredientStack {
+    return IngredientStack(this.toIngredient(), amount) { BuiltInRegistries.ITEM.getTagOrEmpty(this).map { it.value().createItemStack(amount) } }
+}
 
 @JvmName("toIngredientStackFromItems")
 fun Iterable<Item>.toIngredientStack(amount: Int = 1): IngredientStack {
