@@ -26,8 +26,14 @@ fun (() -> Block).registerTranslucentRenderLayer() = ModEvents.onClientInit {
 }
 
 context(_: ModContext)
+// MIGRATION2612_0 ----- DELETE START ----- //
 fun (() -> Block).registerColorProvider(provider: BlockColorProvider) = ModEvents.onClientInit {
     clientProxy!!.registerBlockColorProvider(this, provider)
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+fun (() -> Block).registerColorProvider(provider: BlockColorProvider) = ModEvents.onRegisterBlockColorProvider {
+    this() to provider
+// MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 context(_: ModContext)
