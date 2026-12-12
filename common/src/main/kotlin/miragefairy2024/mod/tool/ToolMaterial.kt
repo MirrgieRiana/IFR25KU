@@ -140,7 +140,7 @@ enum class ToolMaterialCard(
                 speed,
                 attackDamageBonus,
                 enchantmentValue,
-                repairTag ?: miningLevel.toolMaterial.repairItems(),
+                repairTag!!,
             )
         }
     }
