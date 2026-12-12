@@ -44,7 +44,9 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.SwordItem
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
@@ -112,7 +114,12 @@ class FairyScytheItem(override val configuration: FairyScytheConfiguration, rang
 
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 open class ScytheItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, private val range: Int, settings: Properties) : SwordItem(toolMaterialCard.tier, settings.attributes(createAttributes(toolMaterialCard.tier, attackDamage.toInt(), attackSpeed))), PostTryPickHandlerItem, RenderBlockPosesOutlineListenerItem {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+open class ScytheItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, private val range: Int, settings: Properties) : Item(settings.sword(toolMaterialCard.toolMaterial, attackDamage.toInt().toFloat(), attackSpeed)), PostTryPickHandlerItem, RenderBlockPosesOutlineListenerItem {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("scythe").toLanguageKey()}.description" }, "Perform area harvesting when used %s", "使用時、範囲収穫 %s")
     }

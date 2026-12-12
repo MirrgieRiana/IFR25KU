@@ -48,7 +48,12 @@ open class FairyAxeConfiguration(
 }
 
 class FairyAxeItem(override val configuration: FairyAxeConfiguration, settings: Properties) :
+    // MIGRATION2612_0 ----- DELETE START ----- //
     AxeItem(configuration.toolMaterialCard.tier, settings.attributes(createAttributes(configuration.toolMaterialCard.tier, configuration.attackDamage, configuration.attackSpeed))),
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    AxeItem(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed, settings),
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
