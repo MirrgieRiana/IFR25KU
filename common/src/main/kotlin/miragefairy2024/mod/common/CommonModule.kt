@@ -94,6 +94,7 @@ context(_: ModContext)
 fun initCommonModule() {
     mirageFairy2024ItemGroupCard.init()
 
+    ItemStackIngredient.SERIALIZER.register()
     WaterBottleIngredient.SERIALIZER.register()
 
     rootAdvancement.init()
