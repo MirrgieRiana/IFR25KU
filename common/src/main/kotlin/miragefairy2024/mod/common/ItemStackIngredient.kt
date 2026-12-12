@@ -1,5 +1,6 @@
 package miragefairy2024.mod.common
 
+import com.mojang.serialization.DataResult
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.util.hasSameItemAndComponents
@@ -24,24 +25,35 @@ import java.util.stream.Stream
 
 class ItemStackIngredient(itemStacks: List<ItemStack>) : CustomIngredient {
     companion object {
+        private const val STACK_COUNT_ERROR = "Ingredient candidate stacks must have a count of 1."
+
         val ID = MirageFairy2024.identifier("item_stack")
         val SERIALIZER = object : CustomIngredientSerializer<ItemStackIngredient> {
-            private val codec = ItemStack.CODEC.listOf().fieldOf("stacks").xmap(::ItemStackIngredient, ItemStackIngredient::itemStacksCache)
+            private val itemStackCodec = ItemStack.CODEC.validate { itemStack ->
+                if (itemStack.count == 1) DataResult.success(itemStack) else DataResult.error { STACK_COUNT_ERROR }
+            }
+            private val allowEmptyCodec = itemStackCodec.listOf().fieldOf("stacks").xmap(::ItemStackIngredient, ItemStackIngredient::itemStacksCache)
+            private val nonEmptyCodec = allowEmptyCodec.validate { ingredient ->
+                if (ingredient.itemStacksCache.isNotEmpty()) DataResult.success(ingredient) else DataResult.error { "Ingredient must have at least one candidate stack." }
+            }
             private val streamCodec = ItemStack.STREAM_CODEC.list().map(::ItemStackIngredient, ItemStackIngredient::itemStacksCache)
 
             override fun getIdentifier() = ID
             // MIGRATION2612_0 ----- DELETE START ----- //
-            override fun getCodec(allowEmpty: Boolean): MapCodec<ItemStackIngredient> = codec
+            override fun getCodec(allowEmpty: Boolean): MapCodec<ItemStackIngredient> = if (allowEmpty) allowEmptyCodec else nonEmptyCodec
             override fun getPacketCodec(): StreamCodec<RegistryFriendlyByteBuf, ItemStackIngredient> = streamCodec
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            override fun getCodec(): MapCodec<ItemStackIngredient> = codec
+            override fun getCodec(): MapCodec<ItemStackIngredient> = nonEmptyCodec
             override fun getStreamCodec(): StreamCodec<RegistryFriendlyByteBuf, ItemStackIngredient> = streamCodec
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
-    private val itemStacksCache by lazy { itemStacks.filter { it.isNotEmpty }.map { it.copy() } }
+    private val itemStacksCache = itemStacks.filter { it.isNotEmpty }.map {
+        require(it.count == 1) { STACK_COUNT_ERROR }
+        it.copy()
+    }
 
     override fun requiresTesting() = true
 
