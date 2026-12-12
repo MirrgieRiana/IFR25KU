@@ -7,19 +7,18 @@ import miragefairy2024.lib.MachineCard
 import miragefairy2024.lib.MachineScreenHandler
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
-import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.compound
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.int
 import miragefairy2024.util.mergeInventory
 import miragefairy2024.util.normal
-import miragefairy2024.util.readFromNbt
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.times
 import miragefairy2024.util.toInventoryDelegate
+import miragefairy2024.util.toItemStack
 import miragefairy2024.util.withHorizontalRotation
 import miragefairy2024.util.wrapper
 import miragefairy2024.util.writeToNbt
@@ -111,19 +110,25 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
+
+        fun readInventory(key: String): List<ItemStack> {
+            val inventoryNbt = nbt.wrapper[key].compound.get() ?: return emptyList()
+            val items = inventoryNbt.wrapper["Items"].list.get() ?: return emptyList()
+            return items.mapNotNull { itemTag ->
+                val itemStack = (itemTag as? CompoundTag)?.toItemStack(registries)
+                if (itemStack != null && itemStack.isNotEmpty) itemStack else null
+            }
+        }
+
         val data = Data()
-        data.craftingInventory = MutableList(craftingInventory.size) { EMPTY_ITEM_STACK }
-        nbt.wrapper["CraftingInventory"].compound.get()?.let { data.craftingInventory.readFromNbt(it, registries) }
-        data.waitingInventory = MutableList(waitingInventory.size) { EMPTY_ITEM_STACK }
-        nbt.wrapper["WaitingInventory"].compound.get()?.let { data.waitingInventory.readFromNbt(it, registries) }
+        data.craftingInventory.addAll(readInventory("CraftingInventory"))
+        data.waitingInventory.addAll(readInventory("WaitingInventory"))
         data.progressMax = nbt.wrapper["ProgressMax"].int.get() ?: 0
         data.progress = nbt.wrapper["Progress"].int.get() ?: 0
-        data.craftingInventory.forEachIndexed { index, itemStack ->
-            craftingInventory[index] = itemStack
-        }
-        data.waitingInventory.forEachIndexed { index, itemStack ->
-            waitingInventory[index] = itemStack
-        }
+        craftingInventory.clear()
+        craftingInventory += data.craftingInventory
+        waitingInventory.clear()
+        waitingInventory += data.waitingInventory
         progressMax = data.progressMax
         progress = data.progress
     }
