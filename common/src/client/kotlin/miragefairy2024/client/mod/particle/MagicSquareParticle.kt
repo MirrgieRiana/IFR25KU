@@ -3,6 +3,9 @@ package miragefairy2024.client.mod.particle
 // MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.blaze3d.vertex.VertexConsumer
 // MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import dev.architectury.registry.client.particle.ParticleProviderRegistry
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.ModContext
 import miragefairy2024.mod.particle.MagicSquareParticleChannel
 import miragefairy2024.mod.particle.MagicSquareParticleEffect
@@ -12,11 +15,8 @@ import mirrg.kotlin.hydrogen.blueOfRgb
 import mirrg.kotlin.hydrogen.greenOfRgb
 import mirrg.kotlin.hydrogen.redOfRgb
 // MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteProvider as FabricSpriteSet
+import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteProvider
 // MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteSet
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
@@ -78,7 +78,12 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
 class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, private val targetPosition: Vec3, spriteProvider: SpriteSet) : SingleQuadParticle(level, x, y, z, spriteProvider.first()) {
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
-    private val sprites = (spriteProvider as FabricSpriteSet).sprites
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    private val sprites = (spriteProvider as FabricSpriteProvider).sprites
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    private val sprites = (spriteProvider as ParticleProviderRegistry.ExtendedSpriteSet).sprites
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     private var layerLightCoords = 0
     // MIGRATION2612_0 +++++ ADD END +++++ */
