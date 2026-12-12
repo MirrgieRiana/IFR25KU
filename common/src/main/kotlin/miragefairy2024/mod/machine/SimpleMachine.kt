@@ -11,11 +11,11 @@ import miragefairy2024.lib.MachineScreenHandler
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
 import miragefairy2024.util.ItemStacks
-import miragefairy2024.util.copyItemStacksFrom
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.mergeInventory
 import miragefairy2024.util.normal
+import miragefairy2024.util.notEmptyOrNull
 import miragefairy2024.util.read
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
@@ -111,9 +111,13 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
 
         companion object {
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                val queueCodec = ItemStacks.Slot.CODEC.listOf().xmap(
+                    { slots -> ItemStacks(slots.mapNotNull { it.item.notEmptyOrNull }) },
+                    ItemStacks::toSlots,
+                ).fieldOf("Items").orElse(ItemStacks.EMPTY).codec()
                 instance.group(
-                    ItemStacks.INVENTORY_CODEC.fieldOf("CraftingInventory").orElse(ItemStacks.EMPTY).forGetter { it.craftingInventory },
-                    ItemStacks.INVENTORY_CODEC.fieldOf("WaitingInventory").orElse(ItemStacks.EMPTY).forGetter { it.waitingInventory },
+                    queueCodec.fieldOf("CraftingInventory").orElse(ItemStacks.EMPTY).forGetter { it.craftingInventory },
+                    queueCodec.fieldOf("WaitingInventory").orElse(ItemStacks.EMPTY).forGetter { it.waitingInventory },
                     Codec.INT.fieldOf("ProgressMax").orElse(0).forGetter { it.progressMax },
                     Codec.INT.fieldOf("Progress").orElse(0).forGetter { it.progress },
                 ).apply(instance) { craftingInventory, waitingInventory, progressMax, progress ->
@@ -131,8 +135,10 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
         val data = nbt.read(Data.CODEC, registries)
-        craftingInventory.copyItemStacksFrom(data.craftingInventory.itemStacks)
-        waitingInventory.copyItemStacksFrom(data.waitingInventory.itemStacks)
+        craftingInventory.clear()
+        craftingInventory += data.craftingInventory.itemStacks
+        waitingInventory.clear()
+        waitingInventory += data.waitingInventory.itemStacks
         progressMax = data.progressMax
         progress = data.progress
     }
