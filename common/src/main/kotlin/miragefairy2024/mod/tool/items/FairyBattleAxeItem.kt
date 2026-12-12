@@ -36,15 +36,13 @@ open class FairyBattleAxeConfiguration(
         val a = ((toolMaterialCard.speed atLeast 4F atMost 8F) - 4F) / 4F
         this.attackSpeed = -3.2F + 0.2F * a
         this.miningDamage = 2
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        this.itemDamagePerAttackOverride = 1
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         this.tags += ItemTags.AXES
         this.tags += ConventionalItemTags.MELEE_WEAPON_TOOLS
         this.effectiveBlockTags += BlockTags.MINEABLE_WITH_AXE
     }
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-
-    override val itemDamagePerAttackOverride = 1
-
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 class FairyBattleAxeItem(override val configuration: FairyBattleAxeConfiguration, settings: Properties) :

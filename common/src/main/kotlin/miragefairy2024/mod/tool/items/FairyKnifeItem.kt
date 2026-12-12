@@ -29,15 +29,14 @@ import net.minecraft.world.level.block.state.BlockState
 open class FairyKnifeConfiguration(
     override val toolMaterialCard: ToolMaterialCard,
 ) : FairyMiningToolConfiguration() {
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override val itemDamagePerAttackOverride = 1
-
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun createItem(properties: Item.Properties) = FairyKnifeItem(this, properties)
 
     init {
         this.attackDamage = 2.0F
         this.attackSpeed = -2.4F
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        this.itemDamagePerAttackOverride = 1
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         this.tags += ItemTags.SWORDS
         this.superEffectiveBlocks += Blocks.COBWEB
         this.effectiveBlockTags += BlockTags.SWORD_EFFICIENT
