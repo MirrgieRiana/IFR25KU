@@ -42,6 +42,7 @@ import net.minecraft.client.gui.components.ImageButton
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.renderer.RenderPipelines
@@ -109,7 +110,8 @@ fun initSoulStreamClientModule() {
             // MIGRATION2612_0 +++++ ADD END +++++ */
 
             fun updatePosition() {
-                val offsetX = if (screen.recipeBookComponent.isVisible) 130 else 53
+                val recipeBook = screen.children().filterIsInstance(RecipeBookComponent::class.java).firstOrNull()
+                val offsetX = if (recipeBook?.isVisible == true) 130 else 53
                 button.setPosition(screen.width / 2 + offsetX, screen.height / 2 - 23)
             }
             updatePosition()

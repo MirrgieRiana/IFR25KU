@@ -36,7 +36,7 @@ fun initFairyToolItem() {
 class FairyToolProperties(private val tool: Tool) : Item.Properties() {
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-class FairyToolProperties(private val miningRules: List<Tool.Rule>, private val miningDamage: Int) : Item.Properties() {
+class FairyToolProperties(private val rules: List<Tool.Rule>, private val miningDamage: Int) : Item.Properties() {
 // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun <T : Any> component(component: DataComponentType<T>, value: T): Item.Properties {
         // MIGRATION2612_0 ----- DELETE START ----- //
@@ -44,8 +44,8 @@ class FairyToolProperties(private val miningRules: List<Tool.Rule>, private val 
             super.component(DataComponents.TOOL, tool)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        return if (value is Tool) {
-            super.component(DataComponents.TOOL, Tool(miningRules, 1F, miningDamage, value.canDestroyBlocksInCreative()))
+        return if (component == DataComponents.TOOL && value is Tool) {
+            super.component(DataComponents.TOOL, Tool(rules, 1F, miningDamage, value.canDestroyBlocksInCreative()))
         // MIGRATION2612_0 +++++ ADD END +++++ */
         } else {
             super.component(component, value)

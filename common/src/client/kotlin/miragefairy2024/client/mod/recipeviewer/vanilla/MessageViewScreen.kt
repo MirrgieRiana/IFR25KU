@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
 class MessageViewScreen<T>(private val parent: Screen?, private val definition: MessageViewScreenDefinition<T>) : ViewScreen(definition.title) {
@@ -65,8 +66,14 @@ class MessageViewScreen<T>(private val parent: Screen?, private val definition: 
         return false
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         if (super.mouseClicked(mouseX, mouseY, button)) return true
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        if (super.mouseClicked(event, doubleClick)) return true
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // GUI 外部をクリックで閉じるのだ～🌱
         if (definition.closeOnOutsideClick) {

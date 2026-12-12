@@ -17,9 +17,18 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.getOr
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.plantConfigurationOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.plus
 import miragefairy2024.util.registerConfiguredFeature
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.registerFlowerConfiguredFeature
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.registerPlacedFeature
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.scatter
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.times
@@ -39,7 +48,9 @@ import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.IntegerProperty
 import net.minecraft.world.level.levelgen.feature.Feature
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.material.MapColor
 
 object EmeraldLuminariaCard : AbstractLuminariaCard<EmeraldLuminariaBlock>() {
@@ -100,10 +111,18 @@ object EmeraldLuminariaCard : AbstractLuminariaCard<EmeraldLuminariaBlock>() {
     context(_: ModContext)
     override fun init() {
         super.init()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Feature.FLOWER.generator(blockIdentifier) {
             registerConfiguredFeature("cluster") { RandomPatchConfiguration(1, 0, 0, placer) }.generator {
                 registerPlacedFeature("cluster") { per(128) + flower(square, surface) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_JUNGLE + +ConventionalBiomeTags.IS_SWAMP) * defaultTraits }  // 地上
                 registerPlacedFeature("underground_cluster") { count(16) + flower(square, underground) }.placeWhenVegetalDecoration { +Biomes.LUSH_CAVES * defaultTraits } // 地下
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
+            registerFlowerConfiguredFeature("cluster") { plantConfigurationOf(maxAgedBlockState) }.generator {
+                registerPlacedFeature("cluster") { per(128) + flower(square, surface) + scatter(1, 0, 0) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_JUNGLE + +ConventionalBiomeTags.IS_SWAMP) * defaultTraits }  // 地上
+                registerPlacedFeature("underground_cluster") { count(16) + flower(square, underground) + scatter(1, 0, 0) }.placeWhenVegetalDecoration { +Biomes.LUSH_CAVES * defaultTraits } // 地下
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }

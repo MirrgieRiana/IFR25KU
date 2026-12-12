@@ -40,7 +40,7 @@ import miragefairy2024.util.ItemLootPoolEntry
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.blockItemPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -690,7 +690,7 @@ open class BlockMaterialCard(
             override fun initModelGeneration() {
                 block.registerModelGeneration {
                     ModelData(
-                        parent = ResourceLocation("minecraft", "block/dragon_egg"),
+                        parent = identifierOf("minecraft", "block/dragon_egg"),
                         ambientOcclusion = false,
                         textures = ModelTexturesData(
                             "all" to ("block/" * block().getIdentifier()).string,
@@ -797,7 +797,7 @@ open class BlockMaterialCard(
                     block.registerModelGeneration {
                         // バニラのハチミツブロックのモデルは、外枠の立方体と1ピクセル内側の立方体の2重構造で、中身が沈んで見えるのだ～🌱
                         ModelData(
-                            parent = ResourceLocation("block/honey_block"),
+                            parent = identifierOf("block/honey_block"),
                             textures = ModelTexturesData(
                                 "down" to ("block/" * block().getIdentifier()).string,
                                 "up" to ("block/" * block().getIdentifier()).string,
@@ -1108,7 +1108,7 @@ open class BlockMaterialCard(
     open fun initModelGeneration() {
         block.registerModelGeneration {
             ModelData(
-                parent = ResourceLocation("minecraft", "block/cube_all"),
+                parent = identifierOf("minecraft", "block/cube_all"),
                 textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),
             )
         }
