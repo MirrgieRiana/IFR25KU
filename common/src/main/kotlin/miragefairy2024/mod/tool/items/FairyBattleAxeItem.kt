@@ -27,10 +27,6 @@ import net.minecraft.world.level.block.state.BlockState
 open class FairyBattleAxeConfiguration(
     override val toolMaterialCard: ToolMaterialCard,
 ) : FairyMiningToolConfiguration() {
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override val itemDamagePerAttackOverride = 1
-
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun createItem(properties: Item.Properties) = FairyBattleAxeItem(this, properties)
 
     init {
@@ -44,6 +40,11 @@ open class FairyBattleAxeConfiguration(
         this.tags += ConventionalItemTags.MELEE_WEAPON_TOOLS
         this.effectiveBlockTags += BlockTags.MINEABLE_WITH_AXE
     }
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+
+    override val itemDamagePerAttackOverride = 1
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 class FairyBattleAxeItem(override val configuration: FairyBattleAxeConfiguration, settings: Properties) :
