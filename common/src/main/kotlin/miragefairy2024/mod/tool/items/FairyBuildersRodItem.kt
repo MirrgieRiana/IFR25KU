@@ -286,8 +286,8 @@ open class BuildersRodItem(toolMaterialCard: ToolMaterialCard, private val range
     override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
         return true
     }
-
     // MIGRATION2612_0 ----- DELETE START ----- //
+
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         stack.hurtAndBreak(2, attacker, EquipmentSlot.MAINHAND)
     }
