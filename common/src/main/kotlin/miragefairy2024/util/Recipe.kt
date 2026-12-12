@@ -3,6 +3,7 @@ package miragefairy2024.util
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import com.mojang.serialization.codecs.RecordCodecBuilder
 // MIGRATION2612_0 +++++ ADD END +++++ */
+import dev.architectury.registry.fuel.FuelRegistry
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -13,14 +14,12 @@ import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents
 // MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.registry.FuelRegistry
 import net.minecraft.advancements.critereon.EnchantmentPredicate
 import net.minecraft.advancements.critereon.InventoryChangeTrigger
 import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate as EnchantmentsPredicate
 import net.minecraft.advancements.critereon.ItemPredicate
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.registry.FuelValueEvents
 import net.minecraft.advancements.criterion.DataComponentMatchers
 import net.minecraft.advancements.criterion.EnchantmentPredicate
 import net.minecraft.advancements.criterion.InventoryChangeTrigger
@@ -578,15 +577,7 @@ fun (() -> Item).registerComposterInput(chance: Float) {
 /** @param ticks coal is `200 * 8 = 1600` */
 context(_: ModContext)
 fun (() -> Item).registerFuel(ticks: Int) = ModEvents.onInitialize {
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    FuelRegistry.INSTANCE.add(this(), ticks)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val item = this()
-    FuelValueEvents.BUILD.register { builder, _ ->
-        builder.add(item, ticks)
-    }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
+    FuelRegistry.register(ticks, this())
 }
 
 context(_: ModContext)
