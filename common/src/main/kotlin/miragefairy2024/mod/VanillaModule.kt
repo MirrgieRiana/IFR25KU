@@ -13,7 +13,7 @@ import miragefairy2024.util.identifierOf
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
-import miragefairy2024.util.get
+import miragefairy2024.util.getRegistry
 import miragefairy2024.util.getTagOrEmpty
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerClientDebugItem
@@ -124,11 +124,11 @@ fun initVanillaModule() {
 
 
     registerClientDebugItem("dump_biome_tags", Items.STRING.toTextureSource(), 0xFF00FF00.toInt()) { level, player, _, _ ->
-        val tags = level.registryAccess()[Registries.BIOME].listTagIds().toList()
+        val tags = level.registryAccess().getRegistry(Registries.BIOME).listTagIds().toList()
         val sb = StringBuilder()
         tags.sortedBy { it.location() }.forEach { tag ->
             sb.append("${tag.location()}\n")
-            val biomes = level.registryAccess()[Registries.BIOME].getTagOrEmpty(tag).toList()
+            val biomes = level.registryAccess().getRegistry(Registries.BIOME).getTagOrEmpty(tag).toList()
             // MIGRATION2612_0 ----- DELETE START ----- //
             biomes.sortedBy { it.unwrapKey().get().location() }.forEach { biome ->
                 sb.append("  ${biome.unwrapKey().get().location().string}\n")

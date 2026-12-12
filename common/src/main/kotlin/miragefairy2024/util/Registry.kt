@@ -73,9 +73,9 @@ fun <T : Any> Registry<T>.getHolderOfOrNull(value: T) = this.getResourceKeyOrNul
 fun <T : Any> Registry<T>.isIn(value: T, tag: TagKey<T>) = this.getHolderOfOrNull(value).or { return false } isIn tag
 
 
-operator fun <T : Any> HolderLookup.Provider.get(registry: ResourceKey<Registry<T>>): HolderLookup.RegistryLookup<T> = this.lookupOrThrow(registry)
+fun <T : Any> HolderLookup.Provider.getRegistry(registry: ResourceKey<Registry<T>>): HolderLookup.RegistryLookup<T> = this.lookupOrThrow(registry)
 
-operator fun <T : Any> HolderLookup.Provider.get(registry: ResourceKey<Registry<T>>, key: ResourceKey<T>): Holder.Reference<T> = this[registry].getOrThrow(key)
+operator fun <T : Any> HolderLookup.Provider.get(registry: ResourceKey<Registry<T>>, key: ResourceKey<T>): Holder.Reference<T> = this.getRegistry(registry).getOrThrow(key)
 
 
 fun <T : Any> HolderGetter<T>.getTagOrEmpty(tag: TagKey<T>): Iterable<Holder<T>> = this.get(tag).orNull ?: emptyList()

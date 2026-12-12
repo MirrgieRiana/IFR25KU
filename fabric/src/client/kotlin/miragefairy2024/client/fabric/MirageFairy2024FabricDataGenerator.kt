@@ -10,8 +10,8 @@ import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
 import miragefairy2024.util.TagGenerator
-import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
+import miragefairy2024.util.getRegistry
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.toIdentifier
@@ -397,7 +397,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 override fun getName() = "World Gen"
                 override fun configure(registries: HolderLookup.Provider, entries: Entries) {
                     DataGenerationEvents.dynamicGenerationRegistries.forEach {
-                        entries.addAll(registries[it])
+                        entries.addAll(registries.getRegistry(it))
                     }
                 }
             }
@@ -409,7 +409,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 override fun getName() = "Feature Order Cycle Validation"
                 override fun run(writer: CachedOutput): CompletableFuture<*> {
                     return registriesFuture.thenAccept { registries ->
-                        val biomes = registries[Registries.BIOME].listElements().toList()
+                        val biomes = registries.getRegistry(Registries.BIOME).listElements().toList()
                         FeatureSorter.buildFeaturesPerStep(
                             biomes,
                             { it.value().generationSettings.features() },
@@ -509,7 +509,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     return registriesFuture.thenCompose { registries ->
                         val ops = registries.createSerializationContext(JsonOps.INSTANCE)
                         val report = JsonObject()
-                        registries[Registries.ITEM].listElements().forEach { holder ->
+                        registries.getRegistry(Registries.ITEM).listElements().forEach { holder ->
                             // MIGRATION2612_0 ----- DELETE START ----- //
                             val identifier = holder.key().location()
                             // MIGRATION2612_0 ----- DELETE END ----- //

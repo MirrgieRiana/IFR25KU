@@ -136,7 +136,7 @@ class AdvancementCard(
                 Pair("has_${itemTag.location.path}", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(itemTag)))
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                Pair("has_${itemTag.location.path}", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(registries[Registries.ITEM], itemTag)))
+                Pair("has_${itemTag.location.path}", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(registries.getRegistry(Registries.ITEM), itemTag)))
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
@@ -192,7 +192,7 @@ class AdvancementCard(
                     KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(entityType())),
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(registries[Registries.ENTITY_TYPE], entityType())),
+                    KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(registries.getRegistry(Registries.ENTITY_TYPE), entityType())),
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                 )
             }
