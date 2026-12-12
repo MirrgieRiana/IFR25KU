@@ -34,6 +34,9 @@ open class FairyKnifeConfiguration(
     init {
         this.attackDamage = 2.0F
         this.attackSpeed = -2.4F
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        this.itemDamagePerAttackOverride = 1
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         this.tags += ItemTags.SWORDS
         this.superEffectiveBlocks += Blocks.COBWEB
         this.effectiveBlockTags += BlockTags.SWORD_EFFICIENT
@@ -82,7 +85,9 @@ open class KnifeItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, at
 open class KnifeItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(toolMaterialCard.toolMaterial, attackDamage, attackSpeed, settings) {
 // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun useOn(context: UseOnContext) = InteractionResult.PASS
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND)
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
 }
