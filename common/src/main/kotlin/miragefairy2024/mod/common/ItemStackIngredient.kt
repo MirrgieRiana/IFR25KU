@@ -26,12 +26,10 @@ import java.util.stream.Stream
 
 class ItemStackIngredient(itemStacks: List<ItemStack>) : CustomIngredient {
     companion object {
-        private const val STACK_COUNT_ERROR = "Ingredient candidate stacks must have a count of 1."
-
         val ID = MirageFairy2024.identifier("item_stack")
         val SERIALIZER = object : CustomIngredientSerializer<ItemStackIngredient> {
             private val itemStackCodec = ItemStack.CODEC.validate { itemStack ->
-                if (itemStack.count == 1) DataResult.success(itemStack) else DataResult.error { STACK_COUNT_ERROR }
+                if (itemStack.count == 1) DataResult.success(itemStack) else DataResult.error { "Ingredient candidate stacks must have a count of 1." }
             }
             private val codec = ExtraCodecs.nonEmptyList(itemStackCodec.listOf()).fieldOf("stacks").xmap(::ItemStackIngredient, ItemStackIngredient::itemStacksCache)
             private val streamCodec = ItemStack.STREAM_CODEC.list().map(::ItemStackIngredient, ItemStackIngredient::itemStacksCache)
@@ -49,7 +47,7 @@ class ItemStackIngredient(itemStacks: List<ItemStack>) : CustomIngredient {
     }
 
     private val itemStacksCache = itemStacks.filter { it.isNotEmpty }.map {
-        require(it.count == 1) { STACK_COUNT_ERROR }
+        require(it.count == 1) { "Ingredient candidate stacks must have a count of 1." }
         it.copy()
     }
 
