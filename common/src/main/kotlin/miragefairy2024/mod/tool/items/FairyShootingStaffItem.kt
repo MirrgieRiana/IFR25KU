@@ -12,6 +12,7 @@ import miragefairy2024.mod.tool.ToolMaterialCard
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.mod.tool.toolMaterial
 // MIGRATION2612_0 +++++ ADD END +++++ */
+import miragefairy2024.util.ConventionalItemTags
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelDisplayData
 import miragefairy2024.util.ModelDisplayEntryData
@@ -26,7 +27,6 @@ import miragefairy2024.util.randomInt
 import miragefairy2024.util.string
 import miragefairy2024.util.text
 import miragefairy2024.util.yellow
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.Registries

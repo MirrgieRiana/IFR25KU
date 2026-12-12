@@ -3,9 +3,9 @@ package miragefairy2024.mod.tool.items
 import miragefairy2024.ModifyItemEnchantmentsHandler
 import miragefairy2024.mod.tool.FairyMiningToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
+import miragefairy2024.util.ConventionalItemTags
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 /* MIGRATION2612_0 +++++ ADD START +++++ //
