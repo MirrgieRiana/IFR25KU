@@ -31,7 +31,9 @@ import net.minecraft.world.item.ItemUseAnimation
 import net.minecraft.world.item.component.TooltipDisplay
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.gameevent.GameEvent
+// MIGRATION2612_0 ----- DELETE END ----- //
 import java.util.function.Consumer
 
 class DrinkItem(settings: Properties, private val flaming: Int? = null) : FoodItem(settings) {
@@ -54,7 +56,9 @@ class DrinkItem(settings: Properties, private val flaming: Int? = null) : FoodIt
 
     override fun finishUsingItem(stack: ItemStack, level: Level, user: LivingEntity): ItemStack {
         super.finishUsingItem(stack, level, user)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         user.gameEvent(GameEvent.DRINK)
+        // MIGRATION2612_0 ----- DELETE END ----- //
         if (!level.isClientSide()) {
             if (flaming != null) user.igniteForSeconds(flaming.toFloat())
         }
