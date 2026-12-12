@@ -271,9 +271,9 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
                     ItemStacks.CODEC.fieldOf("Items").orElse(ItemStacks.EMPTY).forGetter { it.inventory },
-                ).apply(instance) { itemStacks ->
+                ).apply(instance) { inventory ->
                     val data = Data()
-                    data.inventory = itemStacks
+                    data.inventory = inventory
                     data
                 }
             }

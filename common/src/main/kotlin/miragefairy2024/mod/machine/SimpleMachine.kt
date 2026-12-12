@@ -113,14 +113,14 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
         companion object {
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
-                    INVENTORY_CODEC.fieldOf("CraftingInventory").orElse(ItemStacks.EMPTY).forGetter { it.craftingInventory },
-                    INVENTORY_CODEC.fieldOf("WaitingInventory").orElse(ItemStacks.EMPTY).forGetter { it.waitingInventory },
+                    INVENTORY_CODEC.fieldOf("CraftingInventory").orElse(emptyList()).forGetter { it.craftingInventory.itemStacks },
+                    INVENTORY_CODEC.fieldOf("WaitingInventory").orElse(emptyList()).forGetter { it.waitingInventory.itemStacks },
                     Codec.INT.fieldOf("ProgressMax").orElse(0).forGetter { it.progressMax },
                     Codec.INT.fieldOf("Progress").orElse(0).forGetter { it.progress },
                 ).apply(instance) { craftingInventory, waitingInventory, progressMax, progress ->
                     val data = Data()
-                    data.craftingInventory = craftingInventory
-                    data.waitingInventory = waitingInventory
+                    data.craftingInventory = ItemStacks(craftingInventory)
+                    data.waitingInventory = ItemStacks(waitingInventory)
                     data.progressMax = progressMax
                     data.progress = progress
                     data
