@@ -23,13 +23,11 @@ import java.util.stream.Stream
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
 class ItemStackIngredient(itemStacks: List<ItemStack>) : CustomIngredient {
-    private val itemStacks = itemStacks.filter { it.isNotEmpty }.map { it.copy() }
-
     companion object {
         val ID = MirageFairy2024.identifier("item_stack")
         val SERIALIZER = object : CustomIngredientSerializer<ItemStackIngredient> {
-            private val codec = ItemStack.CODEC.listOf().fieldOf("stacks").xmap(::ItemStackIngredient, ItemStackIngredient::itemStacks)
-            private val streamCodec = ItemStack.STREAM_CODEC.list().map(::ItemStackIngredient, ItemStackIngredient::itemStacks)
+            private val codec = ItemStack.CODEC.listOf().fieldOf("stacks").xmap(::ItemStackIngredient, ItemStackIngredient::itemStacksCache)
+            private val streamCodec = ItemStack.STREAM_CODEC.list().map(::ItemStackIngredient, ItemStackIngredient::itemStacksCache)
 
             override fun getIdentifier() = ID
             // MIGRATION2612_0 ----- DELETE START ----- //
@@ -43,18 +41,18 @@ class ItemStackIngredient(itemStacks: List<ItemStack>) : CustomIngredient {
         }
     }
 
+    private val itemStacksCache by lazy { itemStacks.filter { it.isNotEmpty }.map { it.copy() } }
+
     override fun requiresTesting() = true
 
-    override fun test(stack: ItemStack) = stack.isNotEmpty && itemStacks.any { it hasSameItemAndComponents stack }
-
-    fun getDisplayItemStacks() = itemStacks.map { it.copy() }
+    override fun test(stack: ItemStack) = stack.isNotEmpty && itemStacksCache.any { it hasSameItemAndComponents stack }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun getMatchingStacks() = getDisplayItemStacks()
+    override fun getMatchingStacks() = itemStacksCache.map { it.copy() }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun items(): Stream<Holder<Item>> = itemStacks.stream().map<Holder<Item>> { it.item.builtInRegistryHolder() }.distinct()
-    override fun display(): SlotDisplay = SlotDisplay.Composite(itemStacks.map { SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(it)) })
+    override fun items(): Stream<Holder<Item>> = itemStacksCache.stream().map<Holder<Item>> { it.item.builtInRegistryHolder() }.distinct()
+    override fun display(): SlotDisplay = SlotDisplay.Composite(itemStacksCache.map { SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(it)) })
     // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getSerializer() = SERIALIZER
 }
