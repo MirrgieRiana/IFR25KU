@@ -46,7 +46,7 @@ class ItemStackIngredient(itemStacks: List<ItemStack>) : CustomIngredient {
         }
     }
 
-    private val itemStacksCache = itemStacks.filter { it.isNotEmpty }.map {
+    private val itemStacksCache = itemStacks.map {
         require(it.count == 1) { "Ingredient candidate stacks must have a count of 1." }
         it.copy()
     }
