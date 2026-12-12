@@ -190,14 +190,14 @@ fun <T : RecipeBuilder> registerRecipeGeneration(
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
-        val builder = creator(registries.getRegistry(Registries.ITEM), settings.recipeCategory, item(), count)
+        val builder = creator(registries.lookupOrThrow(Registries.ITEM), settings.recipeCategory, item(), count)
     // MIGRATION2612_0 +++++ ADD END +++++ */
         settings.listeners.forEach { listener ->
             // MIGRATION2612_0 ----- DELETE START ----- //
             listener(builder)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            listener(builder, registries.getRegistry(Registries.ITEM))
+            listener(builder, registries.lookupOrThrow(Registries.ITEM))
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         if (!settings.noGroup) builder.group(item())
@@ -249,7 +249,7 @@ fun registerSmeltingRecipeGeneration(
             listener(builder)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            listener(builder, registries.getRegistry(Registries.ITEM))
+            listener(builder, registries.lookupOrThrow(Registries.ITEM))
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         block(builder)
@@ -286,7 +286,7 @@ fun registerBlastingRecipeGeneration(
             listener(builder)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            listener(builder, registries.getRegistry(Registries.ITEM))
+            listener(builder, registries.lookupOrThrow(Registries.ITEM))
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         block(builder)
@@ -451,7 +451,7 @@ fun (() -> Item).registerGrassDrop(
                 `when`(MatchTool.toolMatches(ItemPredicate.Builder.item().of(Items.SHEARS)))
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                `when`(MatchTool.toolMatches(ItemPredicate.Builder.item().of(registries.getRegistry(Registries.ITEM), Items.SHEARS)))
+                `when`(MatchTool.toolMatches(ItemPredicate.Builder.item().of(registries.lookupOrThrow(Registries.ITEM), Items.SHEARS)))
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             })
             otherwise(ItemLootPoolEntry(this@registerGrassDrop()) {
