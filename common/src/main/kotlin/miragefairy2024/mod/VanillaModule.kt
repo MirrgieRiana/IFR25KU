@@ -123,12 +123,7 @@ fun initVanillaModule() {
 
 
     registerClientDebugItem("dump_biome_tags", Items.STRING.toTextureSource(), 0xFF00FF00.toInt()) { level, player, _, _ ->
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        val tags = level.registryAccess().lookupOrThrow2(Registries.BIOME).tagNames.toList()
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val tags = level.registryAccess().lookupOrThrow2(Registries.BIOME).listTagIds().toList()
-        // MIGRATION2612_0 +++++ ADD END +++++ */
+        val tags = level.registryAccess().lookupOrThrow(Registries.BIOME).listTagIds().toList()
         val sb = StringBuilder()
         tags.sortedBy { it.location() }.forEach { tag ->
             sb.append("${tag.location()}\n")
