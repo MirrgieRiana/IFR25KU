@@ -35,13 +35,6 @@ ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.miragefairy2024]]
-modId = "fabric_api"
-type = "required"
-versionRange = "[${forgified_fabric_api_version},)"
-ordering = "NONE"
-side = "BOTH"
-
-[[dependencies.miragefairy2024]]
 modId = "terrablender"
 type = "required"
 versionRange = "*"
@@ -67,6 +60,9 @@ config = "miragefairy2024.mixins.json"
 
 [[mixins]]
 config = "miragefairy2024.client.mixins.json"
+
+[[mixins]]
+config = "miragefairy2024.neoforge.mixins.json"
 
 [[mixins]]
 config = "miragefairy2024.client.neoforge.mixins.json"

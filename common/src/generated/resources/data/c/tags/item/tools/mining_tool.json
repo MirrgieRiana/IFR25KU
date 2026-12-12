@@ -1,5 +1,9 @@
 {
   "values": [
+    {
+      "id": "#c:tools/mining_tools",
+      "required": false
+    },
     "miragefairy2024:amethyst_pickaxe",
     "miragefairy2024:bismuth_pickaxe",
     "miragefairy2024:calculite_pickaxe",

@@ -14,9 +14,11 @@ import miragefairy2024.mod.materials.Shape
 import miragefairy2024.mod.materials.tag
 import miragefairy2024.mod.materials.tagOf
 import miragefairy2024.mod.particle.ParticleTypeCard
+import miragefairy2024.platformProxy
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
+import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.INSTANT_CODEC
 import miragefairy2024.util.INSTANT_STREAM_CODEC
 import miragefairy2024.util.Registration
@@ -58,9 +60,6 @@ import mirrg.kotlin.hydrogen.formatAs
 import mirrg.kotlin.java.hydrogen.floorMod
 import mirrg.kotlin.java.hydrogen.orNull
 import mirrg.kotlin.java.hydrogen.toOptional
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
@@ -385,12 +384,7 @@ class TelescopeBlockItem(telescope: TelescopeBlock, settings: Properties) : Bloc
 }
 
 
-val TELESCOPE_MISSION_ATTACHMENT_TYPE: AttachmentType<TelescopeMission> = AttachmentRegistry.create(MirageFairy2024.identifier("telescope_mission")) {
-    it.persistent(TelescopeMission.CODEC)
-    it.initializer(::TelescopeMission)
-    it.syncWith(TelescopeMission.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
+val TELESCOPE_MISSION_ATTACHMENT_TYPE: EntityAttachmentType<TelescopeMission> = platformProxy!!.createEntityAttachment(MirageFairy2024.identifier("telescope_mission"), TelescopeMission.CODEC, TelescopeMission.STREAM_CODEC, true, ::TelescopeMission)
 
 val Entity.telescopeMission get() = this[TELESCOPE_MISSION_ATTACHMENT_TYPE]
 

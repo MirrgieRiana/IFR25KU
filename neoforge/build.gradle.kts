@@ -47,12 +47,6 @@ configurations {
 
 repositories {
     maven("https://maven.neoforged.net/releases") // NeoForged
-    maven("https://maven.su5ed.dev/releases") { // forgified-fabric-api
-        content {
-            includeGroup("org.sinytra")
-            includeGroup("org.sinytra.forgified-fabric-api")
-        }
-    }
     //maven("https://thedarkcolour.github.io/KotlinForForge/") { // kotlin-for-forge
 
     //}
@@ -99,7 +93,6 @@ dependencies {
     neoForge("net.neoforged:neoforge:${libs.versions.neoforge.get()}") // NeoForge
 
     // Platform
-    modImplementation("org.sinytra.forgified-fabric-api:forgified-fabric-api:${libs.versions.forgifiedFabricApi.get()}") // Forgified Fabric API
     //modImplementation("thedarkcolour:kotlinforforge:${libs.versions.kotlinForForge.get()}") // Kotlin
     compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-core:${libs.versions.kotlinCoroutines.get()}") // Kotlin Coroutines
     //forgeRuntimeLibrary("org.jetbrains.kotlinx:kotlinx-coroutines-core:${libs.versions.kotlinCoroutines.get()}") // Kotlin Coroutines
@@ -146,7 +139,6 @@ modrinth {
     //loaders = ["neoforge"]
     changelog.set("This project maintains a comprehensive [CHANGELOG](https://ifr25ku.mirrgieriana.net/CHANGELOG.html) in Japanese.")
     dependencies {
-        required.project("forgified-fabric-api")
         required.project("kotlin-for-forge")
         required.project("terrablender")
         required.project("architectury-api")
@@ -174,7 +166,6 @@ curseforge {
                 content = "This project maintains a comprehensive [CHANGELOG](https://ifr25ku.mirrgieriana.net/CHANGELOG.html) in Japanese."
             }
             relations {
-                requiredDependency("forgified-fabric-api")
                 requiredDependency("kotlin-for-forge")
                 requiredDependency("terrablender-neoforge")
                 requiredDependency("architectury-api")
@@ -197,7 +188,6 @@ tasks.named<ProcessResources>("processResources") {
     filesMatching("META-INF/neoforge.mods.toml") {
         expand(
             "version" to project.version,
-            "forgified_fabric_api_version" to libs.versions.forgifiedFabricApi.get(),
             "kotlin_for_forge_version" to libs.versions.kotlinForForge.get(),
         )
     }

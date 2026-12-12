@@ -7,6 +7,7 @@ import miragefairy2024.mixins.api.DamageCallback;
 import miragefairy2024.mixins.api.EatFoodCallback;
 // MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mixins.api.EquippedItemBrokenCallback;
+import miragefairy2024.mixins.api.LivingDeathCallback;
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.server.level.ServerLevel;
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -61,5 +62,17 @@ public abstract class LivingEntityMixin extends Entity {
     @Inject(method = "onEquippedItemBroken", at = @At("TAIL"))
     private void onEquippedItemBroken(Item item, EquipmentSlot slot, CallbackInfo ci) {
         EquippedItemBrokenCallback.EVENT.invoker().onEquippedItemBroken((LivingEntity) (Object) this, item, slot);
+    }
+
+    @Inject(method = "die", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;broadcastEntityEvent(Lnet/minecraft/world/entity/Entity;B)V"))
+    private void mirageFairy2024OnDeath(DamageSource source, CallbackInfo ci) {
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        if (!this.level().isClientSide) {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (!this.level().isClientSide()) {
+        // MIGRATION2612_0 +++++ ADD END +++++ */
+            LivingDeathCallback.EVENT.invoker().afterDeath((LivingEntity) (Object) this, source);
+        }
     }
 }

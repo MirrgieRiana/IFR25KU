@@ -14,14 +14,9 @@ import miragefairy2024.util.blockItemPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.dummyUnitStreamCodec
 import miragefairy2024.util.enJa
+import miragefairy2024.util.extendedMenuType
 import miragefairy2024.util.register
 import miragefairy2024.util.times
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType as ExtendedMenuType
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -103,7 +98,7 @@ abstract class MachineCard<B : Block, E : MachineBlockEntity<E>, H : MachineScre
 
     abstract fun createScreenHandler(arguments: MachineScreenHandler.Arguments): H
     val screenHandlerType = Registration(BuiltInRegistries.MENU, identifier) {
-        ExtendedMenuType({ syncId, playerInventory, _ ->
+        extendedMenuType({ syncId, playerInventory, _ ->
             val arguments = MachineScreenHandler.Arguments(
                 syncId,
                 playerInventory,

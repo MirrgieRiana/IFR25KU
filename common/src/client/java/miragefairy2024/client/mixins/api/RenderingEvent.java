@@ -1,7 +1,7 @@
 package miragefairy2024.client.mixins.api;
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
+import dev.architectury.event.Event;
+import dev.architectury.event.EventFactory;
 import net.minecraft.client.gui.Font;
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.gui.GuiGraphics;
@@ -12,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 
 public interface RenderingEvent {
-    Event<RenderItemDecorationsCallback> RENDER_ITEM_DECORATIONS = EventFactory.createArrayBacked(RenderItemDecorationsCallback.class, callbacks -> (graphics, font, stack, x, y, text) -> {
+    Event<RenderItemDecorationsCallback> RENDER_ITEM_DECORATIONS = EventFactory.of(callbacks -> (graphics, font, stack, x, y, text) -> {
         for (RenderItemDecorationsCallback callback : callbacks) {
             callback.renderItemDecorations(graphics, font, stack, x, y, text);
         }

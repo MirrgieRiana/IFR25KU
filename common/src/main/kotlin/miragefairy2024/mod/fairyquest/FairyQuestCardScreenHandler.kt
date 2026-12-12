@@ -33,6 +33,7 @@ import miragefairy2024.mod.recipeviewer.views.tooltip
 import miragefairy2024.mod.recipeviewer.views.wrapClickable
 import miragefairy2024.util.OutputSlot
 import miragefairy2024.util.Registration
+import miragefairy2024.util.extendedMenuType
 import miragefairy2024.util.get
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isNotEmpty
@@ -44,12 +45,6 @@ import miragefairy2024.util.registerViewScreen
 import miragefairy2024.util.set
 import miragefairy2024.util.size
 import miragefairy2024.util.text
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType as ExtendedMenuType
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -70,7 +65,7 @@ import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
 
 val fairyQuestCardScreenHandlerType = Registration(BuiltInRegistries.MENU, MirageFairy2024.identifier("fairy_quest_card")) {
-    ExtendedMenuType({ syncId, playerInventory, buf ->
+    extendedMenuType({ syncId, playerInventory, buf ->
         // MIGRATION2612_0 ----- DELETE START ----- //
         FairyQuestCardScreenHandler(syncId, playerInventory, fairyQuestRecipeRegistry.get(buf)!!, ContainerLevelAccess.NULL)
         // MIGRATION2612_0 ----- DELETE END ----- //

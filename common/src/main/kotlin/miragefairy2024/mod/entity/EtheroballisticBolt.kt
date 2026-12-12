@@ -56,7 +56,7 @@ object EtheroballisticBoltCard {
         EntityType.Builder.of({ entityType, level -> createEntity(entityType, level) }, spawnGroup)
             .sized(width, height)
             // MIGRATION2612_0 ----- DELETE START ----- //
-            .build()
+            .build(identifier.toString())
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             .build(Registries.ENTITY_TYPE with identifier)

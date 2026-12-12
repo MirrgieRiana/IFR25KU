@@ -43,6 +43,8 @@ import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.BIG_INTEGER_CODEC
 import miragefairy2024.util.BIG_INTEGER_STREAM_CODEC
+import miragefairy2024.util.CustomIngredient
+import miragefairy2024.util.CustomIngredientType
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemGroupCard
 import miragefairy2024.util.ModelData
@@ -82,8 +84,6 @@ import miragefairy2024.util.toHolderSetCodec
 import miragefairy2024.util.yellow
 import mirrg.kotlin.hydrogen.argbOf
 import mirrg.kotlin.hydrogen.formatAs
-import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
-import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.advancements.critereon.InventoryChangeTrigger
 import net.minecraft.advancements.critereon.ItemPredicate
@@ -101,8 +101,7 @@ import net.minecraft.advancements.critereon.SingleComponentItemPredicate
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.advancements.criterion.MinMaxBounds
 import net.minecraft.advancements.criterion.SingleComponentItemPredicate
-// MIGRATION2612_0 +++++ ADD END +++++ */
-/* MIGRATION2612_0 +++++ ADD START +++++ //
+
 import net.minecraft.core.Holder
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.HolderSet
@@ -223,7 +222,7 @@ fun initFairyItem() {
     FairyMotifItemSubPredicate.INSTANCE.register()
     FairyRareItemSubPredicate.INSTANCE.register()
 
-    FairyMotifIngredient.SERIALIZER.register()
+    FairyMotifIngredient.TYPE.register()
 
     rare10Advancement.init()
     timiaAdvancement.init()
@@ -458,27 +457,19 @@ class FairyRareItemSubPredicate(val rare: MinMaxBounds.Ints) : SingleComponentIt
 
 class FairyMotifIngredient(val motif: Motif) : CustomIngredient {
     companion object {
-        val ID = MirageFairy2024.identifier("fairy_motif")
-        val SERIALIZER = object : CustomIngredientSerializer<FairyMotifIngredient> {
-            override fun getIdentifier() = ID
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            override fun getCodec(allowEmpty: Boolean): MapCodec<FairyMotifIngredient> = motifRegistry.byNameCodec().fieldOf("motif").xmap(::FairyMotifIngredient, FairyMotifIngredient::motif)
-            override fun getPacketCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyMotifIngredient> = ByteBufCodecs.registry(motifRegistryKey).map(::FairyMotifIngredient, FairyMotifIngredient::motif)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            override fun getCodec(): MapCodec<FairyMotifIngredient> = motifRegistry.byNameCodec().fieldOf("motif").xmap(::FairyMotifIngredient, FairyMotifIngredient::motif)
-            override fun getStreamCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyMotifIngredient> = ByteBufCodecs.registry(motifRegistryKey).map(::FairyMotifIngredient, FairyMotifIngredient::motif)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
-        }
+        val TYPE = CustomIngredientType(
+            MirageFairy2024.identifier("fairy_motif"),
+            motifRegistry.byNameCodec().fieldOf("motif").xmap(::FairyMotifIngredient, FairyMotifIngredient::motif),
+            ByteBufCodecs.registry(motifRegistryKey).map(::FairyMotifIngredient, FairyMotifIngredient::motif),
+        )
     }
 
-    override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyCard.item() && stack.getFairyMotif() == motif
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun items(): Stream<Holder<Item>> = Stream.of(FairyCard.item().builtInRegistryHolder())
     // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getMatchingStacks() = listOf(motif.createFairyItemStack())
-    override fun getSerializer() = SERIALIZER
+    fun toVanilla() = TYPE.toVanilla(this)
 }
 
 

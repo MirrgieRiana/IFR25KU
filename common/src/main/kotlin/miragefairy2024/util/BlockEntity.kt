@@ -1,6 +1,8 @@
 package miragefairy2024.util
 
-import net.fabricmc.fabric.api.`object`.builder.v1.block.entity.FabricBlockEntityTypeBuilder
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.platformProxy
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
@@ -12,7 +14,12 @@ fun <E : BlockEntity> BlockEntityType(
     creator: (BlockPos, BlockState) -> E,
     blocks: Set<Block>,
 ): BlockEntityType<E> {
-    return FabricBlockEntityTypeBuilder.create(creator, *blocks.toTypedArray()).build()
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    return BlockEntityType.Builder.of({ pos, state -> creator(pos, state) }, *blocks.toTypedArray()).build(null)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    return platformProxy!!.createBlockEntityType(creator, blocks)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 fun <A : BlockEntity, E : BlockEntity> checkType(

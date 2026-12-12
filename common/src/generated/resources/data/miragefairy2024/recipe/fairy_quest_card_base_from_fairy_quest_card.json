@@ -4,7 +4,8 @@
   "group": "miragefairy2024:fairy_quest_card_base",
   "ingredients": [
     {
-      "fabric:type": "miragefairy2024:fairy_quest_card"
+      "fabric:type": "miragefairy2024:fairy_quest_card",
+      "type": "miragefairy2024:fairy_quest_card"
     }
   ],
   "result": {

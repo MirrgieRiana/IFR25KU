@@ -1,8 +1,17 @@
 package miragefairy2024.client.mod
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.VertexFormat
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import com.mojang.blaze3d.pipeline.BlendFunction
+import com.mojang.blaze3d.pipeline.ColorTargetState
+import com.mojang.blaze3d.pipeline.RenderPipeline
+import miragefairy2024.MirageFairy2024
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.ModContext
+import miragefairy2024.client.clientPlatform
 import miragefairy2024.client.mod.fairy.soulStreamKeyMappingCard
 import miragefairy2024.client.mod.fairy.toggleCollectionEnabledKeyMappingCard
 import miragefairy2024.mod.common.CommonRenderingEvents
@@ -10,29 +19,35 @@ import miragefairy2024.mod.common.KeyMappingType
 import miragefairy2024.mod.common.RenderBlockPosesOutlineContext
 import miragefairy2024.util.isValid
 import mirrg.kotlin.helium.max
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents as LevelRenderEvents
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.LevelRenderer
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.LightTexture
-// MIGRATION2612_0 ----- DELETE END ----- //
+
 import net.minecraft.client.renderer.RenderStateShard
 import net.minecraft.client.renderer.RenderType
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.renderer.rendertype.LayeringTransform
+import net.minecraft.client.renderer.rendertype.RenderSetup
+import net.minecraft.client.renderer.rendertype.RenderType
+import net.minecraft.util.ARGB
+import java.util.Optional
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.util.LightCoordsUtil
 // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import java.util.OptionalDouble
+// MIGRATION2612_0 ----- DELETE END ----- //
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private val LINES_NO_DEPTH by lazy {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     RenderType.create(
         "miragefairy2024:lines_no_depth",
         DefaultVertexFormat.POSITION_COLOR_NORMAL,
@@ -49,30 +64,43 @@ private val LINES_NO_DEPTH by lazy {
             .setCullState(RenderType.NO_CULL)
             .createCompositeState(false)
     )
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val pipeline = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
+        .withLocation(MirageFairy2024.identifier("pipeline/lines_no_depth"))
+        .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
+        .withDepthStencilState(Optional.empty())
+        .withCull(false)
+        .build()
+    RenderType.create(
+        "miragefairy2024:lines_no_depth",
+        RenderSetup.builder(pipeline)
+            .bufferSize(1536)
+            .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+            .createRenderSetup(),
+    )
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
+
+private class Outline(val blockPoses: Set<BlockPos>, val red: Int, val green: Int, val blue: Int, val alpha: Int)
 
 context(_: ModContext)
 fun initCommonClientModule() {
-    CommonRenderingEvents.onRenderBlockPosesOutline.subscribe { listener ->
-        LevelRenderEvents.LAST.register { context ->
-            val minecraft = Minecraft.getInstance() ?: return@register
-            val level = minecraft.level ?: return@register
-            val player = minecraft.player ?: return@register
-            if (!player.isValid) return@register
-            if (!context.blockOutlines()) return@register
+    clientPlatform.registerOutlineRenderer(extract = extract@{
+        val minecraft = Minecraft.getInstance()
+        val level = minecraft.level ?: return@extract null
+        val player = minecraft.player ?: return@extract null
+        if (!player.isValid) return@extract null
 
-            val blockPosesOutline = listener.getBlockPoses(object : RenderBlockPosesOutlineContext {
-                override val level get() = level
-                override val player get() = player
-                override val hitResult get() = minecraft.hitResult
-            }) ?: return@register
-            if (blockPosesOutline.blockPoses.isEmpty()) return@register
+        val context = object : RenderBlockPosesOutlineContext {
+            override val level get() = level
+            override val player get() = player
+            override val hitResult get() = minecraft.hitResult
+        }
+        CommonRenderingEvents.onRenderBlockPosesOutline.getAllImmediately().mapNotNull { listener ->
+            val blockPosesOutline = listener.getBlockPoses(context) ?: return@mapNotNull null
+            if (blockPosesOutline.blockPoses.isEmpty()) return@mapNotNull null
 
-            val poseStack = context.matrixStack()!!
-            val cameraPosition = context.camera().position
-
-            val vertexConsumer = context.consumers()!!.getBuffer(LINES_NO_DEPTH)
-            val pose = poseStack.last().pose()
             // MIGRATION2612_0 ----- DELETE START ----- //
             val packedLight = LevelRenderer.getLightColor(level, blockPosesOutline.baseBlockPos)
             val skyLightLevel = LightTexture.sky(packedLight)
@@ -91,7 +119,20 @@ fun initCommonClientModule() {
             val blue = ((blockPosesOutline.rgb and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
             val theta = (System.nanoTime() % 2_000_000_000L).toDouble() / 1_000_000_000.0 * 2.0 * Math.PI
             val alpha = (255.0 * (0.5 + 0.25 * sin(theta))).roundToInt()
-            collectEdges(blockPosesOutline.blockPoses) { x0, y0, z0, x1, y1, z1 ->
+            Outline(blockPosesOutline.blockPoses.toSet(), red, green, blue, alpha)
+        }
+    }, draw = draw@{ outlines, poseStack, cameraPosition, bufferSource ->
+        if (outlines.isEmpty()) return@draw
+        val vertexConsumer = bufferSource.getBuffer(LINES_NO_DEPTH)
+        val pose = poseStack.last().pose()
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val lineWidth = Minecraft.getInstance().window.appropriateLineWidth
+        // MIGRATION2612_0 +++++ ADD END +++++ */
+        outlines.forEach { outline ->
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val color = ARGB.color(outline.alpha, outline.red, outline.green, outline.blue)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+            collectEdges(outline.blockPoses) { x0, y0, z0, x1, y1, z1 ->
                 // ワールド座標のままFloatにすると、原点から遠い場所では刻みが粗くなって線が震えてしまうから、Doubleでカメラからの相対位置にしてからFloatにするのだ～🌱
                 val relativeX0 = (x0 - cameraPosition.x).toFloat()
                 val relativeY0 = (y0 - cameraPosition.y).toFloat()
@@ -101,15 +142,32 @@ fun initCommonClientModule() {
                 val relativeZ1 = (z1 - cameraPosition.z).toFloat()
                 vertexConsumer
                     .addVertex(pose, relativeX0, relativeY0, relativeZ0)
-                    .setColor(red, green, blue, alpha)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    .setColor(outline.red, outline.green, outline.blue, outline.alpha)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    .setColor(color)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    .setLineWidth(lineWidth)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                 vertexConsumer
                     .addVertex(pose, relativeX1, relativeY1, relativeZ1)
-                    .setColor(red, green, blue, alpha)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    .setColor(outline.red, outline.green, outline.blue, outline.alpha)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    .setColor(color)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    .setLineWidth(lineWidth)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
-    }
+        bufferSource.endBatch(LINES_NO_DEPTH)
+    })
 }
 
 fun getKeyMapping(keyMappingType: KeyMappingType): KeyMapping {

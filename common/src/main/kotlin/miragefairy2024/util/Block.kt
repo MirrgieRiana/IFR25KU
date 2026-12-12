@@ -3,7 +3,7 @@ package miragefairy2024.util
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
-import net.fabricmc.fabric.api.registry.FlammableBlockRegistry
+import miragefairy2024.platformProxy
 import net.minecraft.core.registries.BuiltInRegistries
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.core.registries.Registries
@@ -42,7 +42,7 @@ fun blockPropertiesOf(identifier: Identifier) = BlockBehaviour.Properties.of().w
 
 context(_: ModContext)
 fun (() -> Block).registerFlammable(burn: Int, spread: Int) = ModEvents.onInitialize {
-    FlammableBlockRegistry.getDefaultInstance().add(this(), burn, spread)
+    platformProxy!!.registerFlammable(this(), burn, spread)
 }
 
 operator fun <T : Comparable<T>> BlockState.get(property: Property<T>): T = this.getValue(property)

@@ -1,14 +1,8 @@
 package miragefairy2024
 
 import com.google.gson.JsonElement
+import miragefairy2024.util.BlockLootGeneration
 import miragefairy2024.util.identifierOf
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider as FabricBlockLootSubProvider
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider
-// MIGRATION2612_0 +++++ ADD END +++++ */
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider
 import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
@@ -52,14 +46,14 @@ object DataGenerationEvents {
     val onGenerateBlockState = InitializationEventRegistry<((Block, () -> JsonElement) -> Unit) -> Unit>()
     val onGenerateItemModel = InitializationEventRegistry<() -> Pair<Item, () -> JsonElement>>()
     val onGenerateFlatItemModel = InitializationEventRegistry<() -> Pair<Item, Identifier>>()
-    val onGenerateBlockLootTable = InitializationEventRegistry<(FabricBlockLootSubProvider, HolderLookup.Provider) -> Unit>()
+    val onGenerateBlockLootTable = InitializationEventRegistry<(BlockLootGeneration, HolderLookup.Provider) -> Unit>()
     val onGenerateChestLootTable = InitializationEventRegistry<((ResourceKey<LootTable>, LootTable.Builder) -> Unit, HolderLookup.Provider) -> Unit>()
     val onGenerateArchaeologyLootTable = InitializationEventRegistry<((ResourceKey<LootTable>, LootTable.Builder) -> Unit, HolderLookup.Provider) -> Unit>()
     val onGenerateEntityLootTable = InitializationEventRegistry<((EntityType<*>, LootTable.Builder) -> Unit, HolderLookup.Provider) -> Unit>()
     val onGenerateAdvancementRewardLootTable = InitializationEventRegistry<((ResourceKey<LootTable>, LootTable.Builder) -> Unit, HolderLookup.Provider) -> Unit>()
     val onGenerateRecipe = InitializationEventRegistry<(RecipeOutput, HolderLookup.Provider, (BlockFamily, FeatureFlagSet) -> Unit) -> Unit>()
-    val onGenerateEnglishTranslation = InitializationEventRegistry<(FabricLanguageProvider.TranslationBuilder) -> Unit>()
-    val onGenerateJapaneseTranslation = InitializationEventRegistry<(FabricLanguageProvider.TranslationBuilder) -> Unit>()
+    val onGenerateEnglishTranslation = InitializationEventRegistry<((String, String) -> Unit) -> Unit>()
+    val onGenerateJapaneseTranslation = InitializationEventRegistry<((String, String) -> Unit) -> Unit>()
     val onGenerateSound = InitializationEventRegistry<((path: String, subtitle: String?, sounds: List<Identifier>) -> Unit) -> Unit>()
     val onGenerateParticles = InitializationEventRegistry<((identifier: Identifier, jsonElement: JsonElement) -> Unit) -> Unit>()
     val onGenerateAdvancement = InitializationEventRegistry<suspend (HolderLookup.Provider, Consumer<AdvancementHolder>) -> Unit>()

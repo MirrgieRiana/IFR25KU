@@ -101,8 +101,6 @@ dependencies {
     // Do NOT use other classes from Fabric Loader.
     modImplementation("net.fabricmc:fabric-loader:${libs.versions.fabricLoader.get()}")
 
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${libs.versions.fabricApi.get()}")
-
     // Architectury API. This is optional, and you can comment it out if you don't need it.
     modImplementation("dev.architectury:architectury:${libs.versions.architecturyApi.get()}")
 
@@ -118,7 +116,9 @@ dependencies {
     modCompileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${libs.versions.rei.get()}")
     modCompileOnly("me.shedaniel.cloth:basic-math:${libs.versions.clothBasicMath.get()}")
 
-    modImplementation("com.github.glitchfiend:TerraBlender-fabric:${libs.versions.terraBlenderFabric.get()}")
+    modImplementation("com.github.glitchfiend:TerraBlender-fabric:${libs.versions.terraBlenderFabric.get()}") {
+        exclude(group = "net.fabricmc.fabric-api", module = "fabric-api")
+    }
 
     modCompileOnly("dev.emi:emi-fabric:${libs.versions.emi.get()}:api")
 
