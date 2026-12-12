@@ -2,6 +2,7 @@ package miragefairy2024.util
 
 import com.mojang.serialization.Codec
 import com.mojang.serialization.DataResult
+import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import io.netty.buffer.ByteBuf
 import mirrg.kotlin.slf4j.hydrogen.getLogger
@@ -12,6 +13,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.resources.ResourceKey
+import net.minecraft.util.ExtraCodecs
 import net.minecraft.world.item.ItemStack
 import java.math.BigInteger
 import java.time.Instant
@@ -54,7 +56,9 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
     companion object {
         val EMPTY = ItemStacks(listOf())
 
+        val CODEC: Codec<ItemStacks> = Slot.CODEC.listOf().xmap(::fromSlots, ::toSlots)
         val LEGACY_INT_CODEC: Codec<ItemStacks> = Slot.LEGACY_INT_CODEC.listOf().xmap(::fromSlots, ::toSlots)
+        val INVENTORY_CODEC: Codec<ItemStacks> = CODEC.fieldOf("Items").orElse(EMPTY).codec()
         val INT_STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, ItemStacks> = Slot.INT_STREAM_CODEC.list().map(::fromSlots, ::toSlots)
 
         fun fromSlots(slots: List<Slot>): ItemStacks {
@@ -74,6 +78,14 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
 
     data class Slot(val item: ItemStack, val slot: Int) {
         companion object {
+            val CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
+                instance.group(
+                    MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial { message ->
+                        getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
+                    }).orElse(EMPTY_ITEM_STACK).forGetter { it.item },
+                    ExtraCodecs.UNSIGNED_BYTE.validate(Codec.checkRange(0, 255)).fieldOf("Slot").orElse(0).forGetter { it.slot },
+                ).apply(instance, ::Slot)
+            }
             val LEGACY_INT_CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
                 instance.group(
                     ItemStack.CODEC.promotePartial { message ->
