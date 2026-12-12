@@ -1,8 +1,28 @@
 package miragefairy2024.client.mod
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import com.mojang.blaze3d.pipeline.BlendFunction
+import com.mojang.blaze3d.pipeline.ColorTargetState
+import com.mojang.blaze3d.pipeline.RenderPipeline
+// MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import com.mojang.blaze3d.vertex.VertexConsumer
+// MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.blaze3d.vertex.VertexFormat
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.MirageFairy2024
+// MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.ModContext
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.mixins.mixin.GameRendererAccessor
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.mod.fairy.soulStreamKeyMappingCard
 import miragefairy2024.client.mod.fairy.toggleCollectionEnabledKeyMappingCard
 import miragefairy2024.mod.common.CommonRenderingEvents
@@ -13,28 +33,54 @@ import mirrg.kotlin.helium.max
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents as LevelRenderEvents
 // MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.multiplayer.ClientLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.renderer.LevelRenderer
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.LightTexture
 // MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.client.renderer.RenderPipelines
+// MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.RenderStateShard
 import net.minecraft.client.renderer.RenderType
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.rendertype.LayeringTransform
+import net.minecraft.client.renderer.rendertype.RenderSetup
+import net.minecraft.client.renderer.rendertype.RenderType
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.ARGB
 import net.minecraft.util.LightCoordsUtil
+import net.minecraft.world.phys.Vec3
+import org.joml.Matrix4f
+import java.util.Optional
 // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import java.util.OptionalDouble
+// MIGRATION2612_0 ----- DELETE END ----- //
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private val LINES_NO_DEPTH by lazy {
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val pipeline: RenderPipeline = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
+        .withLocation(MirageFairy2024.identifier("pipeline/lines_no_depth"))
+        .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
+        .withDepthStencilState(Optional.empty())
+        .withCull(false)
+        .build()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     RenderType.create(
         "miragefairy2024:lines_no_depth",
+        // MIGRATION2612_0 ----- DELETE START ----- //
         DefaultVertexFormat.POSITION_COLOR_NORMAL,
         VertexFormat.Mode.LINES,
         1536,
@@ -48,9 +94,17 @@ private val LINES_NO_DEPTH by lazy {
             .setWriteMaskState(RenderType.COLOR_WRITE)
             .setCullState(RenderType.NO_CULL)
             .createCompositeState(false)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        RenderSetup.builder(pipeline)
+            .bufferSize(1536)
+            .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+            .createRenderSetup(),
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     )
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 context(_: ModContext)
 fun initCommonClientModule() {
     CommonRenderingEvents.onRenderBlockPosesOutline.subscribe { listener ->
@@ -73,16 +127,9 @@ fun initCommonClientModule() {
 
             val vertexConsumer = context.consumers()!!.getBuffer(LINES_NO_DEPTH)
             val pose = poseStack.last().pose()
-            // MIGRATION2612_0 ----- DELETE START ----- //
             val packedLight = LevelRenderer.getLightColor(level, blockPosesOutline.baseBlockPos)
             val skyLightLevel = LightTexture.sky(packedLight)
             val blockLightLevel = LightTexture.block(packedLight)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            val packedLight = LevelRenderer.getLightCoords(level, blockPosesOutline.baseBlockPos)
-            val skyLightLevel = LightCoordsUtil.sky(packedLight)
-            val blockLightLevel = LightCoordsUtil.block(packedLight)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
             val skyFactor = 0.15 + 0.85 * (skyLightLevel.toDouble() / 15.0)
             val blockFactor = 0.15 + 0.85 * (blockLightLevel.toDouble() / 15.0)
             val lightFactor = skyFactor max blockFactor
@@ -112,6 +159,72 @@ fun initCommonClientModule() {
     }
 }
 
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+class OutlineDrawState(val outlines: List<Outline>, val lineWidth: Float) {
+    class Outline(val blockPoses: Set<BlockPos>, val color: Int)
+
+    fun render(bufferSource: MultiBufferSource.BufferSource, pose: Matrix4f, cameraPosition: Vec3) {
+        val vertexConsumer: VertexConsumer = bufferSource.getBuffer(LINES_NO_DEPTH)
+        outlines.forEach { outline ->
+            collectEdges(outline.blockPoses) { x0, y0, z0, x1, y1, z1 ->
+                // ワールド座標のままFloatにすると、原点から遠い場所では刻みが粗くなって線が震えてしまうから、Doubleでカメラからの相対位置にしてからFloatにするのだ～🌱
+                val relativeX0 = (x0 - cameraPosition.x).toFloat()
+                val relativeY0 = (y0 - cameraPosition.y).toFloat()
+                val relativeZ0 = (z0 - cameraPosition.z).toFloat()
+                val relativeX1 = (x1 - cameraPosition.x).toFloat()
+                val relativeY1 = (y1 - cameraPosition.y).toFloat()
+                val relativeZ1 = (z1 - cameraPosition.z).toFloat()
+                vertexConsumer
+                    .addVertex(pose, relativeX0, relativeY0, relativeZ0)
+                    .setColor(outline.color)
+                    .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                    .setLineWidth(lineWidth)
+                vertexConsumer
+                    .addVertex(pose, relativeX1, relativeY1, relativeZ1)
+                    .setColor(outline.color)
+                    .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                    .setLineWidth(lineWidth)
+            }
+        }
+        bufferSource.endBatch(LINES_NO_DEPTH)
+    }
+}
+
+fun extractBlockPosesOutline(level: ClientLevel): OutlineDrawState? {
+    val minecraft: Minecraft = Minecraft.getInstance()
+    val player = minecraft.player ?: return null
+    if (!player.isValid) return null
+    if (!(minecraft.gameRenderer as GameRendererAccessor).`mirageFairy2024$shouldRenderBlockOutline`()) return null
+
+    val outlineContext = object : RenderBlockPosesOutlineContext {
+        override val level get() = level
+        override val player get() = player
+        override val hitResult get() = minecraft.hitResult
+    }
+    val outlines = CommonRenderingEvents.onRenderBlockPosesOutline.getAllImmediately().mapNotNull { listener ->
+        val blockPosesOutline = listener.getBlockPoses(outlineContext) ?: return@mapNotNull null
+        if (blockPosesOutline.blockPoses.isEmpty()) return@mapNotNull null
+
+        val packedLight = LevelRenderer.getLightCoords(level, blockPosesOutline.baseBlockPos)
+        val skyLightLevel = LightCoordsUtil.sky(packedLight)
+        val blockLightLevel = LightCoordsUtil.block(packedLight)
+        val skyFactor = 0.15 + 0.85 * (skyLightLevel.toDouble() / 15.0)
+        val blockFactor = 0.15 + 0.85 * (blockLightLevel.toDouble() / 15.0)
+        val lightFactor = skyFactor max blockFactor
+        val red = (((blockPosesOutline.rgb shr 16) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
+        val green = (((blockPosesOutline.rgb shr 8) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
+        val blue = ((blockPosesOutline.rgb and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
+        val theta = (System.nanoTime() % 2_000_000_000L).toDouble() / 1_000_000_000.0 * 2.0 * Math.PI
+        val alpha = (255.0 * (0.5 + 0.25 * sin(theta))).roundToInt()
+        OutlineDrawState.Outline(blockPosesOutline.blockPoses.toSet(), ARGB.color(alpha, red, green, blue))
+    }
+    if (outlines.isEmpty()) return null
+
+    return OutlineDrawState(outlines, minecraft.window.appropriateLineWidth)
+}
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
 fun getKeyMapping(keyMappingType: KeyMappingType): KeyMapping {
     return when (keyMappingType) {
         KeyMappingType.PLACE_ITEM -> placeItemKeyMappingCard.keyMapping
