@@ -146,7 +146,7 @@ infix fun <T : RecipeBuilder> RecipeGenerationSettings<T>.on(tag: TagKey<Item>) 
 }
 
 infix fun <T> RecipeGenerationSettings<T>.modId(modId: String) = this.apply {
-    this.idModifiers += { ResourceLocation(modId, it.path) }
+    this.idModifiers += { identifierOf(modId, it.path) }
 }
 
 @JvmName("fromItem")
@@ -185,11 +185,11 @@ fun <T : RecipeBuilder> registerRecipeGeneration(
 ): RecipeGenerationSettings<T> {
     val settings = RecipeGenerationSettings<T>()
     // MIGRATION2612_0 ----- DELETE START ----- //
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, _, _ ->
         val builder = creator(settings.recipeCategory, item(), count)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries ->
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
         val builder = creator(registries.lookupOrThrow(Registries.ITEM), settings.recipeCategory, item(), count)
     // MIGRATION2612_0 +++++ ADD END +++++ */
         settings.listeners.forEach { listener ->
@@ -237,10 +237,10 @@ fun registerSmeltingRecipeGeneration(
 ): RecipeGenerationSettings<SimpleCookingRecipeBuilder> {
     val settings = RecipeGenerationSettings<SimpleCookingRecipeBuilder>()
     // MIGRATION2612_0 ----- DELETE START ----- //
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, _, _ ->
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries ->
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
     // MIGRATION2612_0 +++++ ADD END +++++ */
         val builder = SimpleCookingRecipeBuilder.smelting(input().toIngredient(), RecipeCategory.MISC, output(), experience.toFloat(), cookingTime)
         builder.group(output())
@@ -274,10 +274,10 @@ fun registerBlastingRecipeGeneration(
 ): RecipeGenerationSettings<SimpleCookingRecipeBuilder> {
     val settings = RecipeGenerationSettings<SimpleCookingRecipeBuilder>()
     // MIGRATION2612_0 ----- DELETE START ----- //
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, _, _ ->
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries ->
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
     // MIGRATION2612_0 +++++ ADD END +++++ */
         val builder = SimpleCookingRecipeBuilder.blasting(input().toIngredient(), RecipeCategory.MISC, output(), experience.toFloat(), cookingTime)
         builder.group(output())
@@ -369,7 +369,7 @@ fun registerSpecialRecipe(
     )
     // MIGRATION2612_0 +++++ ADD END +++++ */
     Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, _, _ ->
         SpecialRecipeBuilder.special { SpecialCraftingRecipeImpl(CraftingBookCategory.MISC) }.save(recipeOutput, identifier.string)
     }
 }
@@ -566,7 +566,7 @@ fun (() -> Item).registerComposterInput(chance: Float) {
     DataGenerationEvents.onGenerateDataMap { it, _ ->
         it.accept(
             Registries.ITEM,
-            ResourceLocation("neoforge", "compostables"),
+            identifierOf("neoforge", "compostables"),
             BuiltInRegistries.ITEM.getResourceKey(this()).get(),
             jsonObject(
                 "chance" to chance.jsonElement,
@@ -590,7 +590,7 @@ fun (() -> Item).registerFuel(ticks: Int) = ModEvents.onInitialize {
 }
 
 context(_: ModContext)
-fun registerStonecutterRecipeGeneration(input: () -> Item, output: () -> Item, count: Int = 1, category: RecipeCategory = RecipeCategory.BUILDING_BLOCKS) = DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
+fun registerStonecutterRecipeGeneration(input: () -> Item, output: () -> Item, count: Int = 1, category: RecipeCategory = RecipeCategory.BUILDING_BLOCKS) = DataGenerationEvents.onGenerateRecipe { recipeOutput, _, _ ->
     val inputItem = input()
     val outputItem = output()
     SingleItemRecipeBuilder.stonecutting(inputItem.toIngredient(), category, outputItem, count)

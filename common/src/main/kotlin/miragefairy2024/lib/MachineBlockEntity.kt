@@ -1,15 +1,15 @@
 package miragefairy2024.lib
 
 import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.EMPTY_ITEM_STACK
-import miragefairy2024.util.INVENTORY_ITEMS_CODEC
+import miragefairy2024.util.ItemStacks
+import miragefairy2024.util.copyItemStacksFrom
 import miragefairy2024.util.read
-import miragefairy2024.util.readInventoryItems
 import miragefairy2024.util.store
 import miragefairy2024.util.toNonNullList
-import miragefairy2024.util.writeInventoryItems
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
@@ -264,24 +264,31 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
     private var isDataChanged = false
     private var isViewChanged = false
 
-    private class Data(var items: List<CompoundTag>) {
+    private class Data {
+        var inventory = ItemStacks.EMPTY
+
         companion object {
-            val CODEC: MapCodec<Data> = INVENTORY_ITEMS_CODEC.xmap(::Data) { it.items }
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    ItemStacks.CODEC.fieldOf("Items").orElse(ItemStacks.EMPTY).forGetter { it.inventory },
+                ).apply(instance) { inventory ->
+                    val data = Data()
+                    data.inventory = inventory
+                    data
+                }
+            }
         }
     }
 
     override fun save(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        val data = Data(inventory.writeInventoryItems(registries))
+        val data = Data()
+        data.inventory = ItemStacks(inventory)
         nbt.store(Data.CODEC, data, registries)
     }
 
     override fun load(nbt: CompoundTag, registries: HolderLookup.Provider) {
         val data = nbt.read(Data.CODEC, registries)
-        val loadedInventory = MutableList(inventory.size) { EMPTY_ITEM_STACK }
-        loadedInventory.readInventoryItems(data.items, registries)
-        loadedInventory.forEachIndexed { index, itemStack ->
-            inventory[index] = itemStack
-        }
+        inventory.copyItemStacksFrom(data.inventory.itemStacks)
     }
 
     override fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor {
