@@ -13,7 +13,8 @@ import net.minecraft.client.particle.FlyTowardsPositionParticle
 import net.minecraft.client.particle.ParticleProvider
 import net.minecraft.client.particle.SpriteSet
 import net.minecraft.client.particle.SuspendedTownParticle
-import net.minecraft.core.particles.SimpleParticleType
+import net.minecraft.core.particles.ParticleOptions
+import net.minecraft.core.particles.ParticleType
 
 // 滴る原木のテクスチャに描かれた、垂れている樹液の主要色に合わせてあるのだ～🌱
 private const val PLASTIC_TREE_SAP_RGB = 0xFF9F32
@@ -21,7 +22,7 @@ private const val HAIMEVISKA_SAP_RGB = 0x80C8EE
 
 context(_: ModContext)
 fun initParticleClientModule() {
-    fun registerParticleProvider(particleType: SimpleParticleType, factory: (SpriteSet) -> ParticleProvider<SimpleParticleType>) {
+    fun <T : ParticleOptions> registerParticleProvider(particleType: ParticleType<T>, factory: (SpriteSet) -> ParticleProvider<T>) {
         // MIGRATION2612_0 ----- DELETE START ----- //
         ParticleFactoryRegistry.getInstance().register(particleType) { factory(it) }
         // MIGRATION2612_0 ----- DELETE END ----- //
