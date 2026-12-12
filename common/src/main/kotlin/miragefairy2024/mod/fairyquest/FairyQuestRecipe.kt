@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.PlacedItemFeature
+import miragefairy2024.mod.common.ItemStackIngredient
 import miragefairy2024.mod.common.guiFullScreenTranslation
 import miragefairy2024.mod.materials.BlockMaterialCard
 import miragefairy2024.mod.materials.MaterialCard
@@ -312,10 +313,12 @@ enum class FairyQuestRecipeCard(
        """.formatFairyQuest(),
         "The Institute of Fairy Research\nEthics Department\nTirirknofe Herirmina", "妖精研究所\n倫理部\nティリルクノフェ・ヘリルミーナ",
         listOf {
-            Items.NAME_TAG.createItemStack().also {
+            val itemStack = Items.NAME_TAG.createItemStack().also {
                 it[DataComponents.CUSTOM_NAME] = text { "From: Tirirknofe Herirmina"() }
                 it[DataComponents.LORE] = ItemLore(listOf(text { "<@ifr.ethics.tirirknofe-herirmina>"().gray }))
-            }.toIngredientStack()
+            }
+            val ingredient = ItemStackIngredient(listOf(itemStack))
+            IngredientStack(ingredient.toVanilla(), 1, ingredient::getDisplayItemStacks)
         },
         listOf {
             Items.NAME_TAG.createItemStack().also {
