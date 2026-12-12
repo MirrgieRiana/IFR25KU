@@ -18,24 +18,14 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
-import net.minecraft.resources.ResourceKey
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.resources.ResourceKey
 import net.minecraft.world.level.Level
 
 // api
 
 val traitRegistryKey: ResourceKey<Registry<Trait>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("trait"))
-// MIGRATION2612_0 ----- DELETE START ----- //
-val traitRegistry: Registry<Trait> = FabricRegistryBuilder.createSimple(traitRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 val traitRegistry: Registry<Trait> = FabricRegistryBuilder.create(traitRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 abstract class Trait(val style: Style, val text: Component) : Comparable<Trait> {
     companion object {
@@ -72,12 +62,7 @@ fun Trait.enJa(enName: String, jaName: String) {
 // util
 
 fun Trait.getIdentifier() = traitRegistry.getKey(this)!!
-// MIGRATION2612_0 ----- DELETE START ----- //
-fun Identifier.toTrait() = traitRegistry.get(this)
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 fun Identifier.toTrait() = traitRegistry.getValue(this)
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 fun Trait.getTranslationKey(): String = this.getIdentifier().toLanguageKey("${MirageFairy2024.MOD_ID}.trait")
 fun Trait.getName() = run { text { translate(this@run.getTranslationKey()) } }

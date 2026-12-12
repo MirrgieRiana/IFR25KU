@@ -8,13 +8,8 @@ import mirrg.kotlin.java.hydrogen.orNull
 import net.minecraft.core.Holder
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
-import net.minecraft.resources.ResourceKey
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.resources.ResourceKey
 import net.minecraft.tags.TagKey
 
 object RegistryEvents {
@@ -51,21 +46,11 @@ fun Registration<*, *>.register() {
 }
 
 
-// MIGRATION2612_0 ----- DELETE START ----- //
-val <T : Any> Registry<T>.sortedEntrySet: List<Map.Entry<ResourceKey<T>, T>> get() = this.entrySet().sortedBy { it.key.location() }
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 val <T : Any> Registry<T>.sortedEntrySet: List<Map.Entry<ResourceKey<T>, T>> get() = this.entrySet().sortedBy { it.key.identifier() }
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 fun <T : Any> Registry<T>.getResourceKeyOrNull(value: T): ResourceKey<T>? = this.getResourceKey(value).orNull
 
-// MIGRATION2612_0 ----- DELETE START ----- //
-fun <T : Any> Registry<T>.getHolderOrNull(key: ResourceKey<T>): Holder.Reference<T>? = this.getHolder(key).orNull
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 fun <T : Any> Registry<T>.getHolderOrNull(key: ResourceKey<T>): Holder.Reference<T>? = this.get(key).orNull
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 fun <T : Any> Registry<T>.getHolderOfOrNull(value: T) = this.getResourceKeyOrNull(value).or { return null }.let { this.getHolderOrNull(it) }
 

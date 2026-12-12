@@ -8,12 +8,7 @@ import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.TextView
 import mirrg.kotlin.helium.Slot
 import net.minecraft.client.Minecraft
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 object TextViewRenderer : ViewRenderer<TextView, Unit> {
 
@@ -45,17 +40,6 @@ object TextViewRenderer : ViewRenderer<TextView, Unit> {
                 Alignment.CENTER -> bounds.x + view.evaluateActualSizeX() / 2 - font.width(view.text.value) / 2
                 Alignment.END -> bounds.x + view.evaluateActualSizeX() - font.width(view.text.value)
             }
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            graphics.drawString(
-                font,
-                view.text.value,
-                x,
-                bounds.y,
-                color,
-                view.shadow,
-            )
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             graphics.text(
                 font,
                 view.text.value,
@@ -64,7 +48,6 @@ object TextViewRenderer : ViewRenderer<TextView, Unit> {
                 color,
                 view.shadow,
             )
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

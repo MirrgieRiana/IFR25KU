@@ -12,12 +12,7 @@ import miragefairy2024.mod.fairylogistics.FairyPassiveSupplierCard
 import miragefairy2024.mod.fairylogistics.FairyPassiveSupplierScreenHandler
 import miragefairy2024.util.invoke
 import miragefairy2024.util.text
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 context(_: ModContext)
 fun initFairyLogisticsClientModule() {
@@ -36,12 +31,7 @@ class FairyPassiveSupplierScreen(private val card: FairyPassiveSupplierCard, arg
 
     override fun extractLabels(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
         super.extractLabels(context, mouseX, mouseY)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        context.drawString(font, text { "${getLogisticsPower()}/min"() }, 102, 23, 0xFF373737.toInt(), false) // TODO 表示を改善
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         context.text(font, text { "${getLogisticsPower()}/min"() }, 102, 23, 0xFF373737.toInt(), false) // TODO 表示を改善
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
 

@@ -3,36 +3,17 @@
   "category": "misc",
   "group": "miragefairy2024:miranagite_block",
   "ingredients": [
-    {
-      "tag": "c:gems/miranagite"
-    },
-    {
-      "tag": "c:gems/miranagite"
-    },
-    {
-      "tag": "c:gems/miranagite"
-    },
-    {
-      "tag": "c:gems/miranagite"
-    },
-    {
-      "tag": "c:gems/miranagite"
-    },
-    {
-      "tag": "c:gems/miranagite"
-    },
-    {
-      "tag": "c:gems/miranagite"
-    },
-    {
-      "tag": "c:gems/miranagite"
-    },
-    {
-      "tag": "c:gems/miranagite"
-    }
+    "#c:gems/miranagite",
+    "#c:gems/miranagite",
+    "#c:gems/miranagite",
+    "#c:gems/miranagite",
+    "#c:gems/miranagite",
+    "#c:gems/miranagite",
+    "#c:gems/miranagite",
+    "#c:gems/miranagite",
+    "#c:gems/miranagite"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:miranagite_block"
   }
 }

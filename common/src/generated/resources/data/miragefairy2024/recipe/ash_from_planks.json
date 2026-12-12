@@ -5,14 +5,11 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": {
-        "tag": "minecraft:planks"
-      }
+      "Ingredient": "#minecraft:planks"
     }
   ],
   "outputs": [
     {
-      "count": 1,
       "id": "miragefairy2024:ash"
     }
   ]

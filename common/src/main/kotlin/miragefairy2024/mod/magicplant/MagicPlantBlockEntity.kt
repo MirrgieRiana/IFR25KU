@@ -10,17 +10,15 @@ import miragefairy2024.util.store
 import miragefairy2024.util.weightedRandom
 import mirrg.kotlin.helium.Single
 import mirrg.kotlin.java.hydrogen.toOptional
-import mirrg.kotlin.slf4j.hydrogen.getLogger
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.NbtOps
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.server.level.ServerLevel
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.RandomSource
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -138,9 +136,7 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
     }
 
     override fun getUpdatePacket(): Packet<ClientGamePacketListener>? = ClientboundBlockEntityDataPacket.create(this)
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
 
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 fun BlockGetter.getMagicPlantBlockEntity(blockPos: BlockPos) = this.getBlockEntity(blockPos) as? MagicPlantBlockEntity

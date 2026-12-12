@@ -1,5 +1,6 @@
 package miragefairy2024.mod.machine
 
+import miragefairy2024.util.reset
 import miragefairy2024.ModContext
 import miragefairy2024.lib.HorizontalFacingMachineBlock
 import miragefairy2024.lib.MachineBlockEntity
@@ -14,7 +15,7 @@ import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.int
 import miragefairy2024.util.mergeInventory
 import miragefairy2024.util.normal
-import miragefairy2024.util.readFromNbt
+import miragefairy2024.util.readInventory
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerVariantsBlockStateGeneration
@@ -22,19 +23,21 @@ import miragefairy2024.util.times
 import miragefairy2024.util.toInventoryDelegate
 import miragefairy2024.util.withHorizontalRotation
 import miragefairy2024.util.wrapper
-import miragefairy2024.util.writeToNbt
+import miragefairy2024.util.writeInventory
+import mirrg.kotlin.java.hydrogen.orNull
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.world.Containers
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.state.BlockState
-import kotlin.jvm.optionals.getOrNull
 
 abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockEntity<E>, H : SimpleMachineScreenHandler, R : SimpleMachineRecipe> : MachineCard<B, E, H>() {
     companion object {
@@ -64,12 +67,7 @@ abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockE
 
     abstract val recipeType: RecipeType<R>
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    fun match(level: ServerLevel, inventory: SimpleMachineRecipeInput) = level.recipeManager.getRecipeFor(recipeType, inventory, level).getOrNull()
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     fun match(level: ServerLevel, inventory: SimpleMachineRecipeInput) = level.recipeAccess().getRecipeFor(recipeType, inventory, level).orNull
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     context(_: ModContext)
     override fun init() {

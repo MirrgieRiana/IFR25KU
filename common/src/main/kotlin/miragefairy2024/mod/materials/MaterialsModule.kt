@@ -1,8 +1,10 @@
 package miragefairy2024.mod.materials
 
+import miragefairy2024.isModelDataGeneration
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
+import net.minecraft.world.effect.MobEffects
 import miragefairy2024.mod.FoodIngredientCategoryCard
 import miragefairy2024.mod.FoodIngredients
 import miragefairy2024.mod.FoodIngredientsRegistry
@@ -55,6 +57,7 @@ import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.RecipeGenerationSettings
 import miragefairy2024.util.Registration
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.SpecialRecipeResult
 import miragefairy2024.util.Translation
 import miragefairy2024.util.createItemStack
@@ -63,9 +66,7 @@ import miragefairy2024.util.from
 import miragefairy2024.util.generator
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotEmpty
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.itemPropertiesOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.modId
 import miragefairy2024.util.on
 import miragefairy2024.util.pull
@@ -90,13 +91,16 @@ import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toItemTag
 import miragefairy2024.util.using
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
+import net.minecraft.core.HolderGetter
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.tags.ItemTags
 import net.minecraft.tags.TagKey
 import net.minecraft.world.effect.MobEffectInstance
-import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.food.FoodProperties
+import net.minecraft.world.item.component.Consumable
+import net.minecraft.world.item.component.Consumables
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.alchemy.PotionContents
@@ -476,13 +480,8 @@ class MaterialCard(
                         .build(),
                     Consumables.defaultFood()
                         .consumeSeconds(0.8F)
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    .effect(MobEffectInstance(MobEffects.CONFUSION, 20 * 20), 0.01F)
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.REGENERATION, 20 * 3), 1.0F))
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.NAUSEA, 20 * 20), 0.01F))
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         .build(),
                 )
             },
@@ -1163,13 +1162,8 @@ class MaterialCard(
                         .saturationModifier(0.1F)
                         .build(),
                     Consumables.defaultFood()
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    .effect(MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 30), 1.0F)
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                         .hasConsumeParticles(false)
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.SPEED, 20 * 30), 1.0F))
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         .build(),
                 )
             },
@@ -1223,16 +1217,10 @@ class MaterialCard(
                         .nutrition(6)
                         .saturationModifier(0.1F)
                         .build(),
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    .effect(MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 60, 1), 1.0F)
-                    .effect(MobEffectInstance(MobEffects.CONFUSION, 20 * 60), 0.1F)
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     Consumables.defaultFood()
                         .hasConsumeParticles(false)
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.STRENGTH, 20 * 60, 1), 1.0F))
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.NAUSEA, 20 * 60), 0.1F))
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         .build(),
                 )
             },
@@ -1262,13 +1250,8 @@ class MaterialCard(
                         .saturationModifier(0.1F)
                         .build(),
                     Consumables.defaultFood()
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    .effect(MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60), 1.0F)
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                         .hasConsumeParticles(false)
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60), 1.0F))
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         .build(),
                 )
             },
@@ -1299,13 +1282,8 @@ class MaterialCard(
                         .nutrition(6)
                         .saturationModifier(0.1F)
                         .build(),
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    .effect(MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60, 1), 1.0F)
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     Consumables.defaultFood()
                         .hasConsumeParticles(false)
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.RESISTANCE, 20 * 60, 1), 1.0F))
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.POISON, 20 * 60), 0.1F))
                         .build(),
@@ -1402,13 +1380,8 @@ class MaterialCard(
                         .nutrition(1)
                         .saturationModifier(0.1F)
                         .build(),
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    .effect(MobEffectInstance(MobEffects.HARM, 1, 9), 1.0F)
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     Consumables.defaultFood()
                         .hasConsumeParticles(false)
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 9), 1.0F))
                         .onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.WITHER, 20 * 60, 4), 1.0F))
                         .build(),
@@ -1640,12 +1613,7 @@ class MaterialCard(
             "kohakuto", "Kohakuto", "琥珀糖",
             null,
             { Items.SUGAR },
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            { it.effect(MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 2), 1.0F) },
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.SPEED, 20 * 60 * 2), 1.0F)) },
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         )
         val PLASTIC_TREE_SAP_KOHAKUTO = createKohakuto(
             "plastic_tree_sap_kohakuto", "Plastic Tree Sap Kohakuto", "プラノキの樹液の琥珀糖",
@@ -1663,12 +1631,7 @@ class MaterialCard(
             "black_treacle_kohakuto", "Black Treacle Kohakuto", "黒蜜の琥珀糖",
             null,
             BLACK_TREACLE.item,
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            { it.effect(MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 2, 1), 1.0F) },
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             { it.onConsume(ApplyStatusEffectsConsumeEffect(MobEffectInstance(MobEffects.SPEED, 20 * 60 * 2, 1), 1.0F)) },
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         )
         val MERRRRIA_DROP_KOHAKUTO = createKohakuto(
             "merrrria_drop_kohakuto", "Merrrria Drop Kohakuto", "月のしずくの琥珀糖",
@@ -1690,12 +1653,7 @@ class MaterialCard(
 
     val identifier = MirageFairy2024.identifier(path)
     val item = Registration(BuiltInRegistries.ITEM, identifier) {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Item.Properties()
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         itemPropertiesOf(identifier)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
             .let { foodComponentCreator?.invoke(it) ?: it }
             .let { if (recipeRemainder != null) it.craftRemainder(recipeRemainder) else it }
             .let { if (fireResistant) it.fireResistant() else it }
@@ -1771,12 +1729,7 @@ fun initMaterialsModule() {
     registerCompressionRecipeGeneration(MaterialCard.MINA_5000.item, { MaterialCard.MINA_5000.item().toIngredient() }, MaterialCard.MINA_10000.item, { MaterialCard.MINA_10000.item().toIngredient() }, 2)
 
     // ミーニャ⇔ミナ両替
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    registerSpecialRecipe("minia_from_mina", minSlots = 1) { inventory ->
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     registerSpecialRecipe("minia_from_mina") { inventory ->
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStacks = inventory.items().filter { it.isNotEmpty }.toMutableList()
         if (itemStacks.pull { it isIn MaterialCard.APOSTLE_WAND.item() } == null) return@registerSpecialRecipe null // 使徒のステッキ取得
         val itemStack = itemStacks.pull { true } ?: return@registerSpecialRecipe null // アイテム取得
@@ -1786,12 +1739,7 @@ fun initMaterialsModule() {
             override fun craft() = MotifCard.MINA.createFairyItemStack(condensation = item.mina)
         }
     }
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    registerSpecialRecipe("mina_from_minia", minSlots = 1) { inventory ->
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     registerSpecialRecipe("mina_from_minia") { inventory ->
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStacks = inventory.items().filter { it.isNotEmpty }.toMutableList()
         if (itemStacks.pull { it isIn MaterialCard.APOSTLE_WAND.item() } == null) return@registerSpecialRecipe null // 使徒のステッキ取得
         val fairyItemStack = itemStacks.pull { it isIn FairyCard.item() && it.getFairyMotif() == MotifCard.MINA } ?: return@registerSpecialRecipe null // ミーニャ取得

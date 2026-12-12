@@ -14,8 +14,10 @@ import miragefairy2024.util.createItemStack
 import miragefairy2024.util.flower
 import miragefairy2024.util.generator
 import miragefairy2024.util.getSurfaceNoiseThreshold
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration
 import miragefairy2024.util.registerConfiguredFeature
 import miragefairy2024.util.registerPlacedFeature
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
 import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.tree
@@ -26,13 +28,12 @@ import net.minecraft.core.Direction
 import net.minecraft.core.HolderGetter
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.worldgen.BiomeDefaultFeatures
+import net.minecraft.data.worldgen.placement.VegetationPlacements
 import net.minecraft.data.worldgen.features.TreeFeatures
 import net.minecraft.data.worldgen.placement.PlacementUtils
 import net.minecraft.tags.BiomeTags
 import net.minecraft.util.valueproviders.UniformInt
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.attribute.EnvironmentAttributes
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.level.biome.Biome
@@ -48,8 +49,6 @@ import net.minecraft.world.level.levelgen.SurfaceRules
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver
 import net.minecraft.world.level.levelgen.feature.Feature
-import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration
-import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
 import net.minecraft.world.level.levelgen.placement.BiomeFilter
 import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter
 import net.minecraft.world.level.levelgen.placement.CaveSurface
@@ -59,12 +58,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature
 import net.minecraft.world.level.levelgen.placement.PlacementModifier
 import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement
 
-// MIGRATION2612_0 ----- DELETE START ----- //
-val onResinCement get() = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.normal, BlockMaterialCard.RESIN_CEMENT.block())))
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 val onResinCement get() = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.unitVec3i, BlockMaterialCard.RESIN_CEMENT.block())))
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 object OldGrowthAmberForestBiomeCard : BiomeCard(
     "old_growth_amber_forest", EnJa("Old Growth Amber Forest", "琥珀色の原生林"),
@@ -79,12 +73,7 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
             type = AdvancementCardType.TOAST_ONLY,
         )
     },
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    BiomeTags.IS_OVERWORLD, BiomeTags.IS_FOREST, BiomeTags.INCREASED_FIRE_BURNOUT, ConventionalBiomeTags.IS_HOT_OVERWORLD, ConventionalBiomeTags.IS_WET_OVERWORLD,
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     BiomeTags.IS_OVERWORLD, BiomeTags.IS_FOREST, ConventionalBiomeTags.IS_HOT_OVERWORLD, ConventionalBiomeTags.IS_WET_OVERWORLD,
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 ) {
     private val giantPlasticTreePlacedFeatureKey = Registries.PLACED_FEATURE with MirageFairy2024.identifier("giant_plastic_tree_old_growth_amber_forest")
     private val smallPlasticTreePlacedFeatureKey = Registries.PLACED_FEATURE with MirageFairy2024.identifier("small_plastic_tree_old_growth_amber_forest")
@@ -102,20 +91,13 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
             .hasPrecipitation(true)
             .temperature(0.4F)
             .downfall(0.9F)
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, 0xFFB16D)
             .setAttribute(EnvironmentAttributes.FOG_COLOR, 0xFFD1B2)
             .setAttribute(EnvironmentAttributes.SKY_COLOR, 0x7098FF)
             .setAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT, true)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
             .specialEffects(
                 BiomeSpecialEffects.Builder()
                     .waterColor(0xFFB16D)
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    .waterFogColor(0xFFB16D)
-                    .fogColor(0xFFD1B2)
-                    .skyColor(0x7098FF)
-                    // MIGRATION2612_0 ----- DELETE END ----- //
                     .grassColorOverride(0x53B213)
                     .foliageColorOverride(0x368E25)
                     .build()
@@ -123,16 +105,9 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
             .mobSpawnSettings(MobSpawnSettings.Builder().also { spawnSettings ->
 
                 BiomeDefaultFeatures.farmAnimals(spawnSettings)
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                spawnSettings.addSpawn(MobCategory.CREATURE, MobSpawnSettings.SpawnerData(EntityType.WOLF, 8, 4, 4))
-                spawnSettings.addSpawn(MobCategory.CREATURE, MobSpawnSettings.SpawnerData(EntityType.RABBIT, 4, 2, 3))
-                spawnSettings.addSpawn(MobCategory.CREATURE, MobSpawnSettings.SpawnerData(EntityType.FOX, 8, 2, 4))
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 spawnSettings.addSpawn(MobCategory.CREATURE, 8, MobSpawnSettings.SpawnerData(EntityType.WOLF, 4, 4))
                 spawnSettings.addSpawn(MobCategory.CREATURE, 4, MobSpawnSettings.SpawnerData(EntityType.RABBIT, 2, 3))
                 spawnSettings.addSpawn(MobCategory.CREATURE, 8, MobSpawnSettings.SpawnerData(EntityType.FOX, 2, 4))
-                // MIGRATION2612_0 +++++ ADD END +++++ */
                 BiomeDefaultFeatures.commonSpawns(spawnSettings)
 
             }.build())
@@ -166,12 +141,7 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
                 lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, deadBushPlacedFeatureKey)
                 lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, dayflowerPlacedFeatureKey)
                 lookupBackedBuilder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, nectarflowerPlacedFeatureKey)
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                BiomeDefaultFeatures.addDefaultExtraVegetation(lookupBackedBuilder)
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 BiomeDefaultFeatures.addDefaultExtraVegetation(lookupBackedBuilder, true)
-                // MIGRATION2612_0 +++++ ADD END +++++ */
 
             }.build()).build()
     }
@@ -182,14 +152,8 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
 
         // 地形生成
         run {
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            val onGrassBlock = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.normal, Blocks.GRASS_BLOCK)))
-            val onCoarseDirt = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.normal, Blocks.COARSE_DIRT)))
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             val onGrassBlock = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.unitVec3i, Blocks.GRASS_BLOCK)))
             val onCoarseDirt = listOf(BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Direction.DOWN.unitVec3i, Blocks.COARSE_DIRT)))
-            // MIGRATION2612_0 +++++ ADD END +++++ */
 
             fun patch(tries: Int, xzSpread: Int, ySpread: Int, groundBlock: Block): List<PlacementModifier> {
                 return listOf(

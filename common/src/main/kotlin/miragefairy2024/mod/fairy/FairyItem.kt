@@ -44,11 +44,11 @@ import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.BIG_INTEGER_CODEC
 import miragefairy2024.util.BIG_INTEGER_STREAM_CODEC
 import miragefairy2024.util.EnJa
+import miragefairy2024.util.Identifier
 import miragefairy2024.util.ItemGroupCard
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.Translation
 import miragefairy2024.util.aqua
 import miragefairy2024.util.createItemStack
@@ -63,9 +63,7 @@ import miragefairy2024.util.gray
 import miragefairy2024.util.green
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.itemPropertiesOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.join
 import miragefairy2024.util.plus
 import miragefairy2024.util.red
@@ -84,33 +82,16 @@ import mirrg.kotlin.hydrogen.argbOf
 import mirrg.kotlin.hydrogen.formatAs
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.advancements.critereon.InventoryChangeTrigger
-import net.minecraft.advancements.critereon.ItemPredicate
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.advancements.criterion.DataComponentMatchers
 import net.minecraft.advancements.criterion.InventoryChangeTrigger
 import net.minecraft.advancements.criterion.ItemPredicate
-// MIGRATION2612_0 +++++ ADD END +++++ */
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.advancements.critereon.ItemSubPredicate
-import net.minecraft.advancements.critereon.MinMaxBounds
-import net.minecraft.advancements.critereon.SingleComponentItemPredicate
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.advancements.criterion.MinMaxBounds
 import net.minecraft.advancements.criterion.SingleComponentItemPredicate
-// MIGRATION2612_0 +++++ ADD END +++++ */
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.core.Holder
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.HolderSet
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.component.DataComponentType
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.core.component.predicates.DataComponentPredicate
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.chat.Component
@@ -118,16 +99,14 @@ import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.TooltipFlag
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
-// MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.world.item.crafting.display.SlotDisplay
 import net.minecraft.world.level.Level
 import java.math.BigInteger
 import java.util.function.Consumer
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import java.util.stream.Stream
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import kotlin.math.log
 import kotlin.math.roundToInt
 
@@ -135,12 +114,7 @@ object FairyCard {
     val enName = "Mirage Fairy"
     val jaName = "妖精"
     val identifier = MirageFairy2024.identifier("fairy")
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyItem(Item.Properties().fireResistant()) }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { FairyItem(itemPropertiesOf(identifier).fireResistant()) }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 private val identifier = MirageFairy2024.identifier("fairy")
@@ -251,15 +225,8 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
         return if (condensation != BigInteger.ONE) text { originalName + " x$condensation"() } else originalName
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
-        val builder = Consumer<Component> { tooltipComponents += it }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, display, builder, tooltipFlag)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         val player = clientProxy?.getClientPlayer()
         val motif = stack.getFairyMotif() ?: return
 
@@ -418,41 +385,21 @@ fun ItemStack.setFairyCondensation(condensation: BigInteger) = this.set(FAIRY_CO
 class FairyMotifItemSubPredicate(val motif: HolderSet<Motif>) : SingleComponentItemPredicate<Motif> {
     companion object {
         val CODEC: Codec<FairyMotifItemSubPredicate> = motifRegistryKey.toHolderSetCodec().xmap(::FairyMotifItemSubPredicate, FairyMotifItemSubPredicate::motif)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        val INSTANCE = Registration(BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE, MirageFairy2024.identifier("fairy_motif")) { ItemSubPredicate.Type(CODEC) }
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         val INSTANCE = Registration(BuiltInRegistries.DATA_COMPONENT_PREDICATE_TYPE, MirageFairy2024.identifier("fairy_motif")) { DataComponentPredicate.ConcreteType(CODEC) }
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun componentType() = FAIRY_MOTIF_DATA_COMPONENT_TYPE
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun matches(stack: ItemStack, value: Motif) = motif.contains(motifRegistry.wrapAsHolder(value))
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun matches(value: Motif) = motif.contains(motifRegistry.wrapAsHolder(value))
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 class FairyRareItemSubPredicate(val rare: MinMaxBounds.Ints) : SingleComponentItemPredicate<Motif> {
     companion object {
         val CODEC: Codec<FairyRareItemSubPredicate> = MinMaxBounds.Ints.CODEC.xmap(::FairyRareItemSubPredicate, FairyRareItemSubPredicate::rare)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        val INSTANCE = Registration(BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE, MirageFairy2024.identifier("fairy_rare")) { ItemSubPredicate.Type(CODEC) }
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         val INSTANCE = Registration(BuiltInRegistries.DATA_COMPONENT_PREDICATE_TYPE, MirageFairy2024.identifier("fairy_rare")) { DataComponentPredicate.ConcreteType(CODEC) }
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun componentType() = FAIRY_MOTIF_DATA_COMPONENT_TYPE
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun matches(stack: ItemStack, value: Motif) = rare.matches(value.rare)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun matches(value: Motif) = rare.matches(value.rare)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 
@@ -461,22 +408,14 @@ class FairyMotifIngredient(val motif: Motif) : CustomIngredient {
         val ID = MirageFairy2024.identifier("fairy_motif")
         val SERIALIZER = object : CustomIngredientSerializer<FairyMotifIngredient> {
             override fun getIdentifier() = ID
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            override fun getCodec(allowEmpty: Boolean): MapCodec<FairyMotifIngredient> = motifRegistry.byNameCodec().fieldOf("motif").xmap(::FairyMotifIngredient, FairyMotifIngredient::motif)
-            override fun getPacketCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyMotifIngredient> = ByteBufCodecs.registry(motifRegistryKey).map(::FairyMotifIngredient, FairyMotifIngredient::motif)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             override fun getCodec(): MapCodec<FairyMotifIngredient> = motifRegistry.byNameCodec().fieldOf("motif").xmap(::FairyMotifIngredient, FairyMotifIngredient::motif)
             override fun getStreamCodec(): StreamCodec<RegistryFriendlyByteBuf, FairyMotifIngredient> = ByteBufCodecs.registry(motifRegistryKey).map(::FairyMotifIngredient, FairyMotifIngredient::motif)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
     override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyCard.item() && stack.getFairyMotif() == motif
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun items(): Stream<Holder<Item>> = Stream.of(FairyCard.item().builtInRegistryHolder())
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun display() = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(motif.createFairyItemStack()))
     override fun getSerializer() = SERIALIZER
 }
@@ -492,18 +431,12 @@ val rare10Advancement = AdvancementCard(
         Pair(
             "has_rare_10_fairy", InventoryChangeTrigger.TriggerInstance.hasItems(
                 ItemPredicate.Builder.item()
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    .of(FairyCard.item())
-                    .withSubPredicate(FairyRareItemSubPredicate.INSTANCE(), FairyRareItemSubPredicate(MinMaxBounds.Ints.atLeast(10)))
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     .of(BuiltInRegistries.ITEM, FairyCard.item())
                     .withComponents(
                         DataComponentMatchers.Builder.components()
                             .partial(FairyRareItemSubPredicate.INSTANCE(), FairyRareItemSubPredicate(MinMaxBounds.Ints.atLeast(10)))
                             .build(),
                     )
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
             )
         )
     },
@@ -519,18 +452,12 @@ val timiaAdvancement = AdvancementCard(
         Pair(
             "has_time_fairy", InventoryChangeTrigger.TriggerInstance.hasItems(
                 ItemPredicate.Builder.item()
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    .of(FairyCard.item())
-                    .withSubPredicate(FairyMotifItemSubPredicate.INSTANCE(), FairyMotifItemSubPredicate(HolderSet.direct(motifRegistry.wrapAsHolder(MotifCard.TIME))))
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     .of(BuiltInRegistries.ITEM, FairyCard.item())
                     .withComponents(
                         DataComponentMatchers.Builder.components()
                             .partial(FairyMotifItemSubPredicate.INSTANCE(), FairyMotifItemSubPredicate(HolderSet.direct(motifRegistry.wrapAsHolder(MotifCard.TIME))))
                             .build(),
                     )
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
             )
         )
     },

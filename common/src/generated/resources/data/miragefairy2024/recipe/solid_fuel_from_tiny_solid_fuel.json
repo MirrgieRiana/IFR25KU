@@ -3,33 +3,16 @@
   "category": "misc",
   "group": "miragefairy2024:solid_fuel",
   "ingredients": [
-    {
-      "item": "miragefairy2024:tiny_solid_fuel"
-    },
-    {
-      "item": "miragefairy2024:tiny_solid_fuel"
-    },
-    {
-      "item": "miragefairy2024:tiny_solid_fuel"
-    },
-    {
-      "item": "miragefairy2024:tiny_solid_fuel"
-    },
-    {
-      "item": "miragefairy2024:tiny_solid_fuel"
-    },
-    {
-      "item": "miragefairy2024:tiny_solid_fuel"
-    },
-    {
-      "item": "miragefairy2024:tiny_solid_fuel"
-    },
-    {
-      "item": "miragefairy2024:tiny_solid_fuel"
-    }
+    "miragefairy2024:tiny_solid_fuel",
+    "miragefairy2024:tiny_solid_fuel",
+    "miragefairy2024:tiny_solid_fuel",
+    "miragefairy2024:tiny_solid_fuel",
+    "miragefairy2024:tiny_solid_fuel",
+    "miragefairy2024:tiny_solid_fuel",
+    "miragefairy2024:tiny_solid_fuel",
+    "miragefairy2024:tiny_solid_fuel"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:solid_fuel"
   }
 }

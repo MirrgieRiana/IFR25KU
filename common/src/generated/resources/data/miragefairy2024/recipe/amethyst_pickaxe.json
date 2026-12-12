@@ -3,12 +3,8 @@
   "category": "misc",
   "group": "miragefairy2024:amethyst_pickaxe",
   "key": {
-    "#": {
-      "tag": "c:shards/amethyst"
-    },
-    "R": {
-      "tag": "c:rods/wooden"
-    }
+    "#": "#c:shards/amethyst",
+    "R": "#c:rods/wooden"
   },
   "pattern": [
     "###",
@@ -16,7 +12,6 @@
     " R "
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:amethyst_pickaxe"
   }
 }

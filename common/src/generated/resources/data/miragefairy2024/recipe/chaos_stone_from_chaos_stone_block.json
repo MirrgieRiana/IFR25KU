@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:chaos_stone",
   "ingredients": [
-    {
-      "tag": "c:storage_blocks/chaos_stone"
-    }
+    "#c:storage_blocks/chaos_stone"
   ],
   "result": {
     "count": 9,

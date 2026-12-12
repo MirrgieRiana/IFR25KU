@@ -3,24 +3,20 @@ package miragefairy2024.mod.tool.items
 import miragefairy2024.ModifyItemEnchantmentsHandler
 import miragefairy2024.mod.tool.FairyMiningToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
-import miragefairy2024.mod.tool.axeAttackDamageBonus
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.server.level.ServerLevel
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.ItemTags
 import net.minecraft.world.entity.Entity
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.entity.EquipmentSlot
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.AxeItem
 import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
@@ -64,14 +60,8 @@ class FairyAxeItem(override val configuration: FairyAxeConfiguration, settings: 
         postHitImpl(stack, target, attacker)
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun inventoryTick(stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) {
-        super.inventoryTick(stack, level, entity, slot, selected)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun inventoryTick(stack: ItemStack, level: ServerLevel, entity: Entity, slot: EquipmentSlot?) {
         super.inventoryTick(stack, level, entity, slot)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         inventoryTickImpl(stack, level, entity)
     }
 

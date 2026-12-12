@@ -1,4 +1,3 @@
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 package miragefairy2024
 
 import net.minecraft.core.registries.BuiltInRegistries
@@ -13,4 +12,3 @@ private val registries by lazy {
 }
 
 internal fun bootstrapMinecraftTestRegistries() = registries
-// MIGRATION2612_0 +++++ ADD END +++++ */

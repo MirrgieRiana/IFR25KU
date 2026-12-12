@@ -9,6 +9,7 @@ import miragefairy2024.mod.enchantment.BUILDERS_ROD_ITEM_TAG
 import miragefairy2024.mod.enchantment.EnchantmentCard
 import miragefairy2024.mod.tool.ToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
+import miragefairy2024.mod.tool.applyToolMaterialProperties
 import miragefairy2024.util.Translation
 import miragefairy2024.util.blockVisitor
 import miragefairy2024.util.durability
@@ -30,28 +31,21 @@ import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.server.level.ServerLevel
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.stats.Stats
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.InteractionResultHolder
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Tier
-import net.minecraft.world.item.TieredItem
+import net.minecraft.world.item.ToolMaterial
 import net.minecraft.world.item.TooltipFlag
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
@@ -90,14 +84,8 @@ class FairyBuildersRodItem(override val configuration: FairyBuildersRodConfigura
         postHitImpl(stack, target, attacker)
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun inventoryTick(stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) {
-        super.inventoryTick(stack, level, entity, slot, selected)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun inventoryTick(stack: ItemStack, level: ServerLevel, entity: Entity, slot: EquipmentSlot?) {
         super.inventoryTick(stack, level, entity, slot)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         inventoryTickImpl(stack, level, entity)
     }
 
@@ -113,15 +101,8 @@ open class BuildersRodItem(toolMaterial: ToolMaterial, private val range: Int, s
         val NO_PLACEABLE_BLOCK_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("builders_rod").toLanguageKey()}.no_placeable_block" }, "No placeable block in the other hand", "逆の手に設置可能なブロックがありません")
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
-        val builder = Consumer<Component> { tooltipComponents += it }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun appendHoverText(itemStack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(itemStack, context, display, builder, tooltipFlag)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         builder.accept(text { DESCRIPTION_TRANSLATION().yellow })
     }
 
@@ -188,32 +169,12 @@ open class BuildersRodItem(toolMaterial: ToolMaterial, private val range: Int, s
         )
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun use(level: Level, player: Player, usedHand: InteractionHand): InteractionResultHolder<ItemStack> {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun use(level: Level, player: Player, usedHand: InteractionHand): InteractionResult {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         val toolItemStack = player.getItemInHand(usedHand)
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        fun failByNoPlaceableBlock(): InteractionResultHolder<ItemStack> {
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         fun failByNoPlaceableBlock(): InteractionResult {
-        // MIGRATION2612_0 +++++ ADD END +++++ */
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            if (level.isServer) player.displayClientMessage(text { NO_PLACEABLE_BLOCK_TRANSLATION() }, true)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (level.isServer) player.sendOverlayMessage(text { NO_PLACEABLE_BLOCK_TRANSLATION() })
-            // MIGRATION2612_0 +++++ ADD END +++++ */
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            return InteractionResultHolder.fail(toolItemStack)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             return InteractionResult.FAIL
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
         val blockItemStack = player.getItemInHand(usedHand.opposite).notEmptyOrNull ?: return failByNoPlaceableBlock() // 逆の手が空
@@ -221,12 +182,7 @@ open class BuildersRodItem(toolMaterial: ToolMaterial, private val range: Int, s
         if (!blockItem.block.isEnabled(level.enabledFeatures())) return failByNoPlaceableBlock() // ブロックが無効化されている
 
         val blockHitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        if (blockHitResult.type != HitResult.Type.BLOCK) return InteractionResultHolder.fail(toolItemStack) // ブロックをタゲっていない
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (blockHitResult.type != HitResult.Type.BLOCK) return InteractionResult.FAIL // ブロックをタゲっていない
-        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         val sequence = getDestinationBlockPoses(level, player, usedHand, toolItemStack, blockItemStack, blockHitResult, null)
 
@@ -248,12 +204,7 @@ open class BuildersRodItem(toolMaterial: ToolMaterial, private val range: Int, s
                 count++
 
                 // ツールの使用
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                toolItemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(usedHand))
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 toolItemStack.hurtAndBreak(1, player, usedHand.asEquipmentSlot())
-                // MIGRATION2612_0 +++++ ADD END +++++ */
                 player.awardStat(Stats.ITEM_USED.get(this))
 
                 if (blockItemStack.isEmpty) return@finish false // ブロックが枯渇
@@ -261,12 +212,7 @@ open class BuildersRodItem(toolMaterial: ToolMaterial, private val range: Int, s
             }
         }
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        return if (count > 0) InteractionResultHolder(lazySuccessInteractionResultOf(level.isClientSide()), toolItemStack) else InteractionResultHolder.fail(toolItemStack)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return if (count > 0) lazySuccessInteractionResultOf(level.isClientSide()) else InteractionResult.FAIL
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 

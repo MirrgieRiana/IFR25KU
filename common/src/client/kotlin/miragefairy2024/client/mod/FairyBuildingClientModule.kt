@@ -2,8 +2,10 @@ package miragefairy2024.client.mod
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.ModEvents
 import miragefairy2024.client.lib.MachineScreen
 import miragefairy2024.client.util.registerHandledScreen
+import miragefairy2024.clientProxy
 import miragefairy2024.mod.fairybuilding.FOLIA_TRANSLATION
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
 import miragefairy2024.mod.fairybuilding.FairyBuildingModelCard
@@ -16,14 +18,8 @@ import miragefairy2024.mod.fairybuilding.FairyHouseCard
 import miragefairy2024.mod.fairybuilding.FairyHouseScreenHandler
 import miragefairy2024.util.invoke
 import miragefairy2024.util.text
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.renderer.RenderPipelines
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import java.util.Optional
 import kotlin.math.roundToInt
 
@@ -49,39 +45,18 @@ open class FairyFactoryScreen<H : FairyFactoryScreenHandler>(private val card: F
     override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
         super.extractBackground(context, mouseX, mouseY, delta)
         val h = (9.0 * (menu.folia / card.maxFolia.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        context.blit(SPRITES_TEXTURE, leftPos + 164, topPos + imageHeight - 94 + (9 - h), 32F, 0F + (9 - h).toFloat(), 5, h, 64, 64)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         context.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 164, topPos + imageHeight - 94 + (9 - h), 32F, 0F + (9 - h).toFloat(), 5, h, 64, 64)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun renderTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
-        super.renderTooltip(context, x, y)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun extractTooltip(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
         super.extractTooltip(graphics, mouseX, mouseY)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         run {
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            if (x in this.leftPos + 164 until this.leftPos + 164 + 5 && y in this.topPos + imageHeight - 94 until this.topPos + imageHeight - 94 + 9) {
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (mouseX in this.leftPos + 164 until this.leftPos + 164 + 5 && mouseY in this.topPos + imageHeight - 94 until this.topPos + imageHeight - 94 + 9) {
-            // MIGRATION2612_0 +++++ ADD END +++++ */
                 val texts = listOf(
                     text { FOLIA_TRANSLATION() },
                     text { "${menu.folia} / ${card.maxFolia}"() },
                 )
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                context.renderTooltip(font, texts, Optional.empty(), x, y)
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 graphics.setTooltipForNextFrame(font, texts, Optional.empty(), mouseX, mouseY)
-                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }
@@ -92,42 +67,18 @@ class FairyHouseScreen(card: FairyHouseCard, arguments: Arguments<FairyHouseScre
 class FairyCollectorScreen(card: FairyCollectorCard, arguments: Arguments<FairyCollectorScreenHandler>) : FairyFactoryScreen<FairyCollectorScreenHandler>(card, arguments) {
     override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
         super.extractBackground(context, mouseX, mouseY, delta)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        context.blit(SPRITES_TEXTURE, leftPos + 14, topPos + 28, 0F, 0F, (18.0 * (menu.collectionProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
-        context.blit(SPRITES_TEXTURE, leftPos + 80, topPos + 28, 0F, 0F, (18.0 * (menu.sortProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         context.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 14, topPos + 28, 0F, 0F, (18.0 * (menu.collectionProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
         context.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 80, topPos + 28, 0F, 0F, (18.0 * (menu.sortProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun renderTooltip(context: GuiGraphicsExtractor, x: Int, y: Int) {
-        super.renderTooltip(context, x, y)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun extractTooltip(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
         super.extractTooltip(graphics, mouseX, mouseY)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         run {
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            if (x in this.leftPos + 14 until this.leftPos + 14 + 18 && y in this.topPos + 28 until this.topPos + 28 + 4) {
-                context.renderTooltip(font, listOf(text { "${menu.collectionProgress} / 10000 (+${menu.collectionSpeed * 20}/s)"() }), Optional.empty(), x, y)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (mouseX in this.leftPos + 14 until this.leftPos + 14 + 18 && mouseY in this.topPos + 28 until this.topPos + 28 + 4) {
                 graphics.setTooltipForNextFrame(font, listOf(text { "${menu.collectionProgress} / 10000 (+${menu.collectionSpeed * 20}/s)"() }), Optional.empty(), mouseX, mouseY)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
             }
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            if (x in this.leftPos + 80 until this.leftPos + 80 + 18 && y in this.topPos + 28 until this.topPos + 28 + 4) {
-                context.renderTooltip(font, listOf(text { "${menu.sortProgress} / 10000 (+${menu.sortSpeed * 20}/s)"() }), Optional.empty(), x, y)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (mouseX in this.leftPos + 80 until this.leftPos + 80 + 18 && mouseY in this.topPos + 28 until this.topPos + 28 + 4) {
                 graphics.setTooltipForNextFrame(font, listOf(text { "${menu.sortProgress} / 10000 (+${menu.sortSpeed * 20}/s)"() }), Optional.empty(), mouseX, mouseY)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }

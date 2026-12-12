@@ -19,10 +19,8 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.atLeast
 import net.minecraft.SharedConstants
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.data.registries.VanillaRegistries
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 import net.minecraft.server.Bootstrap
@@ -73,11 +71,9 @@ class TooltipViewerScreenContentTest {
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
         Bootstrap.bootStrap()
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistries.createLookup()).forEach {
             it.apply()
         }
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     @Test

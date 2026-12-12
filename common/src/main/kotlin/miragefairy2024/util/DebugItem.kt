@@ -4,22 +4,15 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import mirrg.kotlin.helium.toUpperCamelCase
+import net.minecraft.client.data.models.model.ModelTemplates
+import net.minecraft.client.data.models.model.TextureMapping
+import net.minecraft.client.resources.model.sprite.Material
 import net.minecraft.core.registries.BuiltInRegistries
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.InteractionResultHolder
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.InteractionResult
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
@@ -39,29 +32,13 @@ fun Identifier.toTextureSource() = TextureSource { this }
 
 context(_: ModContext)
 fun registerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTextureSource(), color: Int = 0xFF888888.toInt(), action: (Level, Player, InteractionHand, ItemStack) -> Unit) {
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val item = Registration(BuiltInRegistries.ITEM, MirageFairy2024.identifier(path)) {
-        object : Item(Properties()) {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val identifier = MirageFairy2024.identifier(path)
     val item = Registration(BuiltInRegistries.ITEM, identifier) {
         object : Item(itemPropertiesOf(identifier)) {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
             override fun getName(stack: ItemStack) = text { path.toUpperCamelCase(afterDelimiter = " ")() }
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             override fun use(level: Level, user: Player, hand: InteractionHand): InteractionResult {
-            // MIGRATION2612_0 +++++ ADD END +++++ */
                 action(level, user, hand, user.getItemInHand(hand))
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                return InteractionResultHolder.sidedSuccess(user.getItemInHand(hand), level.isClientSide())
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 return if (level.isClientSide()) InteractionResult.SUCCESS else InteractionResult.CONSUME
-                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }
@@ -89,12 +66,7 @@ fun registerServerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTex
 
 fun writeAction(player: Player, fileName: String, text: String) {
     val file = File("debug").resolve(fileName)
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    player.displayClientMessage(text { "Saved to "() + file() }, false)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     player.sendSystemMessage(text { "Saved to "() + file() })
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     when {
         file.parentFile.isDirectory -> Unit
         file.parentFile.exists() -> throw IOException("Failed to create directory: $file")

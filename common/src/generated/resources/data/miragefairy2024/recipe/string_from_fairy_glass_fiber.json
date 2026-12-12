@@ -3,16 +3,13 @@
   "category": "misc",
   "group": "minecraft:string",
   "key": {
-    "#": {
-      "item": "miragefairy2024:fairy_glass_fiber"
-    }
+    "#": "miragefairy2024:fairy_glass_fiber"
   },
   "pattern": [
     "##",
     "##"
   ],
   "result": {
-    "count": 1,
     "id": "minecraft:string"
   }
 }

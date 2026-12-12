@@ -1,10 +1,7 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "miragefairy2024:fairy_ceramic"
-  },
+  "ingredient": "miragefairy2024:fairy_ceramic",
   "result": {
-    "count": 1,
     "id": "miragefairy2024:fairy_ceramic_bricks"
   }
 }

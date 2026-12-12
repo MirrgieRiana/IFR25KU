@@ -6,6 +6,7 @@ import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.util.registerBlockFamily
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerDefaultLootTableGeneration
+import net.minecraft.client.data.models.model.TexturedModel
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockBehaviour

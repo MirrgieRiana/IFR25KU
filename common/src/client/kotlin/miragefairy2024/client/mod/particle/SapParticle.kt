@@ -2,44 +2,22 @@ package miragefairy2024.client.mod.particle
 
 import miragefairy2024.client.util.setRgb
 import net.minecraft.client.multiplayer.ClientLevel
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.client.particle.ParticleRenderType
 import net.minecraft.client.particle.SpriteSet
-import net.minecraft.client.particle.TextureSheetParticle
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.particle.SingleQuadParticle
-import net.minecraft.client.particle.SpriteSet
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 
 @Suppress("LeakingThis")
-// MIGRATION2612_0 ----- DELETE START ----- //
-open class SapParticle(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int) : TextureSheetParticle(level, x, y, z) {
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 open class SapParticle(level: ClientLevel, x: Double, y: Double, z: Double, spriteProvider: SpriteSet, rgb: Int) : SingleQuadParticle(level, x, y, z, spriteProvider.first()) {
-// MIGRATION2612_0 +++++ ADD END +++++ */
     init {
         setSize(0.01F, 0.01F)
         gravity = 0.06F
         setRgb(rgb)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        pickSprite(spriteProvider)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         setSprite(spriteProvider.get(random))
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun getRenderType(): ParticleRenderType = ParticleRenderType.PARTICLE_SHEET_OPAQUE
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun getLayer(): Layer = Layer.OPAQUE
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     override fun tick() {
         xo = x

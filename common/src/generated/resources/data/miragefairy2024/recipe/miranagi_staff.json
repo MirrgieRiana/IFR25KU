@@ -3,18 +3,10 @@
   "category": "misc",
   "group": "miragefairy2024:miranagi_staff",
   "key": {
-    "#": {
-      "item": "miragefairy2024:miranagi_staff_0"
-    },
-    "G": {
-      "tag": "c:gems/diamond"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "N": {
-      "tag": "c:nuggets/iron"
-    }
+    "#": "miragefairy2024:miranagi_staff_0",
+    "G": "#c:gems/diamond",
+    "I": "#c:ingots/iron",
+    "N": "#c:nuggets/iron"
   },
   "pattern": [
     " IG",
@@ -22,7 +14,6 @@
     "N  "
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:miranagi_staff"
   }
 }

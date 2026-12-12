@@ -51,12 +51,7 @@ import miragefairy2024.util.red
 import miragefairy2024.util.register
 import miragefairy2024.util.text
 import net.minecraft.network.chat.Component
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Player
 
 private val SELECTED_FILTER_TEXT_COLOR = ColorPair(0xFFFFAA00.toInt(), 0xFFFFAA00.toInt())
@@ -172,12 +167,7 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                                         view.alignmentX = Alignment.CENTER
                                         view.shadow = false
                                     }
-                                    // MIGRATION2612_0 ----- DELETE START ----- //
-                                    passiveSkillEffectRegistry.entrySet().sortedBy { it.key.location() }.forEach { (_, effect) ->
-                                    // MIGRATION2612_0 ----- DELETE END ----- //
-                                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                                     passiveSkillEffectRegistry.entrySet().sortedBy { it.key.identifier() }.forEach { (_, effect) ->
-                                    // MIGRATION2612_0 +++++ ADD END +++++ */
                                         fun <T : Any> f(effect: PassiveSkillEffect<T>) {
                                             val samples = motifRegistry.entrySet()
                                                 .flatMap { it.value.passiveSkillSpecifications }

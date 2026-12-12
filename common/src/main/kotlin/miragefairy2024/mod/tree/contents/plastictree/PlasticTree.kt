@@ -97,12 +97,7 @@ fun initPlasticTree() {
                 BlockStateProvider.simple(TreeBlockCard.PLASTIC_TREE_LEAVES.block()),
                 SmallPlasticTreeFoliagePlacer(ConstantInt.of(1), ConstantInt.of(0), 0),
                 TwoLayersFeatureSize(1, 0, 1),
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            ).dirt(BlockStateProvider.simple(BlockMaterialCard.RESIN_CEMENT.block())).ignoreVines().decorators(listOf(createTreeDecorator())).build()
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             ).belowTrunkProvider(BlockStateProvider.simple(BlockMaterialCard.RESIN_CEMENT.block())).ignoreVines().decorators(listOf(createTreeDecorator())).build()
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
     Feature.TREE.generator(MirageFairy2024.identifier("giant_plastic_tree")) {
@@ -113,12 +108,7 @@ fun initPlasticTree() {
                 BlockStateProvider.simple(TreeBlockCard.PLASTIC_TREE_LEAVES.block()),
                 GiantPlasticTreeFoliagePlacer,
                 TwoLayersFeatureSize(1, 1, 2),
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            ).dirt(BlockStateProvider.simple(BlockMaterialCard.RESIN_CEMENT.block())).ignoreVines().decorators(listOf(createTreeDecorator())).build()
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             ).belowTrunkProvider(BlockStateProvider.simple(BlockMaterialCard.RESIN_CEMENT.block())).ignoreVines().decorators(listOf(createTreeDecorator())).build()
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

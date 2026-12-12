@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:haimeviska_planks",
   "ingredients": [
-    {
-      "item": "miragefairy2024:haimeviska_log"
-    }
+    "miragefairy2024:haimeviska_log"
   ],
   "result": {
     "count": 4,

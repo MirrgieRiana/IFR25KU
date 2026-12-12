@@ -3,15 +3,9 @@
   "category": "misc",
   "group": "miragefairy2024:fairy_statue_fountain",
   "key": {
-    "F": {
-      "item": "miragefairy2024:fairy_scales"
-    },
-    "Q": {
-      "item": "miragefairy2024:fairy_quest_card_base"
-    },
-    "S": {
-      "item": "minecraft:cobblestone"
-    }
+    "F": "miragefairy2024:fairy_scales",
+    "Q": "miragefairy2024:fairy_quest_card_base",
+    "S": "minecraft:cobblestone"
   },
   "pattern": [
     " F ",
@@ -19,7 +13,6 @@
     "SSS"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:fairy_statue_fountain"
   }
 }

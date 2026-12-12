@@ -16,12 +16,10 @@ import miragefairy2024.util.blockVisitor
 import miragefairy2024.util.get
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
-import miragefairy2024.util.read
-import miragefairy2024.util.store
 import miragefairy2024.util.with
 import net.minecraft.core.BlockPos
-import net.minecraft.core.HolderLookup
-import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.util.StringRepresentable
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level

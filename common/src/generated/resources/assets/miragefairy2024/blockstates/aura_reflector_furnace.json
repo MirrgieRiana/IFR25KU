@@ -9,12 +9,10 @@
       "y": 90
     },
     "facing=north,lit=false": {
-      "model": "miragefairy2024:block/aura_reflector_furnace",
-      "y": 0
+      "model": "miragefairy2024:block/aura_reflector_furnace"
     },
     "facing=north,lit=true": {
-      "model": "miragefairy2024:block/aura_reflector_furnace_lit",
-      "y": 0
+      "model": "miragefairy2024:block/aura_reflector_furnace_lit"
     },
     "facing=south,lit=false": {
       "model": "miragefairy2024:block/aura_reflector_furnace",

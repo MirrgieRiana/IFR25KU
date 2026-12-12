@@ -1,10 +1,9 @@
 package miragefairy2024.mod.fairy
 
+import miragefairy2024.bootstrapMinecraftTestRegistries
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.ClientProxy
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.bootstrapMinecraftTestRegistries
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.clientProxy
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.view.Alignment
@@ -32,9 +31,6 @@ import net.minecraft.core.Holder
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.server.Bootstrap
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -60,12 +56,7 @@ class MotifTableViewTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Bootstrap.bootStrap()
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         bootstrapMinecraftTestRegistries()
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         val menuType = runBlocking { motifTableScreenHandlerType.creator() }
         motifTableScreenHandlerType.complete(menuType, Holder.direct(menuType))
     }

@@ -21,10 +21,8 @@ import miragefairy2024.util.CondensedItem
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.blockItemPropertiesOf
 import miragefairy2024.util.blockPropertiesOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.filled
@@ -33,9 +31,7 @@ import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.isServer
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.lazySuccessInteractionResultOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.normal
 import miragefairy2024.util.obtain
 import miragefairy2024.util.on
@@ -48,15 +44,12 @@ import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.text
 import miragefairy2024.util.times
+import miragefairy2024.util.translate
 import miragefairy2024.util.weightedRandom
 import miragefairy2024.util.withHorizontalRotation
+import miragefairy2024.util.withId
 import mirrg.kotlin.helium.Single
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.server.level.ServerPlayer
@@ -65,23 +58,14 @@ import net.minecraft.sounds.SoundSource
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.ItemInteractionResult
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.BlockItem
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.item.Item
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.level.block.state.BlockBehaviour
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.level.pathfinder.PathComputationType
@@ -91,18 +75,8 @@ import net.minecraft.world.phys.shapes.VoxelShape
 
 object FairyStatueFountainCard {
     val identifier = MirageFairy2024.identifier("fairy_statue_fountain")
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueFountainBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.0F).noOcclusion()) }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { FairyStatueFountainBlock(blockPropertiesOf(identifier).mapColor(MapColor.STONE).strength(1.0F).noOcclusion()) }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), blockItemPropertiesOf(identifier)) }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     val advancement = AdvancementCard(
         identifier = identifier,
         context = AdvancementCard.Sub { FairyQuestCardCard.advancement.await() },
@@ -183,41 +157,16 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
     @Suppress("OVERRIDE_DEPRECATION")
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) = SHAPE
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): ItemInteractionResult {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): InteractionResult {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 入力判定
         if (stack isNotIn MaterialCard.JEWEL_100.item()) { // 持っているアイテムが違う
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            if (level.isServer) player.displayClientMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(translate(MaterialCard.JEWEL_100.item().descriptionId)) })
-            // MIGRATION2612_0 +++++ ADD END +++++ */
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION // なぜかFAILにすると後続のイベントがキャンセルされない
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             return InteractionResult.TRY_WITH_EMPTY_HAND // なぜかFAILにすると後続のイベントがキャンセルされない
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         if (stack.count < 1) { // 個数が足りない
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            if (level.isServer) player.displayClientMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(translate(MaterialCard.JEWEL_100.item().descriptionId)) })
-            // MIGRATION2612_0 +++++ ADD END +++++ */
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            return ItemInteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             return InteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
         // 成立
@@ -254,12 +203,7 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
             }
         }
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        return ItemInteractionResult.SUCCESS
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return lazySuccessInteractionResultOf(level.isClientSide())
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     @Suppress("OVERRIDE_DEPRECATION")
@@ -289,12 +233,7 @@ class FairyStatueFountainBlock(settings: Properties) : SimpleHorizontalFacingBlo
 
             return InteractionResult.CONSUME
         } else {
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            if (level.isServer) player.displayClientMessage(text { USAGE_TRANSLATION(MaterialCard.JEWEL_100.item().description) }, true)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (level.isServer) player.sendOverlayMessage(text { USAGE_TRANSLATION(translate(MaterialCard.JEWEL_100.item().descriptionId)) })
-            // MIGRATION2612_0 +++++ ADD END +++++ */
             return InteractionResult.CONSUME // なぜかFAILにすると後続のイベントがキャンセルされない
         }
     }

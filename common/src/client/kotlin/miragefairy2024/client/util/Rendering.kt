@@ -1,43 +1,19 @@
 package miragefairy2024.client.util
 
-// MIGRATION2612_0 ----- DELETE START ----- //
-import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.blaze3d.vertex.BufferBuilder
-import com.mojang.blaze3d.vertex.BufferUploader
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
-// MIGRATION2612_0 ----- DELETE END ----- //
 import com.mojang.blaze3d.vertex.PoseStack
-// MIGRATION2612_0 ----- DELETE START ----- //
-import com.mojang.blaze3d.vertex.Tesselator
-import com.mojang.blaze3d.vertex.VertexFormat
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.NinePatchTextureCard
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.max
 import net.minecraft.client.gui.Font
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
-// MIGRATION2612_0 +++++ ADD END +++++ */
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.client.renderer.GameRenderer
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.locale.Language
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.Mth
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import org.joml.Matrix3x2fStack
-// MIGRATION2612_0 +++++ ADD END +++++ */
-// MIGRATION2612_0 ----- DELETE START ----- //
-import org.joml.Matrix4f
-// MIGRATION2612_0 ----- DELETE END ----- //
-import org.joml.Vector3f
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -52,7 +28,6 @@ inline fun <T> PoseStack.stack(block: () -> T): T {
     }
 }
 
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 inline fun <T> Matrix3x2fStack.stack(block: () -> T): T {
     this.pushMatrix()
     try {
@@ -62,7 +37,6 @@ inline fun <T> Matrix3x2fStack.stack(block: () -> T): T {
     }
 }
 
-// MIGRATION2612_0 +++++ ADD END +++++ */
 /** 単一行の本文が幅を超える場合、省略記号の実測幅を確保して文字単位で切り詰めるのだ～🌱 */
 fun Font.ellipsize(text: FormattedText, maxWidth: Int, ellipsis: FormattedText): FormattedCharSequence {
     if (maxWidth <= 0) return FormattedCharSequence.EMPTY
@@ -77,31 +51,16 @@ fun Font.ellipsize(text: FormattedText, maxWidth: Int, ellipsis: FormattedText):
 }
 
 fun GuiGraphicsExtractor.drawRightText(textRenderer: Font, text: String, rightX: Int, y: Int, color: Int, shadow: Boolean) {
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    this.drawString(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     this.text(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 fun GuiGraphicsExtractor.drawRightText(textRenderer: Font, text: Component, rightX: Int, y: Int, color: Int, shadow: Boolean) {
     val orderedText = text.visualOrderText
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    this.drawString(textRenderer, orderedText, rightX - textRenderer.width(orderedText), y, color, shadow)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     this.text(textRenderer, orderedText, rightX - textRenderer.width(orderedText), y, color, shadow)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 fun GuiGraphicsExtractor.drawRightText(textRenderer: Font, text: FormattedCharSequence, rightX: Int, y: Int, color: Int, shadow: Boolean) {
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    this.drawString(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     this.text(textRenderer, text, rightX - textRenderer.width(text), y, color, shadow)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 // net.minecraft.client.gui.components.AbstractWidget#renderScrollingString
@@ -116,21 +75,11 @@ fun GuiGraphicsExtractor.drawScrollingString(font: Font, text: FormattedCharSequ
         val delta = sin((PI / 2) * cos((PI * 2) * seconds / speed)) / 2.0 + 0.5
         val leftOffset = Mth.lerp(delta, 0.0, overflowX.toDouble())
         this.enableScissor(minX, minY, maxX, maxY)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        this.drawString(font, text, minX - leftOffset.toInt(), y, color)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         this.text(font, text, minX - leftOffset.toInt(), y, color)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         this.disableScissor()
     } else {
         val x = Mth.clamp(centerX, minX + textWidth / 2, maxX - textWidth / 2)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        this.drawCenteredString(font, text, x, y, color)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         this.centeredText(font, text, x, y, color)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
 
@@ -169,12 +118,7 @@ fun GuiGraphicsExtractor.drawScrollingString(
     }
     this.enableScissor(minX, y, maxX, y + font.lineHeight)
     try {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        this.drawString(font, text, x.roundToInt(), y, color, dropShadow)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         this.text(font, text, x.roundToInt(), y, color, dropShadow)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     } finally {
         this.disableScissor()
     }
@@ -208,30 +152,12 @@ fun GuiGraphicsExtractor.drawNinePatchImage(bounds: IntRectangle, ninePatchTextu
     val dy2 = bounds.y + bounds.sizeY - sh3
     // val dy3 = bounds.y + bounds.sizeY
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    RenderSystem.setShaderTexture(0, textureId)
-    RenderSystem.setShader(GameRenderer::getPositionTexShader)
-    val matrix: Matrix4f = this.pose().last().pose()
-    val bufferBuilder: BufferBuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX)
-
-    /** 9 分割画像のパッチ 1 枚を描くための 4 頂点をバッファに追加するのだ～🌱 */
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     fun addQuad(x: Int, y: Int, width: Int, height: Int, u: Int, v: Int, uWidth: Int, vHeight: Int) {
         val minU = u.toFloat() / sw0
         val maxU = (u.toFloat() + uWidth) / sw0
         val minV = v.toFloat() / sh0
         val maxV = (v.toFloat() + vHeight) / sh0
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        bufferBuilder.addVertex(matrix, x.toFloat(), y.toFloat(), 0.0F).setUv(minU, minV)
-        bufferBuilder.addVertex(matrix, x.toFloat(), (y + height).toFloat(), 0.0F).setUv(minU, maxV)
-        bufferBuilder.addVertex(matrix, (x + width).toFloat(), (y + height).toFloat(), 0.0F).setUv(maxU, maxV)
-        bufferBuilder.addVertex(matrix, (x + width).toFloat(), y.toFloat(), 0.0F).setUv(maxU, minV)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         this.blit(textureId, x, y, x + width, y + height, minU, maxU, minV, maxV)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     // 角
@@ -292,9 +218,5 @@ fun GuiGraphicsExtractor.drawNinePatchImage(bounds: IntRectangle, ninePatchTextu
             dx += dw
         }
     }
-    // MIGRATION2612_0 ----- DELETE START ----- //
-
-    BufferUploader.drawWithShader(bufferBuilder.buildOrThrow())
-    // MIGRATION2612_0 ----- DELETE END ----- //
 
 }

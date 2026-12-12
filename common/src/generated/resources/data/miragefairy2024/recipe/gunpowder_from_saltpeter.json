@@ -3,33 +3,15 @@
   "category": "misc",
   "group": "minecraft:gunpowder",
   "ingredients": [
-    {
-      "item": "miragefairy2024:saltpeter"
-    },
-    {
-      "item": "miragefairy2024:saltpeter"
-    },
-    {
-      "item": "miragefairy2024:saltpeter"
-    },
-    {
-      "item": "miragefairy2024:saltpeter"
-    },
-    {
-      "item": "miragefairy2024:saltpeter"
-    },
-    {
-      "item": "miragefairy2024:saltpeter"
-    },
-    {
-      "tag": "minecraft:coals"
-    },
-    {
-      "tag": "minecraft:coals"
-    },
-    {
-      "item": "miragefairy2024:sulfur"
-    }
+    "miragefairy2024:saltpeter",
+    "miragefairy2024:saltpeter",
+    "miragefairy2024:saltpeter",
+    "miragefairy2024:saltpeter",
+    "miragefairy2024:saltpeter",
+    "miragefairy2024:saltpeter",
+    "#minecraft:coals",
+    "#minecraft:coals",
+    "miragefairy2024:sulfur"
   ],
   "result": {
     "count": 9,

@@ -26,39 +26,30 @@ import miragefairy2024.util.not
 import miragefairy2024.util.overworld
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.plantConfigurationOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.plus
 import miragefairy2024.util.register
 import miragefairy2024.util.registerConfiguredFeature
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.registerFlowerConfiguredFeature
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.registerPlacedFeature
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.scatter
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
+import net.minecraft.core.Holder
 import net.minecraft.core.registries.BuiltInRegistries
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.data.worldgen.placement.PlacementUtils
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.RandomSource
 import net.minecraft.world.level.biome.Biomes
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.IntegerProperty
 import net.minecraft.world.level.levelgen.feature.Feature
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration
-// MIGRATION2612_0 ----- DELETE END ----- //
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
+import net.minecraft.world.level.levelgen.placement.PlacedFeature
 import net.minecraft.world.level.material.MapColor
 
 object MirageFlowerCard : AbstractMirageFlowerCard<MirageFlowerBlock>() {
@@ -138,20 +129,11 @@ object MirageFlowerCard : AbstractMirageFlowerCard<MirageFlowerBlock>() {
     override fun init() {
         super.init()
         Registration(BuiltInRegistries.FEATURE, MirageFairy2024.identifier("fairy_ring")) { FAIRY_RING_FEATURE }.register() // Fairy Ring
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Feature.FLOWER.generator(blockIdentifier) {
-            registerConfiguredFeature("cluster") { RandomPatchConfiguration(6, 6, 2, placer) }.generator { // 小さな塊
-                registerPlacedFeature("cluster") { per(16) + flower(square, surface) }.placeWhenVegetalDecoration { (overworld + end * !+Biomes.THE_END) * defaultTraits }  // 地上・エンド外縁の島々に通常クラスタ
-                registerPlacedFeature("nether_cluster") { per(64) + flower(square, nether) }.placeWhenVegetalDecoration { nether * defaultTraits } // ネザーにネザー用クラスタ
-                registerPlacedFeature("fairy_forest_cluster") { count(4) + flower(square, surface) }.placeWhenVegetalDecoration { (+FairyForestBiomeCard.key + +DeepFairyForestBiomeCard.key) * defaultTraits } // 妖精の森
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
             registerFlowerConfiguredFeature("cluster") { plantConfigurationOf(maxAgedBlockState) }.generator { // 小さな塊
                 registerPlacedFeature("cluster") { per(16) + flower(square, surface) + scatter(6, 6, 2) }.placeWhenVegetalDecoration { (overworld + end * !+Biomes.THE_END) * defaultTraits }  // 地上・エンド外縁の島々に通常クラスタ
                 registerPlacedFeature("nether_cluster") { per(64) + flower(square, nether) + scatter(6, 6, 2) }.placeWhenVegetalDecoration { nether * defaultTraits } // ネザーにネザー用クラスタ
                 registerPlacedFeature("fairy_forest_cluster") { count(4) + flower(square, surface) + scatter(6, 6, 2) }.placeWhenVegetalDecoration { (+FairyForestBiomeCard.key + +DeepFairyForestBiomeCard.key) * defaultTraits } // 妖精の森
-        // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
         FAIRY_RING_FEATURE.generator(blockIdentifier) {

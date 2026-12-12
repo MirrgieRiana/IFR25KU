@@ -1,19 +1,31 @@
 package miragefairy2024.client.mod.fairyquest
 
+import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import miragefairy2024.ModContext
+import miragefairy2024.client.util.CuboidItemModelOverlay
 import miragefairy2024.client.util.stack
-import miragefairy2024.mixin.client.api.RenderItemHandler
 import miragefairy2024.mod.fairyquest.FairyQuestCardCard
 import miragefairy2024.mod.fairyquest.getFairyQuestRecipe
-import miragefairy2024.util.ResourceLocation
-import miragefairy2024.util.createItemStack
 import miragefairy2024.util.isNotIn
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier
 import net.minecraft.client.Minecraft
-import net.minecraft.client.resources.model.ModelResourceLocation
+import net.minecraft.client.renderer.SubmitNodeCollector
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
+import net.minecraft.client.renderer.item.CuboidItemModelWrapper
+import net.minecraft.client.renderer.item.ItemModel
+import net.minecraft.client.renderer.item.ItemModelResolver
+import net.minecraft.client.renderer.item.ItemStackRenderState
+import net.minecraft.client.renderer.item.TrackingItemStackRenderState
+import net.minecraft.client.renderer.rendertype.RenderTypes
+import net.minecraft.core.Direction
 import net.minecraft.util.Mth
+import net.minecraft.util.RandomSource
 import net.minecraft.world.item.ItemDisplayContext
-import net.minecraft.world.item.Items
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.NetherPortalBlock
 
 context(_: ModContext)
 fun initFairyQuestClientModule() {

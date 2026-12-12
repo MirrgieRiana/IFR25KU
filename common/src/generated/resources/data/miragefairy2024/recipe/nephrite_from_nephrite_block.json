@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:nephrite",
   "ingredients": [
-    {
-      "tag": "c:storage_blocks/nephrite"
-    }
+    "#c:storage_blocks/nephrite"
   ],
   "result": {
     "count": 9,

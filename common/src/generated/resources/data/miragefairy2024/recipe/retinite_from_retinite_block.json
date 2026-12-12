@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:retinite",
   "ingredients": [
-    {
-      "tag": "c:storage_blocks/retinite"
-    }
+    "#c:storage_blocks/retinite"
   ],
   "result": {
     "count": 9,

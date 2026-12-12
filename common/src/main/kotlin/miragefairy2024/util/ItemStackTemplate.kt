@@ -1,5 +1,4 @@
 package miragefairy2024.util
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 
 import net.minecraft.core.component.DataComponentPatch
 import net.minecraft.world.item.Item
@@ -10,4 +9,3 @@ fun Item.toTemplate(block: (DataComponentPatch.Builder) -> Unit): ItemStackTempl
     block(builder)
     return ItemStackTemplate(this, builder.build())
 }
-// MIGRATION2612_0 +++++ ADD END +++++ */

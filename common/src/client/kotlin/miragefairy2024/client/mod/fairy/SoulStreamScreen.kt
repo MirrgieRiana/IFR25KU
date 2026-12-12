@@ -1,9 +1,6 @@
 package miragefairy2024.client.mod.fairy
 
 import com.mojang.blaze3d.platform.InputConstants
-// MIGRATION2612_0 ----- DELETE START ----- //
-import com.mojang.blaze3d.systems.RenderSystem
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.client.mixins.api.RenderingEvent
@@ -32,29 +29,17 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.fabricmc.fabric.api.client.screen.v1.Screens
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.ImageButton
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.renderer.RenderPipelines
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
 import net.minecraft.util.ARGB
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Inventory
 import org.lwjgl.glfw.GLFW
 import kotlin.math.sin
@@ -62,12 +47,7 @@ import kotlin.math.sin
 val soulStreamKeyMappingCard = KeyMappingCard(
     OPEN_SOUL_STREAM_KEY_TRANSLATION.keyGetter(),
     GLFW.GLFW_KEY_K,
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    KeyMapping.CATEGORY_INVENTORY,
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     KeyMapping.Category.INVENTORY,
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 ) {
     lastMousePositionInInventory = null
     OpenSoulStreamChannel.sendToServer(Unit)
@@ -102,12 +82,7 @@ fun initSoulStreamClientModule() {
             }.also {
                 it.setTooltip(Tooltip.create(text { OPEN_SOUL_STREAM_KEY_TRANSLATION() + "("() + soulStreamKeyMappingCard() + ")"() }))
             }
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            Screens.getButtons(screen).add(button)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             Screens.getWidgets(screen).add(button)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
 
             fun updatePosition() {
                 val recipeBookComponent = screen.children().filterIsInstance(RecipeBookComponent::class.java).firstOrNull()
@@ -116,16 +91,9 @@ fun initSoulStreamClientModule() {
             }
             updatePosition()
 
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            ScreenMouseEvents.afterMouseClick(screen).register { _, _, _, _ ->
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             ScreenMouseEvents.afterMouseClick(screen).register { _, _, consumed ->
-            // MIGRATION2612_0 +++++ ADD END +++++ */
                 updatePosition()
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 consumed
-                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
 
         }
@@ -156,19 +124,7 @@ fun initSoulStreamClientModule() {
 
         graphics.fill(x, y, x + 16, y + 16, 0x88FFFF00.toInt())
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        graphics.pose().pushPose()
-        graphics.pose().translate(0.0, 0.0, 200.0)
-        RenderSystem.enableBlend()
-        graphics.setColor(1f, 1f, 1f, alpha)
-        graphics.blit(FILTER_OVERLAY_TEXTURE, x, y, 0F, 0F, 16, 16, 16, 16)
-        graphics.setColor(1f, 1f, 1f, 1f)
-        RenderSystem.disableBlend()
-        graphics.pose().popPose()
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         graphics.blit(RenderPipelines.GUI_TEXTURED, FILTER_OVERLAY_TEXTURE, x, y, 0F, 0F, 16, 16, 16, 16, ARGB.white(alpha))
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 }
@@ -199,35 +155,19 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
             isFirst = false
             val mousePosition = lastMousePositionInInventory
             if (mousePosition != null) {
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                InputConstants.grabOrReleaseMouse(minecraft!!.window.window, InputConstants.CURSOR_NORMAL, mousePosition.first, mousePosition.second)
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 InputConstants.grabOrReleaseMouse(minecraft!!.window, InputConstants.CURSOR_NORMAL, mousePosition.first, mousePosition.second)
-                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
         super.extractRenderState(graphics, mouseX, mouseY, partialTick)
     }
 
     // キー入力で閉じる
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-        if (soulStreamKeyMappingCard.keyMapping.matches(keyCode, scanCode)) {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun keyPressed(event: KeyEvent): Boolean {
         if (soulStreamKeyMappingCard.keyMapping.matches(event)) {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
             onClose()
             return true
         }
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        return super.keyPressed(keyCode, scanCode, modifiers)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return super.keyPressed(event)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 }

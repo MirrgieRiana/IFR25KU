@@ -63,13 +63,8 @@ import net.minecraft.core.RegistryAccess
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceKey
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.resources.ResourceKey
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.ItemLore
@@ -80,18 +75,10 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables
 import net.minecraft.world.level.storage.loot.LootContext
 import net.minecraft.world.level.storage.loot.LootTable
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition
 
 val fairyQuestRecipeRegistryKey: ResourceKey<Registry<FairyQuestRecipe>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("fairy_quest_recipe"))
-// MIGRATION2612_0 ----- DELETE START ----- //
-val fairyQuestRecipeRegistry: Registry<FairyQuestRecipe> = FabricRegistryBuilder.createSimple(fairyQuestRecipeRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 val fairyQuestRecipeRegistry: Registry<FairyQuestRecipe> = FabricRegistryBuilder.create(fairyQuestRecipeRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 interface FairyQuestRecipe {
     val color: Int
@@ -418,10 +405,6 @@ private fun String.formatFairyQuest(): String {
     return lines.joinToString("\n") { it.trim() }
 }
 
-// MIGRATION2612_0 ----- DELETE START ----- //
-val SET_FAIRY_QUEST_RECIPE_LOOT_FUNCTION_TYPE = LootItemFunctionType(SetFairyQuestRecipeLootFunction.SERIALIZER)
-
-// MIGRATION2612_0 ----- DELETE END ----- //
 val FAIRY_QUEST_CARD_FEATURE = FairyQuestCardFeature(NoneFeatureConfiguration.CODEC)
 
 context(_: ModContext)
@@ -489,12 +472,7 @@ fun initFairyQuestRecipe() {
         }
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    Registration(BuiltInRegistries.LOOT_FUNCTION_TYPE, MirageFairy2024.identifier("set_fairy_quest_recipe")) { SET_FAIRY_QUEST_RECIPE_LOOT_FUNCTION_TYPE }.register()
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     Registration(BuiltInRegistries.LOOT_FUNCTION_TYPE, MirageFairy2024.identifier("set_fairy_quest_recipe")) { SetFairyQuestRecipeLootFunction.SERIALIZER }.register()
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     Registration(BuiltInRegistries.FEATURE, MirageFairy2024.identifier("fairy_quest_card")) { FAIRY_QUEST_CARD_FEATURE }.register()
 
@@ -515,12 +493,7 @@ class FairyQuestCardFeature(codec: Codec<NoneFeatureConfiguration>) : PlacedItem
         }
         val recipeId = table.weightedRandom(context.random()) ?: return null // 有効なレシピが一つもない
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        return FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(fairyQuestRecipeRegistry.get(recipeId)!!) }
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(fairyQuestRecipeRegistry.getValue(recipeId)!!) }
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
 
@@ -533,20 +506,10 @@ class SetFairyQuestRecipeLootFunction(conditions: List<LootItemCondition>, priva
         }
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun getType() = SET_FAIRY_QUEST_RECIPE_LOOT_FUNCTION_TYPE
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun codec() = SERIALIZER
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     override fun run(stack: ItemStack, context: LootContext): ItemStack {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        stack.setFairyQuestRecipe(fairyQuestRecipeRegistry.get(recipeId)!!)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         stack.setFairyQuestRecipe(fairyQuestRecipeRegistry.getValue(recipeId)!!)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         return stack
     }
 }
@@ -570,12 +533,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
 
     override fun createRecipeEntries(registryAccess: RegistryAccess): Iterable<RecipeEntry<FairyQuestRecipe>> {
         return fairyQuestRecipeRegistry.entrySet().map { (id, recipe) ->
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            RecipeEntry(registryAccess, id.location(), recipe, true)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             RecipeEntry(registryAccess, id.identifier(), recipe, true)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

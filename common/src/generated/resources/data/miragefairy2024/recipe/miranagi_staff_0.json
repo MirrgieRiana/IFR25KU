@@ -3,15 +3,9 @@
   "category": "misc",
   "group": "miragefairy2024:miranagi_staff_0",
   "key": {
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "I": {
-      "tag": "c:ingots/copper"
-    },
-    "R": {
-      "tag": "c:rods/miranagite"
-    }
+    "G": "#c:glass_blocks",
+    "I": "#c:ingots/copper",
+    "R": "#c:rods/miranagite"
   },
   "pattern": [
     " IG",
@@ -19,7 +13,6 @@
     "I  "
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:miranagi_staff_0"
   }
 }

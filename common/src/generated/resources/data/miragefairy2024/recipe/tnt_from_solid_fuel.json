@@ -3,12 +3,8 @@
   "category": "misc",
   "group": "minecraft:tnt",
   "key": {
-    "F": {
-      "item": "miragefairy2024:solid_fuel"
-    },
-    "G": {
-      "item": "minecraft:gunpowder"
-    }
+    "F": "miragefairy2024:solid_fuel",
+    "G": "minecraft:gunpowder"
   },
   "pattern": [
     " G ",

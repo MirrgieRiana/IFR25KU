@@ -3,14 +3,17 @@ package miragefairy2024.lib
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.EMPTY_ITEM_STACK
-import miragefairy2024.util.readFromNbt
+import miragefairy2024.util.readInventory
+import miragefairy2024.util.reset
 import miragefairy2024.util.toNonNullList
-import miragefairy2024.util.writeToNbt
+import miragefairy2024.util.writeInventory
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.NonNullList
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
@@ -159,13 +162,11 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
         }
     }
 
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
         // 親メソッドでは Container の全スロットをドロップする挙動なので、固有のドロップの動作で上書きしてドロップ抑制をするのだ～🌱
         dropItems()
     }
 
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     open fun dropItems() {
         val level = level ?: return
         inventorySlotAccessors.forEach {

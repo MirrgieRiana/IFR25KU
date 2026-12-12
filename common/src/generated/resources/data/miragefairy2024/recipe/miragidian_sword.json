@@ -3,12 +3,8 @@
   "category": "misc",
   "group": "miragefairy2024:miragidian_sword",
   "key": {
-    "#": {
-      "tag": "c:gems/miragidian"
-    },
-    "R": {
-      "tag": "c:rods/wooden"
-    }
+    "#": "#c:gems/miragidian",
+    "R": "#c:rods/wooden"
   },
   "pattern": [
     "#",
@@ -16,7 +12,6 @@
     "R"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:miragidian_sword"
   }
 }

@@ -3,12 +3,8 @@
   "category": "misc",
   "group": "miragefairy2024:miragidian_steel_tiles",
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "M": {
-      "tag": "c:gems/miragidian"
-    }
+    "I": "#c:ingots/iron",
+    "M": "#c:gems/miragidian"
   },
   "pattern": [
     "MI",

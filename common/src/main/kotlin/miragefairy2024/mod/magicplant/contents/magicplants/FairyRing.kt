@@ -61,19 +61,9 @@ class FairyRingFeature(codec: Codec<FairyRingFeatureConfig>) : Feature<FairyRing
         repeat(config.tries) {
             val r = random.nextFloat() * radiusRange + minRadius
             val theta = random.nextFloat() * Mth.TWO_PI
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            val x = Mth.floor(Mth.cos(theta) * r)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             val x = Mth.floor(Mth.cos(theta.toDouble()) * r)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
             val y = random.nextInt(y1) - random.nextInt(y1)
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            val z = Mth.floor(Mth.sin(theta) * r)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             val z = Mth.floor(Mth.sin(theta.toDouble()) * r)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
 
             mutableBlockPos.setWithOffset(originBlockPos, x, y, z)
             if (config.feature.value().place(level, context.chunkGenerator(), random, mutableBlockPos)) {
@@ -85,19 +75,9 @@ class FairyRingFeature(codec: Codec<FairyRingFeatureConfig>) : Feature<FairyRing
         repeat((16.0 * count / config.tries).roundToInt()) {
             val r = random.nextFloat() * config.maxRadius
             val theta = random.nextFloat() * Mth.TWO_PI
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            val x = Mth.floor(Mth.cos(theta) * r)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             val x = Mth.floor(Mth.cos(theta.toDouble()) * r)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
             val y = random.nextInt(y1) - random.nextInt(y1)
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            val z = Mth.floor(Mth.sin(theta) * r)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             val z = Mth.floor(Mth.sin(theta.toDouble()) * r)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
 
             mutableBlockPos.setWithOffset(originBlockPos, x, y, z)
             if (placePlacedItem(level, mutableBlockPos, MaterialCard.FAIRY_SCALES.item().createItemStack(), random)) {

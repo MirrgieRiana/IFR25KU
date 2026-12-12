@@ -9,12 +9,7 @@ import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.immediateSuccessInteractionResultOf
 import miragefairy2024.util.invoke
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.isIn
-// MIGRATION2612_0 +++++ ADD END +++++ */
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.isNotIn
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.isServer
 import miragefairy2024.util.orEmpty
 import miragefairy2024.util.randomInt
@@ -22,57 +17,39 @@ import miragefairy2024.util.text
 import miragefairy2024.util.toBlockPos
 import miragefairy2024.util.toBox
 import mirrg.kotlin.helium.or
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.tags.BlockTags
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.RandomSource
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.entity.InsideBlockEffectApplier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerLevelAccess
+import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.LevelReader
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.BonemealableBlock
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.level.block.BushBlock
-// MIGRATION2612_0 ----- DELETE END ----- //
+import net.minecraft.world.level.block.VegetationBlock
 import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.LevelEvent
 import net.minecraft.world.level.block.SupportType
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.world.level.block.VegetationBlock
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.storage.loot.LootParams
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams
 import net.minecraft.world.phys.BlockHitResult
 
-// MIGRATION2612_0 ----- DELETE START ----- //
-abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, settings: Properties) : BushBlock(settings), EntityBlock, BonemealableBlock {
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, settings: Properties) : VegetationBlock(settings), EntityBlock, BonemealableBlock {
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
     // Block Entity
 
@@ -88,20 +65,9 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
 
     // Behaviour
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun mayPlaceOn(state: BlockState, level: BlockGetter, pos: BlockPos) = level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP, SupportType.CENTER) || super.mayPlaceOn(state, level, pos)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun mayPlaceOn(state: BlockState, level: BlockGetter, pos: BlockPos) = level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP, SupportType.CENTER) || super.mayPlaceOn(state, level, pos) || state isIn BlockTags.SUPPORTS_CROPS
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    @Suppress("OVERRIDE_DEPRECATION")
-    override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity) {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun entityInside(state: BlockState, level: Level, pos: BlockPos, entity: Entity, effectApplier: InsideBlockEffectApplier, isPrecise: Boolean) {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (entity !is LivingEntity) return
         val blockEntity = level.getMagicPlantBlockEntity(pos)
         val traitStacks = blockEntity?.getTraitStacks() ?: return
@@ -347,12 +313,7 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
     }
 
     /** 中央クリックをした際は、この植物の本来の種子を返す。 */
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    final override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState): ItemStack {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     final override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState, includeData: Boolean): ItemStack {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         val blockEntity = level.getMagicPlantBlockEntity(pos) ?: return EMPTY_ITEM_STACK
         val traitStacks = blockEntity.getTraitStacks() ?: return EMPTY_ITEM_STACK
         return createSeed(traitStacks, isRare = blockEntity.isRare())
@@ -383,25 +344,6 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
         return itemStacks
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    /** 破壊時、経験値をドロップする。 */
-    // 経験値のドロップを onStacksDropped で行うと BlockEntity が得られないためこちらで実装する
-    @Suppress("OVERRIDE_DEPRECATION")
-    final override fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState, moved: Boolean) {
-        if (state isNotIn newState.block) run {
-            if (level !is ServerLevel) return@run
-            if (!canPick(state)) return@run
-            val blockEntity = level.getMagicPlantBlockEntity(pos)
-            val traitStacks = blockEntity?.getTraitStacks() ?: return@run
-            val traitEffects = calculateTraitEffects(level, pos, blockEntity, traitStacks)
-            val experience = level.random.randomInt(traitEffects[TraitEffectKeyCard.EXPERIENCE_PRODUCTION.traitEffectKey])
-            if (experience > 0) popExperience(level, pos, experience)
-        }
-        @Suppress("DEPRECATION")
-        super.onRemove(state, level, pos, newState, moved)
-    }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     fun dropExperienceOnRemoval(level: ServerLevel, blockPos: BlockPos, blockState: BlockState, blockEntity: MagicPlantBlockEntity) {
         if (!canPick(blockState)) return
         val traitStacks = blockEntity.getTraitStacks() ?: return
@@ -409,7 +351,6 @@ abstract class MagicPlantBlock(private val configuration: MagicPlantCard<*>, set
         val experience = level.random.randomInt(traitEffects[TraitEffectKeyCard.EXPERIENCE_PRODUCTION.traitEffectKey])
         if (experience > 0) popExperience(level, blockPos, experience)
     }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
 
     // Visual

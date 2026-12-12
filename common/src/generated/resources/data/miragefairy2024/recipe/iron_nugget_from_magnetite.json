@@ -4,9 +4,7 @@
   "cookingtime": 200,
   "experience": 0.7,
   "group": "minecraft:iron_nugget",
-  "ingredient": {
-    "item": "miragefairy2024:magnetite"
-  },
+  "ingredient": "miragefairy2024:magnetite",
   "result": {
     "id": "minecraft:iron_nugget"
   }

@@ -2,7 +2,7 @@ package miragefairy2024.fabric.mixins.api;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 public interface ItemEnchantmentsCallback {

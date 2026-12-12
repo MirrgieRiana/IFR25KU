@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:fairy_ceramic_bricks",
   "key": {
-    "#": {
-      "item": "miragefairy2024:fairy_ceramic"
-    }
+    "#": "miragefairy2024:fairy_ceramic"
   },
   "pattern": [
     "##",
