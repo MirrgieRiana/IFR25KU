@@ -13,6 +13,7 @@ import net.minecraft.core.Holder
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
+import net.minecraft.util.ExtraCodecs
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.Item
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -32,19 +33,16 @@ class ItemStackIngredient(itemStacks: List<ItemStack>) : CustomIngredient {
             private val itemStackCodec = ItemStack.CODEC.validate { itemStack ->
                 if (itemStack.count == 1) DataResult.success(itemStack) else DataResult.error { STACK_COUNT_ERROR }
             }
-            private val allowEmptyCodec = itemStackCodec.listOf().fieldOf("stacks").xmap(::ItemStackIngredient, ItemStackIngredient::itemStacksCache)
-            private val nonEmptyCodec = allowEmptyCodec.validate { ingredient ->
-                if (ingredient.itemStacksCache.isNotEmpty()) DataResult.success(ingredient) else DataResult.error { "Ingredient must have at least one candidate stack." }
-            }
+            private val codec = ExtraCodecs.nonEmptyList(itemStackCodec.listOf()).fieldOf("stacks").xmap(::ItemStackIngredient, ItemStackIngredient::itemStacksCache)
             private val streamCodec = ItemStack.STREAM_CODEC.list().map(::ItemStackIngredient, ItemStackIngredient::itemStacksCache)
 
             override fun getIdentifier() = ID
             // MIGRATION2612_0 ----- DELETE START ----- //
-            override fun getCodec(allowEmpty: Boolean): MapCodec<ItemStackIngredient> = if (allowEmpty) allowEmptyCodec else nonEmptyCodec
+            override fun getCodec(allowEmpty: Boolean): MapCodec<ItemStackIngredient> = codec
             override fun getPacketCodec(): StreamCodec<RegistryFriendlyByteBuf, ItemStackIngredient> = streamCodec
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            override fun getCodec(): MapCodec<ItemStackIngredient> = nonEmptyCodec
+            override fun getCodec(): MapCodec<ItemStackIngredient> = codec
             override fun getStreamCodec(): StreamCodec<RegistryFriendlyByteBuf, ItemStackIngredient> = streamCodec
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
@@ -53,6 +51,10 @@ class ItemStackIngredient(itemStacks: List<ItemStack>) : CustomIngredient {
     private val itemStacksCache = itemStacks.filter { it.isNotEmpty }.map {
         require(it.count == 1) { STACK_COUNT_ERROR }
         it.copy()
+    }
+
+    init {
+        require(itemStacksCache.isNotEmpty()) { "Ingredient must have at least one candidate stack." }
     }
 
     override fun requiresTesting() = true
