@@ -533,7 +533,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 override fun getName() = blockListReport.name
                 override fun run(writer: CachedOutput): CompletableFuture<*> {
                     val futures = mutableListOf<CompletableFuture<*>>()
-                    return blockListReport.run { filePath, data, _ ->
+                    return blockListReport.run(CachedOutput { filePath, data, _ ->
                         val root = data.decodeToString().toJsonElement().toJsonWrapper()
 
                         // MODのコンテンツでないものを削除するのだ～🌱
@@ -551,7 +551,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         }
 
                         futures.add(DataProvider.saveStable(writer, root.jsonElement!!, filePath))
-                    }.thenCompose { CompletableFuture.allOf(*futures.toTypedArray()) }
+                    }).thenCompose { CompletableFuture.allOf(*futures.toTypedArray()) }
                 }
             }
         }
