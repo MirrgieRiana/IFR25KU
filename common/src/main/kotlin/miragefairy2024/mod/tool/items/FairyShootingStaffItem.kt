@@ -13,7 +13,7 @@ import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelDisplayData
 import miragefairy2024.util.ModelDisplayEntryData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.Translation
 import miragefairy2024.util.get
 import miragefairy2024.util.getLevel
@@ -53,7 +53,6 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Tier
 import net.minecraft.world.item.TieredItem
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -82,7 +81,7 @@ open class FairyShootingStaffConfiguration(
 }
 
 class FairyShootingStaffItem(override val configuration: FairyShootingStaffConfiguration, settings: Properties) :
-    ShootingStaffItem(configuration.toolMaterialCard.toolMaterial, configuration.basePower, configuration.baseMaxDistance, settings),
+    ShootingStaffItem(configuration.toolMaterialCard, configuration.basePower, configuration.baseMaxDistance, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -115,7 +114,7 @@ class FairyShootingStaffItem(override val configuration: FairyShootingStaffConfi
 
 }
 
-open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, private val baseMaxDistance: Float, settings: Properties) : TieredItem(toolMaterial, settings) {
+open class ShootingStaffItem(toolMaterialCard: ToolMaterialCard, private val basePower: Float, private val baseMaxDistance: Float, settings: Properties) : TieredItem(toolMaterialCard.tier, settings) {
     companion object {
         val NOT_ENOUGH_EXPERIENCE_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("fairy_tool_item").toLanguageKey()}.not_enough_experience" }, "Not enough experience", "経験値が足りません")
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("shooting_staff").toLanguageKey()}.description" }, "Perform a ranged attack when used", "使用時、射撃攻撃")
@@ -227,7 +226,7 @@ open class ShootingStaffItem(toolMaterial: Tier, private val basePower: Float, p
  */
 private fun createShootingStaffModel(texture: Identifier): ModelData {
     return ModelData(
-        parent = ResourceLocation("item/handheld"),
+        parent = identifierOf("item/handheld"),
         textures = ModelTexturesData(
             "layer0" to texture.string,
         ),

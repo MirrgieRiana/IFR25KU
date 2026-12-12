@@ -48,7 +48,7 @@ import miragefairy2024.util.ItemGroupCard
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.on
@@ -567,11 +567,11 @@ class ToolCard(
 
     val item = Registration(BuiltInRegistries.ITEM, identifier) {
         configuration.createItem(run {
-            val miningSpeedMultiplier = configuration.miningSpeedMultiplierOverride ?: configuration.toolMaterialCard.toolMaterial.speed
+            val miningSpeedMultiplier = configuration.miningSpeedMultiplierOverride ?: configuration.toolMaterialCard.speed
 
             val rules = mutableListOf<Tool.Rule>()
 
-            rules += Tool.Rule.deniesDrops(configuration.toolMaterialCard.toolMaterial.incorrectBlocksForDrops) // ツールレベル不足で掘れない
+            rules += Tool.Rule.deniesDrops(configuration.toolMaterialCard.tier.incorrectBlocksForDrops) // ツールレベル不足で掘れない
             if (configuration.superEffectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(configuration.superEffectiveBlocks, miningSpeedMultiplier * 10F) // 剣の蜘蛛の巣特効とか
             if (configuration.effectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(configuration.effectiveBlocks, miningSpeedMultiplier) // 特別に対応してるブロック
             configuration.effectiveBlockTags.forEach { // タグによる適正
@@ -600,7 +600,7 @@ class ToolCard(
                 modelDataCreatorOverride("item/" * identifier)
             } else {
                 ModelData(
-                    parent = ResourceLocation("item/handheld"),
+                    parent = identifierOf("item/handheld"),
                     textures = ModelTexturesData("layer0" to ("item/" * identifier).string),
                 )
             }
