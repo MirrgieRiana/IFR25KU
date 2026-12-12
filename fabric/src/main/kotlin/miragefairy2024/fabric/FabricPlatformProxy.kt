@@ -9,9 +9,19 @@ import net.minecraft.world.level.block.ComposterBlock
 
 class FabricPlatformProxy : PlatformProxy {
     override fun registerModifyItemEnchantmentsHandler(handler: ModifyItemEnchantmentsHandler) {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         ItemEnchantmentsCallback.EVENT.register { itemStack, mutableItemEnchantments ->
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        ItemEnchantmentsCallback.EVENT.register { itemInstance, mutableItemEnchantments ->
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             val server = currentServer ?: return@register
+            // MIGRATION2612_0 ----- DELETE START ----- //
             handler.modifyItemEnchantments(itemStack, mutableItemEnchantments, server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            handler.modifyItemEnchantments(itemInstance, mutableItemEnchantments, server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
