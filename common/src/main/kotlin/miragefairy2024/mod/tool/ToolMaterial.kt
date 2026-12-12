@@ -131,14 +131,19 @@ enum class ToolMaterialCard(
     }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val toolMaterial = ToolMaterial(
-        miningLevel.toolMaterial.incorrectBlocksForDrops(),
-        durability,
-        speed,
-        attackDamageBonus,
-        enchantmentValue,
-        repairTag ?: miningLevel.toolMaterial.repairItems(),
-    )
+    val toolMaterial by lazy {
+        when (this) {
+            WOOD, STONE, IRON, GOLD, DIAMOND, NETHERITE -> miningLevel.toolMaterial
+            else -> ToolMaterial(
+                miningLevel.toolMaterial.incorrectBlocksForDrops(),
+                durability,
+                speed,
+                attackDamageBonus,
+                enchantmentValue,
+                repairTag ?: miningLevel.toolMaterial.repairItems(),
+            )
+        }
+    }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
