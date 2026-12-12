@@ -56,7 +56,6 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
     companion object {
         val EMPTY = ItemStacks(listOf())
 
-        // バニラの Items キーの中の格納方式と同じなのだ～🌱
         val CODEC: Codec<ItemStacks> = Slot.CODEC.listOf().xmap(::fromSlots, ::toSlots)
         val LEGACY_INT_CODEC: Codec<ItemStacks> = Slot.LEGACY_INT_CODEC.listOf().xmap(::fromSlots, ::toSlots)
         val INT_STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, ItemStacks> = Slot.INT_STREAM_CODEC.list().map(::fromSlots, ::toSlots)
@@ -78,20 +77,20 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
 
     data class Slot(val item: ItemStack, val slot: Int) {
         companion object {
-            val LEGACY_INT_CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
-                instance.group(
-                    ItemStack.CODEC.promotePartial { message ->
-                        getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
-                    }.fieldOf("item").orElse(EMPTY_ITEM_STACK).forGetter { it.item },
-                    Codec.INT.fieldOf("slot").forGetter { it.slot },
-                ).apply(instance, ::Slot)
-            }
             val CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
                 instance.group(
                     MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial { message ->
                         getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
                     }).orElse(EMPTY_ITEM_STACK).forGetter { it.item },
                     ExtraCodecs.UNSIGNED_BYTE.validate(Codec.checkRange(0, 255)).fieldOf("Slot").orElse(0).forGetter { it.slot },
+                ).apply(instance, ::Slot)
+            }
+            val LEGACY_INT_CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
+                instance.group(
+                    ItemStack.CODEC.promotePartial { message ->
+                        getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
+                    }.fieldOf("item").orElse(EMPTY_ITEM_STACK).forGetter { it.item },
+                    Codec.INT.fieldOf("slot").forGetter { it.slot },
                 ).apply(instance, ::Slot)
             }
             val INT_STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Slot> = StreamCodec.composite(
