@@ -34,8 +34,8 @@ data class IngredientStack(val ingredient: Ingredient, val count: Int, val getDi
 fun IngredientStack(ingredient: Ingredient) = ingredient.toIngredientStack()
 
 fun IngredientStack(itemStack: ItemStack, amount: Int = 1): IngredientStack {
-    val itemStacks = listOf(itemStack).filter { it.isNotEmpty }
-    return IngredientStack(itemStack.toIngredient(), amount) { itemStacks.map { it.copyWithCount(amount) } }
+    if (itemStack.isEmpty) return IngredientStack(Ingredient.EMPTY, amount) { emptyList() }
+    return IngredientStack(itemStack.item.toIngredient(), amount) { listOf(itemStack.copyWithCount(amount)) }
 }
 
 @Deprecated("Use the IngredientStack constructor with an explicit display item stack provider.")
@@ -63,6 +63,6 @@ fun TagKey<Item>.toIngredientStack(amount: Int = 1): IngredientStack {
 
 @JvmName("toIngredientStackFromItems")
 fun Iterable<Item>.toIngredientStack(amount: Int = 1): IngredientStack {
-    val itemStacks = this.map { it.createItemStack() }.filter { it.isNotEmpty }
-    return IngredientStack(itemStacks.toIngredient(), amount) { itemStacks.map { it.copyWithCount(amount) } }
+    val items = this.toList()
+    return IngredientStack(items.toIngredient(), amount) { items.map { it.createItemStack() }.filter { it.isNotEmpty }.map { it.copyWithCount(amount) } }
 }

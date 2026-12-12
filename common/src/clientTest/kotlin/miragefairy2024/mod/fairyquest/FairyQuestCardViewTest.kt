@@ -25,6 +25,7 @@ import miragefairy2024.util.text
 import miragefairy2024.util.toIngredientStack
 import net.minecraft.SharedConstants
 import net.minecraft.core.Holder
+import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -39,6 +40,7 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.item.component.ItemLore
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -64,6 +66,8 @@ class FairyQuestCardViewTest {
     @Test
     fun `本文だけをスクロール領域に入れて取引欄のゴーストと実スロットを重ねるのだ`() {
         val cardTitle = text { "title"() }
+        val nameTagName = text { "sender"() }
+        val nameTagLore = ItemLore(listOf(text { "example@example.test"() }))
         val recipe = object : FairyQuestRecipe {
             override val color = 0
             override val icon = { ItemStack(Items.WHITE_BED) }
@@ -71,7 +75,15 @@ class FairyQuestCardViewTest {
             override val message = text { "message ".repeat(100)() }
             override val client = cardTitle
             override val duration = 10
-            override val inputs = listOf({ Items.DIRT.toIngredientStack(8) })
+            override val inputs = listOf(
+                { Items.DIRT.toIngredientStack(8) },
+                {
+                    ItemStack(Items.NAME_TAG).also {
+                        it[DataComponents.CUSTOM_NAME] = nameTagName
+                        it[DataComponents.LORE] = nameTagLore
+                    }.toIngredientStack()
+                },
+            )
             override val outputs = listOf(icon)
         }
         // MIGRATION2612_0 ----- DELETE START ----- //
@@ -139,6 +151,11 @@ class FairyQuestCardViewTest {
         Assertions.assertTrue(input.showItemStack && input.showOverlay)
         Assertions.assertTrue(output.showItemStack && output.showOverlay)
         Assertions.assertEquals(8, input.itemStacks.single().count)
+        val displayNameTag = ghosts[1].first.itemStacks.single()
+        Assertions.assertEquals(nameTagName, displayNameTag[DataComponents.CUSTOM_NAME])
+        Assertions.assertEquals(nameTagLore, displayNameTag[DataComponents.LORE])
+        Assertions.assertTrue(slots[37].mayPlace(ItemStack(Items.NAME_TAG)))
+        Assertions.assertFalse(slots[37].mayPlace(ItemStack(Items.DIRT)))
 
         slots[36].set(ItemStack(Items.DIRT))
         slots[40].set(ItemStack(Items.WHITE_BED))
