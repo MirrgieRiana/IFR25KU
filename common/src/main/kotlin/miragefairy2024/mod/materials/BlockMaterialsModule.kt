@@ -264,7 +264,7 @@ open class BlockMaterialCard(
             registerSmeltingRecipeGeneration(COBBLED_AURA_RESISTANT_CERAMIC.item, item) on item
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            registerSmeltingRecipeGeneration(COBBLED_AURA_RESISTANT_CERAMIC.item, CookingBookCategory.BLOCKS, item) on item
+            registerSmeltingRecipeGeneration(CookingBookCategory.BLOCKS, COBBLED_AURA_RESISTANT_CERAMIC.item, item) on item
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         val POLISHED_AURA_RESISTANT_CERAMIC = !BlockMaterialCard(
@@ -330,7 +330,7 @@ open class BlockMaterialCard(
             registerSmeltingRecipeGeneration(AURA_RESISTANT_CERAMIC_BRICKS.item, item) on item
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            registerSmeltingRecipeGeneration(AURA_RESISTANT_CERAMIC_BRICKS.item, CookingBookCategory.BLOCKS, item) on item
+            registerSmeltingRecipeGeneration(CookingBookCategory.BLOCKS, AURA_RESISTANT_CERAMIC_BRICKS.item, item) on item
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         val AURA_RESISTANT_CERAMIC_TILES = !BlockMaterialCard(

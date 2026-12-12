@@ -457,7 +457,7 @@ class MaterialCard(
             registerSmeltingRecipeGeneration(item, MIRAGIDIAN_SHARD.item) on item from item
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            registerSmeltingRecipeGeneration(item, CookingBookCategory.MISC, MIRAGIDIAN_SHARD.item) on item from item
+            registerSmeltingRecipeGeneration(CookingBookCategory.MISC, item, MIRAGIDIAN_SHARD.item) on item from item
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         val VEROPEDA_LEAF: MaterialCard = !MaterialCard(
@@ -470,13 +470,13 @@ class MaterialCard(
             registerSmeltingRecipeGeneration(item, { Items.IRON_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            registerSmeltingRecipeGeneration(item, CookingBookCategory.MISC, { Items.IRON_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
+            registerSmeltingRecipeGeneration(CookingBookCategory.MISC, item, { Items.IRON_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
             // MIGRATION2612_0 +++++ ADD END +++++ */
             // MIGRATION2612_0 ----- DELETE START ----- //
             registerBlastingRecipeGeneration(item, { Items.IRON_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            registerBlastingRecipeGeneration(item, CookingBookCategory.MISC, { Items.IRON_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
+            registerBlastingRecipeGeneration(CookingBookCategory.MISC, item, { Items.IRON_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         val VEROPEDA_BERRIES: MaterialCard = !MaterialCard(
@@ -631,13 +631,13 @@ class MaterialCard(
             registerSmeltingRecipeGeneration(item, { Items.GOLD_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            registerSmeltingRecipeGeneration(item, CookingBookCategory.MISC, { Items.GOLD_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
+            registerSmeltingRecipeGeneration(CookingBookCategory.MISC, item, { Items.GOLD_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
             // MIGRATION2612_0 +++++ ADD END +++++ */
             // MIGRATION2612_0 ----- DELETE START ----- //
             registerBlastingRecipeGeneration(item, { Items.GOLD_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            registerBlastingRecipeGeneration(item, CookingBookCategory.MISC, { Items.GOLD_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
+            registerBlastingRecipeGeneration(CookingBookCategory.MISC, item, { Items.GOLD_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
             // MIGRATION2612_0 +++++ ADD END +++++ */
             item.registerComposterInput(0.3F)
         }
@@ -875,7 +875,7 @@ class MaterialCard(
             registerSmeltingRecipeGeneration(BlockMaterialCard.MIRAGE_LEAVES_BLOCK.item, item) on BlockMaterialCard.MIRAGE_LEAVES_BLOCK.item from BlockMaterialCard.MIRAGE_LEAVES_BLOCK.item
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            registerSmeltingRecipeGeneration(BlockMaterialCard.MIRAGE_LEAVES_BLOCK.item, CookingBookCategory.MISC, item) on BlockMaterialCard.MIRAGE_LEAVES_BLOCK.item from BlockMaterialCard.MIRAGE_LEAVES_BLOCK.item
+            registerSmeltingRecipeGeneration(CookingBookCategory.MISC, BlockMaterialCard.MIRAGE_LEAVES_BLOCK.item, item) on BlockMaterialCard.MIRAGE_LEAVES_BLOCK.item from BlockMaterialCard.MIRAGE_LEAVES_BLOCK.item
             // MIGRATION2612_0 +++++ ADD END +++++ */
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
@@ -949,7 +949,7 @@ class MaterialCard(
             registerSmeltingRecipeGeneration(item, { Items.IRON_NUGGET }, 0.7) on ore!!.tag modId MirageFairy2024.MOD_ID from item
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            registerSmeltingRecipeGeneration(item, CookingBookCategory.MISC, { Items.IRON_NUGGET }, 0.7) on ore!!.tag modId MirageFairy2024.MOD_ID from item
+            registerSmeltingRecipeGeneration(CookingBookCategory.MISC, item, { Items.IRON_NUGGET }, 0.7) on ore!!.tag modId MirageFairy2024.MOD_ID from item
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
@@ -1022,7 +1022,7 @@ class MaterialCard(
             registerSmeltingRecipeGeneration(BISMUTH_DUST.item, item) on BISMUTH_DUST.item from BISMUTH_DUST.item
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            registerSmeltingRecipeGeneration(BISMUTH_DUST.item, CookingBookCategory.MISC, item) on BISMUTH_DUST.item from BISMUTH_DUST.item
+            registerSmeltingRecipeGeneration(CookingBookCategory.MISC, BISMUTH_DUST.item, item) on BISMUTH_DUST.item from BISMUTH_DUST.item
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 

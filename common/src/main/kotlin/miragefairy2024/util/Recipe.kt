@@ -232,10 +232,10 @@ fun registerShapelessRecipeGeneration(
 
 context(_: ModContext)
 fun registerSmeltingRecipeGeneration(
-    input: () -> Item,
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     cookingBookCategory: CookingBookCategory,
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    input: () -> Item,
     output: () -> Item,
     experience: Double = 0.0,
     cookingTime: Int = 200,
@@ -277,10 +277,10 @@ fun registerSmeltingRecipeGeneration(
 
 context(_: ModContext)
 fun registerBlastingRecipeGeneration(
-    input: () -> Item,
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     cookingBookCategory: CookingBookCategory,
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    input: () -> Item,
     output: () -> Item,
     experience: Double = 0.0,
     cookingTime: Int = 100,
