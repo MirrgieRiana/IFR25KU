@@ -47,7 +47,7 @@ class FairyToolProperties(private val rules: List<Tool.Rule>, private val mining
             super.component(DataComponents.TOOL, tool)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        return if (value is Tool) {
+        return if (component == DataComponents.TOOL && value is Tool) {
             super.component(DataComponents.TOOL, Tool(rules, 1F, miningDamage, value.canDestroyBlocksInCreative()))
         } else if (component == DataComponents.WEAPON && value is Weapon && itemDamagePerAttackOverride != null) {
             super.component(DataComponents.WEAPON, Weapon(itemDamagePerAttackOverride, value.disableBlockingForSeconds()))
