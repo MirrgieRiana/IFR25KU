@@ -66,6 +66,9 @@ import net.minecraft.resources.ResourceKey
 import net.minecraft.util.RandomSource
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemStackTemplate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.crafting.Ingredient
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.crafting.PlacementInfo
@@ -95,7 +98,12 @@ abstract class SimpleMachineRecipeCard<R : SimpleMachineRecipe> {
 
     abstract val recipeClass: Class<R>
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     abstract fun createRecipe(group: String, inputs: List<SimpleMachineRecipe.Input>, outputs: List<ItemStack>, duration: Int): R
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    abstract fun createRecipe(group: String, inputs: List<SimpleMachineRecipe.Input>, outputs: List<ItemStackTemplate>, duration: Int): R
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     context(_: ModContext)
     fun init() {
@@ -122,13 +130,27 @@ open class SimpleMachineRecipe(
     private val card: SimpleMachineRecipeCard<*>,
     private val group: String,
     val inputs: List<Input>,
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val outputs: List<ItemStack>,
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    private val outputTemplates: List<ItemStackTemplate>,
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val duration: Int,
 ) : Recipe<SimpleMachineRecipeInput> {
     init {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         require(outputs.isNotEmpty())
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        require(outputTemplates.isNotEmpty())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val outputs: List<ItemStack> by lazy { outputTemplates.map { it.create() } }
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     data class Input(val ingredient: Ingredient, val count: Int, val consumptionChance: Double = 1.0) {
         init {
             require(consumptionChance in 0.0..1.0)
@@ -287,7 +309,12 @@ open class SimpleMachineRecipe(
             instance.group(
                 Codec.STRING.fieldOf("group").forGetter { it.group },
                 Input.CODEC.listOf().fieldOf("inputs").forGetter { it.inputs },
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 ItemStack.CODEC.listOf().fieldOf("outputs").forGetter { it.outputs },
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                ItemStackTemplate.CODEC.listOf(1, Int.MAX_VALUE).fieldOf("outputs").forGetter { it.outputTemplates },
+                // MIGRATION2612_0 +++++ ADD END +++++ */
                 Codec.INT.fieldOf("duration").forGetter { it.duration },
             ).apply(instance, card::createRecipe)
         }
@@ -297,8 +324,14 @@ open class SimpleMachineRecipe(
             { it.group },
             Input.STREAM_CODEC.list(),
             { it.inputs },
+            // MIGRATION2612_0 ----- DELETE START ----- //
             ItemStack.STREAM_CODEC.list(),
             { it.outputs },
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            ItemStackTemplate.STREAM_CODEC.list(),
+            { it.outputTemplates },
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             ByteBufCodecs.VAR_INT,
             { it.duration },
             card::createRecipe,
@@ -388,7 +421,8 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
         recipeOutput.accept(recipeId, card.createRecipe(group, inputs, outputs, duration), advancementBuilder.build("recipes/${category.folderName}/" * recipeId))
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        recipeOutput.accept(recipeId, card.createRecipe(group, inputs, outputs, duration), advancementBuilder.build("recipes/${category.folderName}/" * recipeId.identifier()))
+        val outputTemplates = outputs.map { ItemStackTemplate.fromNonEmptyStack(it) }
+        recipeOutput.accept(recipeId, card.createRecipe(group, inputs, outputTemplates, duration), advancementBuilder.build("recipes/${category.folderName}/" * recipeId.identifier()))
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
