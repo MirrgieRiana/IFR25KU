@@ -23,6 +23,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
 import java.util.Optional
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.display.SlotDisplay
 import java.util.stream.Stream
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
@@ -59,9 +60,12 @@ fun <T : CommonIngredient> registerFabricIngredient(type: CustomIngredientType<T
 private class FabricIngredient<T : CommonIngredient>(val value: T, private val serializer: CustomIngredientSerializer<FabricIngredient<T>>) : CustomIngredient {
     override fun test(stack: ItemStack) = value.test(stack)
     override fun requiresTesting() = true
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getMatchingStacks() = value.getMatchingStacks()
+    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun getSerializer() = serializer
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun items(): Stream<Holder<Item>> = value.items()
+    override fun display(): SlotDisplay = value.display()
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }

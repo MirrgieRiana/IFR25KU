@@ -8,6 +8,9 @@ import net.minecraft.world.item.Item
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.display.SlotDisplay
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.neoforge.common.crafting.ICustomIngredient
 import net.neoforged.neoforge.common.crafting.IngredientType
@@ -34,5 +37,6 @@ private class NeoForgeIngredient<T : CustomIngredient>(val value: T, val typeSup
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun items(): Stream<Holder<Item>> = value.items()
+    override fun display(): SlotDisplay = value.display()
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }

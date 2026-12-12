@@ -16,6 +16,10 @@ import net.minecraft.tags.TagKey
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemStackTemplate
+import net.minecraft.world.item.crafting.display.SlotDisplay
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import java.util.stream.Stream
 
 fun Item.toIngredient(): Ingredient = Ingredient.of(this)
@@ -33,6 +37,15 @@ interface CustomIngredient {
     fun getMatchingStacks(): List<ItemStack>
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     fun items(): Stream<Holder<Item>>
+
+    fun display(): SlotDisplay {
+        val displays = this.getMatchingStacks().map { SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(it)) }
+        return when (displays.size) {
+            0 -> SlotDisplay.Empty.INSTANCE
+            1 -> displays.single()
+            else -> SlotDisplay.Composite(displays)
+        }
+    }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
