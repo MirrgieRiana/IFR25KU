@@ -31,11 +31,11 @@ abstract class AbstractTreeLeavesBlockCard(configuration: TreeBlockConfiguration
         .sound(SoundType.GRASS)
         .noOcclusion()
         .isValidSpawn(Blocks::ocelotOrParrot)
-        .isSuffocating(Blocks::never)
-        .isViewBlocking(Blocks::never)
+        .isSuffocating { _, _, _ -> false }
+        .isViewBlocking { _, _, _ -> false }
         .ignitedByLava()
         .pushReaction(PushReaction.DESTROY)
-        .isRedstoneConductor(Blocks::never)
+        .isRedstoneConductor { _, _, _ -> false }
 
     context(_: ModContext)
     override fun init() {
