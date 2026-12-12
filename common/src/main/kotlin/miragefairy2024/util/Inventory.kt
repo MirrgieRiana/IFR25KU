@@ -236,7 +236,7 @@ fun InventoryAccessor.insertItem(insertItemStack: ItemStack, indices: Iterable<I
 
 fun MutableList<ItemStack>.reset() = this.replaceAll { EMPTY_ITEM_STACK }
 
-val INVENTORY_CODEC: Codec<List<ItemStack>> = ItemStacks.CODEC.fieldOf("Items").orElse(ItemStacks.EMPTY).codec().xmap({ it.itemStacks }, ::ItemStacks)
+val INVENTORY_CODEC: Codec<ItemStacks> = ItemStacks.CODEC.fieldOf("Items").orElse(ItemStacks.EMPTY).codec()
 
 fun MutableList<ItemStack>.copyItemStacksFrom(items: List<ItemStack>) {
     this.indices.forEach { index ->

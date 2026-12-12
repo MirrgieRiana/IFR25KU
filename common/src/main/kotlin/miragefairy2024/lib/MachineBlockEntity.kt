@@ -265,15 +265,15 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
     private var isViewChanged = false
 
     private class Data {
-        var inventory = emptyList<ItemStack>()
+        var inventory = ItemStacks.EMPTY
 
         companion object {
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
-                    ItemStacks.CODEC.fieldOf("Items").orElse(ItemStacks.EMPTY).forGetter { ItemStacks(it.inventory) },
+                    ItemStacks.CODEC.fieldOf("Items").orElse(ItemStacks.EMPTY).forGetter { it.inventory },
                 ).apply(instance) { itemStacks ->
                     val data = Data()
-                    data.inventory = itemStacks.itemStacks
+                    data.inventory = itemStacks
                     data
                 }
             }
@@ -282,13 +282,13 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
 
     override fun save(nbt: CompoundTag, registries: HolderLookup.Provider) {
         val data = Data()
-        data.inventory = inventory
+        data.inventory = ItemStacks(inventory)
         nbt.store(Data.CODEC, data, registries)
     }
 
     override fun load(nbt: CompoundTag, registries: HolderLookup.Provider) {
         val data = nbt.read(Data.CODEC, registries)
-        inventory.copyItemStacksFrom(data.inventory)
+        inventory.copyItemStacksFrom(data.inventory.itemStacks)
     }
 
     override fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor {
