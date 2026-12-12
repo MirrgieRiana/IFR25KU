@@ -31,8 +31,10 @@ var clientProxy: ClientProxy<*>? = null
 interface ClientProxy<S : Any> {
     fun registerItemTooltipCallback(block: (stack: ItemStack, context: Item.TooltipContext, lines: MutableList<Component>) -> Unit)
     fun getItemTooltip(itemStack: ItemStack): List<Component>
+    // MIGRATION2612_0 ----- DELETE START ----- //
     fun registerCutoutRenderLayer(block: () -> Block)
     fun registerTranslucentRenderLayer(block: () -> Block)
+    // MIGRATION2612_0 ----- DELETE END ----- //
     fun getClientPlayer(): Player?
     fun getBlockColorProvider(block: Block): BlockColorProvider?
     fun registerBlockColorProvider(block: () -> Block, provider: BlockColorProvider)
