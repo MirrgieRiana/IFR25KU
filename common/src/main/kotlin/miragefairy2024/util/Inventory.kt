@@ -1,6 +1,5 @@
 package miragefairy2024.util
 
-import com.mojang.serialization.Codec
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.unit
@@ -235,8 +234,6 @@ fun InventoryAccessor.insertItem(insertItemStack: ItemStack, indices: Iterable<I
 // MutableList
 
 fun MutableList<ItemStack>.reset() = this.replaceAll { EMPTY_ITEM_STACK }
-
-val INVENTORY_CODEC: Codec<List<ItemStack>> = ItemStacks.CODEC.fieldOf("Items").orElse(ItemStacks.EMPTY).codec().xmap({ it.itemStacks }, ::ItemStacks)
 
 fun MutableList<ItemStack>.copyItemStacksFrom(items: List<ItemStack>) {
     this.indices.forEach { index ->

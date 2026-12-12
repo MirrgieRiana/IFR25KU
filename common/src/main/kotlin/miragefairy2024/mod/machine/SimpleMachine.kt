@@ -10,7 +10,6 @@ import miragefairy2024.lib.MachineCard
 import miragefairy2024.lib.MachineScreenHandler
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
-import miragefairy2024.util.INVENTORY_CODEC
 import miragefairy2024.util.ItemStacks
 import miragefairy2024.util.copyItemStacksFrom
 import miragefairy2024.util.get
@@ -113,14 +112,14 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
         companion object {
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
-                    INVENTORY_CODEC.fieldOf("CraftingInventory").orElse(emptyList()).forGetter { it.craftingInventory.itemStacks },
-                    INVENTORY_CODEC.fieldOf("WaitingInventory").orElse(emptyList()).forGetter { it.waitingInventory.itemStacks },
+                    ItemStacks.INVENTORY_CODEC.fieldOf("CraftingInventory").orElse(ItemStacks.EMPTY).forGetter { it.craftingInventory },
+                    ItemStacks.INVENTORY_CODEC.fieldOf("WaitingInventory").orElse(ItemStacks.EMPTY).forGetter { it.waitingInventory },
                     Codec.INT.fieldOf("ProgressMax").orElse(0).forGetter { it.progressMax },
                     Codec.INT.fieldOf("Progress").orElse(0).forGetter { it.progress },
                 ).apply(instance) { craftingInventory, waitingInventory, progressMax, progress ->
                     val data = Data()
-                    data.craftingInventory = ItemStacks(craftingInventory)
-                    data.waitingInventory = ItemStacks(waitingInventory)
+                    data.craftingInventory = craftingInventory
+                    data.waitingInventory = waitingInventory
                     data.progressMax = progressMax
                     data.progress = progress
                     data

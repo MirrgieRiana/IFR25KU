@@ -58,6 +58,7 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
 
         val CODEC: Codec<ItemStacks> = Slot.CODEC.listOf().xmap(::fromSlots, ::toSlots)
         val LEGACY_INT_CODEC: Codec<ItemStacks> = Slot.LEGACY_INT_CODEC.listOf().xmap(::fromSlots, ::toSlots)
+        val INVENTORY_CODEC: Codec<ItemStacks> = CODEC.fieldOf("Items").orElse(EMPTY).codec()
         val INT_STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, ItemStacks> = Slot.INT_STREAM_CODEC.list().map(::fromSlots, ::toSlots)
 
         fun fromSlots(slots: List<Slot>): ItemStacks {
