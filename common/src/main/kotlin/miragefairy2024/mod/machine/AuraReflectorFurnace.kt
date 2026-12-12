@@ -1,8 +1,6 @@
 package miragefairy2024.mod.machine
 
-import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
-import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.MachineScreenHandler
@@ -152,38 +150,17 @@ class AuraReflectorFurnaceBlock(card: AuraReflectorFurnaceCard) : SimpleMachineB
 class AuraReflectorFurnaceBlockEntity(private val card: AuraReflectorFurnaceCard, pos: BlockPos, state: BlockState) : SimpleMachineBlockEntity<AuraReflectorFurnaceBlockEntity>(card, pos, state) {
     override fun getThis() = this
 
-    private class Data {
-        var fuelMax = 0
-        var fuel = 0
-
-        companion object {
-            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
-                instance.group(
-                    Codec.INT.fieldOf("FuelMax").orElse(0).forGetter { it.fuelMax },
-                    Codec.INT.fieldOf("Fuel").orElse(0).forGetter { it.fuel },
-                ).apply(instance) { fuelMax, fuel ->
-                    val data = Data()
-                    data.fuelMax = fuelMax
-                    data.fuel = fuel
-                    data
-                }
-            }
-        }
-    }
-
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = nbt.read(Data.CODEC, registries)
+        val data = nbt.read(MachineFuel.CODEC, registries)
         fuelMax = data.fuelMax
         fuel = data.fuel
     }
 
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data()
-        data.fuelMax = fuelMax
-        data.fuel = fuel
-        nbt.store(Data.CODEC, data, registries)
+        val data = MachineFuel(fuelMax, fuel)
+        nbt.store(MachineFuel.CODEC, data, registries)
     }
 
     override fun setChanged() {
