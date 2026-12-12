@@ -254,6 +254,7 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
                         progress = 0
                         progressMax = 0
                         craftingInventory.clear()
+                        waitingInventory.clear()
                         setChanged()
                     }
 
