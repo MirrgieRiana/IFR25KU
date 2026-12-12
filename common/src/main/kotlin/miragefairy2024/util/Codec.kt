@@ -2,7 +2,9 @@ package miragefairy2024.util
 
 import com.mojang.serialization.Codec
 import com.mojang.serialization.DataResult
+import com.mojang.serialization.DynamicOps
 import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.PrimitiveCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import io.netty.buffer.ByteBuf
 import mirrg.kotlin.slf4j.hydrogen.getLogger
@@ -13,7 +15,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.resources.ResourceKey
-import net.minecraft.util.ExtraCodecs
 import net.minecraft.world.item.ItemStack
 import java.math.BigInteger
 import java.time.Instant
@@ -78,12 +79,23 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
 
     data class Slot(val item: ItemStack, val slot: Int) {
         companion object {
+            private val INDEX_CODEC: Codec<Int> = object : PrimitiveCodec<Int> {
+                override fun <T> read(ops: DynamicOps<T>, input: T): DataResult<Int> = ops.getNumberValue(input).flatMap { number ->
+                    if (number is Byte) return@flatMap DataResult.success(number.toUByte().toInt())
+                    val index = number.toInt()
+                    if (number.toDouble() != index.toDouble()) return@flatMap DataResult.error { "Invalid slot index: $number" }
+                    DataResult.success(index)
+                }
+
+                override fun <T> write(ops: DynamicOps<T>, value: Int): T = if (value <= 255) ops.createByte(value.toByte()) else ops.createInt(value)
+            }.validate(Codec.checkRange(0, Int.MAX_VALUE))
+
             val CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
                 instance.group(
                     MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial { message ->
                         getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
                     }).orElse(EMPTY_ITEM_STACK).forGetter { it.item },
-                    ExtraCodecs.UNSIGNED_BYTE.validate(Codec.checkRange(0, 255)).fieldOf("Slot").orElse(0).forGetter { it.slot },
+                    INDEX_CODEC.fieldOf("Slot").orElse(0).forGetter { it.slot },
                 ).apply(instance, ::Slot)
             }
             val LEGACY_INT_CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
