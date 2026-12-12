@@ -4,16 +4,11 @@ import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.unit
 import net.minecraft.core.Direction
-import net.minecraft.core.HolderLookup
-import net.minecraft.nbt.ByteTag
-import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.NbtOps
 import net.minecraft.world.Container
 import net.minecraft.world.WorldlyContainer
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
-import kotlin.experimental.and
 
 operator fun Container.get(slot: Int): ItemStack = this.getItem(slot)
 operator fun Container.set(slot: Int, stack: ItemStack) = this.setItem(slot, stack)
@@ -240,30 +235,8 @@ fun InventoryAccessor.insertItem(insertItemStack: ItemStack, indices: Iterable<I
 
 fun MutableList<ItemStack>.reset() = this.replaceAll { EMPTY_ITEM_STACK }
 
-fun MutableList<ItemStack>.readFromNbt(nbt: CompoundTag, registries: HolderLookup.Provider) {
-    nbt.wrapper["Items"].list.get()?.let { items ->
-        items.forEach { item ->
-            item.wrapper.compound.get()?.let { itemCompound ->
-                val slotIndex = (itemCompound.wrapper["Slot"].byte.orDefault { 0 }.get() and 255.toByte()).toInt()
-                if (slotIndex in this.indices) this[slotIndex] = itemCompound.toItemStack(registries) ?: EMPTY_ITEM_STACK
-            }
-        }
+fun MutableList<ItemStack>.copyItemStacksFrom(items: List<ItemStack>) {
+    this.indices.forEach { index ->
+        this[index] = items.getOrElse(index) { EMPTY_ITEM_STACK }
     }
 }
-
-fun List<ItemStack>.writeToNbt(nbt: CompoundTag, registries: HolderLookup.Provider) {
-    val nbtList = NbtList()
-    this.forEachIndexed { slotIndex, itemStack ->
-        if (itemStack.isNotEmpty) {
-            val itemCompound = CompoundTag("Slot" to ByteTag.valueOf(slotIndex.toByte()))
-                .let {
-                    val ops = registries.createSerializationContext(NbtOps.INSTANCE)
-                    ItemStack.CODEC.encode(itemStack, ops, it).getOrThrow() as CompoundTag
-                }
-            nbtList.add(itemCompound)
-        }
-    }
-    nbt.put("Items", nbtList)
-}
-
-fun List<ItemStack>.writeToNbt(registries: HolderLookup.Provider) = CompoundTag().also { this.writeToNbt(it, registries) }

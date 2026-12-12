@@ -1,6 +1,8 @@
 package miragefairy2024.mod.machine
 
+import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.MachineScreenHandler
@@ -21,19 +23,19 @@ import miragefairy2024.util.createItemStack
 import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
-import miragefairy2024.util.int
 import miragefairy2024.util.normal
 import miragefairy2024.util.on
+import miragefairy2024.util.read
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
+import miragefairy2024.util.store
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.with
 import miragefairy2024.util.withHorizontalRotation
-import miragefairy2024.util.wrapper
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
@@ -153,13 +155,25 @@ class AuraReflectorFurnaceBlockEntity(private val card: AuraReflectorFurnaceCard
     private class Data {
         var fuelMax = 0
         var fuel = 0
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    Codec.INT.fieldOf("FuelMax").orElse(0).forGetter { it.fuelMax },
+                    Codec.INT.fieldOf("Fuel").orElse(0).forGetter { it.fuel },
+                ).apply(instance) { fuelMax, fuel ->
+                    val data = Data()
+                    data.fuelMax = fuelMax
+                    data.fuel = fuel
+                    data
+                }
+            }
+        }
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.fuelMax = nbt.wrapper["FuelMax"].int.get() ?: 0
-        data.fuel = nbt.wrapper["Fuel"].int.get() ?: 0
+        val data = nbt.read(Data.CODEC, registries)
         fuelMax = data.fuelMax
         fuel = data.fuel
     }
@@ -169,8 +183,7 @@ class AuraReflectorFurnaceBlockEntity(private val card: AuraReflectorFurnaceCard
         val data = Data()
         data.fuelMax = fuelMax
         data.fuel = fuel
-        nbt.wrapper["FuelMax"].int.set(data.fuelMax)
-        nbt.wrapper["Fuel"].int.set(data.fuel)
+        nbt.store(Data.CODEC, data, registries)
     }
 
     override fun setChanged() {

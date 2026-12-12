@@ -1,5 +1,8 @@
 package miragefairy2024.mod.machine
 
+import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.ModContext
 import miragefairy2024.lib.HorizontalFacingMachineBlock
 import miragefairy2024.lib.MachineBlockEntity
@@ -7,23 +10,20 @@ import miragefairy2024.lib.MachineCard
 import miragefairy2024.lib.MachineScreenHandler
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
-import miragefairy2024.util.compound
+import miragefairy2024.util.ItemStacks
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
-import miragefairy2024.util.int
-import miragefairy2024.util.isNotEmpty
-import miragefairy2024.util.list
 import miragefairy2024.util.mergeInventory
 import miragefairy2024.util.normal
+import miragefairy2024.util.notEmptyOrNull
+import miragefairy2024.util.read
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerVariantsBlockStateGeneration
+import miragefairy2024.util.store
 import miragefairy2024.util.times
 import miragefairy2024.util.toInventoryDelegate
-import miragefairy2024.util.toItemStack
 import miragefairy2024.util.withHorizontalRotation
-import miragefairy2024.util.wrapper
-import miragefairy2024.util.writeToNbt
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
@@ -104,33 +104,41 @@ abstract class SimpleMachineBlock(card: SimpleMachineCard<*, *, *, *>) : Horizon
 abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private val card: SimpleMachineCard<*, E, *, *>, pos: BlockPos, state: BlockState) : MachineBlockEntity<E>(card, pos, state) {
 
     private class Data {
-        var craftingInventory = mutableListOf<ItemStack>()
-        var waitingInventory = mutableListOf<ItemStack>()
+        var craftingInventory = ItemStacks.EMPTY
+        var waitingInventory = ItemStacks.EMPTY
         var progressMax = 0
         var progress = 0
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                val queueCodec = ItemStacks.Slot.CODEC.listOf().xmap(
+                    { slots -> ItemStacks(slots.mapNotNull { it.item.notEmptyOrNull }) },
+                    ItemStacks::toSlots,
+                ).fieldOf("Items").orElse(ItemStacks.EMPTY).codec()
+                instance.group(
+                    queueCodec.fieldOf("CraftingInventory").orElse(ItemStacks.EMPTY).forGetter { it.craftingInventory },
+                    queueCodec.fieldOf("WaitingInventory").orElse(ItemStacks.EMPTY).forGetter { it.waitingInventory },
+                    Codec.INT.fieldOf("ProgressMax").orElse(0).forGetter { it.progressMax },
+                    Codec.INT.fieldOf("Progress").orElse(0).forGetter { it.progress },
+                ).apply(instance) { craftingInventory, waitingInventory, progressMax, progress ->
+                    val data = Data()
+                    data.craftingInventory = craftingInventory
+                    data.waitingInventory = waitingInventory
+                    data.progressMax = progressMax
+                    data.progress = progress
+                    data
+                }
+            }
+        }
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-
-        fun readInventory(key: String): List<ItemStack> {
-            val inventoryNbt = nbt.wrapper[key].compound.get() ?: return emptyList()
-            val items = inventoryNbt.wrapper["Items"].list.get() ?: return emptyList()
-            return items.mapNotNull { itemTag ->
-                val itemStack = (itemTag as? CompoundTag)?.toItemStack(registries)
-                if (itemStack != null && itemStack.isNotEmpty) itemStack else null
-            }
-        }
-
-        val data = Data()
-        data.craftingInventory.addAll(readInventory("CraftingInventory"))
-        data.waitingInventory.addAll(readInventory("WaitingInventory"))
-        data.progressMax = nbt.wrapper["ProgressMax"].int.get() ?: 0
-        data.progress = nbt.wrapper["Progress"].int.get() ?: 0
+        val data = nbt.read(Data.CODEC, registries)
         craftingInventory.clear()
-        craftingInventory += data.craftingInventory
+        craftingInventory += data.craftingInventory.itemStacks
         waitingInventory.clear()
-        waitingInventory += data.waitingInventory
+        waitingInventory += data.waitingInventory.itemStacks
         progressMax = data.progressMax
         progress = data.progress
     }
@@ -138,14 +146,11 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
         val data = Data()
-        data.craftingInventory = craftingInventory
-        data.waitingInventory = waitingInventory
+        data.craftingInventory = ItemStacks(craftingInventory)
+        data.waitingInventory = ItemStacks(waitingInventory)
         data.progressMax = progressMax
         data.progress = progress
-        nbt.wrapper["CraftingInventory"].compound.set(data.craftingInventory.writeToNbt(registries))
-        nbt.wrapper["WaitingInventory"].compound.set(data.waitingInventory.writeToNbt(registries))
-        nbt.wrapper["ProgressMax"].int.set(data.progressMax)
-        nbt.wrapper["Progress"].int.set(data.progress)
+        nbt.store(Data.CODEC, data, registries)
     }
 
     override fun setChanged() {
