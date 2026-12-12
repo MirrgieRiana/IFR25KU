@@ -44,11 +44,21 @@ class EmiContainerWidget : Widget() {
         return Bounds(xMin, yMin, xMax - xMin, yMax - yMin)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun render(draw: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun extractRenderState(draw: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         // キー押下には座標が渡されないので、EMI が描画時に渡すレシピ内の座標を覚えるのだ～🌱
         mousePosition = IntPoint(mouseX, mouseY)
         widgets.forEach {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             it.render(draw, mouseX, mouseY, delta)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            it.extractRenderState(draw, mouseX, mouseY, delta)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
