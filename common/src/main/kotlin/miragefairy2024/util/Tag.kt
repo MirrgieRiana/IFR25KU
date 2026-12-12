@@ -175,7 +175,7 @@ fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(identifier: Identif
     }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    this.registerChild(ResourceKey.create(this.first.registry(), identifier))
+    this.registerChild(this.first.registry() with identifier)
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 

@@ -14,6 +14,7 @@ import miragefairy2024.ModEvents
 import miragefairy2024.mod.common.CustomizedRemainderRegistry
 import miragefairy2024.util.RecipeGenerationSettings
 import miragefairy2024.util.Registration
+import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.group
 import miragefairy2024.util.isNotEmpty
@@ -330,7 +331,7 @@ fun <R : SimpleMachineRecipe> registerSimpleMachineRecipeGeneration(
             listener(builder)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            listener(builder, registries.lookupOrThrow(Registries.ITEM))
+            listener(builder, registries[Registries.ITEM])
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         block(builder)

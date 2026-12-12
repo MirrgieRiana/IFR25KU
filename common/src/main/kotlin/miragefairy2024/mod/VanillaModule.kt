@@ -13,6 +13,8 @@ import miragefairy2024.util.identifierOf
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
+import miragefairy2024.util.get
+import miragefairy2024.util.getTagOrEmpty
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerClientDebugItem
 import miragefairy2024.util.string
@@ -122,21 +124,11 @@ fun initVanillaModule() {
 
 
     registerClientDebugItem("dump_biome_tags", Items.STRING.toTextureSource(), 0xFF00FF00.toInt()) { level, player, _, _ ->
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        val tags = level.registryAccess().registryOrThrow(Registries.BIOME).tagNames.toList()
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val tags = level.registryAccess().lookupOrThrow(Registries.BIOME).listTagIds().toList()
-        // MIGRATION2612_0 +++++ ADD END +++++ */
+        val tags = level.registryAccess()[Registries.BIOME].listTagIds().toList()
         val sb = StringBuilder()
         tags.sortedBy { it.location() }.forEach { tag ->
             sb.append("${tag.location()}\n")
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            val biomes = level.registryAccess().registryOrThrow(Registries.BIOME).getTagOrEmpty(tag).toList()
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            val biomes = level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(tag).toList()
-            // MIGRATION2612_0 +++++ ADD END +++++ */
+            val biomes = level.registryAccess()[Registries.BIOME].getTagOrEmpty(tag).toList()
             // MIGRATION2612_0 ----- DELETE START ----- //
             biomes.sortedBy { it.unwrapKey().get().location() }.forEach { biome ->
                 sb.append("  ${biome.unwrapKey().get().location().string}\n")
