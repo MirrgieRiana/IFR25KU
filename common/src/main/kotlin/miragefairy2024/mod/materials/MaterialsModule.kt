@@ -101,6 +101,9 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.alchemy.PotionContents
 import net.minecraft.world.item.alchemy.Potions
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.CookingBookCategory
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.storage.loot.BuiltInLootTables
@@ -446,7 +449,12 @@ class MaterialCard(
             PoemList(4).poem("More abrasion resistant than lethal", "合金として生きるということ。"),
             soulStreamContainable = true, fireResistant = true,
         ) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             registerSmeltingRecipeGeneration(item, MIRAGIDIAN_SHARD.item) on item from item
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            registerSmeltingRecipeGeneration(CookingBookCategory.MISC, item, MIRAGIDIAN_SHARD.item) on item from item
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         val VEROPEDA_LEAF: MaterialCard = !MaterialCard(
             "veropeda_leaf", "Veropeda Leaf", "ヴェロペダの葉",
@@ -454,8 +462,18 @@ class MaterialCard(
             fuelValue = 100,
         ) {
             item.registerComposterInput(0.5F)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             registerSmeltingRecipeGeneration(item, { Items.IRON_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            registerSmeltingRecipeGeneration(CookingBookCategory.MISC, item, { Items.IRON_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+            // MIGRATION2612_0 ----- DELETE START ----- //
             registerBlastingRecipeGeneration(item, { Items.IRON_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            registerBlastingRecipeGeneration(CookingBookCategory.MISC, item, { Items.IRON_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         val VEROPEDA_BERRIES: MaterialCard = !MaterialCard(
             "veropeda_berries", "Veropeda Berries", "ヴェロペダの実",
@@ -593,8 +611,18 @@ class MaterialCard(
             tags = listOf(ItemTags.PIGLIN_LOVED, ConventionalItemTags.BERRY_FOODS, ConventionalItemTags.GOLDEN_FOODS),
         ) {
             AuraReflectorFurnaceRecipe.registerFuel(item.key, 20 * 5)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             registerSmeltingRecipeGeneration(item, { Items.GOLD_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            registerSmeltingRecipeGeneration(CookingBookCategory.MISC, item, { Items.GOLD_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+            // MIGRATION2612_0 ----- DELETE START ----- //
             registerBlastingRecipeGeneration(item, { Items.GOLD_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            registerBlastingRecipeGeneration(CookingBookCategory.MISC, item, { Items.GOLD_NUGGET }, 0.1) on item modId MirageFairy2024.MOD_ID from item
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             item.registerComposterInput(0.3F)
         }
         val MERRRRIA_DROP: MaterialCard = !MaterialCard(
@@ -815,7 +843,12 @@ class MaterialCard(
             null,
             ore = Ore(Shape.DUST, Material.ASH),
         ) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             registerSmeltingRecipeGeneration(BlockMaterialCard.MIRAGE_LEAVES_BLOCK.item, item) on BlockMaterialCard.MIRAGE_LEAVES_BLOCK.item from BlockMaterialCard.MIRAGE_LEAVES_BLOCK.item
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            registerSmeltingRecipeGeneration(CookingBookCategory.MISC, BlockMaterialCard.MIRAGE_LEAVES_BLOCK.item, item) on BlockMaterialCard.MIRAGE_LEAVES_BLOCK.item from BlockMaterialCard.MIRAGE_LEAVES_BLOCK.item
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
@@ -884,7 +917,12 @@ class MaterialCard(
             null,
             ore = Ore(Shape.GEM, Material.MAGNETITE),
         ) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             registerSmeltingRecipeGeneration(item, { Items.IRON_NUGGET }, 0.7) on ore!!.tag modId MirageFairy2024.MOD_ID from item
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            registerSmeltingRecipeGeneration(CookingBookCategory.MISC, item, { Items.IRON_NUGGET }, 0.7) on ore!!.tag modId MirageFairy2024.MOD_ID from item
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
         val FLUORITE: MaterialCard = !MaterialCard(
@@ -952,7 +990,12 @@ class MaterialCard(
             null,
             ore = Ore(Shape.INGOT, Material.BISMUTH),
         ) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             registerSmeltingRecipeGeneration(BISMUTH_DUST.item, item) on BISMUTH_DUST.item from BISMUTH_DUST.item
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            registerSmeltingRecipeGeneration(CookingBookCategory.MISC, BISMUTH_DUST.item, item) on BISMUTH_DUST.item from BISMUTH_DUST.item
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
         val MINA_1: MaterialCard = !MaterialCard(
