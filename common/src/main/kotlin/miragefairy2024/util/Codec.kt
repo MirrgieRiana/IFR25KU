@@ -12,6 +12,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.resources.ResourceKey
+import net.minecraft.util.ExtraCodecs
 import net.minecraft.world.item.ItemStack
 import java.math.BigInteger
 import java.time.Instant
@@ -19,6 +20,8 @@ import java.util.Optional
 
 fun <B : ByteBuf, V : Any> StreamCodec<B, V>.optional(): StreamCodec<B, Optional<V>> = ByteBufCodecs.optional(this)
 fun <B : ByteBuf, V : Any> StreamCodec<B, V>.list(): StreamCodec<B, List<V>> = this.apply(ByteBufCodecs.list())
+
+fun <T> Codec<List<T>>.validateNonEmptyList(): Codec<List<T>> = ExtraCodecs.nonEmptyList(this)
 
 val INSTANT_CODEC: Codec<Instant> = Codec.LONG.xmap(Instant::ofEpochMilli, Instant::toEpochMilli)
 val INSTANT_STREAM_CODEC: StreamCodec<ByteBuf, Instant> = ByteBufCodecs.VAR_LONG.map(Instant::ofEpochMilli, Instant::toEpochMilli)

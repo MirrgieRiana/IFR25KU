@@ -1,10 +1,12 @@
 package miragefairy2024.mod.common
 
+import com.mojang.serialization.DataResult
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.util.hasSameItemAndComponents
 import miragefairy2024.util.isNotEmpty
 import miragefairy2024.util.list
+import miragefairy2024.util.validateNonEmptyList
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -26,7 +28,10 @@ class ItemStackIngredient(itemStacks: List<ItemStack>) : CustomIngredient {
     companion object {
         val ID = MirageFairy2024.identifier("item_stack")
         val SERIALIZER = object : CustomIngredientSerializer<ItemStackIngredient> {
-            private val codec = ItemStack.CODEC.listOf().fieldOf("stacks").xmap(::ItemStackIngredient, ItemStackIngredient::itemStacksCache)
+            private val itemStackCodec = ItemStack.CODEC.validate { itemStack ->
+                if (itemStack.count == 1) DataResult.success(itemStack) else DataResult.error { "Ingredient candidate stacks must have a count of 1." }
+            }
+            private val codec = itemStackCodec.listOf().validateNonEmptyList().fieldOf("stacks").xmap(::ItemStackIngredient, ItemStackIngredient::itemStacksCache)
             private val streamCodec = ItemStack.STREAM_CODEC.list().map(::ItemStackIngredient, ItemStackIngredient::itemStacksCache)
 
             override fun getIdentifier() = ID
@@ -41,7 +46,14 @@ class ItemStackIngredient(itemStacks: List<ItemStack>) : CustomIngredient {
         }
     }
 
-    private val itemStacksCache by lazy { itemStacks.filter { it.isNotEmpty }.map { it.copy() } }
+    private val itemStacksCache = itemStacks.map {
+        require(it.count == 1) { "Ingredient candidate stacks must have a count of 1." }
+        it.copy()
+    }
+
+    init {
+        require(itemStacksCache.isNotEmpty()) { "Ingredient must have at least one candidate stack." }
+    }
 
     override fun requiresTesting() = true
 
