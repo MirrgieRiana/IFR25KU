@@ -47,6 +47,7 @@ fun Ingredient.toIngredientStack(amount: Int = 1): IngredientStack {
 }
 
 fun ItemStack.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
+
 fun Item.toIngredientStack(amount: Int = 1) = IngredientStack(this.toIngredient(), amount) {
     val itemStack: ItemStack = this.defaultInstance
     if (itemStack.isEmpty) emptyList() else listOf(itemStack.copyWithCount(amount))
