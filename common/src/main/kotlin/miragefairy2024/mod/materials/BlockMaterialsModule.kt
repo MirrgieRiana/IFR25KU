@@ -3,6 +3,9 @@ package miragefairy2024.mod.materials
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.isModelDataGeneration
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.biome.RETROSPECTIVE_CITY_BUILDING_BLOCK_TAG
 import miragefairy2024.mod.biome.RETROSPECTIVE_CITY_FLOOR_BLOCK_TAG
@@ -505,7 +508,12 @@ open class BlockMaterialCard(
                 }
             }
         }.sound(SoundType.METAL).needTool(ToolType.PICKAXE, ToolLevel.DIAMOND).noBurn().soulStream().init {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             item.registerGeneratedModelGeneration()
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (isModelDataGeneration) item.registerGeneratedModelGeneration()
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             registerShapedRecipeGeneration(item) {
                 pattern("L")
                 pattern("#")
@@ -937,7 +945,12 @@ open class BlockMaterialCard(
                 }
             }
         }.cutout().sound(SoundType.GRASS).tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.SWORD_EFFICIENT, BlockTags.REPLACEABLE, BlockTags.REPLACEABLE_BY_TREES).init {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             item.registerBlockGeneratedModelGeneration(block)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (isModelDataGeneration) item.registerBlockGeneratedModelGeneration(block)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             block.registerFlammable(60, 100)
             registerShapelessRecipeGeneration(MaterialCard.FAIRY_SCALES.item) {
                 repeat(4) {
@@ -977,7 +990,12 @@ open class BlockMaterialCard(
                 }
             }
         }.cutout().sound(SoundType.GRASS).tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.SWORD_EFFICIENT, BlockTags.REPLACEABLE, BlockTags.REPLACEABLE_BY_TREES).init {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             item.registerBlockGeneratedModelGeneration(block)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (isModelDataGeneration) item.registerBlockGeneratedModelGeneration(block)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             block.registerFlammable(60, 100)
             item.registerComposterInput(0.3F)
         }
@@ -1017,7 +1035,12 @@ open class BlockMaterialCard(
                 }
             }
         }.cutout().sound(SoundType.GRASS).tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.SWORD_EFFICIENT, BlockTags.REPLACEABLE, BlockTags.REPLACEABLE_BY_TREES).init {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             item.registerBlockGeneratedModelGeneration(block)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (isModelDataGeneration) item.registerBlockGeneratedModelGeneration(block)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             block.registerFlammable(60, 100)
             registerShapelessRecipeGeneration(MaterialCard.PLASTIC_TREE_SAP.item) {
                 repeat(4) {
@@ -1072,7 +1095,12 @@ open class BlockMaterialCard(
         item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
 
         initBlockStateGeneration()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         initModelGeneration()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (isModelDataGeneration) initModelGeneration()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         block.enJa(name)
         item.registerPoem(poemList)
