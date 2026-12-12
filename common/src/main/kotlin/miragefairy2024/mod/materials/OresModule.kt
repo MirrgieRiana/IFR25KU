@@ -12,6 +12,8 @@ import miragefairy2024.mod.poem
 import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
 import miragefairy2024.util.BiomeSelectorScope
+import miragefairy2024.util.ConventionalBiomeTags
+import miragefairy2024.util.ConventionalBlockTags
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelElementData
@@ -49,8 +51,6 @@ import miragefairy2024.util.uniformOre
 import miragefairy2024.util.withId
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags
 import net.minecraft.core.registries.BuiltInRegistries
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier

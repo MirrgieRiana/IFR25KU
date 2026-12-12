@@ -41,6 +41,7 @@ import miragefairy2024.mod.passiveskill.effects.StatusEffectPassiveSkillEffect
 import miragefairy2024.mod.tool.ToolMaterialCard
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.util.BiomeCondition
+import miragefairy2024.util.ConventionalBiomeTags
 import miragefairy2024.util.IngredientStack
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
@@ -61,7 +62,6 @@ import miragefairy2024.util.writeAction
 import mirrg.kotlin.helium.join
 import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder
 import net.fabricmc.fabric.api.event.registry.RegistryAttribute
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.minecraft.core.Holder
 import net.minecraft.core.Registry
 import net.minecraft.network.chat.Component

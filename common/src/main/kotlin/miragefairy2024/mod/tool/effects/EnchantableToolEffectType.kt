@@ -5,6 +5,7 @@ import miragefairy2024.mod.PoemType
 import miragefairy2024.mod.tool.ToolConfiguration
 import miragefairy2024.mod.tool.ToolEffectType
 import miragefairy2024.mod.tool.merge
+import miragefairy2024.util.displayName
 import net.minecraft.core.component.DataComponents
 import net.minecraft.tags.TagKey
 import net.minecraft.world.item.Item
@@ -22,7 +23,7 @@ object EnchantableToolEffectType : ToolEffectType<ToolConfiguration, Enchantable
         configuration.descriptions += DynamicPoem(PoemType.DESCRIPTION) { itemStack, _ ->
             val enchantments = itemStack[DataComponents.ENCHANTMENTS] ?: return@DynamicPoem emptyList()
             if (!enchantments.isEmpty) return@DynamicPoem emptyList()
-            value.tags.map { it.name }
+            value.tags.map { it.displayName() }
         }
     }
 }

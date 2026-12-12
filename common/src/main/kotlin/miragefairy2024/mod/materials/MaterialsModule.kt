@@ -52,6 +52,7 @@ import miragefairy2024.mod.translation
 import miragefairy2024.mod.tree.contents.haimeviska.haimeviskaAdvancement
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
+import miragefairy2024.util.ConventionalItemTags
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.RecipeGenerationSettings
 import miragefairy2024.util.Registration
@@ -89,7 +90,6 @@ import miragefairy2024.util.registerSpecialRecipe
 import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toItemTag
 import miragefairy2024.util.using
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.tags.ItemTags
 import net.minecraft.tags.TagKey

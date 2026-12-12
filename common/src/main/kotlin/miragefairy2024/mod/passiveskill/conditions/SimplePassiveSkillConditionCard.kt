@@ -5,6 +5,7 @@ import miragefairy2024.ModContext
 import miragefairy2024.mod.NATURAL_DIMENSION_TYPE_TAG
 import miragefairy2024.mod.passiveskill.PassiveSkillCondition
 import miragefairy2024.mod.passiveskill.PassiveSkillContext
+import miragefairy2024.util.ConventionalBiomeTags
 import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
 import miragefairy2024.util.eyeBlockPos
@@ -15,7 +16,6 @@ import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.isOutdoor
 import miragefairy2024.util.text
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.minecraft.tags.FluidTags
 import net.minecraft.tags.ItemTags
 import net.minecraft.world.level.biome.Biome

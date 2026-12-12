@@ -23,6 +23,9 @@ context(_: TextScope)
 fun translate(key: String, vararg args: Any): Component = Component.translatable(key, *args)
 
 context(_: TextScope)
+fun translateWithFallback(key: String, fallback: String): Component = Component.translatableWithFallback(key, fallback)
+
+context(_: TextScope)
 operator fun Component.plus(text: Component): Component = Component.empty().append(this).append(text)
 
 context(_: TextScope)

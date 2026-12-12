@@ -7,6 +7,7 @@ import miragefairy2024.mod.NATURAL_DIMENSION_TYPE_TAG
 import miragefairy2024.mod.invoke
 import miragefairy2024.mod.magicplant.TraitCondition
 import miragefairy2024.mod.magicplant.TraitConditionContext
+import miragefairy2024.util.ConventionalBiomeTags
 import miragefairy2024.util.HumidityCategory
 import miragefairy2024.util.TemperatureCategory
 import miragefairy2024.util.Translation
@@ -24,7 +25,6 @@ import miragefairy2024.util.temperatureCategory
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.block.Blocks

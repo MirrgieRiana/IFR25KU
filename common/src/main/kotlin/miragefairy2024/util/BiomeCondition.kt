@@ -70,6 +70,6 @@ sealed class BiomeCondition {
         }
 
         override fun test(biome: Holder<Biome>) = biome isIn biomeTag
-        override fun getDisplayName(): Component = biomeTag.name
+        override fun getDisplayName(): Component = biomeTag.displayName()
     }
 }

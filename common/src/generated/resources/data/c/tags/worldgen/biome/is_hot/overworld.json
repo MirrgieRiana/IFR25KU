@@ -1,5 +1,9 @@
 {
   "values": [
+    {
+      "id": "#c:climate_hot",
+      "required": false
+    },
     "miragefairy2024:old_growth_amber_forest"
   ]
 }
