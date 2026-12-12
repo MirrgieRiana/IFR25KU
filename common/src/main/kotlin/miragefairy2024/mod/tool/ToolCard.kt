@@ -598,7 +598,7 @@ class ToolCard(
             FairyToolProperties(Tool(rules, 1F, configuration.miningDamage))
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            FairyToolProperties(rules, configuration.miningDamage)
+            FairyToolProperties(rules, configuration.miningDamage, configuration.itemDamagePerAttackOverride)
                 .withId(identifier)
             // MIGRATION2612_0 +++++ ADD END +++++ */
                 .let { if (configuration.fireResistant) it.fireResistant() else it }
