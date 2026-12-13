@@ -1,6 +1,6 @@
 package miragefairy2024.client.util
-
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+
 import miragefairy2024.ModEvents
 import net.minecraft.client.color.block.BlockTintSource
 import net.minecraft.client.renderer.block.BlockAndTintGetter
