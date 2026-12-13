@@ -101,6 +101,9 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.alchemy.PotionContents
 import net.minecraft.world.item.alchemy.Potions
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.component.Consumables
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.storage.loot.BuiltInLootTables
@@ -1100,7 +1103,7 @@ class MaterialCard(
             "black_treacle", "Black Treacle", "黒蜜",
             null,
             recipeRemainder = Items.GLASS_BOTTLE,
-            foodConfiguration = FoodConfiguration()
+            foodConfiguration = FoodConfiguration(isDrink = true)
                 .nutrition(6, 0.1F)
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 .effect(1.0F) { MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 30) },
@@ -1152,7 +1155,7 @@ class MaterialCard(
             "rum", "Rum", "ラム酒",
             null,
             fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
-            foodConfiguration = FoodConfiguration()
+            foodConfiguration = FoodConfiguration(isDrink = true)
                 .nutrition(6, 0.1F)
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 .effect(1.0F) { MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 60, 1) }
@@ -1181,7 +1184,7 @@ class MaterialCard(
             "cidre", "Cidre", "シードル",
             null,
             recipeRemainder = Items.GLASS_BOTTLE,
-            foodConfiguration = FoodConfiguration()
+            foodConfiguration = FoodConfiguration(isDrink = true)
                 .nutrition(6, 0.1F)
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 .effect(1.0F) { MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60) },
@@ -1210,7 +1213,7 @@ class MaterialCard(
             "apple_brandy", "Apple Brandy", "アップルブランデー",
             null,
             fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
-            foodConfiguration = FoodConfiguration()
+            foodConfiguration = FoodConfiguration(isDrink = true)
                 .nutrition(6, 0.1F)
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 .effect(1.0F) { MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60, 1) }
@@ -1238,7 +1241,7 @@ class MaterialCard(
             "fairy_liqueur", "Fairy Liqueur", "妖精のリキュール",
             PoemList(2).poem("Fairies get high, humans get burned", "妖精はハイになり、人間は火傷する。"),
             fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
-            foodConfiguration = FoodConfiguration()
+            foodConfiguration = FoodConfiguration(isDrink = true)
                 .nutrition(6, 0.1F)
                 .effect(1.0F) { MobEffectInstance(experienceStatusEffect.awaitHolder(), 40 * 8, 1) },
             creator = { DrinkItem(it, flaming = 5) },
@@ -1262,7 +1265,7 @@ class MaterialCard(
             "veropedeliquora", "Veropedeliquora", "ヴェロペデリコラ",
             PoemList(2).poem("A dark flavour from the underworld.", "冥界へといざなう、暗黒の味。"),
             fuelValue = 200 * 12, recipeRemainder = Items.GLASS_BOTTLE, tags = listOf(ItemTagCard.SPIRITS.tag, ConventionalItemTags.DRINKS, ConventionalItemTags.DRINK_CONTAINING_BOTTLE),
-            foodConfiguration = FoodConfiguration()
+            foodConfiguration = FoodConfiguration(isDrink = true)
                 .nutrition(6, 0.1F)
                 .effect(1.0F) { MobEffectInstance(MobEffects.REGENERATION, 20 * 60) }
                 .effect(0.1F) { MobEffectInstance(MobEffects.BLINDNESS, 20 * 60) },
@@ -1286,7 +1289,7 @@ class MaterialCard(
             "poison", "Poison", "毒薬",
             null,
             recipeRemainder = Items.GLASS_BOTTLE,
-            foodConfiguration = FoodConfiguration()
+            foodConfiguration = FoodConfiguration(isDrink = true)
                 .nutrition(1, 0.1F)
                 // MIGRATION2612_0 ----- DELETE START ----- //
                 .effect(1.0F) { MobEffectInstance(MobEffects.HARM, 1, 9) }
@@ -1555,8 +1558,16 @@ class MaterialCard(
         // MIGRATION2612_0 +++++ ADD END +++++ */
             .let {
                 if (foodConfiguration != null) {
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     val builder = foodConfiguration.foodPropertiesConfigurations.fold(FoodProperties.Builder()) { builder, configuration -> configuration(builder) }
                     it.food(builder.build())
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    val foodPropertiesBuilder = foodConfiguration.foodPropertiesConfigurations.fold(FoodProperties.Builder()) { builder, configuration -> configuration(builder) }
+                    val initialConsumableBuilder = if (foodConfiguration.isDrink) Consumables.defaultDrink() else Consumables.defaultFood()
+                    val consumableBuilder = foodConfiguration.consumableConfigurations.fold(initialConsumableBuilder) { builder, configuration -> configuration(builder) }
+                    it.food(foodPropertiesBuilder.build(), consumableBuilder.build())
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                 } else {
                     it
                 }
