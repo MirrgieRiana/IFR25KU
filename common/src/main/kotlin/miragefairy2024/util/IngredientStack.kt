@@ -3,13 +3,9 @@ package miragefairy2024.util
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import net.minecraft.core.RegistryAccess
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.core.registries.BuiltInRegistries
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
-import net.minecraft.tags.TagKey
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.util.context.ContextMap
 // MIGRATION2612_0 +++++ ADD END +++++ */
