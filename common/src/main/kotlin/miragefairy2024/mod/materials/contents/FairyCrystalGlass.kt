@@ -7,7 +7,7 @@ import miragefairy2024.util.ModelElementsData
 import miragefairy2024.util.ModelFaceData
 import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.isIn
 import miragefairy2024.util.string
 import miragefairy2024.util.with
@@ -89,7 +89,7 @@ class FairyCrystalGlassBlock(properties: Properties) : TransparentBlock(properti
 
 fun createFairyCrystalGlassFrameBlockModel(texture: Identifier): ModelData {
     return ModelData(
-        parent = ResourceLocation("block/block"),
+        parent = identifierOf("block/block"),
         textures = ModelTexturesData(
             "particle" to texture.string,
             "texture" to texture.string,
@@ -123,7 +123,7 @@ fun createFairyCrystalGlassBlockModel(texture: Identifier): ModelData {
         ),
     )
     return ModelData(
-        parent = ResourceLocation("block/block"),
+        parent = identifierOf("block/block"),
         textures = ModelTexturesData(
             "particle" to texture.string,
             "texture" to texture.string,

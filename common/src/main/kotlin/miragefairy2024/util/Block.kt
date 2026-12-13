@@ -9,7 +9,6 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.BlockFamily
-import net.minecraft.data.recipes.RecipeProvider
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -63,7 +62,7 @@ context(_: ModContext)
 fun registerBlockFamily(baseBlock: () -> Block, hasSeparateSideTexture: Boolean, initializer: (BlockFamily.Builder) -> BlockFamily.Builder) {
     val family by lazy { initializer(BlockFamily.Builder(baseBlock())).family }
     DataGenerationEvents.onGenerateBlockFamilyBlockModel { Pair(family, hasSeparateSideTexture) }
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
-        RecipeProvider.generateRecipes(recipeOutput, family, FeatureFlagSet.of(FeatureFlags.VANILLA))
+    DataGenerationEvents.onGenerateRecipe { _, _, generateRecipes ->
+        generateRecipes(family, FeatureFlagSet.of(FeatureFlags.VANILLA))
     }
 }

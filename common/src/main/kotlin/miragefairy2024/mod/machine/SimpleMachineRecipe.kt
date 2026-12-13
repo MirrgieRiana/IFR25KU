@@ -42,14 +42,13 @@ import net.minecraft.advancements.critereon.RecipeUnlockedTrigger
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.advancements.criterion.RecipeUnlockedTrigger
 // MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.core.HolderGetter
 import net.minecraft.core.HolderLookup
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.core.NonNullList
 // MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.registries.BuiltInRegistries
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.core.registries.Registries
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeBuilder
 import net.minecraft.data.recipes.RecipeCategory
 import net.minecraft.data.recipes.RecipeOutput
@@ -91,7 +90,7 @@ abstract class SimpleMachineRecipeCard<R : SimpleMachineRecipe> {
     }
 
     @Suppress("LeakingThis")
-    val serializer = SimpleMachineRecipe.Serializer(this)
+    val serializer = SimpleMachineRecipe.createSerializer(this)
 
     abstract val recipeClass: Class<R>
 
@@ -270,8 +269,20 @@ open class SimpleMachineRecipe(
     override fun getSerializer() = card.serializer
     override fun getType() = card.type
 
-    class Serializer<R : SimpleMachineRecipe>(private val card: SimpleMachineRecipeCard<R>) : RecipeSerializer<R> {
-        override fun codec(): MapCodec<R> = RecordCodecBuilder.mapCodec { instance ->
+    companion object {
+        fun <R : SimpleMachineRecipe> createSerializer(card: SimpleMachineRecipeCard<R>): RecipeSerializer<R> {
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            return object : RecipeSerializer<R> {
+                override fun codec() = createCodec(card)
+                override fun streamCodec() = createStreamCodec(card)
+            }
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            return RecipeSerializer(createCodec(card), createStreamCodec(card))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+        }
+
+        private fun <R : SimpleMachineRecipe> createCodec(card: SimpleMachineRecipeCard<R>): MapCodec<R> = RecordCodecBuilder.mapCodec { instance ->
             instance.group(
                 Codec.STRING.fieldOf("group").forGetter { it.group },
                 Input.CODEC.listOf().fieldOf("inputs").forGetter { it.inputs },
@@ -280,7 +291,7 @@ open class SimpleMachineRecipe(
             ).apply(instance, card::createRecipe)
         }
 
-        override fun streamCodec(): StreamCodec<RegistryFriendlyByteBuf, R> = StreamCodec.composite(
+        private fun <R : SimpleMachineRecipe> createStreamCodec(card: SimpleMachineRecipeCard<R>): StreamCodec<RegistryFriendlyByteBuf, R> = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8,
             { it.group },
             Input.STREAM_CODEC.list(),
@@ -298,20 +309,16 @@ open class SimpleMachineRecipe(
 context(_: ModContext)
 fun <R : SimpleMachineRecipe> registerSimpleMachineRecipeGeneration(
     card: SimpleMachineRecipeCard<R>,
-    inputs: List<() -> SimpleMachineRecipe.Input>,
+    inputs: List<(HolderGetter<Item>) -> SimpleMachineRecipe.Input>,
     outputs: List<() -> ItemStack>,
     duration: Int,
     block: SimpleMachineRecipeJsonBuilder<R>.() -> Unit = {},
 ): RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<R>> {
     require(outputs.isNotEmpty())
     val settings = RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<R>>()
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries ->
-    // MIGRATION2612_0 +++++ ADD END +++++ */
-        val builder = SimpleMachineRecipeJsonBuilder(card, RecipeCategory.MISC, inputs.map { p -> p() }, outputs.map { p -> p() }, duration)
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
+        val items: HolderGetter<Item> = registries.lookupOrThrow(Registries.ITEM)
+        val builder = SimpleMachineRecipeJsonBuilder(card, RecipeCategory.MISC, inputs.map { it(items) }, outputs.map { p -> p() }, duration)
         builder.group(outputs.first()().item)
         settings.listeners.forEach { listener ->
             // MIGRATION2612_0 ----- DELETE START ----- //
