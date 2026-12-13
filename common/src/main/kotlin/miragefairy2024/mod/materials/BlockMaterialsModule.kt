@@ -244,7 +244,7 @@ open class BlockMaterialCard(
                 AthanorRecipeCard,
                 inputs = listOf(
                     { SimpleMachineRecipe.Input(Items.SANDSTONE.toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(MaterialCard.XARPITE.ore!!.ingredient, 1) },
+                    { SimpleMachineRecipe.Input(MaterialCard.XARPITE.ore!!.ingredient(it), 1) },
                 ),
                 outputs = listOf({ item().createItemStack(1) }),
                 duration = 20 * 60 * 5,

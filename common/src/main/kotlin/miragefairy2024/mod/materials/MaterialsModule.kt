@@ -154,8 +154,8 @@ class MaterialCard(
                 AthanorRecipeCard,
                 inputs = listOf(
                     { SimpleMachineRecipe.Input(FAIRY_PLASTIC.item().toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(MIRAGIUM_INGOT.ore!!.ingredient, 1) },
-                    { SimpleMachineRecipe.Input(MAGNETITE.ore!!.ingredient, 1) },
+                    { SimpleMachineRecipe.Input(MIRAGIUM_INGOT.ore!!.ingredient(it), 1) },
+                    { SimpleMachineRecipe.Input(MAGNETITE.ore!!.ingredient(it), 1) },
                     { SimpleMachineRecipe.Input(Items.REDSTONE.toIngredient(), 1) }, // TODO 妖精の血
                 ),
                 outputs = listOf({ item().createItemStack() }),
@@ -164,7 +164,7 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(ore!!.ingredient, 9) },
+                    { SimpleMachineRecipe.Input(ore!!.ingredient(it), 9) },
                     { SimpleMachineRecipe.Input(PHANTOM_DROP.item().toIngredient(), 1) },
                 ),
                 outputs = listOf(
@@ -945,7 +945,7 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(FLUORITE.ore!!.ingredient, 1) },
+                    { SimpleMachineRecipe.Input(FLUORITE.ore!!.ingredient(it), 1) },
                     { SimpleMachineRecipe.Input(FAIRY_SCALES.item().toIngredient(), 4) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
