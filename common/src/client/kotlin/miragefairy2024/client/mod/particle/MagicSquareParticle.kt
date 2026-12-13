@@ -83,8 +83,6 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     private val sprites = (spriteProvider as ParticleProviderRegistry.ExtendedSpriteSet).sprites
-    // MIGRATION2612_0 +++++ ADD END +++++ */
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     private var layerLightCoords = 0
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
