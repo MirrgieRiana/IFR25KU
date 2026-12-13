@@ -186,14 +186,14 @@ class RenderingProxyBlockEntityRenderer<T>(
                 Minecraft.getInstance().itemRenderer.renderStatic(itemStack, ItemDisplayContext.FIXED, light, overlay, matrices, vertexConsumers, blockEntity.level, 0)
             }
 
-            override fun renderCutoutBlock(identifier: Identifier, variant: String?, red: Float, green: Float, blue: Float, light: Int, overlay: Int) {
+            override fun renderCutoutBlock(identifier: Identifier, variant: String?, light: Int, overlay: Int) {
                 val vertexConsumer = vertexConsumers.getBuffer(RenderType.cutout())
                 val bakedModel = if (variant != null) {
                     Minecraft.getInstance().modelManager.getModel(ModelResourceLocation(identifier, variant))
                 } else {
                     Minecraft.getInstance().modelManager.getModel(identifier)
                 }
-                Minecraft.getInstance().blockRenderer.modelRenderer.renderModel(matrices.last(), vertexConsumer, null, bakedModel, red, green, blue, light, overlay)
+                Minecraft.getInstance().blockRenderer.modelRenderer.renderModel(matrices.last(), vertexConsumer, null, bakedModel, 1.0F, 1.0F, 1.0F, light, overlay)
             }
         }
         blockEntity.render(renderingProxy, tickDelta, light, overlay)
