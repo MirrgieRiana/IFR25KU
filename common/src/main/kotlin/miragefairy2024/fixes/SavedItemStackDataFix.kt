@@ -18,7 +18,7 @@ object SavedItemStackDataFix {
             .let { fixer.update(References.ITEM_STACK, it, version, newVersion) }
 
         fun <T> Dynamic<T>.updateMachineInventory(): Dynamic<T> = this
-            .updateList("Items", Dynamic<*>::updateItemStack)
+            .updateList("Items") { it.updateItemStack() }
 
         fun Dynamic<*>.updateBlockEntity(): Dynamic<*> {
             val id = this.get("id").asString("")
@@ -35,16 +35,16 @@ object SavedItemStackDataFix {
         }
 
         fun Dynamic<*>.updateAttachments(): Dynamic<*> = this
-            .updateList("miragefairy2024:soul_stream") { slot -> slot.update("item", Dynamic<*>::updateItemStack) }
-            .update("miragefairy2024:last_food") { lastFood -> lastFood.update("item_stack", Dynamic<*>::updateItemStack) }
+            .updateList("miragefairy2024:soul_stream") { slot -> slot.update("item") { it.updateItemStack() } }
+            .update("miragefairy2024:last_food") { lastFood -> lastFood.update("item_stack") { it.updateItemStack() } }
 
         fun <T> Dynamic<T>.updateEntity(): Dynamic<T> = this
-            .update("fabric:attachments", Dynamic<*>::updateAttachments)
+            .update("fabric:attachments") { it.updateAttachments() }
             .updateList("Passengers") { it.updateEntity() }
 
         return when (type) {
             References.CHUNK -> data
-                .updateList("block_entities", Dynamic<*>::updateBlockEntity)
+                .updateList("block_entities") { it.updateBlockEntity() }
 
             References.PLAYER -> data
                 .updateEntity()
