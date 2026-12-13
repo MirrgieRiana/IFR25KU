@@ -171,6 +171,7 @@ class AntimatterBoltEntity(entityType: EntityType<out AntimatterBoltEntity>, lev
         setPos(nextX, nextY, nextZ)
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         applyEffectsFromBlocks()
+        if (isRemoved) return
         // MIGRATION2612_0 +++++ ADD END +++++ */
 
     }
