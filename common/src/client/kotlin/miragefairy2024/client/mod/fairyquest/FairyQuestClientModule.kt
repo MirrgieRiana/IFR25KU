@@ -6,7 +6,7 @@ import miragefairy2024.client.util.stack
 import miragefairy2024.mixin.client.api.RenderItemHandler
 import miragefairy2024.mod.fairyquest.FairyQuestCardCard
 import miragefairy2024.mod.fairyquest.getFairyQuestRecipe
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.isNotIn
 import net.minecraft.client.Minecraft

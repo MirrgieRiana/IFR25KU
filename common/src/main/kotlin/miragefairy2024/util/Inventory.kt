@@ -4,16 +4,11 @@ import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.unit
 import net.minecraft.core.Direction
-import net.minecraft.core.HolderLookup
-import net.minecraft.nbt.ByteTag
-import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.NbtOps
 import net.minecraft.world.Container
 import net.minecraft.world.WorldlyContainer
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
-import kotlin.experimental.and
 
 operator fun Container.get(slot: Int): ItemStack = this.getItem(slot)
 operator fun Container.set(slot: Int, stack: ItemStack) = this.setItem(slot, stack)
@@ -242,20 +237,8 @@ fun InventoryAccessor.insertItem(insertItemStack: ItemStack, indices: Iterable<I
 
 fun MutableList<ItemStack>.reset() = this.replaceAll { EMPTY_ITEM_STACK }
 
-fun MutableList<ItemStack>.readInventory(input: ValueInput) {
-    input.childrenListOrEmpty("Items").forEach { item ->
-        val slotIndex = item.getIntOr("Slot", 0) and 255
-        if (slotIndex in indices) this[slotIndex] = item.read(ItemStack.MAP_CODEC).orElse(EMPTY_ITEM_STACK)
-    }
-}
-
-fun List<ItemStack>.writeInventory(output: ValueOutput) {
-    val items = output.childrenList("Items")
-    forEachIndexed { slotIndex, itemStack ->
-        if (itemStack.isNotEmpty) {
-            val item = items.addChild()
-            item.putByte("Slot", slotIndex.toByte())
-            item.store(ItemStack.MAP_CODEC, itemStack)
-        }
+fun MutableList<ItemStack>.copyItemStacksFrom(items: List<ItemStack>) {
+    this.indices.forEach { index ->
+        this[index] = items.getOrElse(index) { EMPTY_ITEM_STACK }
     }
 }

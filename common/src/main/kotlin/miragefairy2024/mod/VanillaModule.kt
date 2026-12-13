@@ -9,10 +9,11 @@ import miragefairy2024.mod.materials.Shape
 import miragefairy2024.mod.materials.tag
 import miragefairy2024.mod.materials.tagOf
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
+import miragefairy2024.util.lookupOrThrow2
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerClientDebugItem
 import miragefairy2024.util.string
@@ -33,8 +34,8 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes
 
 enum class ItemTagCard(identifier: Identifier, val title: EnJa) {
-    ECHO_SHARDS(Identifier("c", "echo_shards"), EnJa("Echo Shards", "残響の欠片")),
-    PRISMARINE_SHARDS(Identifier("c", "prismarine_shards"), EnJa("Prismarine Shards", "プリズマリンの欠片")),
+    ECHO_SHARDS(identifierOf("c", "echo_shards"), EnJa("Echo Shards", "残響の欠片")),
+    PRISMARINE_SHARDS(identifierOf("c", "prismarine_shards"), EnJa("Prismarine Shards", "プリズマリンの欠片")),
     PLANT_TOOLS(MirageFairy2024.identifier("plant_tools"), EnJa("Plant Tools", "植物ツール")),
     SPIRITS(MirageFairy2024.identifier("spirits"), EnJa("Spirits", "蒸留酒")),
     SAP(MirageFairy2024.identifier("sap"), EnJa("Sap", "樹液")),
@@ -122,21 +123,11 @@ fun initVanillaModule() {
 
 
     registerClientDebugItem("dump_biome_tags", Items.STRING.toTextureSource(), 0xFF00FF00.toInt()) { level, player, _, _ ->
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        val tags = level.registryAccess().registryOrThrow(Registries.BIOME).tagNames.toList()
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         val tags = level.registryAccess().lookupOrThrow(Registries.BIOME).listTagIds().toList()
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         val sb = StringBuilder()
         tags.sortedBy { it.location() }.forEach { tag ->
             sb.append("${tag.location()}\n")
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            val biomes = level.registryAccess().registryOrThrow(Registries.BIOME).getTagOrEmpty(tag).toList()
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            val biomes = level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(tag).toList()
-            // MIGRATION2612_0 +++++ ADD END +++++ */
+            val biomes = level.registryAccess().lookupOrThrow2(Registries.BIOME).getTagOrEmpty(tag).toList()
             // MIGRATION2612_0 ----- DELETE START ----- //
             biomes.sortedBy { it.unwrapKey().get().location() }.forEach { biome ->
                 sb.append("  ${biome.unwrapKey().get().location().string}\n")

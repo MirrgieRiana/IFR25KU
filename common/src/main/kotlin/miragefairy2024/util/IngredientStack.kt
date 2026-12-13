@@ -47,9 +47,15 @@ fun IngredientStack(itemStack: ItemStack, amount: Int = 1): IngredientStack {
     return IngredientStack(itemStack.toIngredient(), amount) { itemStacks.map { it.copyWithCount(amount) } }
 }
 
-fun ItemStack.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
+fun ItemStack.toIngredientStack(amount: Int = 1): IngredientStack {
+    return IngredientStack(this, amount)
+}
+
 fun Item.toIngredientStack(amount: Int = 1): IngredientStack {
-    return IngredientStack(this.toIngredient(), amount) { listOf(this.createItemStack().copyWithCount(amount)).filter { it.isNotEmpty } }
+    return IngredientStack(this.toIngredient(), amount) {
+        val itemStack: ItemStack = this.defaultInstance
+        if (itemStack.isEmpty) emptyList() else listOf(itemStack.copyWithCount(amount))
+    }
 }
 
 fun TagKey<Item>.toIngredientStack(items: HolderGetter<Item>, amount: Int = 1): IngredientStack {

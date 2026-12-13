@@ -92,6 +92,9 @@ abstract class ToolConfiguration {
     var miningDamage = 1
     var attackDurabilityCost: Int? = null
     var magicMiningDamage = 1.0
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    var itemDamagePerAttackOverride: Int? = null
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val descriptions = mutableListOf<Poem>()
     var hasGlint = false
     var fireResistant = false

@@ -1,11 +1,17 @@
 package miragefairy2024.lib
 
+import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.EMPTY_ITEM_STACK
-import miragefairy2024.util.readFromNbt
+import miragefairy2024.util.ItemStacks
+import miragefairy2024.util.copyItemStacksFrom
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.util.read
+import miragefairy2024.util.store
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.toNonNullList
-import miragefairy2024.util.writeToNbt
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
@@ -28,6 +34,10 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity
 import net.minecraft.world.level.block.state.BlockState
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: MachineCard<*, E, *>, pos: BlockPos, state: BlockState) : BaseContainerBlockEntity(card.blockEntityType(), pos, state), WorldlyContainer, RenderingProxyBlockEntity {
 
@@ -44,14 +54,28 @@ abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: M
 
     // Data
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
+        super.loadAdditional(nbt, registries)
+        inventory.load(nbt, registries)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
         inventory.load(input)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
+        super.saveAdditional(nbt, registries)
+        inventory.save(nbt, registries)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
         inventory.save(output)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag = saveWithoutMetadata(registries) // TODO スロットの更新はカスタムパケットに分けるのでこちらはオーバーライドしない
@@ -249,8 +273,14 @@ interface BlockEntityStorage {
         fun onViewChanged()
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    fun save(nbt: CompoundTag, registries: HolderLookup.Provider)
+    fun load(nbt: CompoundTag, registries: HolderLookup.Provider)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     fun save(output: ValueOutput)
     fun load(input: ValueInput)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor
 }
 
@@ -260,13 +290,47 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
     private var isDataChanged = false
     private var isViewChanged = false
 
-    override fun save(output: ValueOutput) {
-        inventory.writeInventory(output)
+    private class Data {
+        var inventory = ItemStacks.EMPTY
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    ItemStacks.CODEC.fieldOf("Items").orElse(ItemStacks.EMPTY).forGetter { it.inventory },
+                ).apply(instance) { inventory ->
+                    val data = Data()
+                    data.inventory = inventory
+                    data
+                }
+            }
+        }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun save(nbt: CompoundTag, registries: HolderLookup.Provider) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun save(output: ValueOutput) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+        val data = Data()
+        data.inventory = ItemStacks(inventory)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        nbt.store(Data.CODEC, data, registries)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        output.store(Data.CODEC, data)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
+    }
+
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun load(nbt: CompoundTag, registries: HolderLookup.Provider) {
+        val data = nbt.read(Data.CODEC, registries)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun load(input: ValueInput) {
-        inventory.reset()
-        inventory.readInventory(input)
+        val data: Data = input.read(Data.CODEC).orElseGet(::Data)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+        inventory.copyItemStacksFrom(data.inventory.itemStacks)
     }
 
     override fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor {
@@ -302,8 +366,14 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
 }
 
 class ProxyBlockEntityStorage(private val inventorySlotAccessorGetter: (Int) -> InventorySlotAccessor?) : BlockEntityStorage {
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun save(nbt: CompoundTag, registries: HolderLookup.Provider) = Unit
+    override fun load(nbt: CompoundTag, registries: HolderLookup.Provider) = Unit
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun save(output: ValueOutput) = Unit
     override fun load(input: ValueInput) = Unit
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor {
         return ProxyInventorySlotAccessor { inventorySlotAccessorGetter(index) }
     }

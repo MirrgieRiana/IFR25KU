@@ -110,8 +110,10 @@ class AntimatterBoltEntity(entityType: EntityType<out AntimatterBoltEntity>, lev
 
     private var prevPos: Vec3? = null
     override fun tick() {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         super.tick()
 
+        // MIGRATION2612_0 ----- DELETE END ----- //
         // 距離判定
         val movingDistance = deltaMovement.length().toFloat()
         val stopped = if (movingDistance >= maxDistance) { // 10 >= 1 → deltaMovement *= 0.1( = 1 / 10)
@@ -120,21 +122,38 @@ class AntimatterBoltEntity(entityType: EntityType<out AntimatterBoltEntity>, lev
         } else {
             false
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         maxDistance -= movingDistance
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        maxDistance = (maxDistance - movingDistance).coerceAtLeast(0F)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 衝突判定
         val hitResult = ProjectileUtil.getHitResultOnMoveVector(this) { canHitEntity(it) }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (hitResult.type != HitResult.Type.MISS) onHit(hitResult)
         if (isRemoved) return
 
-        applyEffectsFromBlocks()
+        checkInsideBlocks()
         if (isRemoved) return
 
+        // MIGRATION2612_0 ----- DELETE END ----- //
         val vec3d = deltaMovement
+        val startPos: Vec3 = position()
         val nextX = x + vec3d.x
         val nextY = y + vec3d.y
         val nextZ = z + vec3d.z
 
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (hitResult.type == HitResult.Type.MISS) setPos(nextX, nextY, nextZ) else setPos(hitResult.location)
+        applyEffectsFromBlocks()
+        super.tick()
+        if (!isAlive) return
+        if (hitResult.type != HitResult.Type.MISS) onHit(hitResult)
+        if (isRemoved) return
+
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         updateRotation()
 
         // 水に触れると消滅
@@ -148,9 +167,9 @@ class AntimatterBoltEntity(entityType: EntityType<out AntimatterBoltEntity>, lev
             repeat(2) { i ->
                 level().addParticle(
                     ParticleTypeCard.AURA.particleType,
-                    prevPos.x + (x - prevPos.x) * (i / 3.0),
-                    prevPos.y + (y - prevPos.y) * (i / 3.0),
-                    prevPos.z + (z - prevPos.z) * (i / 3.0),
+                    prevPos.x + (startPos.x - prevPos.x) * (i / 3.0),
+                    prevPos.y + (startPos.y - prevPos.y) * (i / 3.0),
+                    prevPos.z + (startPos.z - prevPos.z) * (i / 3.0),
                     (random.nextDouble() - 0.5) * 0.02,
                     (random.nextDouble() - 0.5) * 0.02,
                     (random.nextDouble() - 0.5) * 0.02,
@@ -165,8 +184,10 @@ class AntimatterBoltEntity(entityType: EntityType<out AntimatterBoltEntity>, lev
         }
 
         // 位置更新
-        prevPos = position()
+        prevPos = startPos
+        // MIGRATION2612_0 ----- DELETE START ----- //
         setPos(nextX, nextY, nextZ)
+        // MIGRATION2612_0 ----- DELETE END ----- //
 
     }
 
