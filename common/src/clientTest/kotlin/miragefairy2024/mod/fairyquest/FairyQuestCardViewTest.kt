@@ -4,6 +4,7 @@ import kotlinx.coroutines.runBlocking
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.bootstrapMinecraftTestRegistries
 // MIGRATION2612_0 +++++ ADD END +++++ */
+import miragefairy2024.mod.common.ItemStackIngredient
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
@@ -25,6 +26,7 @@ import miragefairy2024.util.text
 import miragefairy2024.util.toIngredientStack
 import net.minecraft.SharedConstants
 import net.minecraft.core.Holder
+import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -59,6 +61,24 @@ class FairyQuestCardViewTest {
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val menuType = runBlocking { fairyQuestCardScreenHandlerType.creator() }
         fairyQuestCardScreenHandlerType.complete(menuType, Holder.direct(menuType))
+    }
+
+    @Test
+    fun `名前付き名札の素材からコンポーネントと要求数を表示用スタックに引き継ぐのだ`() {
+        val name = text { "sample name"() }
+        val sample = ItemStack(Items.NAME_TAG)
+        sample.set(DataComponents.CUSTOM_NAME, name)
+        val ingredientStack = ItemStackIngredient(listOf(sample)).toVanilla().toIngredientStack(2)
+
+        val display = ingredientStack.getDisplayItemStacks().single()
+
+        Assertions.assertSame(Items.NAME_TAG, display.item)
+        Assertions.assertEquals(name, display.get(DataComponents.CUSTOM_NAME))
+        Assertions.assertEquals(2, display.count)
+
+        display.count = 1
+        Assertions.assertEquals(2, ingredientStack.getDisplayItemStacks().single().count)
+        Assertions.assertEquals(1, sample.count)
     }
 
     @Test
