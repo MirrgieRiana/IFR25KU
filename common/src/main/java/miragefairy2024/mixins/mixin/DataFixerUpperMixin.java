@@ -18,7 +18,7 @@ public abstract class DataFixerUpperMixin {
         if (version >= newVersion) return data;
         if (type == References.CHUNK || type == References.PLAYER || type == References.ENTITY_CHUNK) {
             DataFixer fixer = (DataFixer) (Object) this;
-            if (fixer != DataFixers.getDataFixer()) return data;
+            if (fixer != DataFixers.getDataFixer()) return data; // 別の MOD などが作った独自の DataFixer に IFR の追加変換が割り込むことを防ぐのだぁ…🌧️
             return SavedItemStackDataFix.update(fixer, type, data, version, newVersion);
         } else {
             return data;
