@@ -91,7 +91,7 @@ abstract class SimpleMachineRecipeCard<R : SimpleMachineRecipe> {
     }
 
     @Suppress("LeakingThis")
-    val serializer = SimpleMachineRecipe.Serializer(this)
+    val serializer = SimpleMachineRecipe.createSerializer(this)
 
     abstract val recipeClass: Class<R>
 
@@ -270,8 +270,20 @@ open class SimpleMachineRecipe(
     override fun getSerializer() = card.serializer
     override fun getType() = card.type
 
-    class Serializer<R : SimpleMachineRecipe>(private val card: SimpleMachineRecipeCard<R>) : RecipeSerializer<R> {
-        override fun codec(): MapCodec<R> = RecordCodecBuilder.mapCodec { instance ->
+    companion object {
+        fun <R : SimpleMachineRecipe> createSerializer(card: SimpleMachineRecipeCard<R>): RecipeSerializer<R> {
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            return object : RecipeSerializer<R> {
+                override fun codec() = createCodec(card)
+                override fun streamCodec() = createStreamCodec(card)
+            }
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            return RecipeSerializer(createCodec(card), createStreamCodec(card))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+        }
+
+        private fun <R : SimpleMachineRecipe> createCodec(card: SimpleMachineRecipeCard<R>): MapCodec<R> = RecordCodecBuilder.mapCodec { instance ->
             instance.group(
                 Codec.STRING.fieldOf("group").forGetter { it.group },
                 Input.CODEC.listOf().fieldOf("inputs").forGetter { it.inputs },
@@ -280,7 +292,7 @@ open class SimpleMachineRecipe(
             ).apply(instance, card::createRecipe)
         }
 
-        override fun streamCodec(): StreamCodec<RegistryFriendlyByteBuf, R> = StreamCodec.composite(
+        private fun <R : SimpleMachineRecipe> createStreamCodec(card: SimpleMachineRecipeCard<R>): StreamCodec<RegistryFriendlyByteBuf, R> = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8,
             { it.group },
             Input.STREAM_CODEC.list(),
@@ -306,10 +318,10 @@ fun <R : SimpleMachineRecipe> registerSimpleMachineRecipeGeneration(
     require(outputs.isNotEmpty())
     val settings = RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<R>>()
     // MIGRATION2612_0 ----- DELETE START ----- //
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, _, _ ->
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries ->
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
     // MIGRATION2612_0 +++++ ADD END +++++ */
         val builder = SimpleMachineRecipeJsonBuilder(card, RecipeCategory.MISC, inputs.map { p -> p() }, outputs.map { p -> p() }, duration)
         builder.group(outputs.first()().item)

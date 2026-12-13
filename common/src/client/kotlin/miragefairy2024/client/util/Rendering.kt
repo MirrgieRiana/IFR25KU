@@ -36,8 +36,8 @@ import org.joml.Matrix3x2fStack
 // MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
 import org.joml.Matrix4f
-// MIGRATION2612_0 ----- DELETE END ----- //
 import org.joml.Vector3f
+// MIGRATION2612_0 ----- DELETE END ----- //
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -167,6 +167,7 @@ fun GuiGraphicsExtractor.drawScrollingString(
     } else {
         minX.toDouble()
     }
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val input0 = Vector3f(minX.toFloat(), y.toFloat(), 0F)
     val output0 = Vector3f()
     this.pose().last().pose().transformPosition(input0, output0)
@@ -174,6 +175,10 @@ fun GuiGraphicsExtractor.drawScrollingString(
     val output1 = Vector3f()
     this.pose().last().pose().transformPosition(input1, output1)
     this.enableScissor(output0.x.roundToInt(), output0.y.roundToInt(), output1.x.roundToInt(), output1.y.roundToInt())
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    this.enableScissor(minX, y, maxX, y + font.lineHeight)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     try {
         // MIGRATION2612_0 ----- DELETE START ----- //
         this.drawString(font, text, x.roundToInt(), y, color, dropShadow)

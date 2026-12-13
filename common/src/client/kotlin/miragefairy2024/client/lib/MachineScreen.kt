@@ -16,13 +16,20 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Inventory
 import java.util.Optional
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 open class MachineScreen<H : MachineScreenHandler>(private val card: MachineCard<*, *, *>, arguments: Arguments<H>) : AbstractContainerScreen<H>(arguments.handler, arguments.playerInventory, arguments.title) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+open class MachineScreen<H : MachineScreenHandler>(private val card: MachineCard<*, *, *>, arguments: Arguments<H>) : AbstractContainerScreen<H>(arguments.handler, arguments.playerInventory, arguments.title, card.guiWidth, card.guiHeight) {
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
     class Arguments<H>(val handler: H, val playerInventory: Inventory, val title: Component)
 
     init {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         imageWidth = card.guiWidth
         imageHeight = card.guiHeight
+        // MIGRATION2612_0 ----- DELETE END ----- //
         inventoryLabelY = imageHeight - 94
     }
 
