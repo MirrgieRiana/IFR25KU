@@ -13,7 +13,7 @@ import miragefairy2024.util.ItemGroupCard
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.invoke
@@ -28,7 +28,6 @@ import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.string
 import miragefairy2024.util.style
-import miragefairy2024.util.times
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.or
 import mirrg.kotlin.hydrogen.argbOf
@@ -157,7 +156,7 @@ class CreativeGeneAmpouleItem(settings: Properties) : Item(settings) {
 
 private fun createCreativeGeneAmpouleModel(): ModelData {
     return ModelData(
-        parent = ResourceLocation("item/generated"),
+        parent = identifierOf("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/creative_gene_ampoule_casing").string,
             "layer1" to MirageFairy2024.identifier("item/creative_gene_ampoule_liquid").string,

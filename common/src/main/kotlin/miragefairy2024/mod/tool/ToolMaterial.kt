@@ -11,20 +11,28 @@ import miragefairy2024.util.EnJa
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
 import miragefairy2024.util.registerChild
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.toIngredient
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.toItemTag
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.tags.TagKey
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.Tier
 import net.minecraft.world.item.Tiers
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.block.Block
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ToolMaterial
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 private val REPAIRS_MIRAGE_TOOLS_TAG = MirageFairy2024.identifier("repairs_mirage_tools").toItemTag()
 private val REPAIRS_NEUTRONIUM_TOOLS_TAG = MirageFairy2024.identifier("repairs_neutronium_tools").toItemTag()
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 enum class MiningLevel(val tier: Tier) {
     WOOD(Tiers.WOOD),
     STONE(Tiers.STONE),
@@ -32,6 +40,16 @@ enum class MiningLevel(val tier: Tier) {
     GOLD(Tiers.GOLD),
     DIAMOND(Tiers.DIAMOND),
     NETHERITE(Tiers.NETHERITE),
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+enum class MiningLevel(val toolMaterial: ToolMaterial) {
+    WOOD(ToolMaterial.WOOD),
+    STONE(ToolMaterial.STONE),
+    IRON(ToolMaterial.IRON),
+    GOLD(ToolMaterial.GOLD),
+    DIAMOND(ToolMaterial.DIAMOND),
+    NETHERITE(ToolMaterial.NETHERITE),
+// MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 enum class ToolMaterialCard(
@@ -45,12 +63,22 @@ enum class ToolMaterialCard(
     val enchantmentValue: Int,
     private val repairTag: TagKey<Item>?,
 ) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     WOOD("wooden_tool", EnJa("Wooden Tool", "木ツール"), MiningLevel.WOOD, Tiers.WOOD.uses, Tiers.WOOD.speed, Tiers.WOOD.attackDamageBonus, 0.0F, Tiers.WOOD.enchantmentValue, null),
     STONE("stone_tool", EnJa("Stone Tool", "石ツール"), MiningLevel.STONE, Tiers.STONE.uses, Tiers.STONE.speed, Tiers.STONE.attackDamageBonus, 2.0F, Tiers.STONE.enchantmentValue, null),
     IRON("iron_tool", EnJa("Iron Tool", "鉄ツール"), MiningLevel.IRON, Tiers.IRON.uses, Tiers.IRON.speed, Tiers.IRON.attackDamageBonus, 2.0F, Tiers.IRON.enchantmentValue, null),
     GOLD("golden_tool", EnJa("Golden Tool", "金ツール"), MiningLevel.GOLD, Tiers.GOLD.uses, Tiers.GOLD.speed, Tiers.GOLD.attackDamageBonus, 0.0F, Tiers.GOLD.enchantmentValue, null),
     DIAMOND("diamond_tool", EnJa("Diamond Tool", "ダイヤモンドツール"), MiningLevel.DIAMOND, Tiers.DIAMOND.uses, Tiers.DIAMOND.speed, Tiers.DIAMOND.attackDamageBonus, 2.0F, Tiers.DIAMOND.enchantmentValue, null),
     NETHERITE("netherite_tool", EnJa("Netherite Tool", "ネザライトツール"), MiningLevel.NETHERITE, Tiers.NETHERITE.uses, Tiers.NETHERITE.speed, Tiers.NETHERITE.attackDamageBonus, 3.0F, Tiers.NETHERITE.enchantmentValue, null),
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    WOOD("wooden_tool", EnJa("Wooden Tool", "木ツール"), MiningLevel.WOOD, ToolMaterial.WOOD.durability(), ToolMaterial.WOOD.speed(), ToolMaterial.WOOD.attackDamageBonus(), 0.0F, ToolMaterial.WOOD.enchantmentValue(), null),
+    STONE("stone_tool", EnJa("Stone Tool", "石ツール"), MiningLevel.STONE, ToolMaterial.STONE.durability(), ToolMaterial.STONE.speed(), ToolMaterial.STONE.attackDamageBonus(), 2.0F, ToolMaterial.STONE.enchantmentValue(), null),
+    IRON("iron_tool", EnJa("Iron Tool", "鉄ツール"), MiningLevel.IRON, ToolMaterial.IRON.durability(), ToolMaterial.IRON.speed(), ToolMaterial.IRON.attackDamageBonus(), 2.0F, ToolMaterial.IRON.enchantmentValue(), null),
+    GOLD("golden_tool", EnJa("Golden Tool", "金ツール"), MiningLevel.GOLD, ToolMaterial.GOLD.durability(), ToolMaterial.GOLD.speed(), ToolMaterial.GOLD.attackDamageBonus(), 0.0F, ToolMaterial.GOLD.enchantmentValue(), null),
+    DIAMOND("diamond_tool", EnJa("Diamond Tool", "ダイヤモンドツール"), MiningLevel.DIAMOND, ToolMaterial.DIAMOND.durability(), ToolMaterial.DIAMOND.speed(), ToolMaterial.DIAMOND.attackDamageBonus(), 2.0F, ToolMaterial.DIAMOND.enchantmentValue(), null),
+    NETHERITE("netherite_tool", EnJa("Netherite Tool", "ネザライトツール"), MiningLevel.NETHERITE, ToolMaterial.NETHERITE.durability(), ToolMaterial.NETHERITE.speed(), ToolMaterial.NETHERITE.attackDamageBonus(), 3.0F, ToolMaterial.NETHERITE.enchantmentValue(), null),
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     COPPER("copper_tool", EnJa("Copper Tool", "銅ツール"), MiningLevel.IRON, 196, 5.0F, 1.0F, 2.0F, 18, tagOf(Shape.INGOT, Material.COPPER)),
     GLASS("glass_tool", EnJa("Glass Tool", "ガラスツール"), MiningLevel.STONE, 8, 6.0F, 4.0F, 3.5F, 14, ConventionalItemTags.GLASS_BLOCKS),
@@ -92,6 +120,7 @@ enum class ToolMaterialCard(
     val identifier = MirageFairy2024.identifier(path)
     val tag = identifier.toItemTag()
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val tier: Tier = object : Tier {
         override fun getUses() = this@ToolMaterialCard.durability
         override fun getSpeed() = this@ToolMaterialCard.speed
@@ -100,8 +129,31 @@ enum class ToolMaterialCard(
         override fun getEnchantmentValue() = this@ToolMaterialCard.enchantmentValue
         override fun getRepairIngredient(): Ingredient = this@ToolMaterialCard.repairTag?.toIngredient() ?: this@ToolMaterialCard.miningLevel.tier.repairIngredient
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val toolMaterial by lazy {
+        when (this) {
+            WOOD, STONE, IRON, GOLD, DIAMOND, NETHERITE -> miningLevel.toolMaterial
+            else -> ToolMaterial(
+                miningLevel.toolMaterial.incorrectBlocksForDrops(),
+                durability,
+                speed,
+                attackDamageBonus,
+                enchantmentValue,
+                repairTag!!,
+            )
+        }
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+fun Item.Properties.toolMaterial(toolMaterial: ToolMaterial): Item.Properties = this
+    .durability(toolMaterial.durability())
+    .enchantable(toolMaterial.enchantmentValue())
+    .repairable(toolMaterial.repairItems())
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
 context(_: ModContext)
 fun initToolMaterial() {
 
