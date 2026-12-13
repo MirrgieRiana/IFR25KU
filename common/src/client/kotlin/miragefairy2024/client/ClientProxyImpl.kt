@@ -25,6 +25,9 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.renderer.BiomeColors
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.block.BlockAndTintGetter
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
@@ -44,7 +47,9 @@ import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.BlockAndTintGetter
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.FoliageColor
 import net.minecraft.world.level.GrassColor
 import net.minecraft.world.level.block.Block
@@ -72,16 +77,28 @@ class ClientProxyImpl : ClientProxy<Screen> {
 
     override fun getBlockColorProvider(block: Block): BlockColorProvider {
         return BlockColorProvider { blockState, level, blockPos, tintIndex ->
+            // MIGRATION2612_0 ----- DELETE START ----- //
             Minecraft.getInstance().blockColors.getColor(blockState, level as BlockAndTintGetter?, blockPos, tintIndex)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val source = Minecraft.getInstance().blockColors.getTintSource(blockState, tintIndex) ?: return@BlockColorProvider -1
+            if (level == null || blockPos == null) {
+                source.color(blockState)
+            } else {
+                source.colorInWorld(blockState, level as BlockAndTintGetter, blockPos)
+            }
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun registerBlockColorProvider(block: () -> Block, provider: BlockColorProvider) {
         ColorProviderRegistry.BLOCK.register({ blockState, world, blockPos, tintIndex ->
             provider(blockState, world, blockPos, tintIndex)
         }, block())
     }
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun getGrassBlockColorProvider() = BlockColorProvider { _, level, blockPos, _ ->
         if (level == null || blockPos == null) GrassColor.getDefaultColor() else BiomeColors.getAverageGrassColor(level as BlockAndTintGetter, blockPos)
     }
