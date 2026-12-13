@@ -15,6 +15,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.resources.ResourceKey
+import net.minecraft.util.ExtraCodecs
 import net.minecraft.world.item.ItemStack
 import java.math.BigInteger
 import java.time.Instant
@@ -22,6 +23,8 @@ import java.util.Optional
 
 fun <B : ByteBuf, V : Any> StreamCodec<B, V>.optional(): StreamCodec<B, Optional<V>> = ByteBufCodecs.optional(this)
 fun <B : ByteBuf, V : Any> StreamCodec<B, V>.list(): StreamCodec<B, List<V>> = this.apply(ByteBufCodecs.list())
+
+fun <T> Codec<List<T>>.validateNonEmptyList(): Codec<List<T>> = ExtraCodecs.nonEmptyList(this)
 
 val INSTANT_CODEC: Codec<Instant> = Codec.LONG.xmap(Instant::ofEpochMilli, Instant::toEpochMilli)
 val INSTANT_STREAM_CODEC: StreamCodec<ByteBuf, Instant> = ByteBufCodecs.VAR_LONG.map(Instant::ofEpochMilli, Instant::toEpochMilli)
@@ -80,11 +83,14 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
     data class Slot(val item: ItemStack, val slot: Int) {
         companion object {
             private val INDEX_CODEC: Codec<Int> = object : PrimitiveCodec<Int> {
-                override fun <T> read(ops: DynamicOps<T>, input: T): DataResult<Int> = ops.getNumberValue(input).flatMap { number ->
-                    if (number is Byte) return@flatMap DataResult.success(number.toUByte().toInt())
-                    val index = number.toInt()
-                    if (number.toDouble() != index.toDouble()) return@flatMap DataResult.error { "Invalid slot index: $number" }
-                    DataResult.success(index)
+                override fun <T> read(ops: DynamicOps<T>, input: T): DataResult<Int> {
+                    return ops.getNumberValue(input).flatMap { number ->
+                        when (number) {
+                            is Byte -> DataResult.success(number.toUByte().toInt())
+                            is Int -> DataResult.success(number)
+                            else -> DataResult.error { "Expected a byte or int slot index, got $number" }
+                        }
+                    }
                 }
 
                 override fun <T> write(ops: DynamicOps<T>, value: Int): T = if (value <= 255) ops.createByte(value.toByte()) else ops.createInt(value)
@@ -95,7 +101,7 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
                     MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial { message ->
                         getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
                     }).orElse(EMPTY_ITEM_STACK).forGetter { it.item },
-                    INDEX_CODEC.fieldOf("Slot").orElse(0).forGetter { it.slot },
+                    INDEX_CODEC.optionalFieldOf("Slot").xmap({ it.orElse(0) }, { Optional.of(it) }).forGetter { it.slot },
                 ).apply(instance, ::Slot)
             }
             val LEGACY_INT_CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
