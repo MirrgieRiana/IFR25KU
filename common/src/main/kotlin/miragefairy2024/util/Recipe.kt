@@ -444,10 +444,6 @@ fun registerCompressionRecipeGeneration(
         repeat(count) {
             requires(lowerIngredient())
         }
-    }.noGroup(noGroup) on lowerItem from lowerItem
-    registerShapelessRecipeGeneration(lowerItem, count = count) {
-        requires(higherIngredient())
-    }.noGroup(noGroup) on higherItem from higherItem
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     registerShapelessRecipeGeneration(higherItem, count = 1).also { settings ->
@@ -456,13 +452,19 @@ fun registerCompressionRecipeGeneration(
                 builder.requires(lowerIngredient(items))
             }
         }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     }.noGroup(noGroup) on lowerItem from lowerItem
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    registerShapelessRecipeGeneration(lowerItem, count = count) {
+        requires(higherIngredient())
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     registerShapelessRecipeGeneration(lowerItem, count = count).also { settings ->
         settings.listeners += { builder, items ->
             builder.requires(higherIngredient(items))
         }
-    }.noGroup(noGroup) on higherItem from higherItem
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    }.noGroup(noGroup) on higherItem from higherItem
 }
 
 context(_: ModContext)
