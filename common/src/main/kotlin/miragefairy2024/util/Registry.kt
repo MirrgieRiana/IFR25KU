@@ -6,9 +6,9 @@ import miragefairy2024.ModContext
 import mirrg.kotlin.helium.or
 import mirrg.kotlin.java.hydrogen.orNull
 import net.minecraft.core.Holder
-import net.minecraft.core.HolderGetter
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
+import net.minecraft.core.RegistryAccess
 import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -73,10 +73,14 @@ fun <T : Any> Registry<T>.getHolderOfOrNull(value: T) = this.getResourceKeyOrNul
 fun <T : Any> Registry<T>.isIn(value: T, tag: TagKey<T>) = this.getHolderOfOrNull(value).or { return false } isIn tag
 
 
+// MIGRATION2612_0 ----- DELETE START ----- //
+fun <T : Any> RegistryAccess.lookupOrThrow2(registry: ResourceKey<Registry<T>>): Registry<T> = this.registryOrThrow(registry)
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+fun <T : Any> RegistryAccess.lookupOrThrow2(registry: ResourceKey<Registry<T>>): Registry<T> = this.lookupOrThrow(registry)
+// MIGRATION2612_0 +++++ ADD END +++++ */
+
 operator fun <T : Any> HolderLookup.Provider.get(registry: ResourceKey<Registry<T>>, key: ResourceKey<T>): Holder.Reference<T> = this.lookupOrThrow(registry).getOrThrow(key)
-
-
-fun <T : Any> HolderGetter<T>.getTagOrEmpty(tag: TagKey<T>): Iterable<Holder<T>> = this.get(tag).orNull ?: emptyList()
 
 
 infix fun <T : Any, H : Holder<T>> H.isIn(key: ResourceKey<T>) = this.`is`(key)

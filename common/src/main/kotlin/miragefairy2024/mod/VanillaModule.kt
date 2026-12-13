@@ -13,7 +13,7 @@ import miragefairy2024.util.identifierOf
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
-import miragefairy2024.util.getTagOrEmpty
+import miragefairy2024.util.lookupOrThrow2
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerClientDebugItem
 import miragefairy2024.util.string
@@ -127,7 +127,7 @@ fun initVanillaModule() {
         val sb = StringBuilder()
         tags.sortedBy { it.location() }.forEach { tag ->
             sb.append("${tag.location()}\n")
-            val biomes = level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(tag).toList()
+            val biomes = level.registryAccess().lookupOrThrow2(Registries.BIOME).getTagOrEmpty(tag).toList()
             // MIGRATION2612_0 ----- DELETE START ----- //
             biomes.sortedBy { it.unwrapKey().get().location() }.forEach { biome ->
                 sb.append("  ${biome.unwrapKey().get().location().string}\n")

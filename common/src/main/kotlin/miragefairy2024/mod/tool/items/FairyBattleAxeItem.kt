@@ -36,6 +36,9 @@ open class FairyBattleAxeConfiguration(
         val a = ((toolMaterialCard.speed atLeast 4F atMost 8F) - 4F) / 4F
         this.attackSpeed = -3.2F + 0.2F * a
         this.miningDamage = 2
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        this.itemDamagePerAttackOverride = 1
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         this.tags += ItemTags.AXES
         this.tags += ConventionalItemTags.MELEE_WEAPON_TOOLS
         this.effectiveBlockTags += BlockTags.MINEABLE_WITH_AXE
@@ -78,11 +81,11 @@ class FairyBattleAxeItem(override val configuration: FairyBattleAxeConfiguration
 
 // MIGRATION2612_0 ----- DELETE START ----- //
 open class BattleAxeItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(toolMaterialCard.tier, settings.attributes(createAttributes(toolMaterialCard.tier, attackDamage, attackSpeed))) {
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-open class BattleAxeItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(toolMaterialCard.toolMaterial, attackDamage, attackSpeed, settings) {
-// MIGRATION2612_0 +++++ ADD END +++++ */
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND)
     }
 }
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+open class BattleAxeItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(toolMaterialCard.toolMaterial, attackDamage, attackSpeed, settings)
+// MIGRATION2612_0 +++++ ADD END +++++ */

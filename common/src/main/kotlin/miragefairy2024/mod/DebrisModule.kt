@@ -31,8 +31,8 @@ import miragefairy2024.util.Registration
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.flower
 import miragefairy2024.util.generator
-import miragefairy2024.util.getTagOrEmpty
 import miragefairy2024.util.invoke
+import miragefairy2024.util.lookupOrThrow2
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.notEmptyOrNull
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -215,7 +215,7 @@ object DebrisRecipeViewerCategoryCard : RecipeViewerCategoryCard<DebrisCard>() {
                 is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.identifier().toLanguageKey("biome")) })
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 is BiomeCondition.BiomeTag -> {
-                    val biomes = level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
+                    val biomes = level.registryAccess().lookupOrThrow2(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
                     val lines = mutableListOf<Component>()
                     // MIGRATION2612_0 ----- DELETE START ----- //
                     lines += biomes.sortedBy { it.unwrapKey().get().location() }.take(10).map {

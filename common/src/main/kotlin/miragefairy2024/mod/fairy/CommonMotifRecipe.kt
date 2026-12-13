@@ -22,8 +22,8 @@ import miragefairy2024.util.EnJa
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.createItemStack
 // MIGRATION2612_0 +++++ ADD END +++++ */
-import miragefairy2024.util.getTagOrEmpty
 import miragefairy2024.util.invoke
+import miragefairy2024.util.lookupOrThrow2
 import miragefairy2024.util.pathString
 import miragefairy2024.util.text
 import miragefairy2024.util.times
@@ -112,7 +112,7 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
                 is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.identifier().toLanguageKey("biome")) })
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 is BiomeCondition.BiomeTag -> {
-                    val biomes = level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
+                    val biomes = level.registryAccess().lookupOrThrow2(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
                     val lines = mutableListOf<Component>()
                     // MIGRATION2612_0 ----- DELETE START ----- //
                     lines += biomes.sortedBy { it.unwrapKey().get().location() }.take(10).map {
