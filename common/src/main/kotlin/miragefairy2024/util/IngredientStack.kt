@@ -2,8 +2,8 @@ package miragefairy2024.util
 
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.core.RegistryAccess
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.core.registries.BuiltInRegistries
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.RegistryFriendlyByteBuf
@@ -37,20 +37,20 @@ data class IngredientStack(val ingredient: Ingredient, val count: Int) {
         )
     }
 
-    fun getDisplayItemStacks(): List<ItemStack> {
+    fun getDisplayItemStacks(registryAccess: RegistryAccess): List<ItemStack> {
         // MIGRATION2612_0 ----- DELETE START ----- //
         val itemStacks: Array<ItemStack> = ingredient.items
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val itemStacks: List<ItemStack> = ingredient.display().resolveForStacks(ingredientDisplayContext)
+        val itemStacks: List<ItemStack> = ingredient.display().resolveForStacks(registryAccess.toSlotDisplayContext())
         // MIGRATION2612_0 +++++ ADD END +++++ */
         return itemStacks.map { it.copyWithCount(count) }
     }
 }
 
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-private val ingredientDisplayContext: ContextMap = ContextMap.Builder()
-    .withParameter(SlotDisplayContext.REGISTRIES, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY))
+fun RegistryAccess.toSlotDisplayContext(): ContextMap = ContextMap.Builder()
+    .withParameter(SlotDisplayContext.REGISTRIES, this)
     .create(SlotDisplayContext.CONTEXT)
 
 // MIGRATION2612_0 +++++ ADD END +++++ */
