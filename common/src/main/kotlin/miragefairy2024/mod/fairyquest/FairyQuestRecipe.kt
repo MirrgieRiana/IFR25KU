@@ -317,8 +317,7 @@ enum class FairyQuestRecipeCard(
                 it[DataComponents.CUSTOM_NAME] = text { "From: Tirirknofe Herirmina"() }
                 it[DataComponents.LORE] = ItemLore(listOf(text { "<@ifr.ethics.tirirknofe-herirmina>"().gray }))
             }
-            val ingredient = ItemStackIngredient(listOf(itemStack))
-            IngredientStack(ingredient.toVanilla(), 1) { listOf(itemStack) }
+            IngredientStack(ItemStackIngredient(listOf(itemStack)).toVanilla(), 1) { listOf(itemStack) }
         },
         listOf {
             Items.NAME_TAG.createItemStack().also {
