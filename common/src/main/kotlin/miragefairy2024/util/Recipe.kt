@@ -67,6 +67,9 @@ import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.CookingBookCategory
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.crafting.CraftingBookCategory
 import net.minecraft.world.item.crafting.CraftingInput
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -229,6 +232,9 @@ fun registerShapelessRecipeGeneration(
 
 context(_: ModContext)
 fun registerSmeltingRecipeGeneration(
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    cookingBookCategory: CookingBookCategory,
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     input: () -> Item,
     output: () -> Item,
     experience: Double = 0.0,
@@ -242,7 +248,12 @@ fun registerSmeltingRecipeGeneration(
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
     // MIGRATION2612_0 +++++ ADD END +++++ */
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val builder = SimpleCookingRecipeBuilder.smelting(input().toIngredient(), RecipeCategory.MISC, output(), experience.toFloat(), cookingTime)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val builder = SimpleCookingRecipeBuilder.smelting(input().toIngredient(), RecipeCategory.MISC, cookingBookCategory, output(), experience.toFloat(), cookingTime)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         builder.group(output())
         settings.listeners.forEach { listener ->
             // MIGRATION2612_0 ----- DELETE START ----- //
@@ -266,6 +277,9 @@ fun registerSmeltingRecipeGeneration(
 
 context(_: ModContext)
 fun registerBlastingRecipeGeneration(
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    cookingBookCategory: CookingBookCategory,
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     input: () -> Item,
     output: () -> Item,
     experience: Double = 0.0,
@@ -279,7 +293,12 @@ fun registerBlastingRecipeGeneration(
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
     // MIGRATION2612_0 +++++ ADD END +++++ */
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val builder = SimpleCookingRecipeBuilder.blasting(input().toIngredient(), RecipeCategory.MISC, output(), experience.toFloat(), cookingTime)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val builder = SimpleCookingRecipeBuilder.blasting(input().toIngredient(), RecipeCategory.MISC, cookingBookCategory, output(), experience.toFloat(), cookingTime)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         builder.group(output())
         settings.listeners.forEach { listener ->
             // MIGRATION2612_0 ----- DELETE START ----- //
