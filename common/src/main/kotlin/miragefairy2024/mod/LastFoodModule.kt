@@ -7,6 +7,7 @@ import miragefairy2024.ModContext
 import miragefairy2024.mixins.api.EatFoodCallback
 import miragefairy2024.util.INSTANT_CODEC
 import miragefairy2024.util.INSTANT_STREAM_CODEC
+import miragefairy2024.util.SAVED_ITEM_STACK_CODEC
 import miragefairy2024.util.get
 import miragefairy2024.util.optional
 import miragefairy2024.util.register
@@ -48,7 +49,7 @@ class LastFood(var itemStack: ItemStack? = null, var time: Instant? = null) {
     companion object {
         val CODEC: Codec<LastFood> = RecordCodecBuilder.create { instance ->
             instance.group(
-                ItemStack.CODEC.optionalFieldOf("item_stack").forGetter { it.itemStack.toOptional() },
+                SAVED_ITEM_STACK_CODEC.optionalFieldOf("item_stack").forGetter { it.itemStack.toOptional() },
                 INSTANT_CODEC.optionalFieldOf("time").forGetter { it.time.toOptional() },
             ).apply(instance, ::LastFood)
         }
