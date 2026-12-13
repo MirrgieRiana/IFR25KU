@@ -1,6 +1,5 @@
 package miragefairy2024.mod.entity
 
-import miragefairy2024.isModelDataGeneration
 import dev.architectury.registry.level.entity.EntityAttributeRegistry
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -139,7 +138,7 @@ object ChaosCubeCard {
 
         spawnEggItem.register()
         spawnEggItem.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
-        if (isModelDataGeneration) spawnEggItem.registerGeneratedModelGeneration()
+        spawnEggItem.registerGeneratedModelGeneration()
         spawnEggItem.enJa(EnJa("${name.en} Spawn Egg", "${name.ja}のスポーンエッグ"))
 
         advancement.init()

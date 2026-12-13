@@ -1,6 +1,5 @@
 package miragefairy2024.mod
 
-import miragefairy2024.isModelDataGeneration
 import java.util.function.Consumer
 import net.minecraft.world.item.component.TooltipDisplay
 import miragefairy2024.MirageFairy2024
@@ -151,7 +150,7 @@ fun initBagModule() {
     BagCard.entries.forEach { card ->
         card.item.register()
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
-        if (isModelDataGeneration) card.item.registerGeneratedModelGeneration()
+        card.item.registerGeneratedModelGeneration()
         card.item.enJa(card.itemName)
         val poemList = PoemList(card.tier)
             .poem(card.poem)

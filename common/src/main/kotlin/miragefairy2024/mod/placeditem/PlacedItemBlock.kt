@@ -1,7 +1,6 @@
 package miragefairy2024.mod.placeditem
 
 import com.mojang.serialization.Codec
-import miragefairy2024.isModelDataGeneration
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024

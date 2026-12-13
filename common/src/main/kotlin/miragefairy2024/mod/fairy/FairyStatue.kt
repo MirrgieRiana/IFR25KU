@@ -1,7 +1,6 @@
 package miragefairy2024.mod.fairy
 
 import com.mojang.serialization.Codec
-import miragefairy2024.isModelDataGeneration
 import java.util.function.Consumer
 import net.minecraft.world.item.component.TooltipDisplay
 import com.mojang.serialization.MapCodec
@@ -181,7 +180,7 @@ fun initFairyStatue() {
         }
         card.block.registerCutoutRenderLayer()
         card.blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
-        if (isModelDataGeneration) card.item.registerGeneratedModelGeneration()
+        card.item.registerGeneratedModelGeneration()
 
         // 翻訳
         card.block.enJa(card.brokenName)

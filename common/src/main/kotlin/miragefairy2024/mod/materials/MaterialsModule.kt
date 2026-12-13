@@ -1,6 +1,5 @@
 package miragefairy2024.mod.materials
 
-import miragefairy2024.isModelDataGeneration
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
@@ -1677,7 +1676,7 @@ fun initMaterialsModule() {
     MaterialCard.entries.forEach { card ->
         card.item.register()
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
-        if (isModelDataGeneration) card.item.registerGeneratedModelGeneration()
+        card.item.registerGeneratedModelGeneration()
         card.item.enJa(EnJa(card.enName, card.jaName))
         if (card.poemList != null) {
             card.item.registerPoem(card.poemList)
