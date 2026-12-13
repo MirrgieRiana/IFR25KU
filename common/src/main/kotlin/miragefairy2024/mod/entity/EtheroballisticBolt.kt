@@ -112,8 +112,10 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
 
     private var prevPos: Vec3? = null
     override fun tick() {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         super.tick()
 
+        // MIGRATION2612_0 ----- DELETE END ----- //
         // 距離判定
         val movingDistance = deltaMovement.length().toFloat()
         val stopped = if (movingDistance >= maxDistance) { // 10 >= 1 → deltaMovement *= 0.1( = 1 / 10)
@@ -122,14 +124,19 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
         } else {
             false
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         maxDistance -= movingDistance
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        maxDistance = (maxDistance - movingDistance).coerceAtLeast(0F)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 衝突判定
         val hitResult = ProjectileUtil.getHitResultOnMoveVector(this) { (getOwner() == null || it.type != getOwner()!!.type) && it.isPickable }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (hitResult.type != HitResult.Type.MISS) onHit(hitResult)
         if (isRemoved) return
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
         checkInsideBlocks()
         if (isRemoved) return
 
@@ -139,6 +146,16 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
         val nextY = y + vec3d.y
         val nextZ = z + vec3d.z
 
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        prevPos = position()
+        if (hitResult.type == HitResult.Type.MISS) setPos(nextX, nextY, nextZ) else setPos(hitResult.location)
+        applyEffectsFromBlocks()
+        super.tick()
+        if (!isAlive) return
+        if (hitResult.type != HitResult.Type.MISS) onHit(hitResult)
+        if (isRemoved) return
+
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         updateRotation()
 
         // 距離判定
@@ -146,14 +163,12 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
             discard()
             return
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
 
         // 位置更新
         prevPos = position()
         setPos(nextX, nextY, nextZ)
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        applyEffectsFromBlocks()
-        if (isRemoved) return
-        // MIGRATION2612_0 +++++ ADD END +++++ */
+        // MIGRATION2612_0 ----- DELETE END ----- //
 
         // 向き更新
         if (xRotO == 0F && yRotO == 0F) {
