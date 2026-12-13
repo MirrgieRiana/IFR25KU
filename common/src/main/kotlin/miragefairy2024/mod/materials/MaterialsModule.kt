@@ -734,7 +734,12 @@ class MaterialCard(
                 inputs = listOf(
                     { SimpleMachineRecipe.Input(MERRRRIA_DROP.item().toIngredient(), 1) },
                     { SimpleMachineRecipe.Input(SARRACENIA_LEAF.item().toIngredient(), 1) },
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     { SimpleMachineRecipe.Input(ItemTags.COALS.toIngredient(), 1) },
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    { items -> SimpleMachineRecipe.Input(Ingredient.of(items.getOrThrow(ItemTags.COALS)), 1) },
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     { SimpleMachineRecipe.Input(SULFUR.item().toIngredient(), 1) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
@@ -853,7 +858,12 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     { SimpleMachineRecipe.Input(ItemTags.PLANKS.toIngredient(), 1) },
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    { items -> SimpleMachineRecipe.Input(Ingredient.of(items.getOrThrow(ItemTags.PLANKS)), 1) },
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 2,
@@ -1436,7 +1446,12 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     { SimpleMachineRecipe.Input(ItemTagCard.SPIRITS.tag.toIngredient(), 5) },
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    { items -> SimpleMachineRecipe.Input(Ingredient.of(items.getOrThrow(ItemTagCard.SPIRITS.tag)), 5) },
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 2) },
                 ),
                 outputs = listOf({ item().createItemStack(2) }),
@@ -1457,8 +1472,14 @@ class MaterialCard(
                 AthanorRecipeCard,
                 inputs = listOf(
                     { SimpleMachineRecipe.Input(Items.SUGAR.toIngredient(), 8) },
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     { SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(), 4) }, // 200 * 1 * 4 = 800
                     { SimpleMachineRecipe.Input(ItemTagCard.SPIRITS.tag.toIngredient(), 1) }, // 200 * 12 * 1 = 2400
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    { items -> SimpleMachineRecipe.Input(Ingredient.of(items.getOrThrow(ItemTagCard.SAP.tag)), 4) }, // 200 * 1 * 4 = 800
+                    { items -> SimpleMachineRecipe.Input(Ingredient.of(items.getOrThrow(ItemTagCard.SPIRITS.tag)), 1) }, // 200 * 12 * 1 = 2400
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                 ),
                 outputs = listOf({ item().createItemStack(8) }), // 800 + 2400 + 1200 = 4400 -> 200 * 8 * 8 = 12800
                 duration = 20 * 60, // 1200 = 200 * 6
@@ -1467,7 +1488,12 @@ class MaterialCard(
                 AthanorRecipeCard,
                 inputs = listOf(
                     { SimpleMachineRecipe.Input(Items.SUGAR.toIngredient(), 16) },
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     { SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(), 4) },
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    { items -> SimpleMachineRecipe.Input(Ingredient.of(items.getOrThrow(ItemTagCard.SAP.tag)), 4) },
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     { SimpleMachineRecipe.Input(ETHANOL.item().toIngredient(), 1) },
                 ),
                 outputs = listOf({ item().createItemStack(32) }),
@@ -1754,7 +1780,12 @@ fun initMaterialsModule() {
     registerSimpleMachineRecipeGeneration(
         AthanorRecipeCard,
         inputs = listOf(
+            // MIGRATION2612_0 ----- DELETE START ----- //
             { SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(), 1) },
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            { items -> SimpleMachineRecipe.Input(Ingredient.of(items.getOrThrow(ItemTagCard.SAP.tag)), 1) },
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 1) },
         ),
         outputs = listOf(
