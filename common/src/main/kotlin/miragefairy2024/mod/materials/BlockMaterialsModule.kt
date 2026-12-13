@@ -505,7 +505,7 @@ open class BlockMaterialCard(
                 }
             }
         }.sound(SoundType.METAL).needTool(ToolType.PICKAXE, ToolLevel.DIAMOND).noBurn().soulStream().init {
-            if (isModelDataGeneration) item.registerGeneratedModelGeneration()
+            item.registerGeneratedModelGeneration()
             registerShapedRecipeGeneration(item) {
                 pattern("L")
                 pattern("#")
@@ -937,7 +937,7 @@ open class BlockMaterialCard(
                 }
             }
         }.cutout().sound(SoundType.GRASS).tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.SWORD_EFFICIENT, BlockTags.REPLACEABLE, BlockTags.REPLACEABLE_BY_TREES).init {
-            if (isModelDataGeneration) item.registerBlockGeneratedModelGeneration(block)
+            item.registerBlockGeneratedModelGeneration(block)
             block.registerFlammable(60, 100)
             registerShapelessRecipeGeneration(MaterialCard.FAIRY_SCALES.item) {
                 repeat(4) {
@@ -977,7 +977,7 @@ open class BlockMaterialCard(
                 }
             }
         }.cutout().sound(SoundType.GRASS).tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.SWORD_EFFICIENT, BlockTags.REPLACEABLE, BlockTags.REPLACEABLE_BY_TREES).init {
-            if (isModelDataGeneration) item.registerBlockGeneratedModelGeneration(block)
+            item.registerBlockGeneratedModelGeneration(block)
             block.registerFlammable(60, 100)
             item.registerComposterInput(0.3F)
         }
@@ -1017,7 +1017,7 @@ open class BlockMaterialCard(
                 }
             }
         }.cutout().sound(SoundType.GRASS).tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.SWORD_EFFICIENT, BlockTags.REPLACEABLE, BlockTags.REPLACEABLE_BY_TREES).init {
-            if (isModelDataGeneration) item.registerBlockGeneratedModelGeneration(block)
+            item.registerBlockGeneratedModelGeneration(block)
             block.registerFlammable(60, 100)
             registerShapelessRecipeGeneration(MaterialCard.PLASTIC_TREE_SAP.item) {
                 repeat(4) {
@@ -1072,7 +1072,7 @@ open class BlockMaterialCard(
         item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
 
         initBlockStateGeneration()
-        if (isModelDataGeneration) initModelGeneration()
+        initModelGeneration()
 
         block.enJa(name)
         item.registerPoem(poemList)

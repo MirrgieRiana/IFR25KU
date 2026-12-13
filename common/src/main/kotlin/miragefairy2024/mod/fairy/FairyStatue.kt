@@ -204,7 +204,7 @@ fun initFairyStatue() {
         }
         card.block.registerCutoutRenderLayer()
         card.blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
-        if (isModelDataGeneration) card.item.registerGeneratedModelGeneration()
+        card.item.registerGeneratedModelGeneration()
 
         // 翻訳
         card.block.enJa(card.brokenName)
