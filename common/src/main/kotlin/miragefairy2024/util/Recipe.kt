@@ -390,19 +390,23 @@ fun MutableList<ItemStack>.pull(predicate: (ItemStack) -> Boolean): ItemStack? {
 context(_: ModContext)
 fun registerCompressionRecipeGeneration(
     lowerItem: () -> Item,
-    lowerIngredient: () -> Ingredient,
+    lowerIngredient: (HolderGetter<Item>) -> Ingredient,
     higherItem: () -> Item,
-    higherIngredient: () -> Ingredient,
+    higherIngredient: (HolderGetter<Item>) -> Ingredient,
     count: Int = 9,
     noGroup: Boolean = false,
 ) {
-    registerShapelessRecipeGeneration(higherItem, count = 1) {
-        repeat(count) {
-            requires(lowerIngredient())
+    registerShapelessRecipeGeneration(higherItem, count = 1).also { settings ->
+        settings.listeners += { builder, items ->
+            repeat(count) {
+                builder.requires(lowerIngredient(items))
+            }
         }
     }.noGroup(noGroup) on lowerItem from lowerItem
-    registerShapelessRecipeGeneration(lowerItem, count = count) {
-        requires(higherIngredient())
+    registerShapelessRecipeGeneration(lowerItem, count = count).also { settings ->
+        settings.listeners += { builder, items ->
+            builder.requires(higherIngredient(items))
+        }
     }.noGroup(noGroup) on higherItem from higherItem
 }
 

@@ -154,8 +154,8 @@ class MaterialCard(
                 AthanorRecipeCard,
                 inputs = listOf(
                     { SimpleMachineRecipe.Input(FAIRY_PLASTIC.item().toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(MIRAGIUM_INGOT.ore!!.ingredient, 1) },
-                    { SimpleMachineRecipe.Input(MAGNETITE.ore!!.ingredient, 1) },
+                    { SimpleMachineRecipe.Input(MIRAGIUM_INGOT.ore!!.ingredient(it), 1) },
+                    { SimpleMachineRecipe.Input(MAGNETITE.ore!!.ingredient(it), 1) },
                     { SimpleMachineRecipe.Input(Items.REDSTONE.toIngredient(), 1) }, // TODO 妖精の血
                 ),
                 outputs = listOf({ item().createItemStack() }),
@@ -164,7 +164,7 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(ore!!.ingredient, 9) },
+                    { SimpleMachineRecipe.Input(ore!!.ingredient(it), 9) },
                     { SimpleMachineRecipe.Input(PHANTOM_DROP.item().toIngredient(), 1) },
                 ),
                 outputs = listOf(
@@ -945,7 +945,7 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(FLUORITE.ore!!.ingredient, 1) },
+                    { SimpleMachineRecipe.Input(FLUORITE.ore!!.ingredient(it), 1) },
                     { SimpleMachineRecipe.Input(FAIRY_SCALES.item().toIngredient(), 4) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
@@ -1662,7 +1662,7 @@ fun initMaterialsModule() {
     DrinkItem.FLAMING_TRANSLATION.enJa()
 
     // ミラジウム圧縮
-    registerCompressionRecipeGeneration(MaterialCard.MIRAGIUM_NUGGET.item, { MaterialCard.MIRAGIUM_NUGGET.ore!!.ingredient }, MaterialCard.MIRAGIUM_INGOT.item, { MaterialCard.MIRAGIUM_INGOT.ore!!.ingredient })
+    registerCompressionRecipeGeneration(MaterialCard.MIRAGIUM_NUGGET.item, { MaterialCard.MIRAGIUM_NUGGET.ore!!.ingredient(it) }, MaterialCard.MIRAGIUM_INGOT.item, { MaterialCard.MIRAGIUM_INGOT.ore!!.ingredient(it) })
 
     // ミラージュの花粉圧縮
     registerCompressionRecipeGeneration(MaterialCard.TINY_MIRAGE_FLOUR.item, { MaterialCard.TINY_MIRAGE_FLOUR.item().toIngredient() }, MaterialCard.MIRAGE_FLOUR.item, { MaterialCard.MIRAGE_FLOUR.item().toIngredient() }, noGroup = true)
@@ -1674,7 +1674,7 @@ fun initMaterialsModule() {
     registerCompressionRecipeGeneration(MaterialCard.MIRAGE_FLOUR_OF_UNIVERSE.item, { MaterialCard.MIRAGE_FLOUR_OF_UNIVERSE.item().toIngredient() }, MaterialCard.MIRAGE_FLOUR_OF_TIME.item, { MaterialCard.MIRAGE_FLOUR_OF_TIME.item().toIngredient() }, noGroup = true)
 
     // ビスマスの粉圧縮
-    registerCompressionRecipeGeneration(MaterialCard.TINY_BISMUTH_DUST.item, { MaterialCard.TINY_BISMUTH_DUST.ore!!.ingredient }, MaterialCard.BISMUTH_DUST.item, { MaterialCard.BISMUTH_DUST.ore!!.ingredient })
+    registerCompressionRecipeGeneration(MaterialCard.TINY_BISMUTH_DUST.item, { MaterialCard.TINY_BISMUTH_DUST.ore!!.ingredient(it) }, MaterialCard.BISMUTH_DUST.item, { MaterialCard.BISMUTH_DUST.ore!!.ingredient(it) })
 
     // ミナ両替
     registerCompressionRecipeGeneration(MaterialCard.MINA_1.item, { MaterialCard.MINA_1.item().toIngredient() }, MaterialCard.MINA_5.item, { MaterialCard.MINA_5.item().toIngredient() }, 5)
