@@ -4,7 +4,6 @@ import kotlinx.coroutines.runBlocking
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.bootstrapMinecraftTestRegistries
 // MIGRATION2612_0 +++++ ADD END +++++ */
-import miragefairy2024.mod.common.ItemStackIngredient
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
@@ -40,8 +39,14 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.ItemStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemStackTemplate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.Ingredient
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.display.SlotDisplay
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -69,13 +74,12 @@ class FairyQuestCardViewTest {
         val name = text { "sample name"() }
         val sample = ItemStack(Items.NAME_TAG)
         sample.set(DataComponents.CUSTOM_NAME, name)
-        val customIngredient = ItemStackIngredient(listOf(sample))
         val ingredient = Mockito.mock(Ingredient::class.java)
         // MIGRATION2612_0 ----- DELETE START ----- //
-        Mockito.`when`(ingredient.items).thenReturn(customIngredient.getMatchingStacks().toTypedArray())
+        Mockito.`when`(ingredient.items).thenReturn(arrayOf(sample))
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        Mockito.`when`(ingredient.display()).thenReturn(customIngredient.display())
+        Mockito.`when`(ingredient.display()).thenReturn(SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(sample)))
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val ingredientStack = ingredient.toIngredientStack(2)
 
