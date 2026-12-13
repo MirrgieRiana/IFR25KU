@@ -1,11 +1,9 @@
 package miragefairy2024.fabric.mixins.impl;
 
 import miragefairy2024.fabric.mixins.api.ItemEnchantmentsCallback;
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.core.component.DataComponentPatch;
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.component.DataComponents;
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.world.item.ItemInstance;
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemStack;
@@ -42,11 +40,10 @@ public class ItemEnchantmentsConverterHelper {
             itemStack2 = stack.copy();
         } else if (itemInstance instanceof ItemStackTemplate template) {
             ItemEnchantments itemEnchantments = convertItemEnchantments(template, template.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
-            DataComponentPatch.SplitResult split = template.components().split();
-            DataComponentPatch.Builder builder = DataComponentPatch.builder().set(split.added());
-            split.removed().forEach(builder::remove);
-            builder.set(DataComponents.ENCHANTMENTS, itemEnchantments);
-            return new ItemStackTemplate(template.item(), template.count(), builder.build());
+            PatchedDataComponentMap components = new PatchedDataComponentMap(template.item().components());
+            components.restorePatch(template.components());
+            components.set(DataComponents.ENCHANTMENTS, itemEnchantments);
+            return new ItemStackTemplate(template.item(), template.count(), components.asPatch());
         } else {
             return itemInstance;
         }
