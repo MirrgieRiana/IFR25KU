@@ -423,12 +423,23 @@ fun MutableList<ItemStack>.pull(predicate: (ItemStack) -> Boolean): ItemStack? {
 context(_: ModContext)
 fun registerCompressionRecipeGeneration(
     lowerItem: () -> Item,
+    // MIGRATION2612_0 ----- DELETE START ----- //
     lowerIngredient: () -> Ingredient,
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    lowerIngredient: (HolderGetter<Item>) -> Ingredient,
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     higherItem: () -> Item,
+    // MIGRATION2612_0 ----- DELETE START ----- //
     higherIngredient: () -> Ingredient,
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    higherIngredient: (HolderGetter<Item>) -> Ingredient,
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     count: Int = 9,
     noGroup: Boolean = false,
 ) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     registerShapelessRecipeGeneration(higherItem, count = 1) {
         repeat(count) {
             requires(lowerIngredient())
@@ -437,6 +448,21 @@ fun registerCompressionRecipeGeneration(
     registerShapelessRecipeGeneration(lowerItem, count = count) {
         requires(higherIngredient())
     }.noGroup(noGroup) on higherItem from higherItem
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    registerShapelessRecipeGeneration(higherItem, count = 1).also { settings ->
+        settings.listeners += { builder, items ->
+            repeat(count) {
+                builder.requires(lowerIngredient(items))
+            }
+        }
+    }.noGroup(noGroup) on lowerItem from lowerItem
+    registerShapelessRecipeGeneration(lowerItem, count = count).also { settings ->
+        settings.listeners += { builder, items ->
+            builder.requires(higherIngredient(items))
+        }
+    }.noGroup(noGroup) on higherItem from higherItem
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 context(_: ModContext)
