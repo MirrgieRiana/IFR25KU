@@ -1,12 +1,8 @@
 package miragefairy2024.mod.fairybuilding
 
-// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.serialization.Codec
-// MIGRATION2612_0 ----- DELETE END ----- //
 import com.mojang.serialization.MapCodec
-// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.serialization.codecs.RecordCodecBuilder
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.MachineScreenHandler
@@ -145,7 +141,6 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
     override fun getThis() = this
 
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
     private class Data {
         var collectionProgress = 0
         var sortProgress = 0
@@ -165,35 +160,38 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
         val data = nbt.read(Data.CODEC, registries)
-        collectionProgress = data.collectionProgress
-        sortProgress = data.sortProgress
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
-        collectionProgress = input.getIntOr("CollectionProgress", 0)
-        sortProgress = input.getIntOr("SortProgress", 0)
+        val data: Data = input.read(Data.CODEC).orElseThrow()
     // MIGRATION2612_0 +++++ ADD END +++++ */
+        collectionProgress = data.collectionProgress
+        sortProgress = data.sortProgress
         updateCache()
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data()
-        data.collectionProgress = collectionProgress
-        data.sortProgress = sortProgress
-        nbt.store(Data.CODEC, data, registries)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
-        output.putInt("CollectionProgress", collectionProgress)
-        output.putInt("SortProgress", sortProgress)
     // MIGRATION2612_0 +++++ ADD END +++++ */
+        val data = Data()
+        data.collectionProgress = collectionProgress
+        data.sortProgress = sortProgress
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        nbt.store(Data.CODEC, data, registries)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        output.store(Data.CODEC, data)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 

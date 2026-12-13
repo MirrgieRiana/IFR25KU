@@ -1,10 +1,8 @@
 package miragefairy2024.mod.fairybuilding
 
-// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.RenderingProxy
 import miragefairy2024.mod.fairy.FairyCard
 import miragefairy2024.mod.fairy.Motif
@@ -104,7 +102,6 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
     }
 
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
     private class Data {
         var folia = 0
         var foliaCollectionCooldown = 0
@@ -124,34 +121,37 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
         val data = nbt.read(Data.CODEC, registries)
-        folia = data.folia
-        foliaCollectionCooldown = data.foliaCollectionCooldown
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
-        folia = input.getIntOr("Folia", 0)
-        foliaCollectionCooldown = input.getIntOr("FoliaCollectionCooldown", 0)
+        val data: Data = input.read(Data.CODEC).orElseThrow()
     // MIGRATION2612_0 +++++ ADD END +++++ */
+        folia = data.folia
+        foliaCollectionCooldown = data.foliaCollectionCooldown
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data()
-        data.folia = folia
-        data.foliaCollectionCooldown = foliaCollectionCooldown
-        nbt.store(Data.CODEC, data, registries)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
-        output.putInt("Folia", folia)
-        output.putInt("FoliaCollectionCooldown", foliaCollectionCooldown)
     // MIGRATION2612_0 +++++ ADD END +++++ */
+        val data = Data()
+        data.folia = folia
+        data.foliaCollectionCooldown = foliaCollectionCooldown
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        nbt.store(Data.CODEC, data, registries)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        output.store(Data.CODEC, data)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 

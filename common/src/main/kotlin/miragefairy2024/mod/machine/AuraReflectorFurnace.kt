@@ -1,12 +1,8 @@
 package miragefairy2024.mod.machine
 
-// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.serialization.Codec
-// MIGRATION2612_0 ----- DELETE END ----- //
 import com.mojang.serialization.MapCodec
-// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.serialization.codecs.RecordCodecBuilder
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.MachineScreenHandler
@@ -167,7 +163,6 @@ class AuraReflectorFurnaceBlock(card: AuraReflectorFurnaceCard) : SimpleMachineB
 class AuraReflectorFurnaceBlockEntity(private val card: AuraReflectorFurnaceCard, pos: BlockPos, state: BlockState) : SimpleMachineBlockEntity<AuraReflectorFurnaceBlockEntity>(card, pos, state) {
     override fun getThis() = this
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
     private class Data {
         var fuelMax = 0
         var fuel = 0
@@ -187,34 +182,37 @@ class AuraReflectorFurnaceBlockEntity(private val card: AuraReflectorFurnaceCard
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
         val data = nbt.read(Data.CODEC, registries)
-        fuelMax = data.fuelMax
-        fuel = data.fuel
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
-        fuelMax = input.getIntOr("FuelMax", 0)
-        fuel = input.getIntOr("Fuel", 0)
+        val data: Data = input.read(Data.CODEC).orElseThrow()
     // MIGRATION2612_0 +++++ ADD END +++++ */
+        fuelMax = data.fuelMax
+        fuel = data.fuel
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
-        val data = Data()
-        data.fuelMax = fuelMax
-        data.fuel = fuel
-        nbt.store(Data.CODEC, data, registries)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
-        output.putInt("FuelMax", fuelMax)
-        output.putInt("Fuel", fuel)
     // MIGRATION2612_0 +++++ ADD END +++++ */
+        val data = Data()
+        data.fuelMax = fuelMax
+        data.fuel = fuel
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        nbt.store(Data.CODEC, data, registries)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        output.store(Data.CODEC, data)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun setChanged() {
