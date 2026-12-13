@@ -237,13 +237,20 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         return clipBounds.contains(mouseX, mouseY)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     /** 枠の絵はViewのツリーが描くのだ～🌱 */
     override fun renderBg(graphics: GuiGraphicsExtractor, partialTick: Float, mouseX: Int, mouseY: Int) = Unit
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     /** 題名とインベントリの名前もViewのツリーが描くのだ～🌱 */
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun renderLabels(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
         // 最後のスロットのレンダリングの終了処理はここで受けるのだ～🌱
         disableSlotScissor(graphics)
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun extractLabels(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) = Unit
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
 }
