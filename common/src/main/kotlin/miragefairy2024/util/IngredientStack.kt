@@ -54,7 +54,7 @@ fun RegistryAccess.toSlotDisplayContext(): ContextMap = ContextMap.Builder()
     .create(SlotDisplayContext.CONTEXT)
 
 // MIGRATION2612_0 +++++ ADD END +++++ */
-fun IngredientStack(ingredient: Ingredient) = IngredientStack(ingredient, 0)
+fun IngredientStack(ingredient: Ingredient) = IngredientStack(ingredient, 1)
 
 fun Ingredient.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
 
