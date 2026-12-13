@@ -1,4 +1,4 @@
-package miragefairy2024.lib
+package miragefairy2024.fixes
 
 import com.mojang.datafixers.DSL
 import com.mojang.datafixers.DataFixer

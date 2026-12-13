@@ -5,7 +5,7 @@ import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.DataFixerUpper;
 import com.mojang.serialization.Dynamic;
-import miragefairy2024.lib.SavedItemStackDataFix;
+import miragefairy2024.fixes.SavedItemStackDataFix;
 import net.minecraft.util.datafix.DataFixers;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
