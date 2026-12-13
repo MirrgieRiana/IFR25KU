@@ -230,7 +230,7 @@ curseforge {
     publications.create("fabric") {
         projectId = "1346991"
         val client by lazy { CurseforgeClient(curseforge.apiToken.get()) }
-        gameVersions.add(provider { client.createMinecraftGameVersion(loom.minecraftVersion.get()).let { GameVersion(it.first, it.second) } })
+        gameVersions.add(provider { client.createMinecraftGameVersion(libs.versions.minecraft.get()).let { GameVersion(it.first, it.second) } })
         gameVersions.add(provider { client.createGameVersion("environment", "server").let { GameVersion(it.first, it.second) } })
         gameVersions.add(provider { client.createGameVersion("environment", "client").let { GameVersion(it.first, it.second) } })
         gameVersions.add(provider { client.createGameVersion("modloader", "fabric").let { GameVersion(it.first, it.second) } })
