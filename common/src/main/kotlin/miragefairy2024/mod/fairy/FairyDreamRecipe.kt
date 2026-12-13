@@ -45,6 +45,9 @@ import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.Items
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 
@@ -172,7 +175,12 @@ object BlockFairyDreamRecipeRecipeViewerCategoryCard : FairyDreamRecipeRecipeVie
     override fun getTypeName() = EnJa("Block", "ブロック")
     override fun getIconMotif() = MotifCard.MAGENTA_GLAZED_TERRACOTTA
     override fun getTypeCodec(): Codec<Block> = BuiltInRegistries.BLOCK.byNameCodec()
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getIngredientStack(keys: List<Block>) = keys.map { it.asItem() }.toIngredientStack()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getIngredientStack(keys: List<Block>) = keys.map { it.asItem() }.filter { it != Items.AIR }.takeIf { it.isNotEmpty() }?.toIngredientStack()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getFairyDreamTable() = FairyDreamRecipes.BLOCK
     override fun getName(key: Block): Component = key.name
 }
