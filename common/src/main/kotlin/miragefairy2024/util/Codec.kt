@@ -98,7 +98,7 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
         companion object {
             val CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
                 instance.group(
-                    MapCodec.assumeMapUnsafe(SAVED_ITEM_STACK_CODEC.promotePartial { message ->
+                    MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial { message ->
                         getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
                     }).orElse(EMPTY_ITEM_STACK).forGetter { it.item },
                     UNSIGNED_BYTE_OR_INT_CODEC.validate(Codec.checkRange(0, Int.MAX_VALUE)).optionalFieldOf("Slot").xmap({ it.orElse(0) }, { Optional.of(it) }).forGetter { it.slot },
@@ -106,7 +106,7 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
             }
             val LEGACY_INT_CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
                 instance.group(
-                    SAVED_ITEM_STACK_CODEC.promotePartial { message ->
+                    ItemStack.CODEC.promotePartial { message ->
                         getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
                     }.fieldOf("item").orElse(EMPTY_ITEM_STACK).forGetter { it.item },
                     Codec.INT.fieldOf("slot").forGetter { it.slot },

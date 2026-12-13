@@ -9,7 +9,6 @@ import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EMPTY_ITEM_STACK
-import miragefairy2024.util.OPTIONAL_SAVED_ITEM_STACK_CODEC
 import miragefairy2024.util.Registration
 import miragefairy2024.util.identifierOf
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -180,7 +179,7 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
         companion object {
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
-                    OPTIONAL_SAVED_ITEM_STACK_CODEC.promotePartial { message ->
+                    ItemStack.OPTIONAL_CODEC.promotePartial { message ->
                         placedItemBlockEntityLogger.error("Tried to load invalid item: '{}'", message)
                     }.fieldOf("ItemStack").orElse(EMPTY_ITEM_STACK).forGetter { it.itemStack },
                     Codec.DOUBLE.fieldOf("ItemX").orElse(0.0).forGetter { it.itemX },
