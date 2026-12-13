@@ -9,6 +9,9 @@ import miragefairy2024.mod.enchantment.EnchantmentCard
 import miragefairy2024.mod.enchantment.UNCREATION_ROD_ITEM_TAG
 import miragefairy2024.mod.tool.ToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.mod.tool.toolMaterial
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.Translation
 import miragefairy2024.util.blockVisitor
 import miragefairy2024.util.breakBlockByMagic
@@ -22,6 +25,9 @@ import net.minecraft.core.BlockBox
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.component.DataComponents
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -42,10 +48,13 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.TieredItem
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
+import net.minecraft.world.item.component.Weapon
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
@@ -79,10 +88,17 @@ class FairyUncreationRodItem(override val configuration: FairyUncreationRodConfi
         return true
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         super.hurtEnemy(stack, target, attacker)
         postHitImpl(stack, target, attacker)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return true
+        // MIGRATION2612_0 ----- DELETE END ----- //
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -102,7 +118,12 @@ class FairyUncreationRodItem(override val configuration: FairyUncreationRodConfi
 
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 open class UncreationRodItem(toolMaterialCard: ToolMaterialCard, private val range: Int, settings: Properties) : TieredItem(toolMaterialCard.tier, settings), RenderBlockPosesOutlineListenerItem {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+open class UncreationRodItem(toolMaterialCard: ToolMaterialCard, private val range: Int, settings: Properties) : Item(settings.toolMaterial(toolMaterialCard.toolMaterial).component(DataComponents.WEAPON, Weapon(2))), RenderBlockPosesOutlineListenerItem {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("uncreation_rod").toLanguageKey()}.description" }, "Break blocks when used", "使用時、ブロックを破壊")
         val DESCRIPTION_SNEAKING_USE_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("uncreation_rod").toLanguageKey()}.description.sneaking_use" }, "While sneaking: Ignore block states", "スニーク中は状態の違いを無視")
@@ -246,6 +267,7 @@ open class UncreationRodItem(toolMaterialCard: ToolMaterialCard, private val ran
         return if (count > 0) InteractionResult.SUCCESS_SERVER else InteractionResult.FAIL
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
+    // MIGRATION2612_0 ----- DELETE START ----- //
 
     override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
         return true
@@ -254,4 +276,5 @@ open class UncreationRodItem(toolMaterialCard: ToolMaterialCard, private val ran
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         stack.hurtAndBreak(2, attacker, EquipmentSlot.MAINHAND)
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
 }

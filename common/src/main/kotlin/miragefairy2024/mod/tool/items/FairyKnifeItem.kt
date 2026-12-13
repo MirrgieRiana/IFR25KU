@@ -34,6 +34,9 @@ open class FairyKnifeConfiguration(
     init {
         this.attackDamage = 2.0F
         this.attackSpeed = -2.4F
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        this.itemDamagePerAttackOverride = 1
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         this.tags += ItemTags.SWORDS
         this.superEffectiveBlocks += Blocks.COBWEB
         this.effectiveBlockTags += BlockTags.SWORD_EFFICIENT
@@ -52,10 +55,17 @@ class FairyKnifeItem(override val configuration: FairyKnifeConfiguration, settin
         return true
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         super.hurtEnemy(stack, target, attacker)
         postHitImpl(stack, target, attacker)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return true
+        // MIGRATION2612_0 ----- DELETE END ----- //
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -75,9 +85,16 @@ class FairyKnifeItem(override val configuration: FairyKnifeConfiguration, settin
 
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 open class KnifeItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(toolMaterialCard.tier, settings.attributes(createAttributes(toolMaterialCard.tier, attackDamage, attackSpeed))) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+open class KnifeItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(toolMaterialCard.toolMaterial, attackDamage, attackSpeed, settings) {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     override fun useOn(context: UseOnContext) = InteractionResult.PASS
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND)
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
 }
