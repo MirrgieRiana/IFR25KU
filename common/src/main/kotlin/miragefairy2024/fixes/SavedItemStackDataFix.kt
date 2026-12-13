@@ -35,9 +35,11 @@ object SavedItemStackDataFix {
             }
         }
 
-        fun Dynamic<*>.updateSoulStream(): Dynamic<*> = this.updateList { slot -> slot.update("item") { it.updateItemStack() } }
+        fun Dynamic<*>.updateSoulStream(): Dynamic<*> = this
+            .updateList { slot -> slot.update("item") { it.updateItemStack() } }
 
-        fun Dynamic<*>.updateLastFood(): Dynamic<*> = this.update("item_stack") { it.updateItemStack() }
+        fun Dynamic<*>.updateLastFood(): Dynamic<*> = this
+            .update("item_stack") { it.updateItemStack() }
 
         fun Dynamic<*>.updateAttachments(): Dynamic<*> = this
             .update("miragefairy2024:soul_stream") { it.updateSoulStream() }
