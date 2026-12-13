@@ -29,7 +29,8 @@ class ItemStackIngredient(itemStacks: List<ItemStack>) : CustomIngredient {
         val ID = MirageFairy2024.identifier("item_stack")
         val SERIALIZER = object : CustomIngredientSerializer<ItemStackIngredient> {
             private val itemStackCodec = ItemStack.CODEC.validate { itemStack ->
-                if (itemStack.count == 1) DataResult.success(itemStack) else DataResult.error { "Ingredient candidate stacks must have a count of 1." }
+                if (itemStack.count != 1) return@validate DataResult.error { "Ingredient candidate stacks must have a count of 1." }
+                DataResult.success(itemStack)
             }
             private val codec = itemStackCodec.listOf().validateNonEmptyList().fieldOf("stacks").xmap(::ItemStackIngredient, ItemStackIngredient::itemStacksCache)
             private val streamCodec = ItemStack.STREAM_CODEC.list().map(::ItemStackIngredient, ItemStackIngredient::itemStacksCache)
