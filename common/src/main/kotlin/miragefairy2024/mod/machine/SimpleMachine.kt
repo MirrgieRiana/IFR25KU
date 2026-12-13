@@ -11,7 +11,6 @@ import miragefairy2024.lib.MachineScreenHandler
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
 import miragefairy2024.util.ItemStacks
-import miragefairy2024.util.copyItemStacksFrom
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.mergeInventory
@@ -131,8 +130,10 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
         val data = nbt.read(Data.CODEC, registries)
-        craftingInventory.copyItemStacksFrom(data.craftingInventory.itemStacks)
-        waitingInventory.copyItemStacksFrom(data.waitingInventory.itemStacks)
+        craftingInventory.clear()
+        craftingInventory += data.craftingInventory.itemStacks
+        waitingInventory.clear()
+        waitingInventory += data.waitingInventory.itemStacks
         progressMax = data.progressMax
         progress = data.progress
     }
