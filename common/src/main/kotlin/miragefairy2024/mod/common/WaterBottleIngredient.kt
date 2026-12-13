@@ -59,5 +59,6 @@ object WaterBottleIngredient : CustomIngredient {
     override fun items(): Stream<Holder<Item>> = Stream.of(Items.POTION.builtInRegistryHolder())
     override fun display(): SlotDisplay = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(PotionContents.createItemStack(Items.POTION, Potions.WATER)))
     // MIGRATION2612_0 +++++ ADD END +++++ */
+
     override fun getSerializer() = SERIALIZER
 }
