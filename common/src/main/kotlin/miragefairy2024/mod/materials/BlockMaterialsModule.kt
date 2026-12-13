@@ -40,7 +40,7 @@ import miragefairy2024.util.ItemLootPoolEntry
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.blockItemPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -96,6 +96,9 @@ import net.minecraft.tags.TagKey
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.CookingBookCategory
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.enchantment.Enchantments
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
@@ -257,7 +260,12 @@ open class BlockMaterialCard(
                 DataGenerationEvents.onGenerateCubeAllBlockModel { Pair("block/" * block().getIdentifier(), "block/" * AURA_RESISTANT_CERAMIC.identifier) }
             }
         }.needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(AURA_RESISTANT_CERAMICS_TAG).init {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             registerSmeltingRecipeGeneration(COBBLED_AURA_RESISTANT_CERAMIC.item, item) on item
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            registerSmeltingRecipeGeneration(CookingBookCategory.BLOCKS, COBBLED_AURA_RESISTANT_CERAMIC.item, item) on item
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         val POLISHED_AURA_RESISTANT_CERAMIC = !BlockMaterialCard(
             "polished_aura_resistant_ceramic", EnJa("Polished Protective Aura-Resistant Ceramic", "磨かれた守護の耐霊石"),
@@ -318,7 +326,12 @@ open class BlockMaterialCard(
             PoemList(2).poem(EnJa("Exposed and degraded fairy blood", "損傷した遺伝子の断片――")),
             MapColor.COLOR_ORANGE, 30.0F, 30.0F, tags = listOf(RETROSPECTIVE_CITY_BUILDING_BLOCK_TAG),
         ).needTool(ToolType.PICKAXE, ToolLevel.STONE).tag(AURA_RESISTANT_CERAMICS_TAG).init {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             registerSmeltingRecipeGeneration(AURA_RESISTANT_CERAMIC_BRICKS.item, item) on item
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            registerSmeltingRecipeGeneration(CookingBookCategory.BLOCKS, AURA_RESISTANT_CERAMIC_BRICKS.item, item) on item
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         val AURA_RESISTANT_CERAMIC_TILES = !BlockMaterialCard(
             "aura_resistant_ceramic_tiles", EnJa("Protective Aura-Resistant Ceramic Tiles", "守護の耐霊石タイル"),
@@ -690,7 +703,7 @@ open class BlockMaterialCard(
             override fun initModelGeneration() {
                 block.registerModelGeneration {
                     ModelData(
-                        parent = ResourceLocation("minecraft", "block/dragon_egg"),
+                        parent = identifierOf("minecraft", "block/dragon_egg"),
                         ambientOcclusion = false,
                         textures = ModelTexturesData(
                             "all" to ("block/" * block().getIdentifier()).string,
@@ -797,7 +810,7 @@ open class BlockMaterialCard(
                     block.registerModelGeneration {
                         // バニラのハチミツブロックのモデルは、外枠の立方体と1ピクセル内側の立方体の2重構造で、中身が沈んで見えるのだ～🌱
                         ModelData(
-                            parent = ResourceLocation("block/honey_block"),
+                            parent = identifierOf("block/honey_block"),
                             textures = ModelTexturesData(
                                 "down" to ("block/" * block().getIdentifier()).string,
                                 "up" to ("block/" * block().getIdentifier()).string,
@@ -1108,7 +1121,7 @@ open class BlockMaterialCard(
     open fun initModelGeneration() {
         block.registerModelGeneration {
             ModelData(
-                parent = ResourceLocation("minecraft", "block/cube_all"),
+                parent = identifierOf("minecraft", "block/cube_all"),
                 textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),
             )
         }

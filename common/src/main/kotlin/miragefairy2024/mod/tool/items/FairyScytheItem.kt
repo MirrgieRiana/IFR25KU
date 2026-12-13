@@ -44,11 +44,13 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.SwordItem
-import net.minecraft.world.item.Tier
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
+import net.minecraft.world.item.component.Weapon
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
@@ -80,7 +82,7 @@ open class FairyScytheConfiguration(
 }
 
 class FairyScytheItem(override val configuration: FairyScytheConfiguration, range: Int, settings: Properties) :
-    ScytheItem(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed, range, settings),
+    ScytheItem(configuration.toolMaterialCard, configuration.attackDamage, configuration.attackSpeed, range, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -120,7 +122,12 @@ class FairyScytheItem(override val configuration: FairyScytheConfiguration, rang
 
 }
 
-open class ScytheItem(material: Tier, attackDamage: Float, attackSpeed: Float, private val range: Int, settings: Properties) : SwordItem(material, settings.attributes(createAttributes(material, attackDamage.toInt(), attackSpeed))), PostTryPickHandlerItem, RenderBlockPosesOutlineListenerItem {
+// MIGRATION2612_0 ----- DELETE START ----- //
+open class ScytheItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, private val range: Int, settings: Properties) : SwordItem(toolMaterialCard.tier, settings.attributes(createAttributes(toolMaterialCard.tier, attackDamage.toInt(), attackSpeed))), PostTryPickHandlerItem, RenderBlockPosesOutlineListenerItem {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+open class ScytheItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, private val range: Int, settings: Properties) : Item(settings.sword(toolMaterialCard.toolMaterial, attackDamage.toInt().toFloat(), attackSpeed).component(DataComponents.WEAPON, Weapon(2))), PostTryPickHandlerItem, RenderBlockPosesOutlineListenerItem {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("scythe").toLanguageKey()}.description" }, "Perform area harvesting when used %s", "使用時、範囲収穫 %s")
     }
@@ -209,23 +216,25 @@ open class ScytheItem(material: Tier, attackDamage: Float, attackSpeed: Float, p
                 }
             }
             // MIGRATION2612_0 ----- DELETE START ----- //
-            if (effective) return InteractionResultHolder(lazySuccessInteractionResultOf(level.isClientSide), itemStack)
+            if (effective) return InteractionResultHolder(lazySuccessInteractionResultOf(level.isClientSide()), itemStack)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            if (effective) return lazySuccessInteractionResultOf(level.isClientSide)
+            if (effective) return lazySuccessInteractionResultOf(level.isClientSide())
             // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
         return super.use(level, user, hand)
     }
+    // MIGRATION2612_0 ----- DELETE START ----- //
 
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         stack.hurtAndBreak(2, attacker, EquipmentSlot.MAINHAND)
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
 
     override fun mineBlock(stack: ItemStack, level: Level, state: BlockState, pos: BlockPos, miner: LivingEntity): Boolean {
         val tool = stack.get(DataComponents.TOOL) ?: return false
-        if (!level.isClientSide && tool.damagePerBlock > 0) {
+        if (!level.isClientSide() && tool.damagePerBlock > 0) {
             val damageRate = if (state.getDestroySpeed(level, pos) != 0.0F) 0.5F else 0.1F
             if (miner.random.nextFloat() < damageRate) {
                 stack.hurtAndBreak(tool.damagePerBlock, miner, EquipmentSlot.MAINHAND)
@@ -235,7 +244,7 @@ open class ScytheItem(material: Tier, attackDamage: Float, attackSpeed: Float, p
     }
 
     override fun postTryPick(level: Level, blockPos: BlockPos, player: Player?, itemStack: ItemStack, succeed: Boolean) {
-        if (level.isClientSide) return
+        if (level.isClientSide()) return
         if (player?.isShiftKeyDown == true) return
         val region = BlockBox.of(blockPos.offset(-range, -range, -range), blockPos.offset(range, range, range))
         withStickyMining(level, blockPos.toBox().inflate(range.toDouble()), player, itemStack) {

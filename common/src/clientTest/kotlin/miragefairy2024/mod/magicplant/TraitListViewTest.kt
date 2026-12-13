@@ -3,6 +3,9 @@ package miragefairy2024.mod.magicplant
 import com.mojang.serialization.Lifecycle
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.MirageFairy2024
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.bootstrapMinecraftTestRegistries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.mod.recipeviewer.common.ClickableViewRenderer
 import miragefairy2024.mod.common.guiFullScreenTranslation
 import miragefairy2024.mod.magicplant.contents.TraitEffectKeyCard
@@ -24,7 +27,12 @@ import miragefairy2024.util.register
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.Slot
 import mirrg.kotlin.helium.atLeast
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.fabricmc.fabric.mixin.registry.sync.RegistriesAccessor
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.mixin.registry.sync.BuiltInRegistriesAccessor
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.SharedConstants
 import net.minecraft.client.Minecraft
 import net.minecraft.client.resources.sounds.SoundInstance
@@ -38,8 +46,13 @@ import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 import net.minecraft.resources.ResourceKey
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.server.Bootstrap
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.util.FormattedCharSequence
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.entity.EntityEquipment
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerLevelAccess
@@ -58,11 +71,22 @@ class TraitListViewTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Bootstrap.bootStrap()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        bootstrapMinecraftTestRegistries()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val rootRegistry: MappedRegistry<WritableRegistry<*>> = MappedRegistry(ResourceKey.createRegistryKey(Registries.ROOT_REGISTRY_NAME), Lifecycle.stable(), false)
         // テスト JVM では Fabric の Mixin が適用されないので、アクセサーがテスト用のルートレジストリを返すようにするのだ～🌱
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Mockito.mockStatic(RegistriesAccessor::class.java).use { registries ->
             registries.`when`<WritableRegistry<WritableRegistry<*>>> { RegistriesAccessor.getROOT() }.thenReturn(rootRegistry)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        Mockito.mockStatic(BuiltInRegistriesAccessor::class.java).use { registries ->
+            registries.`when`<WritableRegistry<WritableRegistry<*>>> { BuiltInRegistriesAccessor.getWRITABLE_REGISTRY() }.thenReturn(rootRegistry)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             val menuType = runBlocking { traitListScreenHandlerType.creator() }
             traitListScreenHandlerType.complete(menuType, Holder.direct(menuType))
             traitStacks = TraitStacks.of((1..8).map { index ->
@@ -83,7 +107,12 @@ class TraitListViewTest {
         val player: Player = Mockito.mock(Player::class.java)
         val level: Level = Mockito.mock(Level::class.java)
         Mockito.`when`(player.level()).thenReturn(level)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val menu = TraitListScreenHandler(0, Inventory(player), ContainerLevelAccess.NULL, traitStacks, BlockPos.ZERO)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val menu = TraitListScreenHandler(0, Inventory(player, EntityEquipment()), ContainerLevelAccess.NULL, traitStacks, BlockPos.ZERO)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val state = menu.createScreenState()
         val rootView = menu.createRootView(text { "Traits"() }, text { "Inventory"() }, ScreenEventSource(), state)
         val proxy: RenderingProxy = object : RenderingProxy {

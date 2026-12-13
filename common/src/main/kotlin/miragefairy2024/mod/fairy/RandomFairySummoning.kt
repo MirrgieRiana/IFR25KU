@@ -110,10 +110,10 @@ class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Proper
             // MIGRATION2612_0 +++++ ADD END +++++ */
         } else {
             // MIGRATION2612_0 ----- DELETE START ----- //
-            if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+            if (level.isClientSide()) return InteractionResultHolder.success(itemStack)
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            if (level.isClientSide) return InteractionResult.SUCCESS
+            if (level.isClientSide()) return InteractionResult.SUCCESS
             // MIGRATION2612_0 +++++ ADD END +++++ */
 
             val motifSet: Set<Motif> = getCommonMotifSet(user) + user.fairyDreamContainer.getOrCreate().entries
@@ -137,7 +137,7 @@ class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Proper
     }
 
     override fun onUseTick(level: Level, user: LivingEntity, stack: ItemStack, remainingUseTicks: Int) {
-        if (level.isClientSide) return
+        if (level.isClientSide()) return
         if (user !is ServerPlayer) return
 
         run {

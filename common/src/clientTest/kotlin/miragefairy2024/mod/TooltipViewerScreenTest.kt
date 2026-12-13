@@ -2,6 +2,9 @@ package miragefairy2024.mod
 
 import miragefairy2024.ClientProxy
 import miragefairy2024.MessageViewScreenDefinition
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.bootstrapMinecraftTestRegistries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.clientProxy
 import miragefairy2024.mod.common.KeyMappingType
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
@@ -16,7 +19,9 @@ import mirrg.kotlin.helium.atLeast
 import net.minecraft.SharedConstants
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.server.Bootstrap
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.util.FormattedCharSequence
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
@@ -40,7 +45,12 @@ class TooltipViewerScreenTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Bootstrap.bootStrap()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        bootstrapMinecraftTestRegistries()
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     @Test

@@ -18,9 +18,18 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.nether
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.plantConfigurationOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.plus
 import miragefairy2024.util.registerConfiguredFeature
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.registerFlowerConfiguredFeature
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.registerPlacedFeature
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.scatter
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.times
@@ -37,7 +46,9 @@ import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.IntegerProperty
 import net.minecraft.world.level.levelgen.feature.Feature
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.material.MapColor
 
 object VeropedaCard : AbstractVeropedaCard<VeropedaBlock>() {
@@ -102,12 +113,25 @@ object VeropedaCard : AbstractVeropedaCard<VeropedaBlock>() {
     context(_: ModContext)
     override fun init() {
         super.init()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Feature.FLOWER.generator(blockIdentifier) {
             registerConfiguredFeature("cluster") { RandomPatchConfiguration(6, 6, 2, placer) }.generator { // 小さな塊
                 registerPlacedFeature("cluster") { per(16) + flower(square, surface) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_DESERT + +ConventionalBiomeTags.IS_SAVANNA + +ConventionalBiomeTags.IS_BADLANDS) * defaultTraits } // 地上用クラスタ
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
+            registerFlowerConfiguredFeature("cluster") { plantConfigurationOf(maxAgedBlockState) }.generator { // 小さな塊
+                registerPlacedFeature("cluster") { per(16) + flower(square, surface) + scatter(6, 6, 2) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_DESERT + +ConventionalBiomeTags.IS_SAVANNA + +ConventionalBiomeTags.IS_BADLANDS) * defaultTraits } // 地上用クラスタ
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             }
+            // MIGRATION2612_0 ----- DELETE START ----- //
             registerConfiguredFeature("large_cluster") { RandomPatchConfiguration(40, 8, 3, placer) }.generator { // 大きな塊
                 registerPlacedFeature("nether_cluster") { per(8) + flower(center, nether) }.placeWhenVegetalDecoration { nether * defaultTraits } // ネザー用クラスタ
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            registerFlowerConfiguredFeature("large_cluster") { plantConfigurationOf(maxAgedBlockState) }.generator { // 大きな塊
+                registerPlacedFeature("nether_cluster") { per(8) + flower(center, nether) + scatter(40, 8, 3) }.placeWhenVegetalDecoration { nether * defaultTraits } // ネザー用クラスタ
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }

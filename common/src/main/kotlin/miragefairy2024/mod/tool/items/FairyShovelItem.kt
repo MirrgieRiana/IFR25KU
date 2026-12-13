@@ -37,7 +37,12 @@ open class FairyShovelConfiguration(
 }
 
 class FairyShovelItem(override val configuration: FairyShovelConfiguration, settings: Properties) :
-    ShovelItem(configuration.toolMaterialCard.toolMaterial, settings.attributes(createAttributes(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed))),
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    ShovelItem(configuration.toolMaterialCard.tier, settings.attributes(createAttributes(configuration.toolMaterialCard.tier, configuration.attackDamage, configuration.attackSpeed))),
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    ShovelItem(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed, settings),
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 

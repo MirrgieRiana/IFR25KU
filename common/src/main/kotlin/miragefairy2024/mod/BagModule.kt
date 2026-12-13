@@ -273,10 +273,10 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
     // MIGRATION2612_0 +++++ ADD END +++++ */
         val itemStack = user.getItemInHand(hand)
         // MIGRATION2612_0 ----- DELETE START ----- //
-        if (level.isClientSide) return InteractionResultHolder.success(itemStack)
+        if (level.isClientSide()) return InteractionResultHolder.success(itemStack)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        if (level.isClientSide) return InteractionResult.SUCCESS
+        if (level.isClientSide()) return InteractionResult.SUCCESS
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val slotIndex = if (hand == InteractionHand.MAIN_HAND) {
             // MIGRATION2612_0 ----- DELETE START ----- //
@@ -372,7 +372,7 @@ class BagItem(val card: BagCard, settings: Properties) : Item(settings) {
 
     override fun onDestroyed(entity: ItemEntity) {
         val level = entity.level()
-        if (level.isClientSide) return
+        if (level.isClientSide()) return
         val bagInventory = entity.item.getBagInventory() ?: return
         bagInventory.items.forEach { itemStack ->
             level.addFreshEntity(ItemEntity(level, entity.x, entity.y, entity.z, itemStack))
@@ -404,7 +404,7 @@ fun ItemStack.setBagInventory(inventory: BagInventory) {
 
 
 fun createBagScreenHandler(syncId: Int, playerInventory: Inventory, slotIndex: Int): BagScreenHandler {
-    val itemStackInstance = if (slotIndex == -1) playerInventory.offhand[0] else playerInventory.items[slotIndex]
+    val itemStackInstance = playerInventory.getItem(if (slotIndex == -1) Inventory.SLOT_OFFHAND else slotIndex)
     var expectedItemStack = itemStackInstance.copy()
     val item = itemStackInstance.item as? BagItem ?: return BagScreenHandler(syncId)
     val bagInventory = itemStackInstance.getBagInventory() ?: return BagScreenHandler(syncId)
@@ -444,7 +444,7 @@ fun createBagScreenHandler(syncId: Int, playerInventory: Inventory, slotIndex: I
         }
 
         override fun stillValid(player: Player): Boolean {
-            val itemStack = if (slotIndex >= 0) playerInventory.items[slotIndex] else playerInventory.offhand[0]
+            val itemStack = playerInventory.getItem(if (slotIndex >= 0) slotIndex else Inventory.SLOT_OFFHAND)
             return itemStack === itemStackInstance && itemStack hasSameItemAndComponentsAndCount expectedItemStack
         }
 

@@ -1,7 +1,7 @@
 package miragefairy2024.mod.materials
 
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.toItemTag
 
@@ -23,5 +23,5 @@ enum class Shape(val path: String, val title: EnJa) {
     STORAGE_BLOCK("storage_blocks", EnJa("Blocks", "ブロック")),
 }
 
-val Shape.tag get() = ResourceLocation("c", this.path).toItemTag()
-val Shape.blockTag get() = ResourceLocation("c", this.path).toBlockTag()
+val Shape.tag get() = identifierOf("c", this.path).toItemTag()
+val Shape.blockTag get() = identifierOf("c", this.path).toBlockTag()
