@@ -16,7 +16,7 @@ val Ore.tag get() = identifierOf("c", "${this.shape.path}/${this.material.path}"
 val Ore.blockTag get() = identifierOf("c", "${this.shape.path}/${this.material.path}").toBlockTag()
 val Ore.ingredient get() = this.tag.toIngredient()
 // MIGRATION2612_0 ----- DELETE START ----- //
-fun Ore.ingredient(items: HolderGetter<Item>) = this.ingredient
+fun Ore.ingredient(items: HolderGetter<Item>) = this.tag.toIngredient()
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 fun Ore.ingredient(items: HolderGetter<Item>): Ingredient = Ingredient.of(items.getOrThrow(this.tag))
