@@ -351,7 +351,12 @@ fun <R : SimpleMachineRecipe> registerSimpleMachineRecipeGeneration(
     val settings = RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<R>>()
     DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
         val items: HolderGetter<Item> = registries.lookupOrThrow(Registries.ITEM)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         val builder = SimpleMachineRecipeJsonBuilder(card, RecipeCategory.MISC, inputs.map { it(items) }, outputs.map { p -> p() }, duration)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val builder = SimpleMachineRecipeJsonBuilder(card, RecipeCategory.MISC, inputs.map { it(items) }, outputs.map { ItemStackTemplate.fromNonEmptyStack(it()) }, duration)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         builder.group(outputs.first()().item)
         settings.listeners.forEach { listener ->
             // MIGRATION2612_0 ----- DELETE START ----- //
@@ -377,11 +382,21 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
     private val card: SimpleMachineRecipeCard<R>,
     private val category: RecipeCategory,
     private val inputs: List<SimpleMachineRecipe.Input>,
+    // MIGRATION2612_0 ----- DELETE START ----- //
     private val outputs: List<ItemStack>,
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    private val outputTemplates: List<ItemStackTemplate>,
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     private val duration: Int,
 ) : RecipeBuilder {
     init {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         require(outputs.isNotEmpty())
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        require(outputTemplates.isNotEmpty())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     private val criteria = mutableMapOf<String, Criterion<*>>()
@@ -393,7 +408,7 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
     override fun getResult(): Item = outputs.first().item
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun defaultId(): ResourceKey<Recipe<*>> = Registries.RECIPE with outputs.first().item.getIdentifier()
+    override fun defaultId(): ResourceKey<Recipe<*>> = Registries.RECIPE with outputTemplates.first().item().value().getIdentifier()
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -416,7 +431,6 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
         recipeOutput.accept(recipeId, card.createRecipe(group, inputs, outputs, duration), advancementBuilder.build("recipes/${category.folderName}/" * recipeId))
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val outputTemplates = outputs.map { ItemStackTemplate.fromNonEmptyStack(it) }
         recipeOutput.accept(recipeId, card.createRecipe(group, inputs, outputTemplates, duration), advancementBuilder.build("recipes/${category.folderName}/" * recipeId.identifier()))
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
