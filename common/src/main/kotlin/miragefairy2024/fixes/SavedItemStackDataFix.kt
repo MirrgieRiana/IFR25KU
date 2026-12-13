@@ -8,7 +8,7 @@ import net.minecraft.util.datafix.fixes.References
 object SavedItemStackDataFix {
     @JvmStatic
     fun <T> update(fixer: DataFixer, type: DSL.TypeReference, data: Dynamic<T>, version: Int, newVersion: Int): Dynamic<T> {
-        fun fixItemStack(stack: Dynamic<*>): Dynamic<*> = fixer.update(References.ITEM_STACK, stack, version, newVersion)
+        fun fixItemStack(itemStack: Dynamic<*>): Dynamic<*> = fixer.update(References.ITEM_STACK, itemStack, version, newVersion)
 
         fun <T> fixMachineInventory(inventory: Dynamic<T>): Dynamic<T> = inventory.updateList("Items", ::fixItemStack)
 
