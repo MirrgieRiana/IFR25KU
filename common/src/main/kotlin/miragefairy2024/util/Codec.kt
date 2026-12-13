@@ -2,7 +2,9 @@ package miragefairy2024.util
 
 import com.mojang.serialization.Codec
 import com.mojang.serialization.DataResult
+import com.mojang.serialization.DynamicOps
 import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.PrimitiveCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import io.netty.buffer.ByteBuf
 import mirrg.kotlin.slf4j.hydrogen.getLogger
@@ -26,6 +28,20 @@ fun <T> Codec<List<T>>.validateNonEmptyList(): Codec<List<T>> = ExtraCodecs.nonE
 
 val INSTANT_CODEC: Codec<Instant> = Codec.LONG.xmap(Instant::ofEpochMilli, Instant::toEpochMilli)
 val INSTANT_STREAM_CODEC: StreamCodec<ByteBuf, Instant> = ByteBufCodecs.VAR_LONG.map(Instant::ofEpochMilli, Instant::toEpochMilli)
+
+val UNSIGNED_BYTE_OR_INT_CODEC: Codec<Int> = object : PrimitiveCodec<Int> {
+    override fun <T> read(ops: DynamicOps<T>, input: T): DataResult<Int> {
+        return ops.getNumberValue(input).flatMap { number ->
+            when (number) {
+                is Byte -> DataResult.success(number.toUByte().toInt())
+                is Int -> DataResult.success(number)
+                else -> DataResult.error { "Expected a byte or int, got $number" }
+            }
+        }
+    }
+
+    override fun <T> write(ops: DynamicOps<T>, value: Int): T = if (value in 0..255) ops.createByte(value.toByte()) else ops.createInt(value)
+}
 
 val BIG_INTEGER_CODEC: Codec<BigInteger> = Codec.withAlternative(
     Codec.withAlternative(
@@ -85,7 +101,7 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
                     MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial { message ->
                         getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
                     }).orElse(EMPTY_ITEM_STACK).forGetter { it.item },
-                    ExtraCodecs.UNSIGNED_BYTE.validate(Codec.checkRange(0, 255)).fieldOf("Slot").orElse(0).forGetter { it.slot },
+                    UNSIGNED_BYTE_OR_INT_CODEC.validate(Codec.checkRange(0, Int.MAX_VALUE)).optionalFieldOf("Slot").xmap({ it.orElse(0) }, { Optional.of(it) }).forGetter { it.slot },
                 ).apply(instance, ::Slot)
             }
             val LEGACY_INT_CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
