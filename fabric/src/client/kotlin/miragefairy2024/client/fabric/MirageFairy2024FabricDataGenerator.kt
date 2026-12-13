@@ -294,12 +294,12 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 override fun generateItemModels(itemModelGenerator: ItemModelGenerators) {
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
                     fun submitItemModel(item: Item, modelIdentifier: Identifier) {
-                        val type = when {
-                            item is FairyStatueBlockItem -> CuboidItemModelOverlay.Type.FAIRY_STATUE
-                            item === FairyQuestCardCard.item() -> CuboidItemModelOverlay.Type.FAIRY_QUEST_CARD
+                        val overlay = when {
+                            item is FairyStatueBlockItem -> CuboidItemModelOverlay.Overlay.FAIRY_STATUE
+                            item === FairyQuestCardCard.item() -> CuboidItemModelOverlay.Overlay.FAIRY_QUEST_CARD
                             else -> null
                         }
-                        val model = if (type != null) type.createModel(modelIdentifier) else ItemModelUtils.plainModel(modelIdentifier)
+                        val model = if (overlay != null) CuboidItemModelOverlay.createModel(modelIdentifier, overlay) else ItemModelUtils.plainModel(modelIdentifier)
                         itemModelGenerator.itemModelOutput.accept(item, model)
                     }
 

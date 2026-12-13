@@ -42,9 +42,7 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 initClientModules()
                 modEventBus.addListener(RegisterItemModelsEvent::class.java) { event ->
-                    CuboidItemModelOverlay.Type.entries.forEach { type ->
-                        event.register(type.identifier, type.codec)
-                    }
+                    event.register(CuboidItemModelOverlay.IDENTIFIER, CuboidItemModelOverlay.CODEC)
                 }
             }
             // MIGRATION2612_0 +++++ ADD END +++++ */

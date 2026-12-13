@@ -14,9 +14,7 @@ import net.minecraft.client.renderer.item.ItemModels
 object MirageFairy2024FabricClientMod : ClientModInitializer {
     override fun onInitializeClient() {
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        CuboidItemModelOverlay.Type.entries.forEach { type ->
-            ItemModels.ID_MAPPER.put(type.identifier, type.codec)
-        }
+        ItemModels.ID_MAPPER.put(CuboidItemModelOverlay.IDENTIFIER, CuboidItemModelOverlay.CODEC)
 
         // MIGRATION2612_0 +++++ ADD END +++++ */
         with(ModContext()) {
