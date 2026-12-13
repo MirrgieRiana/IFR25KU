@@ -38,10 +38,10 @@ data class IngredientStack(val ingredient: Ingredient, val count: Int) {
 
     fun getDisplayItemStacks(): List<ItemStack> {
         // MIGRATION2612_0 ----- DELETE START ----- //
-        val itemStacks = ingredient.items
+        val itemStacks: Array<ItemStack> = ingredient.items
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val itemStacks = ingredient.display().resolveForStacks(ingredientDisplayContext)
+        val itemStacks: List<ItemStack> = ingredient.display().resolveForStacks(ingredientDisplayContext)
         // MIGRATION2612_0 +++++ ADD END +++++ */
         return itemStacks.map { it.copyWithCount(count) }
     }
