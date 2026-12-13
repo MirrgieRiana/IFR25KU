@@ -50,7 +50,15 @@ fun hasRei(): Boolean {
 context(_: ModContext)
 fun initReiSupport() {
     RecipeViewerEvents.recipeViewerCategoryCardRecipeManagerBridges.subscribe { bridge ->
-        ReiEvents.onRegisterDisplays { registry -> registry.registerRecipeDisplays(bridge) }
+        ReiEvents.onRegisterDisplays { registry ->
+            fun <I : RecipeInput, R : Recipe<I>> f(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
+                val support = ReiSupport.get(bridge.card)
+                registry.beginRecipeFiller<R, SupportedDisplay<R>>(bridge.recipeClass).filterType(bridge.recipeType).fill { holder ->
+                    support.createDisplay(holder)
+                }
+            }
+            f(bridge)
+        }
     }
 
     RecipeViewerEvents.recipeViewerCategoryCards.subscribe { card ->
@@ -70,11 +78,6 @@ fun initReiSupport() {
             }, item())
         }
     }
-}
-
-private fun <I : RecipeInput, R : Recipe<I>> ServerDisplayRegistry.registerRecipeDisplays(bridge: RecipeViewerCategoryCardRecipeManagerBridge<I, R>) {
-    val support = ReiSupport.get(bridge.card)
-    beginRecipeFiller<R, SupportedDisplay<R>>(bridge.recipeClass).filterType(bridge.recipeType).fill { support.createDisplay(it) }
 }
 
 class ReiSupport<R> private constructor(val card: RecipeViewerCategoryCard<R>) {
