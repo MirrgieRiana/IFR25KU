@@ -7,11 +7,17 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.Tesselator
 import com.mojang.blaze3d.vertex.VertexFormat
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.ModEvents
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.NinePatchTextureCard
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.max
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.color.block.BlockTintSource
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.Font
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
@@ -20,11 +26,22 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.renderer.GameRenderer
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.block.BlockAndTintGetter
+import net.minecraft.core.BlockPos
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.locale.Language
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.ARGB
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.Mth
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockState
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.joml.Matrix4f
 import org.joml.Vector3f
 import kotlin.math.PI
@@ -32,6 +49,19 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+fun registerBlockTintSources(register: (List<BlockTintSource>, Block) -> Unit) {
+    ModEvents.onRegisterBlockColorProvider.fire {
+        val (block, provider) = it()
+        val tintSource: BlockTintSource = object : BlockTintSource {
+            override fun color(state: BlockState) = ARGB.opaque(provider(state, null, null, 0))
+            override fun colorInWorld(state: BlockState, level: BlockAndTintGetter, pos: BlockPos) = ARGB.opaque(provider(state, level, pos, 0))
+        }
+        register(listOf(tintSource), block)
+    }
+}
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
 inline fun <T> PoseStack.stack(block: () -> T): T {
     this.pushPose()
     try {

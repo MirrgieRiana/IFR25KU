@@ -11,7 +11,7 @@ import miragefairy2024.Modules
 import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.client.registerBlockTintSources
+import miragefairy2024.client.util.registerBlockTintSources
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.clientProxy
 import miragefairy2024.platformProxy
