@@ -33,8 +33,8 @@ import net.minecraft.advancements.critereon.MinMaxBounds
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.advancements.criterion.LocationPredicate
 import net.minecraft.advancements.criterion.MinMaxBounds
-import net.minecraft.core.HolderGetter
 // MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.core.HolderGetter
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.HolderSet
 import net.minecraft.core.NonNullList
@@ -116,12 +116,7 @@ fun <T : RecipeBuilder> T.criterion(tagKey: TagKey<Item>, items: HolderGetter<It
 fun <T : RecipeBuilder> T.group(item: Item) = this.also { it.group(recipeGroupRegistry[item] ?: "${item.getIdentifier()}") }
 
 class RecipeGenerationSettings<T> {
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val listeners = mutableListOf<(T) -> Unit>()
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val listeners = mutableListOf<(T, HolderGetter<Item>) -> Unit>()
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     val idModifiers = mutableListOf<(Identifier) -> Identifier>()
     var recipeCategory = RecipeCategory.MISC
     var noGroup = false
@@ -129,18 +124,13 @@ class RecipeGenerationSettings<T> {
 
 @JvmName("onItem")
 infix fun <T : RecipeBuilder> RecipeGenerationSettings<T>.on(item: () -> Item) = this.apply {
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    this.listeners += { it.criterion(item()) }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     this.listeners += { recipe, _ -> recipe.criterion(item()) }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 @JvmName("onTag")
 infix fun <T : RecipeBuilder> RecipeGenerationSettings<T>.on(tag: TagKey<Item>) = this.apply {
     // MIGRATION2612_0 ----- DELETE START ----- //
-    this.listeners += { it.criterion(tag) }
+    this.listeners += { recipe, _ -> recipe.criterion(tag) }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     this.listeners += { recipe, items -> recipe.criterion(tag, items) }
@@ -186,21 +176,16 @@ fun <T : RecipeBuilder> registerRecipeGeneration(
     block: T.() -> Unit = {},
 ): RecipeGenerationSettings<T> {
     val settings = RecipeGenerationSettings<T>()
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _, _ ->
-        val builder = creator(settings.recipeCategory, item(), count)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
-        val builder = creator(registries.lookupOrThrow(Registries.ITEM), settings.recipeCategory, item(), count)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
+        val items: HolderGetter<Item> = registries.lookupOrThrow(Registries.ITEM)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        val builder = creator(settings.recipeCategory, item(), count)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val builder = creator(items, settings.recipeCategory, item(), count)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         settings.listeners.forEach { listener ->
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            listener(builder)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            listener(builder, registries.lookupOrThrow(Registries.ITEM))
-            // MIGRATION2612_0 +++++ ADD END +++++ */
+            listener(builder, items)
         }
         if (!settings.noGroup) builder.group(item())
         block(builder)
@@ -241,12 +226,7 @@ fun registerSmeltingRecipeGeneration(
     block: SimpleCookingRecipeBuilder.() -> Unit = {},
 ): RecipeGenerationSettings<SimpleCookingRecipeBuilder> {
     val settings = RecipeGenerationSettings<SimpleCookingRecipeBuilder>()
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _, _ ->
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         // MIGRATION2612_0 ----- DELETE START ----- //
         val builder = SimpleCookingRecipeBuilder.smelting(input().toIngredient(), RecipeCategory.MISC, output(), experience.toFloat(), cookingTime)
         // MIGRATION2612_0 ----- DELETE END ----- //
@@ -254,13 +234,9 @@ fun registerSmeltingRecipeGeneration(
         val builder = SimpleCookingRecipeBuilder.smelting(input().toIngredient(), RecipeCategory.MISC, cookingBookCategory, output(), experience.toFloat(), cookingTime)
         // MIGRATION2612_0 +++++ ADD END +++++ */
         builder.group(output())
+        val items: HolderGetter<Item> = registries.lookupOrThrow(Registries.ITEM)
         settings.listeners.forEach { listener ->
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            listener(builder)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            listener(builder, registries.lookupOrThrow(Registries.ITEM))
-            // MIGRATION2612_0 +++++ ADD END +++++ */
+            listener(builder, items)
         }
         block(builder)
         val identifier = settings.idModifiers.fold(output().getIdentifier()) { id, idModifier -> idModifier(id) }
@@ -286,12 +262,7 @@ fun registerBlastingRecipeGeneration(
     block: SimpleCookingRecipeBuilder.() -> Unit = {},
 ): RecipeGenerationSettings<SimpleCookingRecipeBuilder> {
     val settings = RecipeGenerationSettings<SimpleCookingRecipeBuilder>()
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _, _ ->
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         // MIGRATION2612_0 ----- DELETE START ----- //
         val builder = SimpleCookingRecipeBuilder.blasting(input().toIngredient(), RecipeCategory.MISC, output(), experience.toFloat(), cookingTime)
         // MIGRATION2612_0 ----- DELETE END ----- //
@@ -299,13 +270,9 @@ fun registerBlastingRecipeGeneration(
         val builder = SimpleCookingRecipeBuilder.blasting(input().toIngredient(), RecipeCategory.MISC, cookingBookCategory, output(), experience.toFloat(), cookingTime)
         // MIGRATION2612_0 +++++ ADD END +++++ */
         builder.group(output())
+        val items: HolderGetter<Item> = registries.lookupOrThrow(Registries.ITEM)
         settings.listeners.forEach { listener ->
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            listener(builder)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            listener(builder, registries.lookupOrThrow(Registries.ITEM))
-            // MIGRATION2612_0 +++++ ADD END +++++ */
+            listener(builder, items)
         }
         block(builder)
         val identifier = settings.idModifiers.fold(output().getIdentifier() * "_from_blasting") { id, idModifier -> idModifier(id) }

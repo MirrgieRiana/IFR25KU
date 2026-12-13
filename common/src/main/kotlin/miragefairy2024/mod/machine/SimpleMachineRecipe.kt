@@ -321,12 +321,7 @@ fun <R : SimpleMachineRecipe> registerSimpleMachineRecipeGeneration(
         val builder = SimpleMachineRecipeJsonBuilder(card, RecipeCategory.MISC, inputs.map { it(items) }, outputs.map { p -> p() }, duration)
         builder.group(outputs.first()().item)
         settings.listeners.forEach { listener ->
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            listener(builder)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            listener(builder, registries.lookupOrThrow(Registries.ITEM))
-            // MIGRATION2612_0 +++++ ADD END +++++ */
+            listener(builder, items)
         }
         block(builder)
         val identifier = settings.idModifiers.fold(outputs.first()().item.getIdentifier()) { id, idModifier -> idModifier(id) }
