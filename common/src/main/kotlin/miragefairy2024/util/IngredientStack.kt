@@ -56,6 +56,7 @@ private val ingredientDisplayContext: ContextMap = ContextMap.Builder()
 fun IngredientStack(ingredient: Ingredient) = ingredient.toIngredientStack()
 
 fun Ingredient.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
+
 fun Item.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
 @JvmName("toIngredientStackFromItems")
