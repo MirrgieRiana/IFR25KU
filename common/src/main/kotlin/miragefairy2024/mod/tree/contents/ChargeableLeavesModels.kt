@@ -6,15 +6,15 @@ import miragefairy2024.util.ModelElementsData
 import miragefairy2024.util.ModelFaceData
 import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.Identifier
 import miragefairy2024.util.getIdentifier
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import net.minecraft.world.level.block.Block
 
 fun createUnchargedChargeableLeavesBlockModel(block: Block): ModelData {
     return ModelData(
-        parent = Identifier("minecraft", "block/block"),
+        parent = identifierOf("minecraft", "block/block"),
         textures = ModelTexturesData(
             "particle" to "#back",
             "back" to ("block/" * block.getIdentifier()).string,
@@ -38,7 +38,7 @@ fun createUnchargedChargeableLeavesBlockModel(block: Block): ModelData {
 
 fun createChargedChargeableLeavesBlockModel(block: Block): ModelData {
     return ModelData(
-        parent = Identifier("minecraft", "block/block"),
+        parent = identifierOf("minecraft", "block/block"),
         textures = ModelTexturesData(
             "particle" to "#back",
             "back" to ("block/" * block.getIdentifier()).string,

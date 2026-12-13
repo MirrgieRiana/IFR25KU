@@ -7,19 +7,10 @@ import mirrg.kotlin.gson.hydrogen.jsonArray
 import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
 import mirrg.kotlin.gson.hydrogen.jsonObjectNotNull
-import net.minecraft.client.data.models.model.ModelInstance
-import net.minecraft.client.data.models.model.ModelTemplate
-import net.minecraft.client.data.models.model.TextureMapping
-import net.minecraft.client.data.models.model.TextureSlot
-import net.minecraft.client.data.models.model.TexturedModel
-import net.minecraft.client.resources.model.sprite.Material
 import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.level.block.Block
-import net.minecraft.world.level.block.Blocks
-import java.util.Optional
-import java.util.function.BiConsumer
 
 
 // Model Builder
@@ -137,7 +128,7 @@ class ModelFaceData(
 
 fun createEmptyModel(particleTexture: Identifier): ModelData {
     return ModelData(
-        parent = Identifier("block/block"),
+        parent = identifierOf("block/block"),
         textures = ModelTexturesData("particle" to particleTexture.string),
         elements = ModelElementsData(),
     )

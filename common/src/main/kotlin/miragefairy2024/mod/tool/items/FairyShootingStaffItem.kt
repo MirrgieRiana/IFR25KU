@@ -1,5 +1,6 @@
 package miragefairy2024.mod.tool.items
 
+import java.util.function.Consumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModifyItemEnchantmentsHandler
 import miragefairy2024.mod.SoundEventCard
@@ -9,8 +10,7 @@ import miragefairy2024.mod.entity.AntimatterBoltCard
 import miragefairy2024.mod.entity.AntimatterBoltEntity
 import miragefairy2024.mod.tool.ToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
-import miragefairy2024.mod.tool.applyToolMaterialProperties
-import miragefairy2024.util.Identifier
+import miragefairy2024.mod.tool.toolMaterial
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelDisplayData
 import miragefairy2024.util.ModelDisplayEntryData
@@ -19,15 +19,16 @@ import miragefairy2024.util.Translation
 import miragefairy2024.util.get
 import miragefairy2024.util.getLevel
 import miragefairy2024.util.getRate
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.invoke
 import miragefairy2024.util.randomInt
 import miragefairy2024.util.string
 import miragefairy2024.util.text
 import miragefairy2024.util.yellow
-import net.minecraft.client.data.models.model.TextureSlot
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
+import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
@@ -44,14 +45,13 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.ToolMaterial
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.component.TooltipDisplay
+import net.minecraft.world.item.component.Weapon
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
-import java.util.function.Consumer
 
 open class FairyShootingStaffConfiguration(
     override val toolMaterialCard: ToolMaterialCard,
@@ -70,7 +70,7 @@ open class FairyShootingStaffConfiguration(
 }
 
 class FairyShootingStaffItem(override val configuration: FairyShootingStaffConfiguration, settings: Properties) :
-    ShootingStaffItem(configuration.toolMaterialCard.toolMaterial, configuration.basePower, configuration.baseMaxDistance, settings),
+    ShootingStaffItem(configuration.toolMaterialCard, configuration.basePower, configuration.baseMaxDistance, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -90,13 +90,13 @@ class FairyShootingStaffItem(override val configuration: FairyShootingStaffConfi
         inventoryTickImpl(stack, level, entity)
     }
 
-    override fun modifyItemEnchantments(itemStack: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
+    override fun modifyItemEnchantments(itemInstance: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemInstance, mutableItemEnchantments, enchantmentLookup)
 
     override fun isFoil(stack: ItemStack) = super.isFoil(stack) || hasGlintImpl(stack)
 
 }
 
-open class ShootingStaffItem(toolMaterial: ToolMaterial, private val basePower: Float, private val baseMaxDistance: Float, settings: Properties) : Item(settings.applyToolMaterialProperties(toolMaterial)) {
+open class ShootingStaffItem(toolMaterialCard: ToolMaterialCard, private val basePower: Float, private val baseMaxDistance: Float, settings: Properties) : Item(settings.toolMaterial(toolMaterialCard.toolMaterial).component(DataComponents.WEAPON, Weapon(2))) {
     companion object {
         val NOT_ENOUGH_EXPERIENCE_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("fairy_tool_item").toLanguageKey()}.not_enough_experience" }, "Not enough experience", "経験値が足りません")
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("shooting_staff").toLanguageKey()}.description" }, "Perform a ranged attack when used", "使用時、射撃攻撃")
@@ -148,11 +148,6 @@ open class ShootingStaffItem(toolMaterial: ToolMaterial, private val basePower: 
 
         return InteractionResult.CONSUME
     }
-
-
-    override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
-        stack.hurtAndBreak(2, attacker, EquipmentSlot.MAINHAND)
-    }
 }
 
 /**
@@ -163,7 +158,7 @@ open class ShootingStaffItem(toolMaterial: ToolMaterial, private val basePower: 
  */
 private fun createShootingStaffModel(texture: Identifier): ModelData {
     return ModelData(
-        parent = Identifier("item/handheld"),
+        parent = identifierOf("item/handheld"),
         textures = ModelTexturesData(
             "layer0" to texture.string,
         ),

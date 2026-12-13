@@ -26,8 +26,8 @@ fun (() -> Block).registerTranslucentRenderLayer() = ModEvents.onClientInit {
 }
 
 context(_: ModContext)
-fun (() -> Block).registerColorProvider(provider: BlockColorProvider) = ModEvents.onClientInit {
-    clientProxy!!.registerBlockColorProvider(this, provider)
+fun (() -> Block).registerColorProvider(provider: BlockColorProvider) = ModEvents.onRegisterBlockColorProvider {
+    Pair(this(), provider)
 }
 
 context(_: ModContext)

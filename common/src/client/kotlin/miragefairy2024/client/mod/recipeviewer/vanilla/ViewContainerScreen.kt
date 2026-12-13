@@ -1,8 +1,8 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
 import com.mojang.blaze3d.platform.Window
-import miragefairy2024.client.mixins.api.ContainerScreenLayout
 import miragefairy2024.client.mixins.api.ChildMouseClickListener
+import miragefairy2024.client.mixins.api.ContainerScreenLayout
 import miragefairy2024.client.mixins.api.SlotHovering
 import miragefairy2024.client.mod.recipeviewer.renderingProxy
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
@@ -97,6 +97,8 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         super.containerTick()
         viewAdapter.tick()
     }
+
+    private var slotScissorEnabled = false
 
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         viewAdapter.beforeRender()

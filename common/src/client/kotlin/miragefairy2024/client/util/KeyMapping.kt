@@ -1,9 +1,9 @@
 package miragefairy2024.client.util
 
+import dev.architectury.registry.client.keymappings.KeyMappingRegistry
 import miragefairy2024.ModContext
 import miragefairy2024.mixin.client.api.inputEventsHandlers
 import miragefairy2024.util.TextScope
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.minecraft.client.KeyMapping
 import net.minecraft.network.chat.Component
 
@@ -23,7 +23,7 @@ class KeyMappingCard(
                 listener()
             }
         }
-        KeyMappingHelper.registerKeyMapping(keyMapping)
+        KeyMappingRegistry.register(keyMapping)
     }
 }
 

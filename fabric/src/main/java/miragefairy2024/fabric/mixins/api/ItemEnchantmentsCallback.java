@@ -6,11 +6,11 @@ import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 public interface ItemEnchantmentsCallback {
-    Event<ItemEnchantmentsCallback> EVENT = EventFactory.createArrayBacked(ItemEnchantmentsCallback.class, callbacks -> (itemStack, mutableItemEnchantments) -> {
+    Event<ItemEnchantmentsCallback> EVENT = EventFactory.createArrayBacked(ItemEnchantmentsCallback.class, callbacks -> (itemInstance, mutableItemEnchantments) -> {
         for (ItemEnchantmentsCallback callback : callbacks) {
-            callback.modifyItemEnchantments(itemStack, mutableItemEnchantments);
+            callback.modifyItemEnchantments(itemInstance, mutableItemEnchantments);
         }
     });
 
-    void modifyItemEnchantments(ItemInstance itemStack, ItemEnchantments.Mutable mutableItemEnchantments);
+    void modifyItemEnchantments(ItemInstance itemInstance, ItemEnchantments.Mutable mutableItemEnchantments);
 }

@@ -2,6 +2,8 @@ package miragefairy2024.fabric.mixins.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+import java.util.List;
+import java.util.stream.Stream;
 import miragefairy2024.fabric.mixins.impl.ItemEnchantmentsConverterHelper;
 import miragefairy2024.mixins.api.ItemFilteringEnchantment;
 import net.minecraft.core.Holder;
@@ -19,9 +21,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import java.util.List;
-import java.util.stream.Stream;
 
 @Mixin(EnchantmentHelper.class)
 public class EnchantmentHelperMixin {
@@ -42,11 +41,11 @@ public class EnchantmentHelperMixin {
     )
     private static void getItemEnchantmentLevel(
         Holder<Enchantment> enchantment,
-        ItemInstance stack,
+        ItemInstance itemInstance,
         CallbackInfoReturnable<Integer> cir,
         @Local(ordinal = 0) LocalRef<ItemEnchantments> itemEnchantments
     ) {
-        itemEnchantments.set(ItemEnchantmentsConverterHelper.convertItemEnchantments(stack, itemEnchantments.get()));
+        itemEnchantments.set(ItemEnchantmentsConverterHelper.convertItemEnchantments(itemInstance, itemEnchantments.get()));
     }
 
     @Inject(

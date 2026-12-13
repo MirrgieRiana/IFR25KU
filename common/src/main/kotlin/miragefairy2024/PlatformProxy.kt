@@ -1,7 +1,6 @@
 package miragefairy2024
 
 import net.minecraft.core.HolderLookup
-import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.enchantment.Enchantment
@@ -16,5 +15,5 @@ interface PlatformProxy {
 }
 
 fun interface ModifyItemEnchantmentsHandler {
-    fun modifyItemEnchantments(itemStack: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>)
+    fun modifyItemEnchantments(itemInstance: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>)
 }

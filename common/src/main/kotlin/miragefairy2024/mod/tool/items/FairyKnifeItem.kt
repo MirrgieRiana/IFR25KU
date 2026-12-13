@@ -18,7 +18,6 @@ import net.minecraft.world.item.AxeItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.ToolMaterial
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
@@ -34,7 +33,7 @@ open class FairyKnifeConfiguration(
     init {
         this.attackDamage = 2.0F
         this.attackSpeed = -2.4F
-        this.attackDurabilityCost = 1
+        this.itemDamagePerAttackOverride = 1
         this.tags += ItemTags.SWORDS
         this.superEffectiveBlocks += Blocks.COBWEB
         this.effectiveBlockTags += BlockTags.SWORD_EFFICIENT
@@ -43,7 +42,7 @@ open class FairyKnifeConfiguration(
 }
 
 class FairyKnifeItem(override val configuration: FairyKnifeConfiguration, settings: Properties) :
-    KnifeItem(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed, settings),
+    KnifeItem(configuration.toolMaterialCard, configuration.attackDamage, configuration.attackSpeed, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -63,12 +62,12 @@ class FairyKnifeItem(override val configuration: FairyKnifeConfiguration, settin
         inventoryTickImpl(stack, level, entity)
     }
 
-    override fun modifyItemEnchantments(itemStack: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
+    override fun modifyItemEnchantments(itemInstance: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemInstance, mutableItemEnchantments, enchantmentLookup)
 
     override fun isFoil(stack: ItemStack) = super.isFoil(stack) || hasGlintImpl(stack)
 
 }
 
-open class KnifeItem(material: ToolMaterial, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(material, attackDamage, attackSpeed, settings) {
+open class KnifeItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(toolMaterialCard.toolMaterial, attackDamage, attackSpeed, settings) {
     override fun useOn(context: UseOnContext) = InteractionResult.PASS
 }

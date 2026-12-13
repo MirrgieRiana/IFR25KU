@@ -29,9 +29,9 @@ class FairyPassiveSupplierScreen(private val card: FairyPassiveSupplierCard, arg
         return FairyPassiveSupplierBlockEntity.getLogisticsPower(fairyItemStack)
     }
 
-    override fun extractLabels(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
-        super.extractLabels(context, mouseX, mouseY)
-        context.text(font, text { "${getLogisticsPower()}/min"() }, 102, 23, 0xFF373737.toInt(), false) // TODO 表示を改善
+    override fun extractLabels(graphics: GuiGraphicsExtractor, xm: Int, ym: Int) {
+        super.extractLabels(graphics, xm, ym)
+        graphics.text(font, text { "${getLogisticsPower()}/min"() }, 102, 23, 0xFF373737.toInt(), false) // TODO 表示を改善
     }
 }
 

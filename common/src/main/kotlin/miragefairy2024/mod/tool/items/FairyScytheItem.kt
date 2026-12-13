@@ -1,5 +1,6 @@
 package miragefairy2024.mod.tool.items
 
+import java.util.function.Consumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModifyItemEnchantmentsHandler
 import miragefairy2024.mod.common.BlockPosesOutline
@@ -38,9 +39,9 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemInstance
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.ToolMaterial
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.component.TooltipDisplay
+import net.minecraft.world.item.component.Weapon
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
 import net.minecraft.world.level.ClipContext
@@ -50,7 +51,6 @@ import net.minecraft.world.level.block.CaveVines
 import net.minecraft.world.level.block.SweetBerryBushBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
-import java.util.function.Consumer
 
 open class FairyScytheConfiguration(
     override val toolMaterialCard: ToolMaterialCard,
@@ -72,7 +72,7 @@ open class FairyScytheConfiguration(
 }
 
 class FairyScytheItem(override val configuration: FairyScytheConfiguration, range: Int, settings: Properties) :
-    ScytheItem(configuration.toolMaterialCard.toolMaterial, configuration.attackDamage, configuration.attackSpeed, range, settings),
+    ScytheItem(configuration.toolMaterialCard, configuration.attackDamage, configuration.attackSpeed, range, settings),
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -92,13 +92,13 @@ class FairyScytheItem(override val configuration: FairyScytheConfiguration, rang
         inventoryTickImpl(stack, level, entity)
     }
 
-    override fun modifyItemEnchantments(itemStack: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
+    override fun modifyItemEnchantments(itemInstance: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemInstance, mutableItemEnchantments, enchantmentLookup)
 
     override fun isFoil(stack: ItemStack) = super.isFoil(stack) || hasGlintImpl(stack)
 
 }
 
-open class ScytheItem(material: ToolMaterial, attackDamage: Float, attackSpeed: Float, private val range: Int, settings: Properties) : Item(settings.sword(material, attackDamage.toInt().toFloat(), attackSpeed)), PostTryPickHandlerItem, RenderBlockPosesOutlineListenerItem {
+open class ScytheItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, private val range: Int, settings: Properties) : Item(settings.sword(toolMaterialCard.toolMaterial, attackDamage.toInt().toFloat(), attackSpeed).component(DataComponents.WEAPON, Weapon(2))), PostTryPickHandlerItem, RenderBlockPosesOutlineListenerItem {
     companion object {
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("scythe").toLanguageKey()}.description" }, "Perform area harvesting when used %s", "使用時、範囲収穫 %s")
     }

@@ -1,6 +1,9 @@
 package miragefairy2024.mod.machine
 
-import miragefairy2024.util.reset
+import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
+import kotlin.jvm.optionals.getOrNull
 import miragefairy2024.ModContext
 import miragefairy2024.lib.HorizontalFacingMachineBlock
 import miragefairy2024.lib.MachineBlockEntity
@@ -8,36 +11,29 @@ import miragefairy2024.lib.MachineCard
 import miragefairy2024.lib.MachineScreenHandler
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
-import miragefairy2024.util.EMPTY_ITEM_STACK
-import miragefairy2024.util.compound
+import miragefairy2024.util.ItemStacks
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
-import miragefairy2024.util.int
 import miragefairy2024.util.mergeInventory
 import miragefairy2024.util.normal
-import miragefairy2024.util.readInventory
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.times
 import miragefairy2024.util.toInventoryDelegate
 import miragefairy2024.util.withHorizontalRotation
-import miragefairy2024.util.wrapper
-import miragefairy2024.util.writeInventory
 import mirrg.kotlin.java.hydrogen.orNull
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
-import net.minecraft.core.HolderLookup
-import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerLevel
-import net.minecraft.world.level.storage.ValueInput
-import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.world.Containers
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 
 abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockEntity<E>, H : SimpleMachineScreenHandler, R : SimpleMachineRecipe> : MachineCard<B, E, H>() {
     companion object {
@@ -100,22 +96,50 @@ abstract class SimpleMachineBlock(card: SimpleMachineCard<*, *, *, *>) : Horizon
 
 abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private val card: SimpleMachineCard<*, E, *, *>, pos: BlockPos, state: BlockState) : MachineBlockEntity<E>(card, pos, state) {
 
+    private class Data {
+        var craftingInventory = ItemStacks.EMPTY
+        var waitingInventory = ItemStacks.EMPTY
+        var progressMax = 0
+        var progress = 0
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    ItemStacks.INVENTORY_CODEC.fieldOf("CraftingInventory").orElse(ItemStacks.EMPTY).forGetter { it.craftingInventory },
+                    ItemStacks.INVENTORY_CODEC.fieldOf("WaitingInventory").orElse(ItemStacks.EMPTY).forGetter { it.waitingInventory },
+                    Codec.INT.fieldOf("ProgressMax").orElse(0).forGetter { it.progressMax },
+                    Codec.INT.fieldOf("Progress").orElse(0).forGetter { it.progress },
+                ).apply(instance) { craftingInventory, waitingInventory, progressMax, progress ->
+                    val data = Data()
+                    data.craftingInventory = craftingInventory
+                    data.waitingInventory = waitingInventory
+                    data.progressMax = progressMax
+                    data.progress = progress
+                    data
+                }
+            }
+        }
+    }
+
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
-        craftingInventory.reset()
-        craftingInventory.readInventory(input.childOrEmpty("CraftingInventory"))
-        waitingInventory.reset()
-        waitingInventory.readInventory(input.childOrEmpty("WaitingInventory"))
-        progressMax = input.getIntOr("ProgressMax", 0)
-        progress = input.getIntOr("Progress", 0)
+        val data: Data = input.read(Data.CODEC).orElseGet(::Data)
+        craftingInventory.clear()
+        craftingInventory += data.craftingInventory.itemStacks
+        waitingInventory.clear()
+        waitingInventory += data.waitingInventory.itemStacks
+        progressMax = data.progressMax
+        progress = data.progress
     }
 
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
-        craftingInventory.writeInventory(output.child("CraftingInventory"))
-        waitingInventory.writeInventory(output.child("WaitingInventory"))
-        output.putInt("ProgressMax", progressMax)
-        output.putInt("Progress", progress)
+        val data = Data()
+        data.craftingInventory = ItemStacks(craftingInventory)
+        data.waitingInventory = ItemStacks(waitingInventory)
+        data.progressMax = progressMax
+        data.progress = progress
+        output.store(Data.CODEC, data)
     }
 
     override fun setChanged() {
@@ -231,6 +255,7 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
                         progress = 0
                         progressMax = 0
                         craftingInventory.clear()
+                        waitingInventory.clear() // mergeInventory は空のスロットを残すから、消さないとメモリリークになっちゃうのだぁ…🌧️
                         setChanged()
                     }
 

@@ -1,6 +1,5 @@
 package miragefairy2024.client.mod.recipeviewer.common
 
-import com.mojang.blaze3d.platform.InputConstants
 import miragefairy2024.client.mod.recipeviewer.RenderOverflow
 import miragefairy2024.client.mod.recipeviewer.ViewRenderer
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
@@ -11,11 +10,7 @@ import miragefairy2024.util.isNotEmpty
 import mirrg.kotlin.helium.Slot
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.util.Util
-import net.minecraft.client.gui.screens.Screen
-import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner
 import net.minecraft.world.item.ItemStack
-import org.lwjgl.glfw.GLFW
 
 object GhostRecipeItemViewRenderer : ViewRenderer<GhostRecipeItemView, Double> {
     override fun createState(view: GhostRecipeItemView) = 0.0

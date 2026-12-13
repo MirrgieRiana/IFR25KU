@@ -7,15 +7,14 @@ import miragefairy2024.util.ModelElementsData
 import miragefairy2024.util.ModelFaceData
 import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.Identifier
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.isIn
 import miragefairy2024.util.string
 import miragefairy2024.util.with
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
-import net.minecraft.client.data.models.model.TextureSlot
-import net.minecraft.util.RandomSource
 import net.minecraft.resources.Identifier
+import net.minecraft.util.RandomSource
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.LevelReader
 import net.minecraft.world.level.ScheduledTickAccess
@@ -73,7 +72,7 @@ class FairyCrystalGlassBlock(properties: Properties) : TransparentBlock(properti
 
 fun createFairyCrystalGlassFrameBlockModel(texture: Identifier): ModelData {
     return ModelData(
-        parent = Identifier("block/block"),
+        parent = identifierOf("block/block"),
         textures = ModelTexturesData(
             "particle" to texture.string,
             "texture" to texture.string,
@@ -107,7 +106,7 @@ fun createFairyCrystalGlassBlockModel(texture: Identifier): ModelData {
         ),
     )
     return ModelData(
-        parent = Identifier("block/block"),
+        parent = identifierOf("block/block"),
         textures = ModelTexturesData(
             "particle" to texture.string,
             "texture" to texture.string,

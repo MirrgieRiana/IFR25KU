@@ -1,10 +1,11 @@
 package miragefairy2024.mod.fairy
 
 import com.mojang.serialization.Codec
-import java.util.function.Consumer
-import net.minecraft.world.item.component.TooltipDisplay
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+import java.util.Optional
+import java.util.function.Consumer
+import kotlin.jvm.optionals.getOrNull
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.RenderingProxy
@@ -16,7 +17,6 @@ import miragefairy2024.mod.poem
 import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
 import miragefairy2024.mod.text
-import miragefairy2024.util.withId
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.EnJa
@@ -54,16 +54,13 @@ import miragefairy2024.util.text
 import miragefairy2024.util.times
 import miragefairy2024.util.toIdentifier
 import miragefairy2024.util.withHorizontalRotation
+import miragefairy2024.util.withId
 import mirrg.kotlin.helium.castOrNull
 import mirrg.kotlin.java.hydrogen.toOptional
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.client.data.models.model.TextureSlot
-import net.minecraft.client.data.models.model.TexturedModel
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.world.level.storage.ValueInput
-import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
@@ -74,6 +71,7 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.item.component.TooltipDisplay
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.LevelReader
@@ -84,13 +82,13 @@ import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.level.pathfinder.PathComputationType
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
-import java.util.Optional
-import kotlin.jvm.optionals.getOrNull
 
 object FairyStatue {
     val itemGroupCard = ItemGroupCard(MirageFairy2024.identifier("fairy_statue"), "Fairy Statue", "妖精の像") {
@@ -298,7 +296,7 @@ class FairyStatueBlockEntity(card: FairyStatueCard, pos: BlockPos, state: BlockS
 
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
-        val data: Data = input.read(Data.CODEC).orElseGet(::Data)
+        val data: Data = input.read(Data.CODEC).orElseThrow()
         setMotif(data.motifId.getOrNull()?.toIdentifier()?.toFairyMotif())
     }
 

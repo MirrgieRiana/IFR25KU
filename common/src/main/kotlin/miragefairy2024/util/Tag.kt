@@ -107,7 +107,7 @@ fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(elementGetter: () -
 
 context(_: ModContext)
 fun <T : Any> Pair<TagKey<T>, TagGenerator<T>>.registerChild(identifier: Identifier) {
-    this.registerChild(ResourceKey.create(this.first.registry(), identifier))
+    this.registerChild(this.first.registry() with identifier)
 }
 
 context(_: ModContext)

@@ -1,5 +1,7 @@
 package miragefairy2024.client.mod
 
+import java.util.Optional
+import kotlin.math.roundToInt
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
@@ -20,8 +22,6 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.text
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.renderer.RenderPipelines
-import java.util.Optional
-import kotlin.math.roundToInt
 
 context(_: ModContext)
 fun initFairyBuildingClientModule() {
@@ -42,10 +42,10 @@ open class FairyBuildingScreen<H : FairyBuildingScreenHandler>(card: FairyBuildi
 }
 
 open class FairyFactoryScreen<H : FairyFactoryScreenHandler>(private val card: FairyFactoryCard<*, *, *>, arguments: Arguments<H>) : FairyBuildingScreen<H>(card, arguments) {
-    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
-        super.extractBackground(context, mouseX, mouseY, delta)
+    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(graphics, mouseX, mouseY, delta)
         val h = (9.0 * (menu.folia / card.maxFolia.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
-        context.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 164, topPos + imageHeight - 94 + (9 - h), 32F, 0F + (9 - h).toFloat(), 5, h, 64, 64)
+        graphics.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 164, topPos + imageHeight - 94 + (9 - h), 32F, 0F + (9 - h).toFloat(), 5, h, 64, 64)
     }
 
     override fun extractTooltip(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
@@ -65,10 +65,10 @@ open class FairyFactoryScreen<H : FairyFactoryScreenHandler>(private val card: F
 class FairyHouseScreen(card: FairyHouseCard, arguments: Arguments<FairyHouseScreenHandler>) : FairyFactoryScreen<FairyHouseScreenHandler>(card, arguments)
 
 class FairyCollectorScreen(card: FairyCollectorCard, arguments: Arguments<FairyCollectorScreenHandler>) : FairyFactoryScreen<FairyCollectorScreenHandler>(card, arguments) {
-    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
-        super.extractBackground(context, mouseX, mouseY, delta)
-        context.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 14, topPos + 28, 0F, 0F, (18.0 * (menu.collectionProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
-        context.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 80, topPos + 28, 0F, 0F, (18.0 * (menu.sortProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
+    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(graphics, mouseX, mouseY, delta)
+        graphics.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 14, topPos + 28, 0F, 0F, (18.0 * (menu.collectionProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
+        graphics.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 80, topPos + 28, 0F, 0F, (18.0 * (menu.sortProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
     }
 
     override fun extractTooltip(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {

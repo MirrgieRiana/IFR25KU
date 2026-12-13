@@ -320,6 +320,7 @@
       "minecraft:attribute_modifiers": [],
       "minecraft:break_sound": "minecraft:entity.item.break",
       "minecraft:consumable": {
+        "animation": "drink",
         "has_consume_particles": false,
         "on_consume_effects": [
           {
@@ -344,7 +345,8 @@
             ],
             "probability": 0.1
           }
-        ]
+        ],
+        "sound": "minecraft:entity.generic.drink"
       },
       "minecraft:enchantments": {},
       "minecraft:food": {
@@ -932,6 +934,7 @@
       "minecraft:attribute_modifiers": [],
       "minecraft:break_sound": "minecraft:entity.item.break",
       "minecraft:consumable": {
+        "animation": "drink",
         "has_consume_particles": false,
         "on_consume_effects": [
           {
@@ -944,7 +947,8 @@
               }
             ]
           }
-        ]
+        ],
+        "sound": "minecraft:entity.generic.drink"
       },
       "minecraft:enchantments": {},
       "minecraft:food": {
@@ -1142,7 +1146,10 @@
       },
       "minecraft:swing_animation": {},
       "minecraft:tooltip_display": {},
-      "minecraft:use_effects": {}
+      "minecraft:use_effects": {},
+      "minecraft:weapon": {
+        "item_damage_per_attack": 2
+      }
     }
   },
   "miragefairy2024:calculite_hoe": {
@@ -1531,6 +1538,7 @@
       "minecraft:attribute_modifiers": [],
       "minecraft:break_sound": "minecraft:entity.item.break",
       "minecraft:consumable": {
+        "animation": "drink",
         "has_consume_particles": false,
         "on_consume_effects": [
           {
@@ -1543,7 +1551,8 @@
               }
             ]
           }
-        ]
+        ],
+        "sound": "minecraft:entity.generic.drink"
       },
       "minecraft:enchantments": {},
       "minecraft:food": {
@@ -2332,7 +2341,10 @@
       },
       "minecraft:swing_animation": {},
       "minecraft:tooltip_display": {},
-      "minecraft:use_effects": {}
+      "minecraft:use_effects": {},
+      "minecraft:weapon": {
+        "item_damage_per_attack": 2
+      }
     }
   },
   "miragefairy2024:dayflower": {
@@ -4220,6 +4232,7 @@
       "minecraft:attribute_modifiers": [],
       "minecraft:break_sound": "minecraft:entity.item.break",
       "minecraft:consumable": {
+        "animation": "drink",
         "has_consume_particles": false,
         "on_consume_effects": [
           {
@@ -4233,7 +4246,8 @@
               }
             ]
           }
-        ]
+        ],
+        "sound": "minecraft:entity.generic.drink"
       },
       "minecraft:enchantments": {},
       "minecraft:food": {
@@ -9101,7 +9115,10 @@
       },
       "minecraft:swing_animation": {},
       "minecraft:tooltip_display": {},
-      "minecraft:use_effects": {}
+      "minecraft:use_effects": {},
+      "minecraft:weapon": {
+        "item_damage_per_attack": 2
+      }
     }
   },
   "miragefairy2024:miranagi_staff_0": {
@@ -9128,7 +9145,10 @@
       },
       "minecraft:swing_animation": {},
       "minecraft:tooltip_display": {},
-      "minecraft:use_effects": {}
+      "minecraft:use_effects": {},
+      "minecraft:weapon": {
+        "item_damage_per_attack": 2
+      }
     }
   },
   "miragefairy2024:miranagite": {
@@ -9608,7 +9628,10 @@
       },
       "minecraft:swing_animation": {},
       "minecraft:tooltip_display": {},
-      "minecraft:use_effects": {}
+      "minecraft:use_effects": {},
+      "minecraft:weapon": {
+        "item_damage_per_attack": 2
+      }
     }
   },
   "miragefairy2024:nephrite_hoe": {
@@ -11402,6 +11425,7 @@
       "minecraft:attribute_modifiers": [],
       "minecraft:break_sound": "minecraft:entity.item.break",
       "minecraft:consumable": {
+        "animation": "drink",
         "has_consume_particles": false,
         "on_consume_effects": [
           {
@@ -11426,7 +11450,8 @@
               }
             ]
           }
-        ]
+        ],
+        "sound": "minecraft:entity.generic.drink"
       },
       "minecraft:enchantments": {},
       "minecraft:food": {
@@ -12526,6 +12551,7 @@
       "minecraft:attribute_modifiers": [],
       "minecraft:break_sound": "minecraft:entity.item.break",
       "minecraft:consumable": {
+        "animation": "drink",
         "has_consume_particles": false,
         "on_consume_effects": [
           {
@@ -12550,7 +12576,8 @@
             ],
             "probability": 0.1
           }
-        ]
+        ],
+        "sound": "minecraft:entity.generic.drink"
       },
       "minecraft:enchantments": {},
       "minecraft:food": {
@@ -13451,6 +13478,7 @@
       "minecraft:attribute_modifiers": [],
       "minecraft:break_sound": "minecraft:entity.item.break",
       "minecraft:consumable": {
+        "animation": "drink",
         "has_consume_particles": false,
         "on_consume_effects": [
           {
@@ -13474,7 +13502,8 @@
             ],
             "probability": 0.1
           }
-        ]
+        ],
+        "sound": "minecraft:entity.generic.drink"
       },
       "minecraft:enchantments": {},
       "minecraft:food": {

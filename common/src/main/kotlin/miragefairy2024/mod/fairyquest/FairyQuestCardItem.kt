@@ -1,8 +1,8 @@
 package miragefairy2024.mod.fairyquest
 
-import java.util.function.Consumer
-import net.minecraft.world.item.component.TooltipDisplay
 import com.mojang.serialization.MapCodec
+import java.util.function.Consumer
+import java.util.stream.Stream
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
@@ -15,11 +15,11 @@ import miragefairy2024.util.EnJa
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.Identifier
 import miragefairy2024.util.Translation
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.from
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
 import miragefairy2024.util.itemPropertiesOf
@@ -33,12 +33,11 @@ import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.string
 import miragefairy2024.util.text
-import miragefairy2024.util.times
 import mirrg.kotlin.helium.unit
 import mirrg.kotlin.hydrogen.argbOf
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
 import net.minecraft.core.Holder
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.registries.BuiltInRegistries
@@ -57,9 +56,9 @@ import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemStackTemplate
-import net.minecraft.world.item.crafting.display.SlotDisplay
-import java.util.stream.Stream
 import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.item.component.TooltipDisplay
+import net.minecraft.world.item.crafting.display.SlotDisplay
 import net.minecraft.world.level.Level
 
 object FairyQuestCardCard {
@@ -163,7 +162,7 @@ fun ItemStack.setFairyQuestRecipe(recipe: FairyQuestRecipe) = unit { this.set(FA
 
 private fun createFairyQuestCardModel(): ModelData {
     return ModelData(
-        parent = Identifier("item/generated"),
+        parent = identifierOf("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/fairy_quest_card_background").string,
             "layer1" to MirageFairy2024.identifier("item/fairy_quest_card_frame").string,

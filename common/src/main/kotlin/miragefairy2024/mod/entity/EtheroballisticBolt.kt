@@ -15,9 +15,6 @@ import miragefairy2024.util.setValue
 import miragefairy2024.util.with
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
-import net.minecraft.resources.ResourceKey
-import net.minecraft.world.level.storage.ValueInput
-import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.network.syncher.SynchedEntityData
@@ -32,6 +29,8 @@ import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.entity.projectile.Projectile
 import net.minecraft.world.entity.projectile.ProjectileUtil
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.world.phys.EntityHitResult
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
@@ -83,8 +82,6 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
 
     private var prevPos: Vec3? = null
     override fun tick() {
-        super.tick()
-
         // 距離判定
         val movingDistance = deltaMovement.length().toFloat()
         val stopped = if (movingDistance >= maxDistance) { // 10 >= 1 → deltaMovement *= 0.1( = 1 / 10)
@@ -93,23 +90,25 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
         } else {
             false
         }
-        maxDistance -= movingDistance
+        maxDistance = (maxDistance - movingDistance).coerceAtLeast(0F)
 
         // 衝突判定
         val hitResult = ProjectileUtil.getHitResultOnMoveVector(this) {
             val owner = getOwner()
             (owner == null || it.type != owner.type) && it.isPickable
         }
-        if (hitResult.type != HitResult.Type.MISS) onHit(hitResult)
-        if (isRemoved) return
-
-        applyEffectsFromBlocks()
-        if (isRemoved) return
-
         val vec3d = deltaMovement
         val nextX = x + vec3d.x
         val nextY = y + vec3d.y
         val nextZ = z + vec3d.z
+
+        prevPos = position()
+        if (hitResult.type == HitResult.Type.MISS) setPos(nextX, nextY, nextZ) else setPos(hitResult.location)
+        applyEffectsFromBlocks()
+        super.tick()
+        if (!isAlive) return
+        if (hitResult.type != HitResult.Type.MISS) onHit(hitResult)
+        if (isRemoved) return
 
         updateRotation()
 
@@ -118,10 +117,6 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
             discard()
             return
         }
-
-        // 位置更新
-        prevPos = position()
-        setPos(nextX, nextY, nextZ)
 
         // 向き更新
         if (xRotO == 0F && yRotO == 0F) {

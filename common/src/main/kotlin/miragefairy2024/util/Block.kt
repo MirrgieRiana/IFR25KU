@@ -1,10 +1,10 @@
 package miragefairy2024.util
 
+import kotlin.jvm.optionals.getOrNull
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry
-import net.minecraft.client.data.models.model.TexturedModel
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.BlockFamily
@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.Property
-import kotlin.jvm.optionals.getOrNull
 
 /** レジストリに登録する前に呼び出すことはできません。 */
 fun Block.getIdentifier() = BuiltInRegistries.BLOCK.getKey(this)
@@ -49,7 +48,7 @@ context(_: ModContext)
 fun registerBlockFamily(baseBlock: () -> Block, hasSeparateSideTexture: Boolean, initializer: (BlockFamily.Builder) -> BlockFamily.Builder) {
     val family by lazy { initializer(BlockFamily.Builder(baseBlock())).family }
     DataGenerationEvents.onGenerateBlockFamilyBlockModel { Pair(family, hasSeparateSideTexture) }
-    DataGenerationEvents.onGenerateRecipe {
-        it.generateBlockFamily(family, FeatureFlagSet.of(FeatureFlags.VANILLA))
+    DataGenerationEvents.onGenerateRecipe { _, _, generateRecipes ->
+        generateRecipes(family, FeatureFlagSet.of(FeatureFlags.VANILLA))
     }
 }

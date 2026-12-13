@@ -1,19 +1,19 @@
 package miragefairy2024.lib
 
+import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.EMPTY_ITEM_STACK
-import miragefairy2024.util.readInventory
+import miragefairy2024.util.ItemStacks
+import miragefairy2024.util.copyItemStacksFrom
 import miragefairy2024.util.reset
 import miragefairy2024.util.toNonNullList
-import miragefairy2024.util.writeInventory
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.NonNullList
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.world.level.storage.ValueInput
-import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
@@ -31,6 +31,8 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 
 abstract class MachineBlockEntity<E : MachineBlockEntity<E>>(private val card: MachineCard<*, E, *>, pos: BlockPos, state: BlockState) : BaseContainerBlockEntity(card.blockEntityType(), pos, state), WorldlyContainer, RenderingProxyBlockEntity {
 
@@ -261,13 +263,31 @@ class InventoryBlockEntityStorage(size: Int, private val callback: BlockEntitySt
     private var isDataChanged = false
     private var isViewChanged = false
 
+    private class Data {
+        var inventory = ItemStacks.EMPTY
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    ItemStacks.CODEC.fieldOf("Items").orElse(ItemStacks.EMPTY).forGetter { it.inventory },
+                ).apply(instance) { inventory ->
+                    val data = Data()
+                    data.inventory = inventory
+                    data
+                }
+            }
+        }
+    }
+
     override fun save(output: ValueOutput) {
-        inventory.writeInventory(output)
+        val data = Data()
+        data.inventory = ItemStacks(inventory)
+        output.store(Data.CODEC, data)
     }
 
     override fun load(input: ValueInput) {
-        inventory.reset()
-        inventory.readInventory(input)
+        val data: Data = input.read(Data.CODEC).orElseGet(::Data)
+        inventory.copyItemStacksFrom(data.inventory.itemStacks)
     }
 
     override fun getInventorySlotAccessor(index: Int, configuration: MachineBlockEntity.InventorySlotConfiguration): InventorySlotAccessor {

@@ -1,19 +1,16 @@
 package miragefairy2024
 
 import com.google.gson.JsonElement
-import miragefairy2024.util.Identifier
+import java.util.function.Consumer
+import miragefairy2024.util.identifierOf
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider
 import net.minecraft.advancements.AdvancementHolder
-import net.minecraft.client.data.models.BlockModelGenerators
-import net.minecraft.client.data.models.ItemModelGenerators
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
 import net.minecraft.core.RegistrySetBuilder
-import net.minecraft.core.registries.Registries
 import net.minecraft.data.BlockFamily
 import net.minecraft.data.recipes.RecipeOutput
-import net.minecraft.data.recipes.RecipeProvider
 import net.minecraft.resources.Identifier
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.EntityType
@@ -21,12 +18,12 @@ import net.minecraft.world.flag.FeatureFlagSet
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.storage.loot.LootTable
-import java.util.function.Consumer
 
 object ModEvents {
     val onConstruction = InitializationEventRegistry<() -> Unit>()
     val onInitialize = InitializationEventRegistry<() -> Unit>()
     val onClientInit = InitializationEventRegistry<() -> Unit>()
+    val onRegisterBlockColorProvider = InitializationEventRegistry<() -> Pair<Block, BlockColorProvider>>()
     val onTerraBlenderInitialized = InitializationEventRegistry<() -> Unit>()
 }
 
@@ -51,7 +48,7 @@ object DataGenerationEvents {
     val onGenerateArchaeologyLootTable = InitializationEventRegistry<((ResourceKey<LootTable>, LootTable.Builder) -> Unit, HolderLookup.Provider) -> Unit>()
     val onGenerateEntityLootTable = InitializationEventRegistry<((EntityType<*>, LootTable.Builder) -> Unit, HolderLookup.Provider) -> Unit>()
     val onGenerateAdvancementRewardLootTable = InitializationEventRegistry<((ResourceKey<LootTable>, LootTable.Builder) -> Unit, HolderLookup.Provider) -> Unit>()
-    val onGenerateRecipe = InitializationEventRegistry<(ModRecipeProvider) -> Unit>()
+    val onGenerateRecipe = InitializationEventRegistry<(RecipeOutput, HolderLookup.Provider, (BlockFamily, FeatureFlagSet) -> Unit) -> Unit>()
     val onGenerateEnglishTranslation = InitializationEventRegistry<(FabricLanguageProvider.TranslationBuilder) -> Unit>()
     val onGenerateJapaneseTranslation = InitializationEventRegistry<(FabricLanguageProvider.TranslationBuilder) -> Unit>()
     val onGenerateSound = InitializationEventRegistry<((path: String, subtitle: String?, sounds: List<Identifier>) -> Unit) -> Unit>()
@@ -64,19 +61,11 @@ object DataGenerationEvents {
     val dynamicGenerationRegistries = mutableSetOf<ResourceKey<out Registry<*>>>()
 }
 
-class ModRecipeProvider(registries: HolderLookup.Provider, val recipeOutput: RecipeOutput) : RecipeProvider(registries, recipeOutput) {
-    val items = registries.lookupOrThrow(Registries.ITEM)
-
-    override fun buildRecipes() = DataGenerationEvents.onGenerateRecipe.fire { it(this) }
-
-    fun generateBlockFamily(family: BlockFamily, features: FeatureFlagSet) = generateRecipes(family, features)
-}
-
 interface DataMapConsumer {
     fun <T : Any> accept(registry: ResourceKey<Registry<T>>, type: Identifier, target: ResourceKey<T>, data: JsonElement)
 }
 
 object MirageFairy2024 {
     const val MOD_ID = "miragefairy2024"
-    fun identifier(path: String) = Identifier(MOD_ID, path)
+    fun identifier(path: String) = identifierOf(MOD_ID, path)
 }

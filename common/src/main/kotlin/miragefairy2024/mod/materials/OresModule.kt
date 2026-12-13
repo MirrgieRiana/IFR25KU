@@ -1,5 +1,6 @@
 package miragefairy2024.mod.materials
 
+import java.util.function.Predicate
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.OreBlock
@@ -11,7 +12,6 @@ import miragefairy2024.mod.enchantment.contents.STICKY_MINING_BLOCK_TAG
 import miragefairy2024.mod.poem
 import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
-import miragefairy2024.util.withId
 import miragefairy2024.util.BiomeSelectorScope
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ModelData
@@ -21,10 +21,10 @@ import miragefairy2024.util.ModelFaceData
 import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.Identifier
 import miragefairy2024.util.blockItemPropertiesOf
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.nether
 import miragefairy2024.util.overworld
 import miragefairy2024.util.plus
@@ -44,6 +44,7 @@ import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
 import miragefairy2024.util.uniformOre
+import miragefairy2024.util.withId
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags
@@ -67,16 +68,15 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTes
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest
 import net.minecraft.world.level.material.MapColor
-import java.util.function.Predicate
 
 enum class BaseStoneType(val target: () -> RuleTest, val baseStoneTexture: Identifier, val mineableTag: TagKey<Block>, val needsToolTag: TagKey<Block>?, val oresInGroundTag: TagKey<Block>?) {
-    STONE({ TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES) }, Identifier("minecraft", "block/stone"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, ConventionalBlockTags.ORES_IN_GROUND_STONE),
-    DEEPSLATE({ TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES) }, Identifier("minecraft", "block/deepslate"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, ConventionalBlockTags.ORES_IN_GROUND_DEEPSLATE),
-    SANDSTONE({ BlockMatchTest(Blocks.SANDSTONE) }, Identifier("minecraft", "block/sandstone_top"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, null),
-    DIRT({ BlockMatchTest(Blocks.DIRT) }, Identifier("minecraft", "block/dirt"), BlockTags.MINEABLE_WITH_SHOVEL, null, null),
+    STONE({ TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES) }, identifierOf("minecraft", "block/stone"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, ConventionalBlockTags.ORES_IN_GROUND_STONE),
+    DEEPSLATE({ TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES) }, identifierOf("minecraft", "block/deepslate"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, ConventionalBlockTags.ORES_IN_GROUND_DEEPSLATE),
+    SANDSTONE({ BlockMatchTest(Blocks.SANDSTONE) }, identifierOf("minecraft", "block/sandstone_top"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, null),
+    DIRT({ BlockMatchTest(Blocks.DIRT) }, identifierOf("minecraft", "block/dirt"), BlockTags.MINEABLE_WITH_SHOVEL, null, null),
     RESIN_CEMENT({ BlockMatchTest(BlockMaterialCard.RESIN_CEMENT.block()) }, MirageFairy2024.identifier("block/resin_cement"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, null),
-    NETHERRACK({ BlockMatchTest(Blocks.NETHERRACK) }, Identifier("minecraft", "block/netherrack"), BlockTags.MINEABLE_WITH_PICKAXE, null, ConventionalBlockTags.ORES_IN_GROUND_NETHERRACK),
-    BLACKSTONE({ BlockMatchTest(Blocks.BLACKSTONE) }, Identifier("minecraft", "block/blackstone"), BlockTags.MINEABLE_WITH_PICKAXE, null, null),
+    NETHERRACK({ BlockMatchTest(Blocks.NETHERRACK) }, identifierOf("minecraft", "block/netherrack"), BlockTags.MINEABLE_WITH_PICKAXE, null, ConventionalBlockTags.ORES_IN_GROUND_NETHERRACK),
+    BLACKSTONE({ BlockMatchTest(Blocks.BLACKSTONE) }, identifierOf("minecraft", "block/blackstone"), BlockTags.MINEABLE_WITH_PICKAXE, null, null),
 }
 
 enum class OreCard(
@@ -365,7 +365,7 @@ fun initOresModule() {
 
 fun createOreModel(): ModelData {
     return ModelData(
-        parent = Identifier("minecraft", "block/block"),
+        parent = identifierOf("minecraft", "block/block"),
         textures = ModelTexturesData(
             "particle" to "#back",
         ),

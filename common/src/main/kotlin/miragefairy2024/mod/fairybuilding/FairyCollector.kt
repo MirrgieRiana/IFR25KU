@@ -29,12 +29,12 @@ import miragefairy2024.util.toInventoryDelegate
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.world.level.storage.ValueInput
-import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.levelgen.structure.BoundingBox
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 
 object FairyCollectorCard : FairyFactoryCard<FairyCollectorBlock, FairyCollectorBlockEntity, FairyCollectorScreenHandler>() {
     override fun createIdentifier() = MirageFairy2024.identifier("fairy_collector")
@@ -148,7 +148,7 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
 
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
-        val data: Data = input.read(Data.CODEC).orElseGet(::Data)
+        val data: Data = input.read(Data.CODEC).orElseThrow()
         collectionProgress = data.collectionProgress
         sortProgress = data.sortProgress
         updateCache()

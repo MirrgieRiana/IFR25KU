@@ -9,9 +9,9 @@ import net.minecraft.world.level.block.ComposterBlock
 
 class FabricPlatformProxy : PlatformProxy {
     override fun registerModifyItemEnchantmentsHandler(handler: ModifyItemEnchantmentsHandler) {
-        ItemEnchantmentsCallback.EVENT.register { itemStack, mutableItemEnchantments ->
+        ItemEnchantmentsCallback.EVENT.register { itemInstance, mutableItemEnchantments ->
             val server = currentServer ?: return@register
-            handler.modifyItemEnchantments(itemStack, mutableItemEnchantments, server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT))
+            handler.modifyItemEnchantments(itemInstance, mutableItemEnchantments, server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT))
         }
     }
 

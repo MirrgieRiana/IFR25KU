@@ -3,6 +3,7 @@ package miragefairy2024.mod.fairybuilding
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+import kotlin.math.log
 import miragefairy2024.RenderingProxy
 import miragefairy2024.mod.fairy.FairyCard
 import miragefairy2024.mod.fairy.Motif
@@ -18,8 +19,6 @@ import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.with
 import net.minecraft.core.BlockPos
-import net.minecraft.world.level.storage.ValueInput
-import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.util.StringRepresentable
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
@@ -28,7 +27,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.EnumProperty
-import kotlin.math.log
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 
 abstract class FairyFactoryCard<B : FairyFactoryBlock, E : FairyFactoryBlockEntity<E>, H : FairyFactoryScreenHandler> : FairyBuildingCard<B, E, H>() {
     companion object {
@@ -113,7 +113,7 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
 
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
-        val data: Data = input.read(Data.CODEC).orElseGet(::Data)
+        val data: Data = input.read(Data.CODEC).orElseThrow()
         folia = data.folia
         foliaCollectionCooldown = data.foliaCollectionCooldown
     }

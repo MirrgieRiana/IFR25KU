@@ -49,6 +49,7 @@ import miragefairy2024.util.observeAndInitialize
 import miragefairy2024.util.plus
 import miragefairy2024.util.red
 import miragefairy2024.util.register
+import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.text
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
@@ -167,7 +168,7 @@ abstract class SoulStreamScreenContent(menu: SoulStreamScreenHandler, title: Com
                                         view.alignmentX = Alignment.CENTER
                                         view.shadow = false
                                     }
-                                    passiveSkillEffectRegistry.entrySet().sortedBy { it.key.identifier() }.forEach { (_, effect) ->
+                                    passiveSkillEffectRegistry.sortedEntrySet.forEach { (_, effect) ->
                                         fun <T : Any> f(effect: PassiveSkillEffect<T>) {
                                             val samples = motifRegistry.entrySet()
                                                 .flatMap { it.value.passiveSkillSpecifications }

@@ -3,6 +3,10 @@ package miragefairy2024.mod.magicplant
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
+import kotlin.math.pow
+import kotlin.math.sqrt
 import miragefairy2024.util.Chance
 import miragefairy2024.util.compressWeight
 import miragefairy2024.util.filled
@@ -13,21 +17,17 @@ import mirrg.kotlin.java.hydrogen.toOptional
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.server.level.ServerLevel
-import net.minecraft.world.level.storage.ValueInput
-import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.RandomSource
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
-import java.util.Optional
-import kotlin.jvm.optionals.getOrNull
-import kotlin.math.pow
-import kotlin.math.sqrt
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 
 class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, state: BlockState) : BlockEntity(card.blockEntityType(), pos, state) {
 
@@ -119,7 +119,7 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
 
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
-        val data: Data = input.read(Data.CODEC).orElseGet(::Data)
+        val data: Data = input.read(Data.CODEC).orElseThrow()
         traitStacks = data.traitStacks.getOrNull()
         isRare = data.isRare
         isNatural = data.isNatural

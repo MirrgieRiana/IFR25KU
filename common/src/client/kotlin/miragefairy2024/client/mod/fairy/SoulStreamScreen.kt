@@ -1,6 +1,8 @@
 package miragefairy2024.client.mod.fairy
 
 import com.mojang.blaze3d.platform.InputConstants
+import dev.architectury.event.events.client.ClientGuiEvent
+import kotlin.math.sin
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.client.mixins.api.RenderingEvent
@@ -24,9 +26,6 @@ import miragefairy2024.util.ObservableValue
 import miragefairy2024.util.invoke
 import miragefairy2024.util.plus
 import miragefairy2024.util.text
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
-import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
-import net.fabricmc.fabric.api.client.screen.v1.Screens
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -42,7 +41,6 @@ import net.minecraft.resources.Identifier
 import net.minecraft.util.ARGB
 import net.minecraft.world.entity.player.Inventory
 import org.lwjgl.glfw.GLFW
-import kotlin.math.sin
 
 val soulStreamKeyMappingCard = KeyMappingCard(
     OPEN_SOUL_STREAM_KEY_TRANSLATION.keyGetter(),
@@ -70,32 +68,19 @@ fun initSoulStreamClientModule() {
     soulStreamKeyMappingCard.init()
 
     // インベントリ画面にソウルストリームのボタンを設置
-    ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
+    ClientGuiEvent.INIT_POST.register { screen, access ->
         if (screen is InventoryScreen) {
 
             // ボタン
             val buttonWidgetSprites = WidgetSprites(MirageFairy2024.identifier("soul_stream_button"), MirageFairy2024.identifier("soul_stream_button_highlighted"))
-            val button: ImageButton = ImageButton(0, 0, 20, 20, buttonWidgetSprites) {
+            val button = SoulStreamButton(screen, buttonWidgetSprites) {
                 lastMousePositionInInventory = Pair(Minecraft.getInstance().mouseHandler.xpos(), Minecraft.getInstance().mouseHandler.ypos())
                 screen.onClose()
                 OpenSoulStreamChannel.sendToServer(Unit)
             }.also {
                 it.setTooltip(Tooltip.create(text { OPEN_SOUL_STREAM_KEY_TRANSLATION() + "("() + soulStreamKeyMappingCard() + ")"() }))
             }
-            Screens.getWidgets(screen).add(button)
-
-            fun updatePosition() {
-                val recipeBookComponent = screen.children().filterIsInstance(RecipeBookComponent::class.java).firstOrNull()
-                val offsetX = if (recipeBookComponent?.isVisible == true) 130 else 53
-                button.setPosition(screen.width / 2 + offsetX, screen.height / 2 - 23)
-            }
-            updatePosition()
-
-            ScreenMouseEvents.afterMouseClick(screen).register { _, _, consumed ->
-                updatePosition()
-                consumed
-            }
-
+            access.addRenderableWidget(button)
         }
     }
 
@@ -170,4 +155,16 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
         return super.keyPressed(event)
     }
 
+}
+
+
+private class SoulStreamButton(private val screen: InventoryScreen, sprites: WidgetSprites, onPress: OnPress) : ImageButton(0, 0, 20, 20, sprites, onPress) {
+    private val recipeBook = screen.children().filterIsInstance(RecipeBookComponent::class.java).firstOrNull()
+
+    override fun getX(): Int {
+        val offsetX = if (recipeBook?.isVisible == true) 130 else 53
+        return screen.width / 2 + offsetX
+    }
+
+    override fun getY() = screen.height / 2 - 23
 }

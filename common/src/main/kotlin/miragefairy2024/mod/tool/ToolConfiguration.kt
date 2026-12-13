@@ -87,6 +87,7 @@ abstract class ToolConfiguration {
     var miningDamage = 1
     var attackDurabilityCost: Int? = null
     var magicMiningDamage = 1.0
+    var itemDamagePerAttackOverride: Int? = null
     val descriptions = mutableListOf<Poem>()
     var hasGlint = false
     var fireResistant = false

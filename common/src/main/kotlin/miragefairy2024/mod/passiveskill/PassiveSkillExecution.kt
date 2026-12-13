@@ -1,6 +1,7 @@
 package miragefairy2024.mod.passiveskill
 
 import com.mojang.serialization.Codec
+import dev.architectury.event.events.common.TickEvent
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.fairy.SoulStream
@@ -23,7 +24,6 @@ import mirrg.kotlin.helium.Slot
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.resources.Identifier
@@ -46,7 +46,7 @@ fun initPassiveSkillExecution() {
     PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE.register()
 
     // イベント処理
-    ServerTickEvents.END_SERVER_TICK.register { server ->
+    TickEvent.SERVER_POST.register { server ->
         if (server.tickCount % 20 == 0) {
             server.playerList.players.forEach { player ->
                 if (!player.isValid) return@forEach

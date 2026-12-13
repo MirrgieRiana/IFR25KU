@@ -1,6 +1,8 @@
 package miragefairy2024.mod.machine
 
+import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import dev.architectury.registry.fuel.FuelRegistry
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -24,7 +26,6 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.immediateSuccessInteractionResultOf
-import miragefairy2024.util.int
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.normal
@@ -41,15 +42,10 @@ import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.with
 import miragefairy2024.util.withHorizontalRotation
-import miragefairy2024.util.wrapper
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
-import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerLevel
-import net.minecraft.world.level.storage.ValueInput
-import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.tags.BlockTags
 import net.minecraft.util.RandomSource
 import net.minecraft.world.InteractionResult
@@ -78,6 +74,8 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf
 import net.minecraft.world.level.block.state.properties.EnumProperty
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.level.pathfinder.PathComputationType
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
@@ -87,7 +85,7 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
     override fun createIdentifier() = MirageFairy2024.identifier("athanor")
     override fun createName() = EnJa("Athanor", "アタノール")
     override fun createPoemList() = PoemList(2).poem(EnJa("Long-term heating by fuel tower", "天をつらぬく燃料塔。")) // 油脂、灰、そして金属塩。 // 時空に聳えるフロギストン。
-    override fun createBlockSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(2.0F, 6.0F).noOcclusion().lightLevel(Blocks.litBlockEmission(12))
+    override fun createBlockSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(2.0F, 6.0F).noOcclusion().lightLevel { if (it[BlockStateProperties.LIT]) 12 else 0 }
     override fun createBlock() = AthanorBlock(this)
     override fun createBlockEntityAccessor() = BlockEntityAccessor(::AthanorBlockEntity)
     override fun createScreenHandler(arguments: MachineScreenHandler.Arguments) = AthanorScreenHandler(this, arguments)
@@ -337,16 +335,38 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
         }
     }
 
+    private class Data {
+        var fuelMax = 0
+        var fuel = 0
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    Codec.INT.fieldOf("FuelMax").orElse(0).forGetter { it.fuelMax },
+                    Codec.INT.fieldOf("Fuel").orElse(0).forGetter { it.fuel },
+                ).apply(instance) { fuelMax, fuel ->
+                    val data = Data()
+                    data.fuelMax = fuelMax
+                    data.fuel = fuel
+                    data
+                }
+            }
+        }
+    }
+
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
-        fuelMax = input.getIntOr("FuelMax", 0)
-        fuel = input.getIntOr("Fuel", 0)
+        val data: Data = input.read(Data.CODEC).orElseThrow()
+        fuelMax = data.fuelMax
+        fuel = data.fuel
     }
 
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
-        output.putInt("FuelMax", fuelMax)
-        output.putInt("Fuel", fuel)
+        val data = Data()
+        data.fuelMax = fuelMax
+        data.fuel = fuel
+        output.store(Data.CODEC, data)
     }
 
     override fun setChanged() {

@@ -1,6 +1,7 @@
 package miragefairy2024.util
 
 import com.mojang.serialization.codecs.RecordCodecBuilder
+import dev.architectury.registry.fuel.FuelRegistry
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -10,7 +11,6 @@ import miragefairy2024.platformProxy
 import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents
-import net.fabricmc.fabric.api.registry.FuelValueEvents
 import net.minecraft.advancements.criterion.DataComponentMatchers
 import net.minecraft.advancements.criterion.EnchantmentPredicate
 import net.minecraft.advancements.criterion.InventoryChangeTrigger
@@ -21,7 +21,6 @@ import net.minecraft.core.HolderGetter
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.HolderSet
 import net.minecraft.core.NonNullList
-import net.minecraft.core.component.DataComponents
 import net.minecraft.core.component.predicates.DataComponentPredicates
 import net.minecraft.core.component.predicates.EnchantmentsPredicate
 import net.minecraft.core.registries.BuiltInRegistries
@@ -38,7 +37,6 @@ import net.minecraft.resources.Identifier
 import net.minecraft.resources.ResourceKey
 import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.EntityType
-import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -94,7 +92,7 @@ infix fun <T : RecipeBuilder> RecipeGenerationSettings<T>.on(tag: TagKey<Item>) 
 }
 
 infix fun <T> RecipeGenerationSettings<T>.modId(modId: String) = this.apply {
-    this.idModifiers += { Identifier(modId, it.path) }
+    this.idModifiers += { identifierOf(modId, it.path) }
 }
 
 @JvmName("fromItem")
@@ -127,15 +125,16 @@ fun <T : RecipeBuilder> registerRecipeGeneration(
     block: T.() -> Unit = {},
 ): RecipeGenerationSettings<T> {
     val settings = RecipeGenerationSettings<T>()
-    DataGenerationEvents.onGenerateRecipe {
-        val builder = creator(it.items, settings.recipeCategory, item(), count)
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
+        val items: HolderGetter<Item> = registries.lookupOrThrow(Registries.ITEM)
+        val builder = creator(items, settings.recipeCategory, item(), count)
         settings.listeners.forEach { listener ->
-            listener(builder, it.items)
+            listener(builder, items)
         }
         if (!settings.noGroup) builder.group(item())
         block(builder)
         val identifier = settings.idModifiers.fold(item().getIdentifier()) { id, idModifier -> idModifier(id) }
-        builder.save(it.recipeOutput, Registries.RECIPE with identifier)
+        builder.save(recipeOutput, Registries.RECIPE with identifier)
     }
     return settings
 }
@@ -156,6 +155,7 @@ fun registerShapelessRecipeGeneration(
 
 context(_: ModContext)
 fun registerSmeltingRecipeGeneration(
+    cookingBookCategory: CookingBookCategory,
     input: () -> Item,
     output: () -> Item,
     experience: Double = 0.0,
@@ -163,27 +163,23 @@ fun registerSmeltingRecipeGeneration(
     block: SimpleCookingRecipeBuilder.() -> Unit = {},
 ): RecipeGenerationSettings<SimpleCookingRecipeBuilder> {
     val settings = RecipeGenerationSettings<SimpleCookingRecipeBuilder>()
-    DataGenerationEvents.onGenerateRecipe {
-        val result = output()
-        val category = when {
-            result.components().has(DataComponents.FOOD) -> CookingBookCategory.FOOD
-            result is BlockItem -> CookingBookCategory.BLOCKS
-            else -> CookingBookCategory.MISC
-        }
-        val builder = SimpleCookingRecipeBuilder.smelting(input().toIngredient(), RecipeCategory.MISC, category, result, experience.toFloat(), cookingTime)
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
+        val builder = SimpleCookingRecipeBuilder.smelting(input().toIngredient(), RecipeCategory.MISC, cookingBookCategory, output(), experience.toFloat(), cookingTime)
         builder.group(output())
+        val items: HolderGetter<Item> = registries.lookupOrThrow(Registries.ITEM)
         settings.listeners.forEach { listener ->
-            listener(builder, it.items)
+            listener(builder, items)
         }
         block(builder)
         val identifier = settings.idModifiers.fold(output().getIdentifier()) { id, idModifier -> idModifier(id) }
-        builder.save(it.recipeOutput, Registries.RECIPE with identifier)
+        builder.save(recipeOutput, Registries.RECIPE with identifier)
     }
     return settings
 }
 
 context(_: ModContext)
 fun registerBlastingRecipeGeneration(
+    cookingBookCategory: CookingBookCategory,
     input: () -> Item,
     output: () -> Item,
     experience: Double = 0.0,
@@ -191,17 +187,16 @@ fun registerBlastingRecipeGeneration(
     block: SimpleCookingRecipeBuilder.() -> Unit = {},
 ): RecipeGenerationSettings<SimpleCookingRecipeBuilder> {
     val settings = RecipeGenerationSettings<SimpleCookingRecipeBuilder>()
-    DataGenerationEvents.onGenerateRecipe {
-        val result = output()
-        val category = if (result is BlockItem) CookingBookCategory.BLOCKS else CookingBookCategory.MISC
-        val builder = SimpleCookingRecipeBuilder.blasting(input().toIngredient(), RecipeCategory.MISC, category, result, experience.toFloat(), cookingTime)
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
+        val builder = SimpleCookingRecipeBuilder.blasting(input().toIngredient(), RecipeCategory.MISC, cookingBookCategory, output(), experience.toFloat(), cookingTime)
         builder.group(output())
+        val items: HolderGetter<Item> = registries.lookupOrThrow(Registries.ITEM)
         settings.listeners.forEach { listener ->
-            listener(builder, it.items)
+            listener(builder, items)
         }
         block(builder)
         val identifier = settings.idModifiers.fold(output().getIdentifier() * "_from_blasting") { id, idModifier -> idModifier(id) }
-        builder.save(it.recipeOutput, Registries.RECIPE with identifier)
+        builder.save(recipeOutput, Registries.RECIPE with identifier)
     }
     return settings
 }
@@ -239,8 +234,8 @@ fun registerSpecialRecipe(
         ),
     )
     Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
-    DataGenerationEvents.onGenerateRecipe {
-        SpecialRecipeBuilder.special { SpecialCraftingRecipeImpl(CraftingBookCategory.MISC) }.save(it.recipeOutput, identifier.string)
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, _, _ ->
+        SpecialRecipeBuilder.special { SpecialCraftingRecipeImpl(CraftingBookCategory.MISC) }.save(recipeOutput, identifier.string)
     }
 }
 
@@ -267,11 +262,17 @@ fun registerCompressionRecipeGeneration(
     count: Int = 9,
     noGroup: Boolean = false,
 ) {
-    registerShapelessRecipeGeneration(higherItem, count = 1).apply {
-        listeners += { recipe, items -> repeat(count) { recipe.requires(lowerIngredient(items)) } }
+    registerShapelessRecipeGeneration(higherItem, count = 1).also { settings ->
+        settings.listeners += { builder, items ->
+            repeat(count) {
+                builder.requires(lowerIngredient(items))
+            }
+        }
     }.noGroup(noGroup) on lowerItem from lowerItem
-    registerShapelessRecipeGeneration(lowerItem, count = count).apply {
-        listeners += { recipe, items -> recipe.requires(higherIngredient(items)) }
+    registerShapelessRecipeGeneration(lowerItem, count = count).also { settings ->
+        settings.listeners += { builder, items ->
+            builder.requires(higherIngredient(items))
+        }
     }.noGroup(noGroup) on higherItem from higherItem
 }
 
@@ -395,7 +396,7 @@ fun (() -> Item).registerComposterInput(chance: Float) {
     DataGenerationEvents.onGenerateDataMap { it, _ ->
         it.accept(
             Registries.ITEM,
-            Identifier("neoforge", "compostables"),
+            identifierOf("neoforge", "compostables"),
             BuiltInRegistries.ITEM.getResourceKey(this()).get(),
             jsonObject(
                 "chance" to chance.jsonElement,
@@ -407,17 +408,14 @@ fun (() -> Item).registerComposterInput(chance: Float) {
 /** @param ticks coal is `200 * 8 = 1600` */
 context(_: ModContext)
 fun (() -> Item).registerFuel(ticks: Int) = ModEvents.onInitialize {
-    val item = this()
-    FuelValueEvents.BUILD.register { builder, _ ->
-        builder.add(item, ticks)
-    }
+    FuelRegistry.register(ticks, this())
 }
 
 context(_: ModContext)
-fun registerStonecutterRecipeGeneration(input: () -> Item, output: () -> Item, count: Int = 1, category: RecipeCategory = RecipeCategory.BUILDING_BLOCKS) = DataGenerationEvents.onGenerateRecipe { provider ->
+fun registerStonecutterRecipeGeneration(input: () -> Item, output: () -> Item, count: Int = 1, category: RecipeCategory = RecipeCategory.BUILDING_BLOCKS) = DataGenerationEvents.onGenerateRecipe { recipeOutput, _, _ ->
     val inputItem = input()
     val outputItem = output()
     SingleItemRecipeBuilder.stonecutting(inputItem.toIngredient(), category, outputItem, count)
         .criterion(inputItem)
-        .save(provider.recipeOutput, "${outputItem.getIdentifier().path}_from_${inputItem.getIdentifier().path}_stonecutting")
+        .save(recipeOutput, "${outputItem.getIdentifier().path}_from_${inputItem.getIdentifier().path}_stonecutting")
 }

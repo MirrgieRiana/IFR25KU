@@ -3,6 +3,7 @@ package miragefairy2024.mod.common
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType
 import dev.architectury.event.events.client.ClientCommandRegistrationEvent
 import dev.architectury.event.events.common.CommandRegistrationEvent
+import kotlin.jvm.optionals.getOrNull
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
@@ -46,7 +47,6 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.levelgen.GenerationStep
-import kotlin.jvm.optionals.getOrNull
 
 val mirageFairy2024ItemGroupCard = ItemGroupCard(
     MirageFairy2024.identifier("miragefairy2024"), "IFR25KU", "IFR25KU",
@@ -89,13 +89,14 @@ context(_: ModContext)
 fun initCommonModule() {
     mirageFairy2024ItemGroupCard.init()
 
+    ItemStackIngredient.SERIALIZER.register()
     WaterBottleIngredient.SERIALIZER.register()
 
     rootAdvancement.init()
 
-    platformProxy!!.registerModifyItemEnchantmentsHandler { itemStack, mutableItemEnchantments, enchantmentLookup ->
-        val item = itemStack.typeHolder().value() as? ModifyItemEnchantmentsHandler ?: return@registerModifyItemEnchantmentsHandler
-        item.modifyItemEnchantments(itemStack, mutableItemEnchantments, enchantmentLookup)
+    platformProxy!!.registerModifyItemEnchantmentsHandler { itemInstance, mutableItemEnchantments, enchantmentLookup ->
+        val item = itemInstance.typeHolder().value() as? ModifyItemEnchantmentsHandler ?: return@registerModifyItemEnchantmentsHandler
+        item.modifyItemEnchantments(itemInstance, mutableItemEnchantments, enchantmentLookup)
     }
 
     registerClientDebugItem("dump_biome_attributes", Blocks.OAK_SAPLING.toTextureSource(), 0xFFFF00FF.toInt()) { level, player, _, _ ->

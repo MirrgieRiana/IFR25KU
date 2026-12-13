@@ -8,14 +8,13 @@ import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import net.minecraft.client.data.models.model.TexturedModel
 import net.minecraft.world.level.block.Block
-import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockBehaviour
 
 class TreeTrapdoorBlockCard(configuration: TreeBlockConfiguration, private val parent: () -> Block) : TreeBlockCard(configuration) {
     override fun createSettings(): BlockBehaviour.Properties = createPlankSettings()
         .strength(3.0F)
         .noOcclusion()
-        .isValidSpawn(Blocks::never)
+        .isValidSpawn { _, _, _, _ -> false }
 
     context(_: ModContext)
     override fun init() {

@@ -1,11 +1,11 @@
 package miragefairy2024.mod.fairy
 
+import dev.architectury.event.events.common.TickEvent
 import miragefairy2024.ModContext
 import miragefairy2024.util.eyeBlockPos
 import miragefairy2024.util.getOrCreate
 import miragefairy2024.util.isValid
 import miragefairy2024.util.itemStacks
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.minecraft.core.BlockPos
 import net.minecraft.util.Mth
 import net.minecraft.world.Container
@@ -25,7 +25,7 @@ context(_: ModContext)
 fun initFairyDreamGain() {
 
     // 妖精の夢回収判定
-    ServerTickEvents.END_SERVER_TICK.register { server ->
+    TickEvent.SERVER_POST.register { server ->
         if (server.tickCount % (20 * 5) == 0) {
             server.playerList.players.forEach { player ->
                 if (!player.isValid) return@forEach

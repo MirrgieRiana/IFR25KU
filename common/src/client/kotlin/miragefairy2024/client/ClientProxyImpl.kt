@@ -3,11 +3,13 @@ package miragefairy2024.client
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import com.mojang.serialization.Codec
+import dev.architectury.event.events.client.ClientTooltipEvent
+import java.util.function.Predicate
 import miragefairy2024.BlockColorProvider
 import miragefairy2024.ClientProxy
 import miragefairy2024.ItemColorProvider
-import miragefairy2024.MirageFairy2024
 import miragefairy2024.MessageViewScreenDefinition
+import miragefairy2024.MirageFairy2024
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.client.mod.recipeviewer.vanilla.MessageViewScreen
@@ -19,15 +21,12 @@ import miragefairy2024.clientProxy
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
-import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
 import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
 import net.fabricmc.fabric.api.client.model.loading.v1.UnbakedExtraModel
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter
-import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry
 import net.minecraft.client.Minecraft
-import net.minecraft.client.color.block.BlockTintSource
 import net.minecraft.client.color.item.ItemTintSource
 import net.minecraft.client.color.item.ItemTintSources
 import net.minecraft.client.gui.screens.MenuScreens
@@ -60,7 +59,6 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.resources.Identifier
-import net.minecraft.util.ARGB
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.RandomSource
 import net.minecraft.world.entity.LivingEntity
@@ -79,7 +77,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
 import org.joml.Matrix4f
-import java.util.function.Predicate
 
 class ClientProxyImpl : ClientProxy<Screen> {
     private val blockRenderLayers = mutableMapOf<Block, ChunkSectionLayer>()
@@ -119,7 +116,7 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun registerItemTooltipCallback(block: (stack: ItemStack, context: Item.TooltipContext, lines: MutableList<Component>) -> Unit) {
-        ItemTooltipCallback.EVENT.register { stack, context, _, lines ->
+        ClientTooltipEvent.ITEM.register { stack, lines, context, _ ->
             block(stack, context, lines)
         }
     }
@@ -142,13 +139,6 @@ class ClientProxyImpl : ClientProxy<Screen> {
             val source = Minecraft.getInstance().blockColors.getTintSource(blockState, tintIndex) ?: return@BlockColorProvider -1
             if (level == null || blockPos == null) source.color(blockState) else source.colorInWorld(blockState, level as BlockAndTintGetter, blockPos)
         }
-    }
-
-    override fun registerBlockColorProvider(block: () -> Block, provider: BlockColorProvider) {
-        BlockColorRegistry.register(listOf(object : BlockTintSource {
-            override fun color(blockState: BlockState) = ARGB.opaque(provider(blockState, null, null, 0))
-            override fun colorInWorld(blockState: BlockState, world: BlockAndTintGetter, blockPos: BlockPos) = ARGB.opaque(provider(blockState, world, blockPos, 0))
-        }), block())
     }
 
     override fun getGrassBlockColorProvider() = BlockColorProvider { _, level, blockPos, _ ->

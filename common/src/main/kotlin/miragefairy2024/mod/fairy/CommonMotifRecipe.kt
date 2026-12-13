@@ -21,6 +21,7 @@ import miragefairy2024.util.BiomeCondition
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.invoke
+import miragefairy2024.util.lookupOrThrow2
 import miragefairy2024.util.pathString
 import miragefairy2024.util.text
 import miragefairy2024.util.times
@@ -89,7 +90,7 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
                 is BiomeCondition.Always -> label
                 is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.identifier().toLanguageKey("biome")) })
                 is BiomeCondition.BiomeTag -> {
-                    val biomes = level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
+                    val biomes = level.registryAccess().lookupOrThrow2(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
                     val lines = mutableListOf<Component>()
                     lines += biomes.sortedBy { it.unwrapKey().get().identifier() }.take(10).map {
                         text { translate(it.unwrapKey().get().identifier().toLanguageKey("biome")) }

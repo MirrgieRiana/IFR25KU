@@ -3,12 +3,14 @@ package miragefairy2024.client.fabric
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.mojang.serialization.JsonOps
+import java.util.concurrent.CompletableFuture
+import java.util.function.BiConsumer
+import java.util.function.Consumer
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
-import miragefairy2024.ModRecipeProvider
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.getIdentifier
@@ -34,10 +36,13 @@ import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.client.data.models.BlockModelGenerators
 import net.minecraft.client.data.models.ItemModelGenerators
 import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator
+import net.minecraft.client.data.models.model.ItemModelUtils
+import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.client.data.models.model.TextureMapping
 import net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher
 import net.minecraft.client.renderer.block.dispatch.Variant
+import net.minecraft.client.resources.model.sprite.Material
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
 import net.minecraft.core.RegistrySetBuilder
@@ -50,18 +55,13 @@ import net.minecraft.data.PackOutput
 import net.minecraft.data.advancements.AdvancementProvider
 import net.minecraft.data.advancements.AdvancementSubProvider
 import net.minecraft.data.info.BlockListReport
-import net.minecraft.client.data.models.model.ModelTemplates
-import net.minecraft.client.data.models.model.ItemModelUtils
-import net.minecraft.client.resources.model.sprite.Material
 import net.minecraft.data.recipes.RecipeOutput
-import net.minecraft.resources.ResourceKey
+import net.minecraft.data.recipes.RecipeProvider
 import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceKey
 import net.minecraft.world.level.biome.FeatureSorter
 import net.minecraft.world.level.storage.loot.LootTable
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets
-import java.util.concurrent.CompletableFuture
-import java.util.function.BiConsumer
-import java.util.function.Consumer
 
 object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
     override fun onInitializeDataGenerator(fabricDataGenerator: FabricDataGenerator) {
@@ -257,7 +257,15 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
             object : FabricRecipeProvider(output, registriesFuture) {
                 override fun getName() = "Recipes"
 
-                override fun createRecipeProvider(registries: HolderLookup.Provider, recipeOutput: RecipeOutput) = ModRecipeProvider(registries, recipeOutput)
+                override fun createRecipeProvider(registries: HolderLookup.Provider, recipeOutput: RecipeOutput): RecipeProvider {
+                    return object : RecipeProvider(registries, recipeOutput) {
+                        override fun buildRecipes() {
+                            DataGenerationEvents.onGenerateRecipe.fire { listener ->
+                                listener(recipeOutput, registries) { family, features -> generateRecipes(family, features) }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -379,16 +387,16 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     return registriesFuture.thenCompose { registries ->
                         val ops = registries.createSerializationContext(JsonOps.INSTANCE)
                         val report = JsonObject()
-                        BuiltInRegistries.ITEM.listElements().forEach { holder ->
-                            val id = holder.key().identifier()
-                            if (id.namespace == MirageFairy2024.MOD_ID) {
-                                report.add(id.string, JsonObject().also {
-                                    it.add("components", DataComponentMap.CODEC.encodeStart(ops, holder.components()).getOrThrow())
-                                    it.addProperty("class", holder.value().javaClass.name)
-                                })
-                            }
+                        registries.lookupOrThrow(Registries.ITEM).listElements().forEach { holder ->
+                            val identifier = holder.key().identifier()
+                            if (identifier.namespace != MirageFairy2024.MOD_ID) return@forEach
+                            val item = holder.value()
+                            report.add(identifier.string, JsonObject().also {
+                                it.add("components", DataComponentMap.CODEC.encodeStart(ops, item.components()).getOrThrow())
+                                it.addProperty("class", item.javaClass.name)
+                            })
                         }
-                        DataProvider.saveStable(writer, report, output.outputFolder.resolve("reports/items.json"))
+                        DataProvider.saveStable(writer, report, output.getOutputFolder(PackOutput.Target.REPORTS).resolve("items.json"))
                     }
                 }
             }

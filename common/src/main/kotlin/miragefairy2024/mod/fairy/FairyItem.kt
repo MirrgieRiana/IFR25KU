@@ -3,6 +3,11 @@ package miragefairy2024.mod.fairy
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+import java.math.BigInteger
+import java.util.function.Consumer
+import java.util.stream.Stream
+import kotlin.math.log
+import kotlin.math.roundToInt
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.clientProxy
@@ -44,7 +49,6 @@ import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.BIG_INTEGER_CODEC
 import miragefairy2024.util.BIG_INTEGER_STREAM_CODEC
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.Identifier
 import miragefairy2024.util.ItemGroupCard
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
@@ -61,6 +65,7 @@ import miragefairy2024.util.getOrDefault
 import miragefairy2024.util.gold
 import miragefairy2024.util.gray
 import miragefairy2024.util.green
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
 import miragefairy2024.util.itemPropertiesOf
@@ -104,11 +109,6 @@ import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.component.TooltipDisplay
 import net.minecraft.world.item.crafting.display.SlotDisplay
 import net.minecraft.world.level.Level
-import java.math.BigInteger
-import java.util.function.Consumer
-import java.util.stream.Stream
-import kotlin.math.log
-import kotlin.math.roundToInt
 
 object FairyCard {
     val enName = "Mirage Fairy"
@@ -207,7 +207,7 @@ fun initFairyItem() {
 
 private fun createFairyModel(): ModelData {
     return ModelData(
-        parent = Identifier("item/generated"),
+        parent = identifierOf("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/fairy_skin").string,
             "layer1" to MirageFairy2024.identifier("item/fairy_front").string,

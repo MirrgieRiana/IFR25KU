@@ -1,5 +1,7 @@
 package miragefairy2024.client.mod
 
+import java.util.Optional
+import kotlin.math.roundToInt
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.client.lib.MachineScreen
@@ -28,8 +30,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.renderer.Rect2i
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.resources.Identifier
-import java.util.Optional
-import kotlin.math.roundToInt
 
 context(_: ModContext)
 fun initMachineClientModule() {
@@ -168,12 +168,12 @@ abstract class SimpleMachineScreen<H : SimpleMachineScreenHandler>(card: SimpleM
     abstract val arrowTexture: Identifier
     abstract val arrowBound: Rect2i
 
-    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
-        super.extractBackground(context, mouseX, mouseY, delta)
+    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(graphics, mouseX, mouseY, delta)
 
         if (menu.progressMax > 0) {
             val w = (arrowBound.width.toDouble() * (menu.progress.toDouble() / menu.progressMax.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
-            context.blit(
+            graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 arrowTexture,
                 leftPos + arrowBound.x,
@@ -214,12 +214,12 @@ class AuraReflectorFurnaceScreen(card: AuraReflectorFurnaceCard, arguments: Argu
     override val arrowBound = Rect2i(88, 34, 24, 17)
     val fuelBound = Rect2i(48, 37, 13, 13)
 
-    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
-        super.extractBackground(context, mouseX, mouseY, delta)
+    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(graphics, mouseX, mouseY, delta)
 
         if (menu.fuelMax > 0) {
             val h = (fuelBound.height.toDouble() * (menu.fuel.toDouble() / menu.fuelMax.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
-            context.blit(
+            graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 BlueFuelViewRenderer.TEXTURE,
                 leftPos + fuelBound.x - 1,
@@ -240,12 +240,12 @@ class AthanorScreen(card: AthanorCard, arguments: Arguments<AthanorScreenHandler
     override val arrowBound = Rect2i(84, 39, 24, 16)
     val fuelBound = Rect2i(90, 64, 13, 13)
 
-    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
-        super.extractBackground(context, mouseX, mouseY, delta)
+    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(graphics, mouseX, mouseY, delta)
 
         if (menu.fuelMax > 0) {
             val h = (fuelBound.height.toDouble() * (menu.fuel.toDouble() / menu.fuelMax.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
-            context.blit(
+            graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 FuelViewRenderer.TEXTURE,
                 leftPos + fuelBound.x - 1,

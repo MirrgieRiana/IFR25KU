@@ -1,15 +1,15 @@
 package miragefairy2024.util
 
 import net.minecraft.core.Registry
-import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceKey
 
-fun Identifier(namespace: String, path: String): Identifier = Identifier.fromNamespaceAndPath(namespace, path)
-fun Identifier(path: String): Identifier = Identifier.withDefaultNamespace(path)
+fun identifierOf(namespace: String, path: String): Identifier = Identifier.fromNamespaceAndPath(namespace, path)
+fun identifierOf(path: String): Identifier = Identifier.withDefaultNamespace(path)
 fun String.toIdentifier(): Identifier = Identifier.parse(this)
 
-operator fun String.times(identifier: Identifier) = Identifier(identifier.namespace, this + identifier.path)
-operator fun Identifier.times(string: String) = Identifier(this.namespace, this.path + string)
+operator fun String.times(identifier: Identifier) = identifierOf(identifier.namespace, this + identifier.path)
+operator fun Identifier.times(string: String) = identifierOf(this.namespace, this.path + string)
 
 val Identifier.string get() = this.toString()
 val Identifier.pathString get() = "${this.namespace}/${this.path}"
