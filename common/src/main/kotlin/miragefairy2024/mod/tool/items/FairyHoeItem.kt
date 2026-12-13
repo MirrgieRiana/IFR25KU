@@ -60,7 +60,12 @@ open class FairyHoeConfiguration(
 }
 
 class FairyHoeItem(override val configuration: FairyHoeConfiguration, settings: Properties) :
+    // MIGRATION2612_0 ----- DELETE START ----- //
     AdvancedHoeItem(configuration.toolMaterialCard, configuration.tillingRecipe ?: VANILLA_RECIPE, settings.attributes(createAttributes(configuration.toolMaterialCard.tier, configuration.attackDamage, configuration.attackSpeed))),
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    AdvancedHoeItem(configuration.toolMaterialCard, configuration.attackDamage, configuration.attackSpeed, configuration.tillingRecipe ?: VANILLA_RECIPE, settings),
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     FairyToolItem,
     ModifyItemEnchantmentsHandler {
 
@@ -70,10 +75,17 @@ class FairyHoeItem(override val configuration: FairyHoeConfiguration, settings: 
         return true
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         super.hurtEnemy(stack, target, attacker)
         postHitImpl(stack, target, attacker)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return true
+        // MIGRATION2612_0 ----- DELETE END ----- //
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -106,7 +118,12 @@ class MapTillingRecipe(private val map: Map<Block, com.mojang.datafixers.util.Pa
     }
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 open class AdvancedHoeItem(toolMaterialCard: ToolMaterialCard, private val tillingRecipe: TillingRecipe, settings: Properties) : HoeItem(toolMaterialCard.tier, settings) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+open class AdvancedHoeItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, private val tillingRecipe: TillingRecipe, settings: Properties) : HoeItem(toolMaterialCard.toolMaterial, attackDamage, attackSpeed, settings) {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         val VANILLA_RECIPE = MapTillingRecipe(TILLABLES)
         val ROUGHEN_RECIPE = MapTillingRecipe(

@@ -9,11 +9,14 @@ import miragefairy2024.mod.entity.AntimatterBoltCard
 import miragefairy2024.mod.entity.AntimatterBoltEntity
 import miragefairy2024.mod.tool.ToolConfiguration
 import miragefairy2024.mod.tool.ToolMaterialCard
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.mod.tool.toolMaterial
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelDisplayData
 import miragefairy2024.util.ModelDisplayEntryData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.Translation
 import miragefairy2024.util.get
 import miragefairy2024.util.getLevel
@@ -26,6 +29,9 @@ import miragefairy2024.util.yellow
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.component.DataComponents
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -33,8 +39,6 @@ import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.server.level.ServerLevel
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.sounds.SoundSource
@@ -53,10 +57,13 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.TieredItem
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
+import net.minecraft.world.item.component.Weapon
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
@@ -91,10 +98,17 @@ class FairyShootingStaffItem(override val configuration: FairyShootingStaffConfi
         return true
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         super.hurtEnemy(stack, target, attacker)
         postHitImpl(stack, target, attacker)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return true
+        // MIGRATION2612_0 ----- DELETE END ----- //
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -114,7 +128,12 @@ class FairyShootingStaffItem(override val configuration: FairyShootingStaffConfi
 
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 open class ShootingStaffItem(toolMaterialCard: ToolMaterialCard, private val basePower: Float, private val baseMaxDistance: Float, settings: Properties) : TieredItem(toolMaterialCard.tier, settings) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+open class ShootingStaffItem(toolMaterialCard: ToolMaterialCard, private val basePower: Float, private val baseMaxDistance: Float, settings: Properties) : Item(settings.toolMaterial(toolMaterialCard.toolMaterial).component(DataComponents.WEAPON, Weapon(2))) {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         val NOT_ENOUGH_EXPERIENCE_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("fairy_tool_item").toLanguageKey()}.not_enough_experience" }, "Not enough experience", "経験値が足りません")
         val DESCRIPTION_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("shooting_staff").toLanguageKey()}.description" }, "Perform a ranged attack when used", "使用時、射撃攻撃")
@@ -208,6 +227,7 @@ open class ShootingStaffItem(toolMaterialCard: ToolMaterialCard, private val bas
         return InteractionResult.CONSUME
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
+    // MIGRATION2612_0 ----- DELETE START ----- //
 
     override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
         return true
@@ -216,6 +236,7 @@ open class ShootingStaffItem(toolMaterialCard: ToolMaterialCard, private val bas
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         stack.hurtAndBreak(2, attacker, EquipmentSlot.MAINHAND)
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
 }
 
 /**
@@ -226,7 +247,7 @@ open class ShootingStaffItem(toolMaterialCard: ToolMaterialCard, private val bas
  */
 private fun createShootingStaffModel(texture: Identifier): ModelData {
     return ModelData(
-        parent = ResourceLocation("item/handheld"),
+        parent = identifierOf("item/handheld"),
         textures = ModelTexturesData(
             "layer0" to texture.string,
         ),
