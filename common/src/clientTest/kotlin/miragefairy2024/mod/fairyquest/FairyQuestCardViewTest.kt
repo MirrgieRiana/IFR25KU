@@ -41,6 +41,7 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.item.crafting.Ingredient
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -68,7 +69,15 @@ class FairyQuestCardViewTest {
         val name = text { "sample name"() }
         val sample = ItemStack(Items.NAME_TAG)
         sample.set(DataComponents.CUSTOM_NAME, name)
-        val ingredientStack = ItemStackIngredient(listOf(sample)).toVanilla().toIngredientStack(2)
+        val customIngredient = ItemStackIngredient(listOf(sample))
+        val ingredient = Mockito.mock(Ingredient::class.java)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        Mockito.`when`(ingredient.items).thenReturn(customIngredient.getMatchingStacks().toTypedArray())
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        Mockito.`when`(ingredient.display()).thenReturn(customIngredient.display())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
+        val ingredientStack = ingredient.toIngredientStack(2)
 
         val display = ingredientStack.getDisplayItemStacks().single()
 
