@@ -32,7 +32,7 @@ fun (() -> Block).registerColorProvider(provider: BlockColorProvider) = ModEvent
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 fun (() -> Block).registerColorProvider(provider: BlockColorProvider) = ModEvents.onRegisterBlockColorProvider {
-    this() to provider
+    Pair(this(), provider)
 // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
