@@ -15,9 +15,13 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class DataFixerUpperMixin {
     @ModifyReturnValue(method = "update", at = @At("RETURN"), remap = false)
     private <T> Dynamic<T> fixSavedItemStacks(Dynamic<T> data, DSL.TypeReference type, Dynamic<T> input, int version, int newVersion) {
-        if (version >= newVersion || (type != References.CHUNK && type != References.PLAYER && type != References.ENTITY_CHUNK)) return data;
-        DataFixer fixer = (DataFixer) (Object) this;
-        if (fixer != DataFixers.getDataFixer()) return data;
-        return SavedItemStackDataFix.update(fixer, type, data, version, newVersion);
+        if (version >= newVersion) return data;
+        if (type == References.CHUNK || type == References.PLAYER || type == References.ENTITY_CHUNK) {
+            DataFixer fixer = (DataFixer) (Object) this;
+            if (fixer != DataFixers.getDataFixer()) return data;
+            return SavedItemStackDataFix.update(fixer, type, data, version, newVersion);
+        } else {
+            return data;
+        }
     }
 }
