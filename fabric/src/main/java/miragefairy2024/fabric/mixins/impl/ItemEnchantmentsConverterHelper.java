@@ -1,6 +1,9 @@
 package miragefairy2024.fabric.mixins.impl;
 
 import miragefairy2024.fabric.mixins.api.ItemEnchantmentsCallback;
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.component.DataComponentPatch;
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.component.DataComponents;
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.ItemInstance;
@@ -38,7 +41,12 @@ public class ItemEnchantmentsConverterHelper {
         if (itemInstance instanceof ItemStack stack) {
             itemStack2 = stack.copy();
         } else if (itemInstance instanceof ItemStackTemplate template) {
-            itemStack2 = template.create();
+            ItemEnchantments itemEnchantments = convertItemEnchantments(template, template.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
+            DataComponentPatch.SplitResult split = template.components().split();
+            DataComponentPatch.Builder builder = DataComponentPatch.builder().set(split.added());
+            split.removed().forEach(builder::remove);
+            builder.set(DataComponents.ENCHANTMENTS, itemEnchantments);
+            return new ItemStackTemplate(template.item(), template.count(), builder.build());
         } else {
             return itemInstance;
         }
