@@ -21,27 +21,22 @@ import miragefairy2024.util.ResourceLocation
 import miragefairy2024.util.createItemStack
 // MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.isNotIn
-import net.minecraft.client.Minecraft
 // MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.Minecraft
 import net.minecraft.client.resources.model.ModelResourceLocation
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.renderer.SubmitNodeCollector
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
+import net.minecraft.client.renderer.block.BlockModelRenderState
 import net.minecraft.client.renderer.item.ItemModel
 import net.minecraft.client.renderer.item.ItemModelResolver
 import net.minecraft.client.renderer.item.ItemStackRenderState
 import net.minecraft.client.renderer.item.ModelRenderProperties
-import net.minecraft.client.renderer.item.TrackingItemStackRenderState
-import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.core.Direction
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.Mth
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.util.RandomSource
-// MIGRATION2612_0 +++++ ADD END +++++ */
-import net.minecraft.world.item.ItemDisplayContext
 // MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.Items
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -60,7 +55,7 @@ fun initFairyQuestClientModule() {
             model.transforms.getTransform(renderMode).apply(leftHanded, matrices)
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-class FairyQuestOverlay(val portal: List<BlockStateModelPart>, val icon: ItemStackRenderState?)
+class FairyQuestOverlay(val portal: BlockModelRenderState, val icon: ItemStackRenderState?)
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
             // MIGRATION2612_0 ----- DELETE START ----- //
@@ -93,26 +88,20 @@ class FairyQuestItemModel(model: ItemModel, properties: ModelRenderProperties, t
                     val resultModel = Minecraft.getInstance().itemRenderer.getModel(recipe.icon(), null, null, 0)
                     Minecraft.getInstance().itemRenderer.render(recipe.icon(), ItemDisplayContext.GUI, false, matrices, vertexConsumers, light, overlay, resultModel)
                 }
+            }
             // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     private val portalBlockState = Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS, Direction.Axis.X)
 
     override fun extractOverlay(output: ItemStackRenderState, stack: ItemStack, resolver: ItemModelResolver): FairyQuestOverlay? {
         if (stack isNotIn FairyQuestCardCard.item()) return null
-        val portalModel = Minecraft.getInstance().modelManager.blockStateModelSet.get(portalBlockState)
-        val portalParts = buildList { portalModel.collectParts(RandomSource.create(0), this) }
-        val icon = stack.getFairyQuestRecipe()?.icon()?.let { iconStack ->
-            TrackingItemStackRenderState().also { state ->
-                resolver.updateForTopItem(state, iconStack, ItemDisplayContext.GUI, null, null, 0)
-                output.appendModelIdentityElement(state.modelIdentity)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
-            }
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        }
+        val portal = extractBlockOverlay(output, portalBlockState)
+        val iconStack = stack.getFairyQuestRecipe()?.icon()
+        val icon = if (iconStack != null) extractItemOverlay(output, iconStack, resolver) else null
         output.setAnimated() // ポータルのテクスチャはアニメーションするのだ～🌱
-        return FairyQuestOverlay(portalParts, icon)
+        return FairyQuestOverlay(portal, icon)
     }
-        // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun submit(argument: FairyQuestOverlay?, poseStack: PoseStack, submitNodeCollector: SubmitNodeCollector, lightCoords: Int, overlayCoords: Int, hasFoil: Boolean, outlineColor: Int) {
@@ -121,7 +110,7 @@ class FairyQuestItemModel(model: ItemModel, properties: ModelRenderProperties, t
             poseStack.translate(0F, 1F / 16F, 0F)
             poseStack.scale(0.5F, 0.5F, 0.01F)
             poseStack.translate(-0.5F, -0.5F, -0.5F)
-            submitNodeCollector.submitBlockModel(poseStack, RenderTypes.cutoutMovingBlock(), argument.portal, intArrayOf(), lightCoords, overlayCoords, outlineColor)
+            argument.portal.submit(poseStack, submitNodeCollector, lightCoords, overlayCoords, outlineColor)
     // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         /* MIGRATION2612_0 +++++ ADD START +++++ //

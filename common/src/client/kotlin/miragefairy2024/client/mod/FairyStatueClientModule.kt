@@ -23,7 +23,6 @@ import net.minecraft.client.renderer.item.ItemModel
 import net.minecraft.client.renderer.item.ItemModelResolver
 import net.minecraft.client.renderer.item.ItemStackRenderState
 import net.minecraft.client.renderer.item.ModelRenderProperties
-import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemDisplayContext
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -57,11 +56,7 @@ class FairyStatueItemModel(model: ItemModel, properties: ModelRenderProperties, 
     override fun extractOverlay(output: ItemStackRenderState, stack: ItemStack, resolver: ItemModelResolver): ItemStackRenderState? {
         if (stack.item !is FairyStatueBlockItem) return null
         val fairy = stack.getFairyMotif()?.createFairyItemStack() ?: return null
-        val fairyState = TrackingItemStackRenderState()
-        resolver.updateForTopItem(fairyState, fairy, ItemDisplayContext.GUI, null, null, 0)
-        if (fairyState.isAnimated) output.setAnimated()
-        output.appendModelIdentityElement(fairyState.modelIdentity)
-        return fairyState
+        return extractItemOverlay(output, fairy, resolver)
     }
 
     override fun submit(argument: ItemStackRenderState?, poseStack: PoseStack, submitNodeCollector: SubmitNodeCollector, lightCoords: Int, overlayCoords: Int, hasFoil: Boolean, outlineColor: Int) {

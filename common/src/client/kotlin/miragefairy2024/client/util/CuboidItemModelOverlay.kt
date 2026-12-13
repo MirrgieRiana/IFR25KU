@@ -6,12 +6,16 @@ import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.mod.FairyStatueItemModel
 import miragefairy2024.client.mod.fairyquest.FairyQuestItemModel
+import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
+import net.minecraft.client.renderer.block.BlockModelRenderState
+import net.minecraft.client.renderer.block.model.BlockDisplayContext
 import net.minecraft.client.renderer.item.CuboidItemModelWrapper
 import net.minecraft.client.renderer.item.ItemModel
 import net.minecraft.client.renderer.item.ItemModelResolver
 import net.minecraft.client.renderer.item.ItemStackRenderState
 import net.minecraft.client.renderer.item.ModelRenderProperties
+import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.client.renderer.special.SpecialModelRenderer
 import net.minecraft.client.resources.model.ModelBaker
 import net.minecraft.client.resources.model.ResolvableModel
@@ -20,6 +24,7 @@ import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.ItemOwner
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.block.state.BlockState
 import org.joml.Matrix4f
 import org.joml.Matrix4fc
 import org.joml.Vector3fc
@@ -46,6 +51,25 @@ abstract class CuboidItemModelOverlay<T : Any>(
     final override fun getExtents(output: Consumer<Vector3fc>) = Unit
 
     protected abstract fun extractOverlay(output: ItemStackRenderState, stack: ItemStack, resolver: ItemModelResolver): T?
+
+    protected fun extractItemOverlay(output: ItemStackRenderState, stack: ItemStack, resolver: ItemModelResolver): ItemStackRenderState {
+        val itemRenderState = TrackingItemStackRenderState()
+        resolver.updateForTopItem(itemRenderState, stack, ItemDisplayContext.GUI, null, null, 0)
+        if (itemRenderState.isAnimated) output.setAnimated()
+        output.appendModelIdentityElement(itemRenderState.modelIdentity)
+        return itemRenderState
+    }
+
+    protected fun extractBlockOverlay(output: ItemStackRenderState, blockState: BlockState): BlockModelRenderState {
+        val blockModelRenderState = BlockModelRenderState()
+        Minecraft.getInstance().blockModelResolver.update(blockModelRenderState, blockState, BLOCK_DISPLAY_CONTEXT)
+        output.appendModelIdentityElement(blockState)
+        return blockModelRenderState
+    }
+
+    companion object {
+        private val BLOCK_DISPLAY_CONTEXT: BlockDisplayContext = BlockDisplayContext.create()
+    }
 
     enum class Type(path: String, private val wrap: (ItemModel, ModelRenderProperties, Matrix4fc) -> ItemModel) {
         FAIRY_STATUE("fairy_statue_overlay", ::FairyStatueItemModel),
