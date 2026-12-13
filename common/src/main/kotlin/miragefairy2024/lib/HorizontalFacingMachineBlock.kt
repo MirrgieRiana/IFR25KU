@@ -3,7 +3,12 @@ package miragefairy2024.lib
 import miragefairy2024.util.checkType
 import miragefairy2024.util.getOrNull
 import miragefairy2024.util.immediateSuccessInteractionResultOf
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.isNotIn
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.withId
+// MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -26,7 +31,12 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, *>) : SimpleHorizontalFacingBlock(card.createBlockSettings()), EntityBlock {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, *>) : SimpleHorizontalFacingBlock(card.createBlockSettings().withId(card.identifier)), EntityBlock {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     companion object {
         fun getActualSide(blockState: BlockState, side: Direction): Direction {
             return when (side) {
@@ -51,6 +61,7 @@ abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, 
         return blockEntity.triggerEvent(type, data)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState, moved: Boolean) {
         if (state isNotIn newState.block) {
@@ -59,11 +70,12 @@ abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, 
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
 
     // Move
 
     override fun <T : BlockEntity> getTicker(level: Level, state: BlockState, type: BlockEntityType<T>): BlockEntityTicker<T>? {
-        return if (level.isClientSide) {
+        return if (level.isClientSide()) {
             checkType(type, card.blockEntityType()) { level2, pos, state2, blockEntity ->
                 blockEntity.clientTick(level2, pos, state2)
             }
@@ -83,11 +95,11 @@ abstract class HorizontalFacingMachineBlock(private val card: MachineCard<*, *, 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hitResult: BlockHitResult): InteractionResult {
         openMenu(level, pos, player)
-        return immediateSuccessInteractionResultOf(level.isClientSide)
+        return immediateSuccessInteractionResultOf(level.isClientSide())
     }
 
     protected fun openMenu(level: Level, pos: BlockPos, player: Player) {
-        if (level.isClientSide) return
+        if (level.isClientSide()) return
         val blockEntity = card.blockEntityAccessor.castOrNull(level.getBlockEntity(pos)) ?: return
         player.openMenu(object : ExtendedMenuProvider<Unit> {
             override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player) = blockEntity.createMenu(syncId, playerInventory, player)

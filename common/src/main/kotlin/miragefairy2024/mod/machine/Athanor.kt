@@ -1,6 +1,8 @@
 package miragefairy2024.mod.machine
 
+import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import dev.architectury.registry.fuel.FuelRegistry
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -24,11 +26,11 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.immediateSuccessInteractionResultOf
-import miragefairy2024.util.int
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.normal
 import miragefairy2024.util.on
+import miragefairy2024.util.read
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerCutoutRenderLayer
@@ -37,16 +39,17 @@ import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.rotateY90
+import miragefairy2024.util.store
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.with
 import miragefairy2024.util.withHorizontalRotation
-import miragefairy2024.util.wrapper
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.util.RandomSource
@@ -91,7 +94,7 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
     override fun createIdentifier() = MirageFairy2024.identifier("athanor")
     override fun createName() = EnJa("Athanor", "アタノール")
     override fun createPoemList() = PoemList(2).poem(EnJa("Long-term heating by fuel tower", "天をつらぬく燃料塔。")) // 油脂、灰、そして金属塩。 // 時空に聳えるフロギストン。
-    override fun createBlockSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(2.0F, 6.0F).noOcclusion().lightLevel(Blocks.litBlockEmission(12))
+    override fun createBlockSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(2.0F, 6.0F).noOcclusion().lightLevel { if (it[BlockStateProperties.LIT]) 12 else 0 }
     override fun createBlock() = AthanorBlock(this)
     override fun createBlockEntityAccessor() = BlockEntityAccessor(::AthanorBlockEntity)
     override fun createScreenHandler(arguments: MachineScreenHandler.Arguments) = AthanorScreenHandler(this, arguments)
@@ -292,7 +295,7 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
     }
 
     override fun playerWillDestroy(level: Level, pos: BlockPos, state: BlockState, player: Player): BlockState {
-        if (!level.isClientSide && (player.isCreative || !player.hasCorrectToolForDrops(state))) {
+        if (!level.isClientSide() && (player.isCreative || !player.hasCorrectToolForDrops(state))) {
             if (state[HALF] == DoubleBlockHalf.UPPER) run {
                 val lowerPos = pos.below()
                 val lowerBlockState = level.getBlockState(lowerPos)
@@ -315,7 +318,7 @@ class AthanorBlock(private val card: AthanorCard) : SimpleMachineBlock(card) {
             DoubleBlockHalf.LOWER -> pos
         }
         openMenu(level, actualPos, player)
-        return immediateSuccessInteractionResultOf(level.isClientSide)
+        return immediateSuccessInteractionResultOf(level.isClientSide())
     }
 
 
@@ -365,13 +368,25 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
     private class Data {
         var fuelMax = 0
         var fuel = 0
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    Codec.INT.fieldOf("FuelMax").orElse(0).forGetter { it.fuelMax },
+                    Codec.INT.fieldOf("Fuel").orElse(0).forGetter { it.fuel },
+                ).apply(instance) { fuelMax, fuel ->
+                    val data = Data()
+                    data.fuelMax = fuelMax
+                    data.fuel = fuel
+                    data
+                }
+            }
+        }
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.fuelMax = nbt.wrapper["FuelMax"].int.get() ?: 0
-        data.fuel = nbt.wrapper["Fuel"].int.get() ?: 0
+        val data = nbt.read(Data.CODEC, registries)
         fuelMax = data.fuelMax
         fuel = data.fuel
     }
@@ -381,8 +396,7 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
         val data = Data()
         data.fuelMax = fuelMax
         data.fuel = fuel
-        nbt.wrapper["FuelMax"].int.set(data.fuelMax)
-        nbt.wrapper["Fuel"].int.set(data.fuel)
+        nbt.store(Data.CODEC, data, registries)
     }
 
     override fun setChanged() {
@@ -418,7 +432,7 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
         // TODO state
     }
 
-    override fun onRecipeCheck(level: Level, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
+    override fun onRecipeCheck(level: ServerLevel, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
         if (!super.onRecipeCheck(level, pos, state, listeners)) return false
         if (fuel == 0) listeners += checkFuelInsert(level) ?: return false
         return true

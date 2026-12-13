@@ -19,13 +19,22 @@ import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.mod.recipeviewer.views.tooltip
 import miragefairy2024.util.BiomeCondition
 import miragefairy2024.util.EnJa
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.createItemStack
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.invoke
+import miragefairy2024.util.lookupOrThrow2
 import miragefairy2024.util.pathString
 import miragefairy2024.util.text
 import miragefairy2024.util.times
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.toIngredient
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.translate
 import net.minecraft.core.RegistryAccess
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.registries.BuiltInRegistries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
 import net.minecraft.world.level.Level
@@ -52,7 +61,12 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
     override fun getId() = MirageFairy2024.identifier("common_motif_recipe")
     override fun getName() = EnJa("Common Fairy", "コモン妖精")
     override fun getIcon() = MotifCard.WATER.createFairyItemStack()
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getWorkstations() = MIRAGE_FLOUR_TAG.toIngredient().items.toList()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun getWorkstations() = BuiltInRegistries.ITEM.getTagOrEmpty(MIRAGE_FLOUR_TAG).map { it.value().createItemStack() }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getRecipeCodec(registryAccess: RegistryAccess) = CommonMotifRecipe.CODEC
     override fun getOutputs(recipeEntry: RecipeEntry<CommonMotifRecipe>) = listOf(recipeEntry.recipe.motif.createFairyItemStack())
 
@@ -98,12 +112,7 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
                 is BiomeCondition.BiomeKey -> label.tooltip(text { translate(condition.biomeKey.identifier().toLanguageKey("biome")) })
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 is BiomeCondition.BiomeTag -> {
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    val biomes = level.registryAccess().registryOrThrow(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    val biomes = level.registryAccess().lookupOrThrow(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
+                    val biomes = level.registryAccess().lookupOrThrow2(Registries.BIOME).getTagOrEmpty(condition.biomeTag).toList()
                     val lines = mutableListOf<Component>()
                     // MIGRATION2612_0 ----- DELETE START ----- //
                     lines += biomes.sortedBy { it.unwrapKey().get().location() }.take(10).map {

@@ -5,8 +5,10 @@ import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry
 import net.minecraft.core.registries.BuiltInRegistries
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.registries.Registries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.BlockFamily
-import net.minecraft.data.recipes.RecipeProvider
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -17,6 +19,9 @@ import net.minecraft.tags.TagKey
 import net.minecraft.world.flag.FeatureFlagSet
 import net.minecraft.world.flag.FeatureFlags
 import net.minecraft.world.level.block.Block
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.block.state.BlockBehaviour
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.Property
 import kotlin.jvm.optionals.getOrNull
@@ -29,6 +34,10 @@ fun Identifier.toBlock(): Block = BuiltInRegistries.BLOCK.get(this)
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 fun Identifier.toBlock(): Block = BuiltInRegistries.BLOCK.getValue(this)
+
+fun BlockBehaviour.Properties.withId(identifier: Identifier): BlockBehaviour.Properties = this.setId(Registries.BLOCK with identifier)
+
+fun blockPropertiesOf(identifier: Identifier) = BlockBehaviour.Properties.of().withId(identifier)
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
 context(_: ModContext)
@@ -53,7 +62,7 @@ context(_: ModContext)
 fun registerBlockFamily(baseBlock: () -> Block, hasSeparateSideTexture: Boolean, initializer: (BlockFamily.Builder) -> BlockFamily.Builder) {
     val family by lazy { initializer(BlockFamily.Builder(baseBlock())).family }
     DataGenerationEvents.onGenerateBlockFamilyBlockModel { Pair(family, hasSeparateSideTexture) }
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
-        RecipeProvider.generateRecipes(recipeOutput, family, FeatureFlagSet.of(FeatureFlags.VANILLA))
+    DataGenerationEvents.onGenerateRecipe { _, _, generateRecipes ->
+        generateRecipes(family, FeatureFlagSet.of(FeatureFlags.VANILLA))
     }
 }

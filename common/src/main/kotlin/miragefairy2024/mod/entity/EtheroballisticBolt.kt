@@ -132,7 +132,10 @@ class EtheroballisticBoltEntity(entityType: EntityType<out EtheroballisticBoltEn
         // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // 衝突判定
-        val hitResult = ProjectileUtil.getHitResultOnMoveVector(this) { (getOwner() == null || it.type != getOwner()!!.type) && it.isPickable }
+        val hitResult = ProjectileUtil.getHitResultOnMoveVector(this) {
+            val owner = getOwner()
+            (owner == null || it.type != owner.type) && it.isPickable
+        }
         // MIGRATION2612_0 ----- DELETE START ----- //
         if (hitResult.type != HitResult.Type.MISS) onHit(hitResult)
         if (isRemoved) return

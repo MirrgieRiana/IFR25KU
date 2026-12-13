@@ -8,10 +8,7 @@ import miragefairy2024.util.obtain
 import miragefairy2024.util.plus
 import miragefairy2024.util.red
 import miragefairy2024.util.text
-import net.minecraft.advancements.CriteriaTriggers
 import net.minecraft.network.chat.Component
-import net.minecraft.server.level.ServerPlayer
-import net.minecraft.stats.Stats
 import net.minecraft.util.StringUtil
 import net.minecraft.world.InteractionHand
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -31,27 +28,38 @@ import net.minecraft.world.item.UseAnim as ItemUseAnimation
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.ItemUseAnimation
+import net.minecraft.world.item.component.TooltipDisplay
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.gameevent.GameEvent
+// MIGRATION2612_0 ----- DELETE END ----- //
+import java.util.function.Consumer
 
 class DrinkItem(settings: Properties, private val flaming: Int? = null) : FoodItem(settings) {
     companion object {
         val FLAMING_TRANSLATION = Translation({ "item.${MirageFairy2024.identifier("drink").toLanguageKey()}.burning" }, "Flaming", "炎上")
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun appendHoverText(stack: ItemStack, context: TooltipContext, tooltipComponents: MutableList<Component>, tooltipFlag: TooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+        val builder = Consumer<Component> { tooltipComponents += it }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun appendHoverText(itemStack: ItemStack, context: TooltipContext, display: TooltipDisplay, builder: Consumer<Component>, tooltipFlag: TooltipFlag) {
+        super.appendHoverText(itemStack, context, display, builder, tooltipFlag)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
-        if (flaming != null) tooltipComponents += text { (FLAMING_TRANSLATION() + " (${StringUtil.formatTickDuration(flaming * 20, context.tickRate())}"() + ")"()).red }
+        if (flaming != null) builder.accept(text { (FLAMING_TRANSLATION() + " (${StringUtil.formatTickDuration(flaming * 20, context.tickRate())}"() + ")"()).red })
     }
 
     override fun finishUsingItem(stack: ItemStack, level: Level, user: LivingEntity): ItemStack {
         super.finishUsingItem(stack, level, user)
-        if (user is ServerPlayer) CriteriaTriggers.CONSUME_ITEM.trigger(user, stack)
-        if (user is Player) user.awardStat(Stats.ITEM_USED.get(this))
+        // MIGRATION2612_0 ----- DELETE START ----- //
         user.gameEvent(GameEvent.DRINK)
-        if (!level.isClientSide) {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        if (!level.isClientSide()) {
             if (flaming != null) user.igniteForSeconds(flaming.toFloat())
         }
         return if (stack.isEmpty) {

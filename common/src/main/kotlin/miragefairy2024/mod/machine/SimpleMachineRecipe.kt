@@ -3,8 +3,14 @@ package miragefairy2024.mod.machine
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import dev.architectury.platform.Platform
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.ModEvents
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.common.CustomizedRemainderRegistry
 import miragefairy2024.util.RecipeGenerationSettings
 import miragefairy2024.util.Registration
@@ -19,8 +25,14 @@ import miragefairy2024.util.toIngredientStack
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.toNonNullList
 // MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.with
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.min
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.advancements.AdvancementRequirements
 import net.minecraft.advancements.AdvancementRewards
 import net.minecraft.advancements.Criterion
@@ -30,11 +42,13 @@ import net.minecraft.advancements.critereon.RecipeUnlockedTrigger
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.advancements.criterion.RecipeUnlockedTrigger
 // MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.core.HolderGetter
 import net.minecraft.core.HolderLookup
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.core.NonNullList
 // MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.registries.Registries
 import net.minecraft.data.recipes.RecipeBuilder
 import net.minecraft.data.recipes.RecipeCategory
 import net.minecraft.data.recipes.RecipeOutput
@@ -46,12 +60,20 @@ import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.RandomSource
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.PlacementInfo
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.crafting.Recipe
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.RecipeBookCategories
+import net.minecraft.world.item.crafting.RecipeBookCategory
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.crafting.RecipeInput
 import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.item.crafting.RecipeType
@@ -68,7 +90,7 @@ abstract class SimpleMachineRecipeCard<R : SimpleMachineRecipe> {
     }
 
     @Suppress("LeakingThis")
-    val serializer = SimpleMachineRecipe.Serializer(this)
+    val serializer = SimpleMachineRecipe.createSerializer(this)
 
     abstract val recipeClass: Class<R>
 
@@ -78,6 +100,14 @@ abstract class SimpleMachineRecipeCard<R : SimpleMachineRecipe> {
     fun init() {
         Registration(BuiltInRegistries.RECIPE_TYPE, identifier) { type }.register()
         Registration(BuiltInRegistries.RECIPE_SERIALIZER, identifier) { serializer }.register()
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+
+        ModEvents.onInitialize {
+            // PF-EMI は Fabric では IFR のシリアライザー登録前に同期対象を走査し、NeoForge ではデータパック同期時にレシピを送信するのだ～🌱
+            // PF-EMI のないサーバーが機械レシピだけを送ると、クライアントの PF-EMI がバニラレシピの代替表示をやめるのだ～🌱
+            if (Platform.isFabric() && Platform.isModLoaded("emi")) RecipeSynchronization.synchronizeRecipeSerializer(serializer)
+        }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 }
@@ -125,8 +155,19 @@ open class SimpleMachineRecipe(
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getGroup() = group
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun group() = group
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+    override fun showNotification() = true
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun placementInfo(): PlacementInfo = PlacementInfo.create(inputs.map { it.ingredient })
+    override fun recipeBookCategory(): RecipeBookCategory = RecipeBookCategories.CRAFTING_MISC
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     interface MatchResult {
         fun craft(random: RandomSource?, isSimulating: Boolean): CraftResult
     }
@@ -215,16 +256,33 @@ open class SimpleMachineRecipe(
         return craftResult.remainingItemStacks.toNonNullList()
     }
 
-    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun assemble(inventory: SimpleMachineRecipeInput, registries: HolderLookup.Provider): ItemStack = outputs.first().copy()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun assemble(input: SimpleMachineRecipeInput): ItemStack = outputs.first().copy()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun canCraftInDimensions(width: Int, height: Int) = width * height >= inputs.size
     override fun getResultItem(registries: HolderLookup.Provider) = outputs.first()
     override fun getToastSymbol() = card.getIcon()
+    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun getSerializer() = card.serializer
     override fun getType() = card.type
 
-    class Serializer<R : SimpleMachineRecipe>(private val card: SimpleMachineRecipeCard<R>) : RecipeSerializer<R> {
-        override fun codec(): MapCodec<R> = RecordCodecBuilder.mapCodec { instance ->
+    companion object {
+        fun <R : SimpleMachineRecipe> createSerializer(card: SimpleMachineRecipeCard<R>): RecipeSerializer<R> {
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            return object : RecipeSerializer<R> {
+                override fun codec() = createCodec(card)
+                override fun streamCodec() = createStreamCodec(card)
+            }
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            return RecipeSerializer(createCodec(card), createStreamCodec(card))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+        }
+
+        private fun <R : SimpleMachineRecipe> createCodec(card: SimpleMachineRecipeCard<R>): MapCodec<R> = RecordCodecBuilder.mapCodec { instance ->
             instance.group(
                 Codec.STRING.fieldOf("group").forGetter { it.group },
                 Input.CODEC.listOf().fieldOf("inputs").forGetter { it.inputs },
@@ -233,7 +291,7 @@ open class SimpleMachineRecipe(
             ).apply(instance, card::createRecipe)
         }
 
-        override fun streamCodec(): StreamCodec<RegistryFriendlyByteBuf, R> = StreamCodec.composite(
+        private fun <R : SimpleMachineRecipe> createStreamCodec(card: SimpleMachineRecipeCard<R>): StreamCodec<RegistryFriendlyByteBuf, R> = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8,
             { it.group },
             Input.STREAM_CODEC.list(),
@@ -251,22 +309,33 @@ open class SimpleMachineRecipe(
 context(_: ModContext)
 fun <R : SimpleMachineRecipe> registerSimpleMachineRecipeGeneration(
     card: SimpleMachineRecipeCard<R>,
-    inputs: List<() -> SimpleMachineRecipe.Input>,
+    inputs: List<(HolderGetter<Item>) -> SimpleMachineRecipe.Input>,
     outputs: List<() -> ItemStack>,
     duration: Int,
     block: SimpleMachineRecipeJsonBuilder<R>.() -> Unit = {},
 ): RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<R>> {
     require(outputs.isNotEmpty())
     val settings = RecipeGenerationSettings<SimpleMachineRecipeJsonBuilder<R>>()
-    DataGenerationEvents.onGenerateRecipe { recipeOutput, _ ->
-        val builder = SimpleMachineRecipeJsonBuilder(card, RecipeCategory.MISC, inputs.map { p -> p() }, outputs.map { p -> p() }, duration)
+    DataGenerationEvents.onGenerateRecipe { recipeOutput, registries, _ ->
+        val items: HolderGetter<Item> = registries.lookupOrThrow(Registries.ITEM)
+        val builder = SimpleMachineRecipeJsonBuilder(card, RecipeCategory.MISC, inputs.map { it(items) }, outputs.map { p -> p() }, duration)
         builder.group(outputs.first()().item)
         settings.listeners.forEach { listener ->
+            // MIGRATION2612_0 ----- DELETE START ----- //
             listener(builder)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            listener(builder, registries.lookupOrThrow(Registries.ITEM))
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         block(builder)
         val identifier = settings.idModifiers.fold(outputs.first()().item.getIdentifier()) { id, idModifier -> idModifier(id) }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         builder.save(recipeOutput, identifier)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        builder.save(recipeOutput, Registries.RECIPE with identifier)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
     return settings
 }
@@ -287,9 +356,21 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
 
     override fun unlockedBy(name: String, condition: Criterion<*>) = this.also { criteria[name] = condition }
     override fun group(string: String?) = this.also { this.group = string ?: "" }
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getResult(): Item = outputs.first().item
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun defaultId(): ResourceKey<Recipe<*>> = Registries.RECIPE with outputs.first().item.getIdentifier()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun save(recipeOutput: RecipeOutput, recipeId: Identifier) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun save(output: RecipeOutput, location: ResourceKey<Recipe<*>>) {
+        val recipeOutput = output
+        val recipeId = location
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         check(criteria.isNotEmpty()) { "No way of obtaining recipe $recipeId" }
         val advancementBuilder = recipeOutput.advancement()
             .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
@@ -298,6 +379,11 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
         criteria.forEach {
             advancementBuilder.addCriterion(it.key, it.value)
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         recipeOutput.accept(recipeId, card.createRecipe(group, inputs, outputs, duration), advancementBuilder.build("recipes/${category.folderName}/" * recipeId))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        recipeOutput.accept(recipeId, card.createRecipe(group, inputs, outputs, duration), advancementBuilder.build("recipes/${category.folderName}/" * recipeId.identifier()))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
