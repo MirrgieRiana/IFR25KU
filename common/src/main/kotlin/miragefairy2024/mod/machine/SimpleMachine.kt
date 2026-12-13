@@ -15,7 +15,6 @@ import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.mergeInventory
 import miragefairy2024.util.normal
-import miragefairy2024.util.notEmptyOrNull
 import miragefairy2024.util.read
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
@@ -111,13 +110,9 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
 
         companion object {
             val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
-                val queueCodec = ItemStacks.Slot.CODEC.listOf().xmap(
-                    { slots -> ItemStacks(slots.mapNotNull { it.item.notEmptyOrNull }) },
-                    ItemStacks::toSlots,
-                ).fieldOf("Items").orElse(ItemStacks.EMPTY).codec()
                 instance.group(
-                    queueCodec.fieldOf("CraftingInventory").orElse(ItemStacks.EMPTY).forGetter { it.craftingInventory },
-                    queueCodec.fieldOf("WaitingInventory").orElse(ItemStacks.EMPTY).forGetter { it.waitingInventory },
+                    ItemStacks.INVENTORY_CODEC.fieldOf("CraftingInventory").orElse(ItemStacks.EMPTY).forGetter { it.craftingInventory },
+                    ItemStacks.INVENTORY_CODEC.fieldOf("WaitingInventory").orElse(ItemStacks.EMPTY).forGetter { it.waitingInventory },
                     Codec.INT.fieldOf("ProgressMax").orElse(0).forGetter { it.progressMax },
                     Codec.INT.fieldOf("Progress").orElse(0).forGetter { it.progress },
                 ).apply(instance) { craftingInventory, waitingInventory, progressMax, progress ->
