@@ -54,30 +54,16 @@ fun RegistryAccess.toSlotDisplayContext(): ContextMap = ContextMap.Builder()
     .create(SlotDisplayContext.CONTEXT)
 
 // MIGRATION2612_0 +++++ ADD END +++++ */
-fun IngredientStack(ingredient: Ingredient) = ingredient.toIngredientStack()
-
-fun IngredientStack(itemStack: ItemStack, amount: Int = 1) = IngredientStack(itemStack.toIngredient(), amount)
+fun IngredientStack(ingredient: Ingredient) = IngredientStack(ingredient, 0)
 
 fun Ingredient.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
 
-fun ItemStack.toIngredientStack(amount: Int = 1): IngredientStack {
-    return IngredientStack(this, amount)
-}
+fun ItemStack.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
 fun Item.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
-fun TagKey<Item>.toIngredientStack(amount: Int = 1): IngredientStack {
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val ingredient = this.toIngredient()
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val ingredient: Ingredient = Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(this))
-    // MIGRATION2612_0 +++++ ADD END +++++ */
-    return IngredientStack(ingredient, amount)
-}
+@JvmName("toIngredientStackFromItemStacks")
+fun Iterable<ItemStack>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
 @JvmName("toIngredientStackFromItems")
-fun Iterable<Item>.toIngredientStack(amount: Int = 1): IngredientStack {
-    val itemStacks = this.map { it.createItemStack() }.filter { it.isNotEmpty }
-    return IngredientStack(itemStacks.toIngredient(), amount)
-}
+fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.map { it.createItemStack() }.filter { it.isNotEmpty }.toIngredientStack(amount)
