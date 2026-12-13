@@ -67,7 +67,6 @@ object SavedItemStackDataFix {
         }
 
         // MIGRATION2612_0 +++++ ADD END +++++ */
-
         fun <T> Dynamic<T>.updateEntity(): Dynamic<T> = this
             .update("fabric:attachments") { it.updateAttachments() }
             /* MIGRATION2612_0 +++++ ADD START +++++ //
