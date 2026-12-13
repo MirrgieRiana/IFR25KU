@@ -1,9 +1,8 @@
 package miragefairy2024.client.fabric
 
 import com.google.gson.JsonElement
-/* MIGRATION2612_0 +++++ ADD START +++++ //
+import com.google.gson.JsonObject
 import com.mojang.serialization.JsonOps
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.DataGenerationEvents
@@ -11,12 +10,10 @@ import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
 import miragefairy2024.util.TagGenerator
-import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.toIdentifier
-import miragefairy2024.util.with
 import mirrg.kotlin.gson.hydrogen.jsonArray
 import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
@@ -52,6 +49,10 @@ import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
 import net.minecraft.core.RegistrySetBuilder
+import net.minecraft.core.component.DataComponentMap
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.registries.BuiltInRegistries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.CachedOutput
 import net.minecraft.data.DataProvider
@@ -59,7 +60,6 @@ import net.minecraft.data.PackOutput
 import net.minecraft.data.advancements.AdvancementProvider
 import net.minecraft.data.advancements.AdvancementSubProvider
 import net.minecraft.data.info.BlockListReport
-import net.minecraft.data.info.ItemListReport
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.data.models.BlockModelGenerators
 import net.minecraft.data.models.ItemModelGenerators
@@ -81,9 +81,7 @@ import net.minecraft.client.renderer.block.dispatch.Variant
 import net.minecraft.client.resources.model.sprite.Material
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeOutput
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.data.recipes.RecipeProvider
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -100,6 +98,12 @@ import java.util.function.Consumer
 
 object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
     override fun onInitializeDataGenerator(fabricDataGenerator: FabricDataGenerator) {
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(fabricDataGenerator.registries.join()).forEach {
+            it.apply()
+        }
+
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         DataGenerationEvents.onInitializeDataGenerator.fire { it() }
 
         val pack = fabricDataGenerator.createPack()
@@ -364,14 +368,22 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
             // MIGRATION2612_0 ----- DELETE END ----- //
             object : FabricRecipeProvider(output, registriesFuture) {
                 // MIGRATION2612_0 ----- DELETE START ----- //
-                override fun buildRecipes(recipeOutput: RecipeOutput) = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
+                override fun buildRecipes(recipeOutput: RecipeOutput) {
+                    DataGenerationEvents.onGenerateRecipe.fire { listener ->
+                        listener(recipeOutput, registries) { family, features -> RecipeProvider.generateRecipes(recipeOutput, family, features) }
+                    }
+                }
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 override fun getName() = "Recipes"
 
                 override fun createRecipeProvider(registries: HolderLookup.Provider, recipeOutput: RecipeOutput): RecipeProvider {
                     return object : RecipeProvider(registries, recipeOutput) {
-                        override fun buildRecipes() = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
+                        override fun buildRecipes() {
+                            DataGenerationEvents.onGenerateRecipe.fire { listener ->
+                                listener(recipeOutput, registries) { family, features -> generateRecipes(family, features) }
+                            }
+                        }
                     }
                 }
                 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -490,29 +502,28 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
         // レポート
         /** @see [net.minecraft.data.Main.createStandardGenerator] */
         pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
-            val itemListReport = ItemListReport(output, registriesFuture)
             object : DataProvider {
-                override fun getName() = itemListReport.name
+                override fun getName() = "Item List"
                 override fun run(writer: CachedOutput): CompletableFuture<*> {
-                    val futures = mutableListOf<CompletableFuture<*>>()
-                    return itemListReport.run { filePath, data, _ ->
-                        val root = data.decodeToString().toJsonElement().toJsonWrapper()
-
-                        // MODのコンテンツでないものを削除するのだ～🌱
-                        root.asJsonObject().keySet().toList().forEach { key ->
-                            if (key.toIdentifier().namespace != MirageFairy2024.MOD_ID) {
-                                root.asJsonObject().remove(key)
-                            }
+                    return registriesFuture.thenCompose { registries ->
+                        val ops = registries.createSerializationContext(JsonOps.INSTANCE)
+                        val report = JsonObject()
+                        registries.lookupOrThrow(Registries.ITEM).listElements().forEach { holder ->
+                            // MIGRATION2612_0 ----- DELETE START ----- //
+                            val identifier = holder.key().location()
+                            // MIGRATION2612_0 ----- DELETE END ----- //
+                            /* MIGRATION2612_0 +++++ ADD START +++++ //
+                            val identifier = holder.key().identifier()
+                            // MIGRATION2612_0 +++++ ADD END +++++ */
+                            if (identifier.namespace != MirageFairy2024.MOD_ID) return@forEach
+                            val item = holder.value()
+                            report.add(identifier.string, JsonObject().also {
+                                it.add("components", DataComponentMap.CODEC.encodeStart(ops, item.components()).getOrThrow())
+                                it.addProperty("class", item.javaClass.name)
+                            })
                         }
-
-                        // アイテムのクラスはバニラのレポートに出力されないから、足すのだ～🌱
-                        val registries = registriesFuture.join()
-                        root.asJsonObject().entrySet().toList().forEach { (key, item) ->
-                            item.asJsonObject.addProperty("class", registries[Registries.ITEM, Registries.ITEM with key.toIdentifier()].value().javaClass.name)
-                        }
-
-                        futures.add(DataProvider.saveStable(writer, root.jsonElement!!, filePath))
-                    }.thenCompose { CompletableFuture.allOf(*futures.toTypedArray()) }
+                        DataProvider.saveStable(writer, report, output.getOutputFolder(PackOutput.Target.REPORTS).resolve("items.json"))
+                    }
                 }
             }
         }

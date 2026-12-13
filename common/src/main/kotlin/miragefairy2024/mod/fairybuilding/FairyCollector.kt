@@ -1,6 +1,12 @@
 package miragefairy2024.mod.fairybuilding
 
+// MIGRATION2612_0 ----- DELETE START ----- //
+import com.mojang.serialization.Codec
+// MIGRATION2612_0 ----- DELETE END ----- //
 import com.mojang.serialization.MapCodec
+// MIGRATION2612_0 ----- DELETE START ----- //
+import com.mojang.serialization.codecs.RecordCodecBuilder
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.MachineScreenHandler
@@ -15,21 +21,21 @@ import miragefairy2024.util.Registration
 import miragefairy2024.util.collectItem
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.get
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.int
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
 import miragefairy2024.util.mergeInventory
 import miragefairy2024.util.on
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.util.read
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.register
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.set
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.util.store
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.text
 import miragefairy2024.util.toInventoryDelegate
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.wrapper
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -143,13 +149,25 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
     private class Data {
         var collectionProgress = 0
         var sortProgress = 0
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    Codec.INT.fieldOf("CollectionProgress").orElse(0).forGetter { it.collectionProgress },
+                    Codec.INT.fieldOf("SortProgress").orElse(0).forGetter { it.sortProgress },
+                ).apply(instance) { collectionProgress, sortProgress ->
+                    val data = Data()
+                    data.collectionProgress = collectionProgress
+                    data.sortProgress = sortProgress
+                    data
+                }
+            }
+        }
     }
 
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.collectionProgress = nbt.wrapper["CollectionProgress"].int.get() ?: 0
-        data.sortProgress = nbt.wrapper["SortProgress"].int.get() ?: 0
+        val data = nbt.read(Data.CODEC, registries)
         collectionProgress = data.collectionProgress
         sortProgress = data.sortProgress
     // MIGRATION2612_0 ----- DELETE END ----- //
@@ -168,8 +186,7 @@ class FairyCollectorBlockEntity(card: FairyCollectorCard, pos: BlockPos, state: 
         val data = Data()
         data.collectionProgress = collectionProgress
         data.sortProgress = sortProgress
-        nbt.wrapper["CollectionProgress"].int.set(data.collectionProgress)
-        nbt.wrapper["SortProgress"].int.set(data.sortProgress)
+        nbt.store(Data.CODEC, data, registries)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun saveAdditional(output: ValueOutput) {

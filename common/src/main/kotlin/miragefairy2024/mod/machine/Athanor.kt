@@ -1,6 +1,12 @@
 package miragefairy2024.mod.machine
 
+// MIGRATION2612_0 ----- DELETE START ----- //
+import com.mojang.serialization.Codec
+// MIGRATION2612_0 ----- DELETE END ----- //
 import com.mojang.serialization.MapCodec
+// MIGRATION2612_0 ----- DELETE START ----- //
+import com.mojang.serialization.codecs.RecordCodecBuilder
+// MIGRATION2612_0 ----- DELETE END ----- //
 import dev.architectury.registry.fuel.FuelRegistry
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
@@ -24,13 +30,13 @@ import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.immediateSuccessInteractionResultOf
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.int
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.normal
 import miragefairy2024.util.on
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.util.read
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerCutoutRenderLayer
@@ -39,13 +45,13 @@ import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.rotateY90
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.util.store
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.with
 import miragefairy2024.util.withHorizontalRotation
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.wrapper
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -104,7 +110,7 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
     override fun createIdentifier() = MirageFairy2024.identifier("athanor")
     override fun createName() = EnJa("Athanor", "アタノール")
     override fun createPoemList() = PoemList(2).poem(EnJa("Long-term heating by fuel tower", "天をつらぬく燃料塔。")) // 油脂、灰、そして金属塩。 // 時空に聳えるフロギストン。
-    override fun createBlockSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(2.0F, 6.0F).noOcclusion().lightLevel(Blocks.litBlockEmission(12))
+    override fun createBlockSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(2.0F, 6.0F).noOcclusion().lightLevel { if (it[BlockStateProperties.LIT]) 12 else 0 }
     override fun createBlock() = AthanorBlock(this)
     override fun createBlockEntityAccessor() = BlockEntityAccessor(::AthanorBlockEntity)
     override fun createScreenHandler(arguments: MachineScreenHandler.Arguments) = AthanorScreenHandler(this, arguments)
@@ -379,6 +385,27 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
     private class Data {
         var fuelMax = 0
         var fuel = 0
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    Codec.INT.fieldOf("FuelMax").orElse(0).forGetter { it.fuelMax },
+                    Codec.INT.fieldOf("Fuel").orElse(0).forGetter { it.fuel },
+                ).apply(instance) { fuelMax, fuel ->
+                    val data = Data()
+                    data.fuelMax = fuelMax
+                    data.fuel = fuel
+                    data
+                }
+            }
+        }
+    }
+
+    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
+        super.loadAdditional(nbt, registries)
+        val data = nbt.read(Data.CODEC, registries)
+        fuelMax = data.fuelMax
+        fuel = data.fuel
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun loadAdditional(input: ValueInput) {
@@ -389,13 +416,12 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
+    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
+        super.saveAdditional(nbt, registries)
         val data = Data()
-        data.fuelMax = nbt.wrapper["FuelMax"].int.get() ?: 0
-        data.fuel = nbt.wrapper["Fuel"].int.get() ?: 0
-        fuelMax = data.fuelMax
-        fuel = data.fuel
+        data.fuelMax = fuelMax
+        data.fuel = fuel
+        nbt.store(Data.CODEC, data, registries)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun saveAdditional(output: ValueOutput) {
@@ -404,17 +430,6 @@ class AthanorBlockEntity(private val card: AthanorCard, pos: BlockPos, state: Bl
         output.putInt("Fuel", fuel)
     // MIGRATION2612_0 +++++ ADD END +++++ */
     }
-// MIGRATION2612_0 ----- DELETE START ----- //
-
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        val data = Data()
-        data.fuelMax = fuelMax
-        data.fuel = fuel
-        nbt.wrapper["FuelMax"].int.set(data.fuelMax)
-        nbt.wrapper["Fuel"].int.set(data.fuel)
-    }
-// MIGRATION2612_0 ----- DELETE END ----- //
 
     override fun setChanged() {
         super.setChanged()

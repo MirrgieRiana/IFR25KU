@@ -17,9 +17,18 @@ import miragefairy2024.util.flower
 import miragefairy2024.util.generator
 import miragefairy2024.util.per
 import miragefairy2024.util.placeWhenVegetalDecoration
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.plantConfigurationOf
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.plus
 import miragefairy2024.util.registerConfiguredFeature
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.registerFlowerConfiguredFeature
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.registerPlacedFeature
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.scatter
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.surface
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
@@ -36,7 +45,9 @@ import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.IntegerProperty
 import net.minecraft.world.level.levelgen.feature.Feature
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.material.MapColor
 
 object SarraceniaCard : AbstractVeropedaCard<SarraceniaBlock>() {
@@ -101,12 +112,25 @@ object SarraceniaCard : AbstractVeropedaCard<SarraceniaBlock>() {
     override fun init() {
         super.init()
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         Feature.FLOWER.generator(blockIdentifier) {
             registerConfiguredFeature("cluster") { RandomPatchConfiguration(20, 8, 3, placer) }.generator {
                 registerPlacedFeature("cluster") { per(8) + flower(center, surface) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_SWAMP + +ConventionalBiomeTags.IS_JUNGLE + +Biomes.MANGROVE_SWAMP) * defaultTraits }
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        Feature.SIMPLE_BLOCK.generator(blockIdentifier) {
+            registerFlowerConfiguredFeature("cluster") { plantConfigurationOf(maxAgedBlockState) }.generator {
+                registerPlacedFeature("cluster") { per(8) + flower(center, surface) + scatter(20, 8, 3) }.placeWhenVegetalDecoration { (+ConventionalBiomeTags.IS_SWAMP + +ConventionalBiomeTags.IS_JUNGLE + +Biomes.MANGROVE_SWAMP) * defaultTraits }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             }
+            // MIGRATION2612_0 ----- DELETE START ----- //
             registerConfiguredFeature("cluster_on_grass") { RandomPatchConfiguration(20, 8, 3, placerOnGrass) }.generator {
                 registerPlacedFeature("cluster_on_grass") { per(8) + flower(center, surface) }.placeWhenVegetalDecoration { +OldGrowthAmberForestBiomeCard.key }
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            registerFlowerConfiguredFeature("cluster_on_grass") { plantConfigurationOf(maxAgedBlockState, Blocks.GRASS_BLOCK) }.generator {
+                registerPlacedFeature("cluster_on_grass") { per(8) + flower(center, surface) + scatter(20, 8, 3) }.placeWhenVegetalDecoration { +OldGrowthAmberForestBiomeCard.key }
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }

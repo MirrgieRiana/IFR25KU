@@ -1,5 +1,10 @@
 package miragefairy2024.mod.fairybuilding
 
+// MIGRATION2612_0 ----- DELETE START ----- //
+import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.RenderingProxy
 import miragefairy2024.mod.fairy.FairyCard
 import miragefairy2024.mod.fairy.Motif
@@ -11,15 +16,13 @@ import miragefairy2024.mod.tree.contents.ChargeableLeavesBlock
 import miragefairy2024.util.NeighborType
 import miragefairy2024.util.blockVisitor
 import miragefairy2024.util.get
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.int
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
-import miragefairy2024.util.with
 // MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.wrapper
+import miragefairy2024.util.read
+import miragefairy2024.util.store
 // MIGRATION2612_0 ----- DELETE END ----- //
+import miragefairy2024.util.with
 import net.minecraft.core.BlockPos
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.core.HolderLookup
@@ -33,11 +36,11 @@ import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.EnumProperty
-import kotlin.math.log
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.level.storage.ValueInput
 import net.minecraft.world.level.storage.ValueOutput
 // MIGRATION2612_0 +++++ ADD END +++++ */
+import kotlin.math.log
 
 abstract class FairyFactoryCard<B : FairyFactoryBlock, E : FairyFactoryBlockEntity<E>, H : FairyFactoryScreenHandler> : FairyBuildingCard<B, E, H>() {
     companion object {
@@ -105,6 +108,27 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
     private class Data {
         var folia = 0
         var foliaCollectionCooldown = 0
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    Codec.INT.fieldOf("Folia").orElse(0).forGetter { it.folia },
+                    Codec.INT.fieldOf("FoliaCollectionCooldown").orElse(0).forGetter { it.foliaCollectionCooldown },
+                ).apply(instance) { folia, foliaCollectionCooldown ->
+                    val data = Data()
+                    data.folia = folia
+                    data.foliaCollectionCooldown = foliaCollectionCooldown
+                    data
+                }
+            }
+        }
+    }
+
+    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
+        super.loadAdditional(nbt, registries)
+        val data = nbt.read(Data.CODEC, registries)
+        folia = data.folia
+        foliaCollectionCooldown = data.foliaCollectionCooldown
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun loadAdditional(input: ValueInput) {
@@ -115,13 +139,12 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
+    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
+        super.saveAdditional(nbt, registries)
         val data = Data()
-        data.folia = nbt.wrapper["Folia"].int.get() ?: 0
-        data.foliaCollectionCooldown = nbt.wrapper["FoliaCollectionCooldown"].int.get() ?: 0
-        folia = data.folia
-        foliaCollectionCooldown = data.foliaCollectionCooldown
+        data.folia = folia
+        data.foliaCollectionCooldown = foliaCollectionCooldown
+        nbt.store(Data.CODEC, data, registries)
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun saveAdditional(output: ValueOutput) {
@@ -130,17 +153,6 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
         output.putInt("FoliaCollectionCooldown", foliaCollectionCooldown)
     // MIGRATION2612_0 +++++ ADD END +++++ */
     }
-// MIGRATION2612_0 ----- DELETE START ----- //
-
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-        val data = Data()
-        data.folia = folia
-        data.foliaCollectionCooldown = foliaCollectionCooldown
-        nbt.wrapper["Folia"].int.set(data.folia)
-        nbt.wrapper["FoliaCollectionCooldown"].int.set(data.foliaCollectionCooldown)
-    }
-// MIGRATION2612_0 ----- DELETE END ----- //
 
 
     var folia = 0
