@@ -37,7 +37,9 @@ import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.invoke
 import miragefairy2024.util.normal
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.read
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.red
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
@@ -49,7 +51,9 @@ import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerRenderingProxyBlockEntityRendererFactory
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.sortedEntrySet
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.store
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.string
 import miragefairy2024.util.text
 import miragefairy2024.util.times
@@ -95,6 +99,10 @@ import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.level.pathfinder.PathComputationType
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams
@@ -323,16 +331,34 @@ class FairyStatueBlockEntity(card: FairyStatueCard, pos: BlockPos, state: BlockS
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val data = Data()
         data.motifId = getMotif()?.getIdentifier()?.string.toOptional()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         nbt.store(Data.CODEC, data, registries)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        output.store(Data.CODEC, data)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
         val data = nbt.read(Data.CODEC, registries)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        val data: Data = input.read(Data.CODEC).orElseThrow()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         setMotif(data.motifId.getOrNull()?.toIdentifier()?.toFairyMotif())
     }
 

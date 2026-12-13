@@ -33,6 +33,9 @@ object ModEvents {
     val onConstruction = InitializationEventRegistry<() -> Unit>()
     val onInitialize = InitializationEventRegistry<() -> Unit>()
     val onClientInit = InitializationEventRegistry<() -> Unit>()
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val onRegisterBlockColorProvider = InitializationEventRegistry<() -> Pair<Block, BlockColorProvider>>()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val onTerraBlenderInitialized = InitializationEventRegistry<() -> Unit>()
 }
 
