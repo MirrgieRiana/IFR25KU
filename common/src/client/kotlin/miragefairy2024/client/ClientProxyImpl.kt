@@ -2,6 +2,7 @@ package miragefairy2024.client
 
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
+import dev.architectury.event.events.client.ClientTooltipEvent
 import dev.architectury.registry.client.rendering.RenderTypeRegistry
 import miragefairy2024.BlockColorProvider
 import miragefairy2024.ClientProxy
@@ -17,7 +18,6 @@ import miragefairy2024.client.util.stack
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
-import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.MenuScreens
@@ -53,7 +53,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 
 class ClientProxyImpl : ClientProxy<Screen> {
     override fun registerItemTooltipCallback(block: (stack: ItemStack, context: Item.TooltipContext, lines: MutableList<Component>) -> Unit) {
-        ItemTooltipCallback.EVENT.register { stack, context, _, lines ->
+        ClientTooltipEvent.ITEM.register { stack, lines, context, _ ->
             block(stack, context, lines)
         }
     }
