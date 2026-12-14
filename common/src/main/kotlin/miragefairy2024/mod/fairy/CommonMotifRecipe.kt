@@ -32,9 +32,7 @@ import miragefairy2024.util.toIngredient
 // MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.translate
 import net.minecraft.core.RegistryAccess
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.core.registries.BuiltInRegistries
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
 import net.minecraft.world.level.Level
@@ -62,7 +60,7 @@ object CommonMotifRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Comm
     override fun getName() = EnJa("Common Fairy", "コモン妖精")
     override fun getIcon() = MotifCard.WATER.createFairyItemStack()
     // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun getWorkstations() = MIRAGE_FLOUR_TAG.toIngredient().items.toList()
+    override fun getWorkstations() = MIRAGE_FLOUR_TAG.toIngredient(BuiltInRegistries.ITEM.asLookup()).items.toList()
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun getWorkstations() = BuiltInRegistries.ITEM.getTagOrEmpty(MIRAGE_FLOUR_TAG).map { it.value().createItemStack() }

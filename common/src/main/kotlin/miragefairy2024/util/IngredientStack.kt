@@ -2,6 +2,7 @@ package miragefairy2024.util
 
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+import net.minecraft.core.HolderGetter
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
@@ -58,7 +59,13 @@ fun Item.toIngredientStack(amount: Int = 1): IngredientStack {
 }
 
 fun TagKey<Item>.toIngredientStack(amount: Int = 1): IngredientStack {
-    return IngredientStack(this.toIngredient(), amount) { BuiltInRegistries.ITEM.getTagOrEmpty(this).map { it.value().createItemStack(amount) } }
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    val items: HolderGetter<Item> = BuiltInRegistries.ITEM.asLookup()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val items: HolderGetter<Item> = BuiltInRegistries.ITEM
+    // MIGRATION2612_0 +++++ ADD END +++++ */
+    return IngredientStack(this.toIngredient(items), amount) { BuiltInRegistries.ITEM.getTagOrEmpty(this).map { it.value().createItemStack(amount) } }
 }
 
 @JvmName("toIngredientStackFromItems")
