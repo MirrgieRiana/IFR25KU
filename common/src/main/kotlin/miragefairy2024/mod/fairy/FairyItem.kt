@@ -159,7 +159,7 @@ fun initFairyItem() {
     FairyCard.let { card ->
         card.item.register()
 
-        card.item.registerItemGroup(fairiesItemGroupCard.itemGroupKey) {
+        card.item.registerItemGroup(fairiesItemGroupCard) {
             motifRegistry.sortedEntrySet.map { it.value.createFairyItemStack() }
         }
 
