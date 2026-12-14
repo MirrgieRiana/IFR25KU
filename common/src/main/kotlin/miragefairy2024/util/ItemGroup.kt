@@ -13,11 +13,7 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 
 context(_: ModContext)
-fun (() -> Item).registerItemGroup(itemGroup: ItemGroupCard) {
-    itemGroup.addEntry { output ->
-        output.accept(this())
-    }
-}
+fun (() -> Item).registerItemGroup(itemGroup: ItemGroupCard) = this.registerItemGroup(itemGroup) { listOf(this()) }
 
 context(_: ModContext)
 @Suppress("UnusedReceiverParameter")
