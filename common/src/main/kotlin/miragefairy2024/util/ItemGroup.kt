@@ -1,6 +1,5 @@
 package miragefairy2024.util
 
-import dev.architectury.registry.CreativeTabRegistry
 import miragefairy2024.ModContext
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
@@ -14,17 +13,20 @@ import net.minecraft.resources.Identifier
 import net.minecraft.world.item.CreativeModeTab
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-import java.util.function.Supplier
+
+private val itemGroupEntries = mutableMapOf<ResourceKey<CreativeModeTab>, MutableList<(CreativeModeTab.Output) -> Unit>>()
 
 context(_: ModContext)
 fun (() -> Item).registerItemGroup(itemGroup: ResourceKey<CreativeModeTab>) {
-    CreativeTabRegistry.append(itemGroup, Supplier { this() })
+    itemGroupEntries.getOrPut(itemGroup) { mutableListOf() }.add { output ->
+        output.accept(this())
+    }
 }
 
 context(_: ModContext)
 @Suppress("UnusedReceiverParameter")
 fun (() -> Item).registerItemGroup(itemGroup: ResourceKey<CreativeModeTab>, supplier: () -> List<ItemStack>) {
-    CreativeTabRegistry.modify(CreativeTabRegistry.defer(itemGroup)) { _, output, _ ->
+    itemGroupEntries.getOrPut(itemGroup) { mutableListOf() }.add { output ->
         supplier().forEach { itemStack ->
             output.accept(itemStack)
         }
@@ -40,9 +42,14 @@ class ItemGroupCard(
 ) {
     val translation = Translation({ "itemGroup.${identifier.toLanguageKey()}" }, enName, jaName)
     val itemGroupKey = Registries.CREATIVE_MODE_TAB with identifier
-    val itemGroup: CreativeModeTab = CreativeModeTab.builder(null, -1)
+    val itemGroup: CreativeModeTab = CreativeModeTab.builder(CreativeModeTab.Row.TOP, -1)
         .icon(icon)
         .title(text { translation() })
+        .displayItems { _, output ->
+            itemGroupEntries[itemGroupKey].orEmpty().forEach { addEntry ->
+                addEntry(output)
+            }
+        }
         .build()
 
     context(_: ModContext)
