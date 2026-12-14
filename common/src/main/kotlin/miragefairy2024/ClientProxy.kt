@@ -40,7 +40,6 @@ interface ClientProxy<S : Any> {
     // MIGRATION2612_0 ----- DELETE END ----- //
     fun getGrassBlockColorProvider(): BlockColorProvider
     fun getFoliageBlockColorProvider(): BlockColorProvider
-    fun getItemColorProvider(item: Item): ItemColorProvider?
     fun registerItemColorProvider(item: Item, provider: ItemColorProvider)
     fun <T> registerRenderingProxyBlockEntityRendererFactory(blockEntityType: BlockEntityType<T>) where T : BlockEntity, T : RenderingProxyBlockEntity
     fun <M, T> registerViewScreen(menuType: MenuType<M>) where M : AbstractContainerMenu, M : ViewProviderMenu<T>

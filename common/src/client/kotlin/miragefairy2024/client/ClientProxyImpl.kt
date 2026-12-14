@@ -3,6 +3,7 @@ package miragefairy2024.client
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import dev.architectury.event.events.client.ClientTooltipEvent
+import dev.architectury.registry.client.rendering.ColorHandlerRegistry
 import dev.architectury.registry.client.rendering.RenderTypeRegistry
 import miragefairy2024.BlockColorProvider
 import miragefairy2024.ClientProxy
@@ -18,7 +19,6 @@ import miragefairy2024.client.util.stack
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.MenuScreens
 import net.minecraft.client.gui.screens.Screen
@@ -93,7 +93,7 @@ class ClientProxyImpl : ClientProxy<Screen> {
 
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun registerBlockColorProvider(block: () -> Block, provider: BlockColorProvider) {
-        ColorProviderRegistry.BLOCK.register({ blockState, world, blockPos, tintIndex ->
+        ColorHandlerRegistry.registerBlockColors({ blockState, world, blockPos, tintIndex ->
             provider(blockState, world, blockPos, tintIndex)
         }, block())
     }
@@ -112,15 +112,8 @@ class ClientProxyImpl : ClientProxy<Screen> {
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
-    override fun getItemColorProvider(item: Item): ItemColorProvider? {
-        val provider = ColorProviderRegistry.ITEM.get(item) ?: return null
-        return ItemColorProvider { itemStack, tintIndex ->
-            provider.getColor(itemStack, tintIndex)
-        }
-    }
-
     override fun registerItemColorProvider(item: Item, provider: ItemColorProvider) {
-        ColorProviderRegistry.ITEM.register({ itemStack, tintIndex ->
+        ColorHandlerRegistry.registerItemColors({ itemStack, tintIndex ->
             provider(itemStack, tintIndex)
         }, item)
     }
