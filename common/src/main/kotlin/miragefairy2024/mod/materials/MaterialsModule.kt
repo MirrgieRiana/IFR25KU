@@ -738,7 +738,7 @@ class MaterialCard(
                     { SimpleMachineRecipe.Input(ItemTags.COALS.toIngredient(), 1) },
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    { items -> SimpleMachineRecipe.Input(Ingredient.of(items.getOrThrow(ItemTags.COALS)), 1) },
+                    { items -> SimpleMachineRecipe.Input(ItemTags.COALS.toIngredient(items), 1) },
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                     { SimpleMachineRecipe.Input(SULFUR.item().toIngredient(), 1) },
                 ),
@@ -862,7 +862,7 @@ class MaterialCard(
                     { SimpleMachineRecipe.Input(ItemTags.PLANKS.toIngredient(), 1) },
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    { items -> SimpleMachineRecipe.Input(Ingredient.of(items.getOrThrow(ItemTags.PLANKS)), 1) },
+                    { items -> SimpleMachineRecipe.Input(ItemTags.PLANKS.toIngredient(items), 1) },
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                 ),
                 outputs = listOf({ item().createItemStack() }),
@@ -1450,7 +1450,7 @@ class MaterialCard(
                     { SimpleMachineRecipe.Input(ItemTagCard.SPIRITS.tag.toIngredient(), 5) },
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    { items -> SimpleMachineRecipe.Input(Ingredient.of(items.getOrThrow(ItemTagCard.SPIRITS.tag)), 5) },
+                    { items -> SimpleMachineRecipe.Input(ItemTagCard.SPIRITS.tag.toIngredient(items), 5) },
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                     { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 2) },
                 ),
@@ -1477,8 +1477,8 @@ class MaterialCard(
                     { SimpleMachineRecipe.Input(ItemTagCard.SPIRITS.tag.toIngredient(), 1) }, // 200 * 12 * 1 = 2400
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    { items -> SimpleMachineRecipe.Input(Ingredient.of(items.getOrThrow(ItemTagCard.SAP.tag)), 4) }, // 200 * 1 * 4 = 800
-                    { items -> SimpleMachineRecipe.Input(Ingredient.of(items.getOrThrow(ItemTagCard.SPIRITS.tag)), 1) }, // 200 * 12 * 1 = 2400
+                    { items -> SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(items), 4) }, // 200 * 1 * 4 = 800
+                    { items -> SimpleMachineRecipe.Input(ItemTagCard.SPIRITS.tag.toIngredient(items), 1) }, // 200 * 12 * 1 = 2400
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                 ),
                 outputs = listOf({ item().createItemStack(8) }), // 800 + 2400 + 1200 = 4400 -> 200 * 8 * 8 = 12800
@@ -1492,7 +1492,7 @@ class MaterialCard(
                     { SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(), 4) },
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
-                    { items -> SimpleMachineRecipe.Input(Ingredient.of(items.getOrThrow(ItemTagCard.SAP.tag)), 4) },
+                    { items -> SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(items), 4) },
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                     { SimpleMachineRecipe.Input(ETHANOL.item().toIngredient(), 1) },
                 ),
@@ -1784,7 +1784,7 @@ fun initMaterialsModule() {
             { SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(), 1) },
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            { items -> SimpleMachineRecipe.Input(Ingredient.of(items.getOrThrow(ItemTagCard.SAP.tag)), 1) },
+            { items -> SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(items), 1) },
             // MIGRATION2612_0 +++++ ADD END +++++ */
             { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 1) },
         ),
