@@ -203,9 +203,9 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
     override fun renderRotated(renderingProxy: RenderingProxy, tickDelta: Float, light: Int, overlay: Int) {
         super.renderRotated(renderingProxy, tickDelta, light, overlay)
         if (blockState[FairyFactoryBlock.STATUS].isLit) {
-            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN.identifier, null, 1.0F, 1.0F, 1.0F, (light and 0x0000FF) or 0xF00000, overlay)
+            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN.identifier, null, (light and 0x0000FF) or 0xF00000, overlay)
         } else {
-            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN_OFF.identifier, null, 1.0F, 1.0F, 1.0F, light, overlay)
+            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN_OFF.identifier, null, light, overlay)
         }
     }
 

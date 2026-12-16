@@ -118,9 +118,13 @@ import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemStackTemplate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
+import net.minecraft.world.item.crafting.display.SlotDisplay
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 import java.math.BigInteger
@@ -474,10 +478,13 @@ class FairyMotifIngredient(val motif: Motif) : CustomIngredient {
 
     override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyCard.item() && stack.getFairyMotif() == motif
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun getMatchingStacks() = listOf(motif.createFairyItemStack())
+    // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun items(): Stream<Holder<Item>> = Stream.of(FairyCard.item().builtInRegistryHolder())
+    override fun display(): SlotDisplay = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(motif.createFairyItemStack()))
     // MIGRATION2612_0 +++++ ADD END +++++ */
-    override fun getMatchingStacks() = listOf(motif.createFairyItemStack())
     override fun getSerializer() = SERIALIZER
 }
 

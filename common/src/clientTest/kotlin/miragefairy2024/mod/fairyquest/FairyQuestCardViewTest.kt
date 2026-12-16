@@ -25,6 +25,7 @@ import miragefairy2024.util.text
 import miragefairy2024.util.toIngredientStack
 import net.minecraft.SharedConstants
 import net.minecraft.core.Holder
+import net.minecraft.core.RegistryAccess
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -39,6 +40,7 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.level.Level
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -74,11 +76,15 @@ class FairyQuestCardViewTest {
             override val inputs = listOf({ Items.DIRT.toIngredientStack(8) })
             override val outputs = listOf(icon)
         }
+        val player: Player = Mockito.mock(Player::class.java)
+        val level: Level = Mockito.mock(Level::class.java)
+        Mockito.`when`(player.level()).thenReturn(level)
+        Mockito.`when`(level.registryAccess()).thenReturn(RegistryAccess.EMPTY)
         // MIGRATION2612_0 ----- DELETE START ----- //
-        val inventory = Inventory(Mockito.mock(Player::class.java))
+        val inventory = Inventory(player)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val inventory = Inventory(Mockito.mock(Player::class.java), EntityEquipment())
+        val inventory = Inventory(player, EntityEquipment())
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val menu = FairyQuestCardScreenHandler(0, inventory, recipe, ContainerLevelAccess.NULL)
         val slots = menu.slots

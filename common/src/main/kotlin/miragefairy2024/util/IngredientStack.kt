@@ -2,14 +2,21 @@ package miragefairy2024.util
 
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+import net.minecraft.core.RegistryAccess
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.context.ContextMap
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.display.SlotDisplayContext
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
-data class IngredientStack(val ingredient: Ingredient, val count: Int, val getDisplayItemStacks: () -> List<ItemStack>) {
+data class IngredientStack(val ingredient: Ingredient, val count: Int) {
     companion object {
         val CODEC: Codec<IngredientStack> = RecordCodecBuilder.create { instance ->
             instance.group(
@@ -25,38 +32,34 @@ data class IngredientStack(val ingredient: Ingredient, val count: Int, val getDi
             Ingredient::toIngredientStack,
         )
     }
-}
 
-// TODO Minecraft 26.1.2 への移行時には、表示候補を受け取らないこのヘルパーは削除されるのだ～🌱
-@Deprecated("Use the IngredientStack constructor with an explicit display item stack provider.")
-fun IngredientStack(ingredient: Ingredient) = ingredient.toIngredientStack()
-
-fun IngredientStack(itemStack: ItemStack, amount: Int = 1): IngredientStack {
-    val itemStacks = listOf(itemStack).filter { it.isNotEmpty }
-    return IngredientStack(itemStack.toIngredient(), amount) { itemStacks.map { it.copyWithCount(amount) } }
-}
-
-@Deprecated("Use the IngredientStack constructor with an explicit display item stack provider.")
-fun Ingredient.toIngredientStack(amount: Int = 1): IngredientStack {
-    return IngredientStack(this, amount) {
-        // TODO 表示候補を別途受け取れるようになったら、Minecraft 26.1.2 で消える Ingredient からの表示候補の取得を削除するのだ～🌱
-        this.items.map { it.copyWithCount(amount) }
+    fun getDisplayItemStacks(registryAccess: RegistryAccess): List<ItemStack> {
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        val itemStacks: Array<ItemStack> = ingredient.items
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val itemStacks: List<ItemStack> = ingredient.display().resolveForStacks(registryAccess.toSlotDisplayContext())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
+        return itemStacks.map { it.copyWithCount(count) }
     }
 }
 
-fun ItemStack.toIngredientStack(amount: Int = 1): IngredientStack {
-    return IngredientStack(this, amount)
-}
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+fun RegistryAccess.toSlotDisplayContext(): ContextMap = ContextMap.Builder()
+    .withParameter(SlotDisplayContext.REGISTRIES, this)
+    .create(SlotDisplayContext.CONTEXT)
 
-fun Item.toIngredientStack(amount: Int = 1): IngredientStack {
-    return IngredientStack(this.toIngredient(), amount) {
-        val itemStack: ItemStack = this.defaultInstance
-        if (itemStack.isEmpty) emptyList() else listOf(itemStack.copyWithCount(amount))
-    }
-}
+// MIGRATION2612_0 +++++ ADD END +++++ */
+fun IngredientStack(ingredient: Ingredient) = IngredientStack(ingredient, 1)
+
+fun Ingredient.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
+
+fun ItemStack.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
+
+fun Item.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
+
+@JvmName("toIngredientStackFromItemStacks")
+fun Iterable<ItemStack>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
 @JvmName("toIngredientStackFromItems")
-fun Iterable<Item>.toIngredientStack(amount: Int = 1): IngredientStack {
-    val itemStacks = this.map { it.createItemStack() }.filter { it.isNotEmpty }
-    return IngredientStack(itemStacks.toIngredient(), amount) { itemStacks.map { it.copyWithCount(amount) } }
-}
+fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.map { it.createItemStack() }.filter { it.isNotEmpty }.toIngredientStack(amount)

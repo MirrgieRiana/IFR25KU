@@ -3,6 +3,7 @@ package miragefairy2024.client
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import dev.architectury.event.events.client.ClientTooltipEvent
+import dev.architectury.registry.client.rendering.ColorHandlerRegistry
 import dev.architectury.registry.client.rendering.RenderTypeRegistry
 import miragefairy2024.BlockColorProvider
 import miragefairy2024.ClientProxy
@@ -18,7 +19,6 @@ import miragefairy2024.client.util.stack
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.MenuScreens
 import net.minecraft.client.gui.screens.Screen
@@ -93,7 +93,7 @@ class ClientProxyImpl : ClientProxy<Screen> {
 
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun registerBlockColorProvider(block: () -> Block, provider: BlockColorProvider) {
-        ColorProviderRegistry.BLOCK.register({ blockState, world, blockPos, tintIndex ->
+        ColorHandlerRegistry.registerBlockColors({ blockState, world, blockPos, tintIndex ->
             provider(blockState, world, blockPos, tintIndex)
         }, block())
     }
@@ -112,15 +112,8 @@ class ClientProxyImpl : ClientProxy<Screen> {
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
-    override fun getItemColorProvider(item: Item): ItemColorProvider? {
-        val provider = ColorProviderRegistry.ITEM.get(item) ?: return null
-        return ItemColorProvider { itemStack, tintIndex ->
-            provider.getColor(itemStack, tintIndex)
-        }
-    }
-
     override fun registerItemColorProvider(item: Item, provider: ItemColorProvider) {
-        ColorProviderRegistry.ITEM.register({ itemStack, tintIndex ->
+        ColorHandlerRegistry.registerItemColors({ itemStack, tintIndex ->
             provider(itemStack, tintIndex)
         }, item)
     }
@@ -186,14 +179,14 @@ class RenderingProxyBlockEntityRenderer<T>(
                 Minecraft.getInstance().itemRenderer.renderStatic(itemStack, ItemDisplayContext.FIXED, light, overlay, matrices, vertexConsumers, blockEntity.level, 0)
             }
 
-            override fun renderCutoutBlock(identifier: Identifier, variant: String?, red: Float, green: Float, blue: Float, light: Int, overlay: Int) {
+            override fun renderCutoutBlock(identifier: Identifier, variant: String?, light: Int, overlay: Int) {
                 val vertexConsumer = vertexConsumers.getBuffer(RenderType.cutout())
                 val bakedModel = if (variant != null) {
                     Minecraft.getInstance().modelManager.getModel(ModelResourceLocation(identifier, variant))
                 } else {
                     Minecraft.getInstance().modelManager.getModel(identifier)
                 }
-                Minecraft.getInstance().blockRenderer.modelRenderer.renderModel(matrices.last(), vertexConsumer, null, bakedModel, red, green, blue, light, overlay)
+                Minecraft.getInstance().blockRenderer.modelRenderer.renderModel(matrices.last(), vertexConsumer, null, bakedModel, 1.0F, 1.0F, 1.0F, light, overlay)
             }
         }
         blockEntity.render(renderingProxy, tickDelta, light, overlay)
