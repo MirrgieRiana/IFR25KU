@@ -79,13 +79,13 @@ class ColorSlider(private val steps: Int, private val colorFunction: (Float) -> 
         g.fillPolygon(
             intArrayOf(x - 5, x + 5, x),
             intArrayOf(0, 0, 5),
-            3
+            3,
         )
         g.color = Color.BLACK
         g.drawPolygon(
             intArrayOf(x - 5, x + 5, x),
             intArrayOf(0, 0, 5),
-            3
+            3,
         )
 
     }

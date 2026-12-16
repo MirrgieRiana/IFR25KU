@@ -68,7 +68,7 @@ import java.util.function.Consumer
 
 open class FairyScytheConfiguration(
     override val toolMaterialCard: ToolMaterialCard,
-    private val range: Int = 1
+    private val range: Int = 1,
 ) : FairyMiningToolConfiguration() {
     override fun createItem(properties: Item.Properties) = FairyScytheItem(this, range, properties)
 

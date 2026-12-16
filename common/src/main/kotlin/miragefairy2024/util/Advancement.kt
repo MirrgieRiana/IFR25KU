@@ -153,8 +153,8 @@ class AdvancementCard(
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                     PlayerTrigger.TriggerInstance.located(
                         LocationPredicate.Builder.inStructure(
-                            registries[Registries.STRUCTURE, structure]
-                        )
+                            registries[Registries.STRUCTURE, structure],
+                        ),
                     ),
                 )
             }
@@ -172,8 +172,8 @@ class AdvancementCard(
                     // MIGRATION2612_0 +++++ ADD END +++++ */
                     PlayerTrigger.TriggerInstance.located(
                         LocationPredicate.Builder.inBiome(
-                            registries[Registries.BIOME, biome]
-                        )
+                            registries[Registries.BIOME, biome],
+                        ),
                     ),
                 )
             }

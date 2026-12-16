@@ -67,7 +67,7 @@ class PanelSliderField(private val min: Int, private val max: Int, private val c
                 it.fill = GridBagConstraints.HORIZONTAL
                 it.gridx = 1
                 it.gridy = 0
-            }
+            },
         )
 
         value.register { _, _, _ ->

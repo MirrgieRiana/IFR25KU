@@ -323,7 +323,7 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
                 if (stack.count != 1) " *${stack.count}"() else empty(),
                 *(if (tooltipFlag.isAdvanced) listOf(
                     "  (History: ${player?.fairyHistoryContainer?.getOrDefault()?.get(motif) ?: BigInteger.ZERO}, Dream: ${player?.fairyDreamContainer?.getOrDefault()?.entries?.size ?: 0})"(), // TODO もっといい表示に
-                ) else listOf()).toTypedArray()
+                ) else listOf()).toTypedArray(),
             ).join().green
         })
 
@@ -501,7 +501,7 @@ val rare10Advancement = AdvancementCard(
                 ItemPredicate.Builder.item()
                     // MIGRATION2612_0 ----- DELETE START ----- //
                     .of(FairyCard.item())
-                    .withSubPredicate(FairyRareItemSubPredicate.INSTANCE(), FairyRareItemSubPredicate(MinMaxBounds.Ints.atLeast(10)))
+                    .withSubPredicate(FairyRareItemSubPredicate.INSTANCE(), FairyRareItemSubPredicate(MinMaxBounds.Ints.atLeast(10))),
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
                     .of(BuiltInRegistries.ITEM, FairyCard.item())
@@ -509,9 +509,9 @@ val rare10Advancement = AdvancementCard(
                         DataComponentMatchers.Builder.components()
                             .partial(FairyRareItemSubPredicate.INSTANCE(), FairyRareItemSubPredicate(MinMaxBounds.Ints.atLeast(10)))
                             .build(),
-                    )
+                    ),
                     // MIGRATION2612_0 +++++ ADD END +++++ */
-            )
+            ),
         )
     },
     type = AdvancementCardType.NORMAL,
@@ -528,7 +528,7 @@ val timiaAdvancement = AdvancementCard(
                 ItemPredicate.Builder.item()
                     // MIGRATION2612_0 ----- DELETE START ----- //
                     .of(FairyCard.item())
-                    .withSubPredicate(FairyMotifItemSubPredicate.INSTANCE(), FairyMotifItemSubPredicate(HolderSet.direct(motifRegistry.wrapAsHolder(MotifCard.TIME))))
+                    .withSubPredicate(FairyMotifItemSubPredicate.INSTANCE(), FairyMotifItemSubPredicate(HolderSet.direct(motifRegistry.wrapAsHolder(MotifCard.TIME)))),
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
                     .of(BuiltInRegistries.ITEM, FairyCard.item())
@@ -536,9 +536,9 @@ val timiaAdvancement = AdvancementCard(
                         DataComponentMatchers.Builder.components()
                             .partial(FairyMotifItemSubPredicate.INSTANCE(), FairyMotifItemSubPredicate(HolderSet.direct(motifRegistry.wrapAsHolder(MotifCard.TIME))))
                             .build(),
-                    )
+                    ),
                     // MIGRATION2612_0 +++++ ADD END +++++ */
-            )
+            ),
         )
     },
     type = AdvancementCardType.CHALLENGE,
