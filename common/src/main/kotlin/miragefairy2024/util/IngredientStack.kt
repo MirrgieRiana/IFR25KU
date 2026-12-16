@@ -2,11 +2,9 @@ package miragefairy2024.util
 
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
-import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
-import net.minecraft.tags.TagKey
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
@@ -55,15 +53,6 @@ fun Item.toIngredientStack(amount: Int = 1): IngredientStack {
         val itemStack: ItemStack = this.defaultInstance
         if (itemStack.isEmpty) emptyList() else listOf(itemStack.copyWithCount(amount))
     }
-}
-
-fun TagKey<Item>.toIngredientStack(amount: Int = 1): IngredientStack {
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    return IngredientStack(this.toIngredient(), amount) { BuiltInRegistries.ITEM.getTagOrEmpty(this).map { it.value().createItemStack(amount) } }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    return IngredientStack(this.toIngredient(BuiltInRegistries.ITEM), amount) { BuiltInRegistries.ITEM.getTagOrEmpty(this).map { it.value().createItemStack(amount) } }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 @JvmName("toIngredientStackFromItems")
