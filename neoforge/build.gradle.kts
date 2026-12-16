@@ -143,7 +143,6 @@ modrinth {
     uploadFile = tasks["remapJar"]
     additionalFiles.add(tasks["sourcesJar"])
     gameVersions = listOf(libs.versions.minecraft.get())
-    loaders = listOf("neoforge")
     changelog.set("This project maintains a comprehensive [CHANGELOG](https://ifr25ku.mirrgieriana.net/CHANGELOG.html) in Japanese.")
     dependencies {
         required.project("forgified-fabric-api")
