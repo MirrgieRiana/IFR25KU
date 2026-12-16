@@ -17,6 +17,9 @@ import net.minecraft.world.entity.EquipmentSlot
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.Item
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemInstance
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemStack
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.PickaxeItem
@@ -81,7 +84,12 @@ class FairyPickaxeItem(override val configuration: FairyPickaxeConfiguration, se
         inventoryTickImpl(stack, level, entity)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun modifyItemEnchantments(itemStack: ItemStack, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun modifyItemEnchantments(itemInstance: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemInstance, mutableItemEnchantments, enchantmentLookup)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     override fun isFoil(stack: ItemStack) = super.isFoil(stack) || hasGlintImpl(stack)
 

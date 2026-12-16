@@ -25,6 +25,7 @@ import miragefairy2024.util.text
 import miragefairy2024.util.toIngredientStack
 import net.minecraft.SharedConstants
 import net.minecraft.core.Holder
+import net.minecraft.core.RegistryAccess
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
@@ -47,6 +48,7 @@ import net.minecraft.world.item.crafting.Ingredient
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.crafting.display.SlotDisplay
 // MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.world.level.Level
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -83,14 +85,14 @@ class FairyQuestCardViewTest {
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val ingredientStack = ingredient.toIngredientStack(2)
 
-        val display = ingredientStack.getDisplayItemStacks().single()
+        val display = ingredientStack.getDisplayItemStacks(RegistryAccess.EMPTY).single()
 
         Assertions.assertSame(Items.NAME_TAG, display.item)
         Assertions.assertEquals(name, display.get(DataComponents.CUSTOM_NAME))
         Assertions.assertEquals(2, display.count)
 
         display.count = 1
-        Assertions.assertEquals(2, ingredientStack.getDisplayItemStacks().single().count)
+        Assertions.assertEquals(2, ingredientStack.getDisplayItemStacks(RegistryAccess.EMPTY).single().count)
         Assertions.assertEquals(1, sample.count)
     }
 
@@ -107,11 +109,15 @@ class FairyQuestCardViewTest {
             override val inputs = listOf({ Items.DIRT.toIngredientStack(8) })
             override val outputs = listOf(icon)
         }
+        val player: Player = Mockito.mock(Player::class.java)
+        val level: Level = Mockito.mock(Level::class.java)
+        Mockito.`when`(player.level()).thenReturn(level)
+        Mockito.`when`(level.registryAccess()).thenReturn(RegistryAccess.EMPTY)
         // MIGRATION2612_0 ----- DELETE START ----- //
-        val inventory = Inventory(Mockito.mock(Player::class.java))
+        val inventory = Inventory(player)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val inventory = Inventory(Mockito.mock(Player::class.java), EntityEquipment())
+        val inventory = Inventory(player, EntityEquipment())
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val menu = FairyQuestCardScreenHandler(0, inventory, recipe, ContainerLevelAccess.NULL)
         val slots = menu.slots
