@@ -12,6 +12,7 @@ import net.minecraft.world.item.crafting.Ingredient
 fun Item.toIngredient(): Ingredient = Ingredient.of(this)
 fun ItemStack.toIngredient(): Ingredient = Ingredient.of(this)
 // MIGRATION2612_0 ----- DELETE START ----- //
+fun TagKey<Item>.toIngredient(): Ingredient = Ingredient.of(this)
 fun TagKey<Item>.toIngredient(items: HolderGetter<Item>): Ingredient = Ingredient.of(this)
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //

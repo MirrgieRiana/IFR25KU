@@ -104,7 +104,7 @@ abstract class FairyDreamRecipeRecipeViewerCategoryCard<T : Any> : RecipeViewerC
     abstract fun getIconMotif(): Motif
     override fun getIcon() = getIconMotif().createFairyItemStack()
     // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun getWorkstations() = MIRAGE_FLOUR_TAG.toIngredient(BuiltInRegistries.ITEM.asLookup()).items.toList()
+    override fun getWorkstations() = MIRAGE_FLOUR_TAG.toIngredient().items.toList()
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun getWorkstations() = BuiltInRegistries.ITEM.getTagOrEmpty(MIRAGE_FLOUR_TAG).map { it.value().createItemStack() }

@@ -16,9 +16,6 @@ import miragefairy2024.util.toIngredient
 // MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.toItemTag
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.core.registries.BuiltInRegistries
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.tags.TagKey
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
@@ -130,7 +127,7 @@ enum class ToolMaterialCard(
         override fun getAttackDamageBonus() = this@ToolMaterialCard.attackDamageBonus
         override fun getIncorrectBlocksForDrops(): TagKey<Block> = this@ToolMaterialCard.miningLevel.tier.incorrectBlocksForDrops
         override fun getEnchantmentValue() = this@ToolMaterialCard.enchantmentValue
-        override fun getRepairIngredient(): Ingredient = this@ToolMaterialCard.repairTag?.toIngredient(BuiltInRegistries.ITEM.asLookup()) ?: this@ToolMaterialCard.miningLevel.tier.repairIngredient
+        override fun getRepairIngredient(): Ingredient = this@ToolMaterialCard.repairTag?.toIngredient() ?: this@ToolMaterialCard.miningLevel.tier.repairIngredient
     }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
