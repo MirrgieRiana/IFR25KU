@@ -46,14 +46,20 @@ open class FairyBuildingScreen<H : FairyBuildingScreenHandler>(card: FairyBuildi
 }
 
 open class FairyFactoryScreen<H : FairyFactoryScreenHandler>(private val card: FairyFactoryCard<*, *, *>, arguments: Arguments<H>) : FairyBuildingScreen<H>(card, arguments) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun renderBg(context: GuiGraphicsExtractor, delta: Float, mouseX: Int, mouseY: Int) {
         super.renderBg(context, delta, mouseX, mouseY)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(graphics, mouseX, mouseY, delta)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val h = (9.0 * (menu.folia / card.maxFolia.toDouble()).coerceIn(0.0, 1.0)).roundToInt()
         // MIGRATION2612_0 ----- DELETE START ----- //
         context.blit(SPRITES_TEXTURE, leftPos + 164, topPos + imageHeight - 94 + (9 - h), 32F, 0F + (9 - h).toFloat(), 5, h, 64, 64)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        context.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 164, topPos + imageHeight - 94 + (9 - h), 32F, 0F + (9 - h).toFloat(), 5, h, 64, 64)
+        graphics.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 164, topPos + imageHeight - 94 + (9 - h), 32F, 0F + (9 - h).toFloat(), 5, h, 64, 64)
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
@@ -90,15 +96,21 @@ open class FairyFactoryScreen<H : FairyFactoryScreenHandler>(private val card: F
 class FairyHouseScreen(card: FairyHouseCard, arguments: Arguments<FairyHouseScreenHandler>) : FairyFactoryScreen<FairyHouseScreenHandler>(card, arguments)
 
 class FairyCollectorScreen(card: FairyCollectorCard, arguments: Arguments<FairyCollectorScreenHandler>) : FairyFactoryScreen<FairyCollectorScreenHandler>(card, arguments) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun renderBg(context: GuiGraphicsExtractor, delta: Float, mouseX: Int, mouseY: Int) {
         super.renderBg(context, delta, mouseX, mouseY)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) {
+        super.extractBackground(graphics, mouseX, mouseY, delta)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         // MIGRATION2612_0 ----- DELETE START ----- //
         context.blit(SPRITES_TEXTURE, leftPos + 14, topPos + 28, 0F, 0F, (18.0 * (menu.collectionProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
         context.blit(SPRITES_TEXTURE, leftPos + 80, topPos + 28, 0F, 0F, (18.0 * (menu.sortProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        context.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 14, topPos + 28, 0F, 0F, (18.0 * (menu.collectionProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
-        context.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 80, topPos + 28, 0F, 0F, (18.0 * (menu.sortProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
+        graphics.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 14, topPos + 28, 0F, 0F, (18.0 * (menu.collectionProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
+        graphics.blit(RenderPipelines.GUI_TEXTURED, SPRITES_TEXTURE, leftPos + 80, topPos + 28, 0F, 0F, (18.0 * (menu.sortProgress / 10000.0).coerceIn(0.0, 1.0)).roundToInt(), 4, 64, 64)
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 

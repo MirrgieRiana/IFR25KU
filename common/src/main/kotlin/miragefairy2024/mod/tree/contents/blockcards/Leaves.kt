@@ -5,7 +5,7 @@ import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
@@ -20,7 +20,7 @@ class TreeLeavesBlockCard(configuration: TreeBlockConfiguration, sapling: () -> 
         block.registerSingletonBlockStateGeneration()
         block.registerModelGeneration {
             ModelData(
-                parent = ResourceLocation("minecraft", "block/leaves"),
+                parent = identifierOf("minecraft", "block/leaves"),
                 textures = ModelTexturesData("all" to ("block/" * block().getIdentifier()).string),
             )
         }

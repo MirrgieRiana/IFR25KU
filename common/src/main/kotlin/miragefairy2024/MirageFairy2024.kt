@@ -1,7 +1,7 @@
 package miragefairy2024
 
 import com.google.gson.JsonElement
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider as FabricBlockLootSubProvider
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -33,6 +33,9 @@ object ModEvents {
     val onConstruction = InitializationEventRegistry<() -> Unit>()
     val onInitialize = InitializationEventRegistry<() -> Unit>()
     val onClientInit = InitializationEventRegistry<() -> Unit>()
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val onRegisterBlockColorProvider = InitializationEventRegistry<() -> Pair<Block, BlockColorProvider>>()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val onTerraBlenderInitialized = InitializationEventRegistry<() -> Unit>()
 }
 
@@ -76,5 +79,5 @@ interface DataMapConsumer {
 
 object MirageFairy2024 {
     const val MOD_ID = "miragefairy2024"
-    fun identifier(path: String) = ResourceLocation(MOD_ID, path)
+    fun identifier(path: String) = identifierOf(MOD_ID, path)
 }

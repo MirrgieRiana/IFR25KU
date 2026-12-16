@@ -10,11 +10,15 @@ import miragefairy2024.util.store
 import miragefairy2024.util.weightedRandom
 import mirrg.kotlin.helium.Single
 import mirrg.kotlin.java.hydrogen.toOptional
+// MIGRATION2612_0 ----- DELETE START ----- //
 import mirrg.kotlin.slf4j.hydrogen.getLogger
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.nbt.NbtOps
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
@@ -26,13 +30,19 @@ import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 import kotlin.math.pow
 import kotlin.math.sqrt
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 private val magicPlantBlockEntityLogger = getLogger(MagicPlantBlockEntity::class.java)
 
+// MIGRATION2612_0 ----- DELETE END ----- //
 class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, state: BlockState) : BlockEntity(card.blockEntityType(), pos, state) {
 
     private var traitStacks: TraitStacks? = null
@@ -106,20 +116,38 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
         }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     public override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    public override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val data = Data()
         data.traitStacks = traitStacks.toOptional()
         data.isRare = isRare
         data.isNatural = isNatural
+        // MIGRATION2612_0 ----- DELETE START ----- //
         nbt.store(Data.CODEC, data, registries)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        output.store(Data.CODEC, data)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
         val data = Data.CODEC.codec().parse(registries.createSerializationContext(NbtOps.INSTANCE), nbt).resultOrPartial { message ->
             magicPlantBlockEntityLogger.warn("Tried to load invalid magic plant traits: {}", message)
         }.orElseThrow()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        val data: Data = input.read(Data.CODEC).orElseThrow()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         traitStacks = data.traitStacks.getOrNull()
         isRare = data.isRare
         isNatural = data.isNatural
