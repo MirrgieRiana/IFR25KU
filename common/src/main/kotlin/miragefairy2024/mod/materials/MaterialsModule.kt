@@ -734,7 +734,7 @@ class MaterialCard(
                 inputs = listOf(
                     { SimpleMachineRecipe.Input(MERRRRIA_DROP.item().toIngredient(), 1) },
                     { SimpleMachineRecipe.Input(SARRACENIA_LEAF.item().toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(ItemTags.COALS.toIngredient(), 1) },
+                    { items -> SimpleMachineRecipe.Input(ItemTags.COALS.toIngredient(items), 1) },
                     { SimpleMachineRecipe.Input(SULFUR.item().toIngredient(), 1) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
@@ -853,7 +853,7 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(ItemTags.PLANKS.toIngredient(), 1) },
+                    { items -> SimpleMachineRecipe.Input(ItemTags.PLANKS.toIngredient(items), 1) },
                 ),
                 outputs = listOf({ item().createItemStack() }),
                 duration = 20 * 2,
@@ -1436,7 +1436,7 @@ class MaterialCard(
             registerSimpleMachineRecipeGeneration(
                 AthanorRecipeCard,
                 inputs = listOf(
-                    { SimpleMachineRecipe.Input(ItemTagCard.SPIRITS.tag.toIngredient(), 5) },
+                    { items -> SimpleMachineRecipe.Input(ItemTagCard.SPIRITS.tag.toIngredient(items), 5) },
                     { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 2) },
                 ),
                 outputs = listOf({ item().createItemStack(2) }),
@@ -1457,8 +1457,8 @@ class MaterialCard(
                 AthanorRecipeCard,
                 inputs = listOf(
                     { SimpleMachineRecipe.Input(Items.SUGAR.toIngredient(), 8) },
-                    { SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(), 4) }, // 200 * 1 * 4 = 800
-                    { SimpleMachineRecipe.Input(ItemTagCard.SPIRITS.tag.toIngredient(), 1) }, // 200 * 12 * 1 = 2400
+                    { items -> SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(items), 4) }, // 200 * 1 * 4 = 800
+                    { items -> SimpleMachineRecipe.Input(ItemTagCard.SPIRITS.tag.toIngredient(items), 1) }, // 200 * 12 * 1 = 2400
                 ),
                 outputs = listOf({ item().createItemStack(8) }), // 800 + 2400 + 1200 = 4400 -> 200 * 8 * 8 = 12800
                 duration = 20 * 60, // 1200 = 200 * 6
@@ -1467,7 +1467,7 @@ class MaterialCard(
                 AthanorRecipeCard,
                 inputs = listOf(
                     { SimpleMachineRecipe.Input(Items.SUGAR.toIngredient(), 16) },
-                    { SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(), 4) },
+                    { items -> SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(items), 4) },
                     { SimpleMachineRecipe.Input(ETHANOL.item().toIngredient(), 1) },
                 ),
                 outputs = listOf({ item().createItemStack(32) }),
@@ -1754,7 +1754,7 @@ fun initMaterialsModule() {
     registerSimpleMachineRecipeGeneration(
         AthanorRecipeCard,
         inputs = listOf(
-            { SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(), 1) },
+            { items -> SimpleMachineRecipe.Input(ItemTagCard.SAP.tag.toIngredient(items), 1) },
             { SimpleMachineRecipe.Input(Items.GLASS_BOTTLE.toIngredient(), 1) },
         ),
         outputs = listOf(
