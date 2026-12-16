@@ -1634,7 +1634,7 @@ fun initMaterialsModule() {
 
     MaterialCard.entries.forEach { card ->
         card.item.register()
-        card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        card.item.registerItemGroup(mirageFairy2024ItemGroupCard)
         card.item.registerGeneratedModelGeneration()
         card.item.enJa(EnJa(card.enName, card.jaName))
         if (card.poemList != null) {

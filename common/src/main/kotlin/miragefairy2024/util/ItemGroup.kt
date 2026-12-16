@@ -1,17 +1,7 @@
 package miragefairy2024.util
 
 import miragefairy2024.ModContext
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup as FabricCreativeModeTab
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents as CreativeModeTabEvents
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.core.registries.Registries
-import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -23,28 +13,14 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 
 context(_: ModContext)
-fun (() -> Item).registerItemGroup(itemGroup: ResourceKey<CreativeModeTab>) {
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    CreativeModeTabEvents.modifyEntriesEvent(itemGroup).register {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    CreativeModeTabEvents.modifyOutputEvent(itemGroup).register {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
-        it.accept(this())
-    }
-}
+fun (() -> Item).registerItemGroup(itemGroup: ItemGroupCard) = this.registerItemGroup(itemGroup) { listOf(this().createItemStack()) }
 
 context(_: ModContext)
 @Suppress("UnusedReceiverParameter")
-fun (() -> Item).registerItemGroup(itemGroup: ResourceKey<CreativeModeTab>, supplier: () -> List<ItemStack>) {
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    CreativeModeTabEvents.modifyEntriesEvent(itemGroup).register {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    CreativeModeTabEvents.modifyOutputEvent(itemGroup).register {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
+fun (() -> Item).registerItemGroup(itemGroup: ItemGroupCard, supplier: () -> List<ItemStack>) {
+    itemGroup.addEntry { output ->
         supplier().forEach { itemStack ->
-            it.accept(itemStack)
+            output.accept(itemStack)
         }
     }
 }
@@ -56,12 +32,23 @@ class ItemGroupCard(
     val jaName: String,
     icon: () -> ItemStack,
 ) {
+    private val entries = mutableListOf<(CreativeModeTab.Output) -> Unit>()
+
     val translation = Translation({ "itemGroup.${identifier.toLanguageKey()}" }, enName, jaName)
-    val itemGroupKey = Registries.CREATIVE_MODE_TAB with identifier
-    val itemGroup: CreativeModeTab = FabricCreativeModeTab.builder()
+    val itemGroup: CreativeModeTab = CreativeModeTab.builder(CreativeModeTab.Row.TOP, -1)
         .icon(icon)
         .title(text { translation() })
+        .displayItems { _, output ->
+            entries.forEach { addEntry ->
+                addEntry(output)
+            }
+        }
         .build()
+
+    context(_: ModContext)
+    fun addEntry(entry: (CreativeModeTab.Output) -> Unit) {
+        entries += entry
+    }
 
     context(_: ModContext)
     fun init() {
