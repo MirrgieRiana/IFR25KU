@@ -35,7 +35,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
+fonts, including any derivative works, can be bundled, embedded,
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The
@@ -449,7 +449,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="pollenline" id="ladder"></div>
     <div class="stage">
      <div class="goal">
-      <div class="goalhead"><h2 id="goalname"></h2><button id="nextInfo" aria-label="濃縮の効果"><i data-i="info"></i></button></div>
+      <div class="goalhead"><h2 id="goalname"></h2><button id="nextInfo"><i data-i="info"></i></button></div>
       <div id="promise"></div>
      </div>
      <button id="condense" class="primary"></button>
@@ -945,7 +945,7 @@ $('music').onclick=async()=>{
 };
 
 const saveKey='ifr25ku.mirage-garden.v1',P=$('popup'),body=$('body');
-let tab=0,bulk=1,bondBulk=1,page=0,state=fresh(),storage=null,blocked=false,dirty=false,lastWritten=0,toastTimer,slotVersion=0;
+let tab=0,bulk=1,bondBulk=1,page=0,state=fresh(),storage=null,saveFailed=false,blocked=false,dirty=false,lastWritten=0,toastTimer,slotVersion=0;
 const hostOK=()=>inlineVersion&&typeof window.openai?.setWidgetState==='function';
 function unpack(obj){
  try{const data=typeof obj==='string'?JSON.parse(obj):obj;
@@ -969,8 +969,10 @@ function notifyUser(txt,ms=3500){
  clearTimeout(toastTimer);$('toast').textContent=txt;$('toast').classList.add('active');
  toastTimer=setTimeout(()=>$('toast').classList.remove('active'),ms)
 }
+const saveWarning='保存できませんでした。設定の「今すぐ保存」で再試行するか、閉じる前にセーブコードを控えてください。';
 function saveStatus(){
- $('store').querySelector('span').textContent=blocked?'保存を保留中':storage?(lastWritten?'自動保存済み':'自動保存 ON'):hostOK()?'会話に保存':'一時プレイ・セーブコード';
+ if($('saveWarning'))$('saveWarning').textContent=saveFailed&&!blocked?saveWarning:'';
+ $('store').querySelector('span').textContent=blocked?'保存を保留中':saveFailed?'保存失敗・再試行待ち':storage?(lastWritten?'自動保存済み':'自動保存 ON'):hostOK()?'会話に保存':'一時プレイ・セーブコード';
 }
 function save(active=false,force=false){
  if(blocked&&!force){saveStatus();return false}
@@ -986,14 +988,21 @@ function save(active=false,force=false){
      notifyUser('別のタブで進んだ庭に同期しました');return false;
     }
    }
-   if(active)slotVersion=Math.max(Date.now(),slotVersion+1);
-   storage.setItem(saveKey,JSON.stringify({...state,rev:slotVersion}));lastWritten=state.at;blocked=false;
-  }catch{storage=null}
+   const rev=active||saveFailed?Math.max(Date.now(),slotVersion+1):slotVersion;
+   storage.setItem(saveKey,JSON.stringify({...state,rev}));
+   slotVersion=rev;lastWritten=state.at;blocked=false;
+   if(saveFailed)notifyUser('保存を再開しました');
+   saveFailed=false;
+  }catch{
+   if($('saveMsg'))$('saveMsg').textContent='';
+   if(!saveFailed&&!force)notifyUser(saveWarning,7000);
+   saveFailed=true;
+  }
  }
  if(hostOK()&&active){
   try{Promise.resolve(window.openai.setWidgetState({modelContent:{stage:tiers[state.stage],worlds:state.worlds},privateContent:{garden:JSON.parse(JSON.stringify(state))}})).catch(()=>{if(!storage)notifyUser('会話への保存に失敗しました。設定からコードを控えてください')})}catch{}
  }
- saveStatus();return !!storage||hostOK()
+ saveStatus();return storage?!saveFailed:hostOK()
 }
 function synchronize(obj){
  const val=unpack(obj);
@@ -1055,6 +1064,7 @@ function render(){
  $('unread').hidden=s.read>=entries(s);
  $('ladder').innerHTML=tiers.map((t,j)=>(j?'<div class="rail"><i style="width:'+(j<=lv?100:0)+'%" '+(j===lv+1?'id="progress"':'')+'></i></div>':'')+'<button class="step '+(j<=lv?'done':j===lv+1?'next':'')+'" style="--hue:'+hue[j]+'54" data-step="'+j+'" aria-label="'+stageLabel(j)+'の詳細">'+stamp('#'+j)+t+'</button>').join('');
  $('goalname').textContent=lv<6?stageLabel(lv+1):'並行世界の庭　'+s.worlds+' 世界';
+ $('nextInfo').setAttribute('aria-label',lv<6?'濃縮の効果':'並行世界との接続の効果');
  $('promise').textContent=lv<6?spirits[lv+1][0]+'を召喚':'庭をつなぎ、生産量 ×'+(s.r[9]?'2.124':'1.8');
  $('condense').innerHTML='<span>'+(lv<6?'濃縮する':s.worlds<148?'接続する':'観測完了')+'</span><small>'+stamp('#0')+count(nextCost(s))+'</small>';
  const tabs=$all('[data-tab]');tabs.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===tab)));
@@ -1098,13 +1108,13 @@ function renderTick(){
   }else if(cur==='f'){
    text=locked?tiers[i]+'の花粉で召喚':spirits[i][2]+'　<em>'+plus(z.delta)+'</em>';tag='凝縮 ×'+z.num;
   }else{
-   text=lab[i][5];tag=i<10?'研究する':'転送する';
+   text=lab[i][5];tag=i<10?'研究する':'依頼を開く';
    if(!locked)text='<em>'+text+'</em>';
   }
   if(locked&&z.reason==='最大')text='上限に到達';
   if(desc.dataset.text!==text){desc.dataset.text=text;desc.innerHTML=text}
   if(i>=10&&cur==='r')btn.classList.toggle('quiet',!ok);
-  updateText(act,locked?z.reason:(cur==='r'&&i>=10?'依頼を開く':tag));
+  updateText(act,locked?z.reason:tag);
   if(!locked)updateText(price,count(z.cost));
   btn.classList.toggle('label',locked);
   btn.setAttribute('aria-label',titleFor(cur,i)+' '+(locked?z.reason:tag+' 花粉'+exact(z.cost)+'個'))
@@ -1223,10 +1233,10 @@ let pending=null;
 function prefs(){
  advance(state);
  let hint=blocked?'既存のセーブを読めなかったため、上書きを保留しています。':storage?'このブラウザの Local Storage に、購入時・５秒ごと・離れるときに保存します。':hostOK()?'この画面では会話の保存機能を使います。操作のたびに記録し、復帰時にその間の収穫を加えます。':'この環境では保存領域が使えません。閉じる前にセーブコードを控えてください。';
- popup('設定とセーブ','<div class="bond"><span>庭のアニメーション</span>'+action('motion',state.calm?'静止中　›':'再生中　›')+'</div><p>'+hint+'</p>'+
+ popup('設定とセーブ','<div class="bond"><span>庭のアニメーション</span>'+action('motion',state.calm?'静止中　›':'再生中　›')+'</div><p>'+hint+'</p><div id="saveWarning" role="alert"></div>'+
  '<div class="actions">'+action('save',blocked?'保存先を確認':'今すぐ保存',true)+'<a class="secondary" href="mirage-garden.html" download="mirage-garden.html">ゲーム本体を保存</a></div>'+
  '<h3>セーブコード</h3><p>別の画面で続きを遊ぶときは、下のコードをコピーします。移動先でここに貼り付けて「読込」を押してください。</p><textarea id="code" aria-label="セーブコード" rows="3" maxlength="4096" spellcheck="false"></textarea><div id="saveMsg" role="status"></div><div class="actions">'+action('copy','コピー')+action('refresh','最新にする')+action('restore','読込')+'</div><div class="actions under">'+action('about','クレジット')+action('reset','庭を初期化')+'</div>');
- $('code').value=encode(state)
+ $('code').value=encode(state);saveStatus()
 }
 async function handleAction(a){
  if(a.startsWith('note'))return journal(+a.slice(4));
@@ -1241,7 +1251,11 @@ async function handleAction(a){
   return popup('保存先の確認','<p>読み込めなかった古いセーブを、現在の庭で上書きします。元に戻せません。</p><div class="actions">'+action('prefs','戻る')+action('confirm','上書きする',true)+'</div>')
  }
  if(a==='save'||a==='refresh'){
-  advance(state);$('code').value=encode(state);$('saveMsg').textContent=a==='save'&&save(true)?'庭を保存しました。':'セーブコードを更新しました。'
+  advance(state);$('code').value=encode(state);
+  const msg=$('saveMsg');
+  if(a==='refresh')msg.textContent='セーブコードを更新しました。';
+  else if(save(true))msg.textContent='庭を保存しました。';
+  else msg.textContent=saveFailed||blocked?'':'保存できませんでした。セーブコードを控えてください。'
  }
  if(a==='copy'){
   const field=$('code'),msg=$('saveMsg');field.focus();field.select();field.setSelectionRange(0,field.value.length);
@@ -1257,8 +1271,11 @@ async function handleAction(a){
   pending=null;popup('庭を初期化','<p>栽培、妖精、研究、観測手帳をすべて消して、最初の一株から始めます。以前の庭に戻るにはセーブコードが必要です。</p><div class="actions">'+action('prefs','戻る')+action('confirm','最初から始める',true)+'</div>')
  }
  if(a==='confirm'){
-  state=pending||fresh();pending=null;tab=0;bulk=1;bondBulk=1;page=0;advance(state);blocked=false;
-  save(true,true);P.close();render();notifyUser('庭を読み込みました')
+  const message=pending===state?'保存先に上書きしました':pending?'庭を読み込みました':'庭を初期化しました';
+  state=pending||fresh();pending=null;tab=0;bulk=1;bondBulk=1;page=0;advance(state);
+  const saved=save(true,true);P.close();render();
+  if(saved)notifyUser(message);
+  else notifyUser(blocked?'上書きできませんでした。設定で保存先を確認するか、セーブコードを控えてください。':saveFailed?saveWarning:'保存できませんでした。設定からセーブコードを控えてください。',7000)
  }
 }
 $('journal').onclick=()=>journal();
