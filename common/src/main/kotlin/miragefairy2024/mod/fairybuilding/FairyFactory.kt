@@ -1,5 +1,8 @@
 package miragefairy2024.mod.fairybuilding
 
+import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.RenderingProxy
 import miragefairy2024.mod.fairy.FairyCard
 import miragefairy2024.mod.fairy.Motif
@@ -11,14 +14,18 @@ import miragefairy2024.mod.tree.contents.ChargeableLeavesBlock
 import miragefairy2024.util.NeighborType
 import miragefairy2024.util.blockVisitor
 import miragefairy2024.util.get
-import miragefairy2024.util.int
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.util.read
+import miragefairy2024.util.store
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.with
-import miragefairy2024.util.wrapper
 import net.minecraft.core.BlockPos
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.util.StringRepresentable
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
@@ -27,6 +34,10 @@ import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.EnumProperty
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import kotlin.math.log
 
 abstract class FairyFactoryCard<B : FairyFactoryBlock, E : FairyFactoryBlockEntity<E>, H : FairyFactoryScreenHandler> : FairyBuildingCard<B, E, H>() {
@@ -94,24 +105,53 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
     private class Data {
         var folia = 0
         var foliaCollectionCooldown = 0
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    Codec.INT.fieldOf("Folia").orElse(0).forGetter { it.folia },
+                    Codec.INT.fieldOf("FoliaCollectionCooldown").orElse(0).forGetter { it.foliaCollectionCooldown },
+                ).apply(instance) { folia, foliaCollectionCooldown ->
+                    val data = Data()
+                    data.folia = folia
+                    data.foliaCollectionCooldown = foliaCollectionCooldown
+                    data
+                }
+            }
+        }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.folia = nbt.wrapper["Folia"].int.get() ?: 0
-        data.foliaCollectionCooldown = nbt.wrapper["FoliaCollectionCooldown"].int.get() ?: 0
+        val data = nbt.read(Data.CODEC, registries)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        val data: Data = input.read(Data.CODEC).orElseThrow()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         folia = data.folia
         foliaCollectionCooldown = data.foliaCollectionCooldown
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val data = Data()
         data.folia = folia
         data.foliaCollectionCooldown = foliaCollectionCooldown
-        nbt.wrapper["Folia"].int.set(data.folia)
-        nbt.wrapper["FoliaCollectionCooldown"].int.set(data.foliaCollectionCooldown)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        nbt.store(Data.CODEC, data, registries)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        output.store(Data.CODEC, data)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 
@@ -163,9 +203,9 @@ abstract class FairyFactoryBlockEntity<E : FairyFactoryBlockEntity<E>>(private v
     override fun renderRotated(renderingProxy: RenderingProxy, tickDelta: Float, light: Int, overlay: Int) {
         super.renderRotated(renderingProxy, tickDelta, light, overlay)
         if (blockState[FairyFactoryBlock.STATUS].isLit) {
-            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN.identifier, null, 1.0F, 1.0F, 1.0F, (light and 0x0000FF) or 0xF00000, overlay)
+            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN.identifier, null, (light and 0x0000FF) or 0xF00000, overlay)
         } else {
-            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN_OFF.identifier, null, 1.0F, 1.0F, 1.0F, light, overlay)
+            renderingProxy.renderCutoutBlock(FairyBuildingModelCard.LANTERN_OFF.identifier, null, light, overlay)
         }
     }
 

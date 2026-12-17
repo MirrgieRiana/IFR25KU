@@ -13,7 +13,7 @@ import miragefairy2024.util.EnJa
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.Translation
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
@@ -33,7 +33,6 @@ import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.string
 import miragefairy2024.util.text
-import miragefairy2024.util.times
 import mirrg.kotlin.helium.unit
 import mirrg.kotlin.hydrogen.argbOf
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
@@ -73,9 +72,13 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemStackTemplate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
+import net.minecraft.world.item.crafting.display.SlotDisplay
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 import java.util.function.Consumer
@@ -110,7 +113,7 @@ context(_: ModContext)
 fun initFairyQuestCardItem() {
     FairyQuestCardCard.let { card ->
         card.item.register()
-        card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey) {
+        card.item.registerItemGroup(mirageFairy2024ItemGroupCard) {
             fairyQuestRecipeRegistry.sortedEntrySet.map {
                 val itemStack = card.item().createItemStack()
                 itemStack.setFairyQuestRecipe(it.value)
@@ -216,7 +219,7 @@ fun ItemStack.setFairyQuestRecipe(recipe: FairyQuestRecipe) = unit { this.set(FA
 
 private fun createFairyQuestCardModel(): ModelData {
     return ModelData(
-        parent = ResourceLocation("item/generated"),
+        parent = identifierOf("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/fairy_quest_card_background").string,
             "layer1" to MirageFairy2024.identifier("item/fairy_quest_card_frame").string,
@@ -241,16 +244,18 @@ object FairyQuestCardIngredient : CustomIngredient {
     override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyQuestCardCard.item()
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun getMatchingStacks() = createDisplayItemStacks()
+    // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun items(): Stream<Holder<Item>> = Stream.of(FairyQuestCardCard.item().builtInRegistryHolder())
-
+    override fun display(): SlotDisplay = SlotDisplay.Composite(createDisplayItemStacks().map { SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(it)) })
     // MIGRATION2612_0 +++++ ADD END +++++ */
-    override fun getMatchingStacks(): List<ItemStack> {
-        return fairyQuestRecipeRegistry.sortedEntrySet.map {
-            val itemStack = FairyQuestCardCard.item().createItemStack()
-            itemStack.setFairyQuestRecipe(it.value)
-            itemStack
-        }
+
+    private fun createDisplayItemStacks() = fairyQuestRecipeRegistry.sortedEntrySet.map {
+        val itemStack = FairyQuestCardCard.item().createItemStack()
+        itemStack.setFairyQuestRecipe(it.value)
+        itemStack
     }
 
     override fun getSerializer() = SERIALIZER
