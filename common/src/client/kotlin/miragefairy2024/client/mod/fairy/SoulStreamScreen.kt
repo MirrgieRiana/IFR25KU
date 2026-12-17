@@ -1,7 +1,10 @@
 package miragefairy2024.client.mod.fairy
 
 import com.mojang.blaze3d.platform.InputConstants
+// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.blaze3d.systems.RenderSystem
+// MIGRATION2612_0 ----- DELETE END ----- //
+import dev.architectury.event.events.client.ClientGuiEvent
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.client.mixins.api.RenderingEvent
@@ -25,9 +28,6 @@ import miragefairy2024.util.ObservableValue
 import miragefairy2024.util.invoke
 import miragefairy2024.util.plus
 import miragefairy2024.util.text
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
-import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
-import net.fabricmc.fabric.api.client.screen.v1.Screens
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -40,12 +40,18 @@ import net.minecraft.client.gui.components.ImageButton
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.renderer.RenderPipelines
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
+import net.minecraft.util.ARGB
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Inventory
 import org.lwjgl.glfw.GLFW
@@ -82,35 +88,19 @@ fun initSoulStreamClientModule() {
     soulStreamKeyMappingCard.init()
 
     // インベントリ画面にソウルストリームのボタンを設置
-    ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
+    ClientGuiEvent.INIT_POST.register { screen, access ->
         if (screen is InventoryScreen) {
 
             // ボタン
             val buttonWidgetSprites = WidgetSprites(MirageFairy2024.identifier("soul_stream_button"), MirageFairy2024.identifier("soul_stream_button_highlighted"))
-            val button: ImageButton = ImageButton(0, 0, 20, 20, buttonWidgetSprites) {
+            val button = SoulStreamButton(screen, buttonWidgetSprites) {
                 lastMousePositionInInventory = Pair(Minecraft.getInstance().mouseHandler.xpos(), Minecraft.getInstance().mouseHandler.ypos())
                 screen.onClose()
                 OpenSoulStreamChannel.sendToServer(Unit)
             }.also {
                 it.setTooltip(Tooltip.create(text { OPEN_SOUL_STREAM_KEY_TRANSLATION() + "("() + soulStreamKeyMappingCard() + ")"() }))
             }
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            Screens.getButtons(screen).add(button)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            Screens.getWidgets(screen).add(button)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
-
-            fun updatePosition() {
-                val offsetX = if (screen.recipeBookComponent.isVisible) 130 else 53
-                button.setPosition(screen.width / 2 + offsetX, screen.height / 2 - 23)
-            }
-            updatePosition()
-
-            ScreenMouseEvents.afterMouseClick(screen).register { _, _, _, _ ->
-                updatePosition()
-            }
-
+            access.addRenderableWidget(button)
         }
     }
 
@@ -139,6 +129,7 @@ fun initSoulStreamClientModule() {
 
         graphics.fill(x, y, x + 16, y + 16, 0x88FFFF00.toInt())
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         graphics.pose().pushPose()
         graphics.pose().translate(0.0, 0.0, 200.0)
         RenderSystem.enableBlend()
@@ -147,6 +138,10 @@ fun initSoulStreamClientModule() {
         graphics.setColor(1f, 1f, 1f, 1f)
         RenderSystem.disableBlend()
         graphics.pose().popPose()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        graphics.blit(RenderPipelines.GUI_TEXTURED, FILTER_OVERLAY_TEXTURE, x, y, 0F, 0F, 16, 16, 16, 16, ARGB.white(alpha))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
 }
@@ -172,24 +167,62 @@ class SoulStreamScreen(handler: SoulStreamScreenHandler, playerInventory: Invent
 
     // カーソルをインベントリ画面での位置に戻す
     private var isFirst = true
-    override fun render(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         if (isFirst) {
             isFirst = false
             val mousePosition = lastMousePositionInInventory
             if (mousePosition != null) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 InputConstants.grabOrReleaseMouse(minecraft!!.window.window, InputConstants.CURSOR_NORMAL, mousePosition.first, mousePosition.second)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                InputConstants.grabOrReleaseMouse(minecraft!!.window, InputConstants.CURSOR_NORMAL, mousePosition.first, mousePosition.second)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
-        super.render(guiGraphics, mouseX, mouseY, partialTick)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        super.render(graphics, mouseX, mouseY, partialTick)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     // キー入力で閉じる
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
         if (soulStreamKeyMappingCard.keyMapping.matches(keyCode, scanCode)) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun keyPressed(event: KeyEvent): Boolean {
+        if (soulStreamKeyMappingCard.keyMapping.matches(event)) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
             onClose()
             return true
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return super.keyPressed(keyCode, scanCode, modifiers)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        return super.keyPressed(event)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
+}
+
+
+private class SoulStreamButton(private val screen: InventoryScreen, sprites: WidgetSprites, onPress: OnPress) : ImageButton(0, 0, 20, 20, sprites, onPress) {
+    private val recipeBook = screen.children().filterIsInstance(RecipeBookComponent::class.java).firstOrNull()
+
+    override fun getX(): Int {
+        val offsetX = if (recipeBook?.isVisible == true) 130 else 53
+        return screen.width / 2 + offsetX
+    }
+
+    override fun getY() = screen.height / 2 - 23
 }

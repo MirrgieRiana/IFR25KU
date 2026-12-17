@@ -3,12 +3,12 @@ package miragefairy2024.util
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import miragefairy2024.ModContext
-import miragefairy2024.migration.getHolder__MIGRATION2612_879_ReplaceMethod
 import mirrg.kotlin.helium.or
 import mirrg.kotlin.java.hydrogen.orNull
 import net.minecraft.core.Holder
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
+import net.minecraft.core.RegistryAccess
 import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -61,14 +61,24 @@ val <T : Any> Registry<T>.sortedEntrySet: List<Map.Entry<ResourceKey<T>, T>> get
 
 fun <T : Any> Registry<T>.getResourceKeyOrNull(value: T): ResourceKey<T>? = this.getResourceKey(value).orNull
 
-fun <T : Any> Registry<T>.getHolderOrNull(key: ResourceKey<T>): Holder.Reference<T>? = this.getHolder__MIGRATION2612_879_ReplaceMethod(key).orNull
+// MIGRATION2612_0 ----- DELETE START ----- //
+fun <T : Any> Registry<T>.getHolderOrNull(key: ResourceKey<T>): Holder.Reference<T>? = this.getHolder(key).orNull
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+fun <T : Any> Registry<T>.getHolderOrNull(key: ResourceKey<T>): Holder.Reference<T>? = this.get(key).orNull
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 fun <T : Any> Registry<T>.getHolderOfOrNull(value: T) = this.getResourceKeyOrNull(value).or { return null }.let { this.getHolderOrNull(it) }
 
 fun <T : Any> Registry<T>.isIn(value: T, tag: TagKey<T>) = this.getHolderOfOrNull(value).or { return false } isIn tag
 
 
-operator fun <T : Any> HolderLookup.Provider.get(registry: ResourceKey<Registry<T>>): HolderLookup.RegistryLookup<T> = this.lookupOrThrow(registry)
+// MIGRATION2612_0 ----- DELETE START ----- //
+fun <T : Any> RegistryAccess.lookupOrThrow2(registry: ResourceKey<Registry<T>>): Registry<T> = this.registryOrThrow(registry)
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+fun <T : Any> RegistryAccess.lookupOrThrow2(registry: ResourceKey<Registry<T>>): Registry<T> = this.lookupOrThrow(registry)
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 operator fun <T : Any> HolderLookup.Provider.get(registry: ResourceKey<Registry<T>>, key: ResourceKey<T>): Holder.Reference<T> = this.lookupOrThrow(registry).getOrThrow(key)
 

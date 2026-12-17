@@ -1,20 +1,19 @@
 package miragefairy2024.client.fabric
 
 import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import com.mojang.serialization.JsonOps
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
-import miragefairy2024.client.migration.put__MIGRATION2612_989_ReplaceMethod
 import miragefairy2024.util.TagGenerator
-import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.toIdentifier
-import miragefairy2024.util.with
 import mirrg.kotlin.gson.hydrogen.jsonArray
 import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
@@ -50,6 +49,10 @@ import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Registry
 import net.minecraft.core.RegistrySetBuilder
+import net.minecraft.core.component.DataComponentMap
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.registries.BuiltInRegistries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.CachedOutput
 import net.minecraft.data.DataProvider
@@ -57,7 +60,6 @@ import net.minecraft.data.PackOutput
 import net.minecraft.data.advancements.AdvancementProvider
 import net.minecraft.data.advancements.AdvancementSubProvider
 import net.minecraft.data.info.BlockListReport
-import net.minecraft.data.info.ItemListReport
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.data.models.BlockModelGenerators
 import net.minecraft.data.models.ItemModelGenerators
@@ -70,11 +72,16 @@ import net.minecraft.data.models.model.TextureSlot
 import net.minecraft.client.data.models.BlockModelGenerators
 import net.minecraft.client.data.models.ItemModelGenerators
 import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator
+import net.minecraft.client.data.models.model.ItemModelUtils
 import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.client.data.models.model.TextureMapping
 import net.minecraft.client.data.models.model.TextureSlot
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher
+import net.minecraft.client.renderer.block.dispatch.Variant
+import net.minecraft.client.resources.model.sprite.Material
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeOutput
+import net.minecraft.data.recipes.RecipeProvider
 import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -91,6 +98,12 @@ import java.util.function.Consumer
 
 object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
     override fun onInitializeDataGenerator(fabricDataGenerator: FabricDataGenerator) {
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(fabricDataGenerator.registries.join()).forEach {
+            it.apply()
+        }
+
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         DataGenerationEvents.onInitializeDataGenerator.fire { it() }
 
         val pack = fabricDataGenerator.createPack()
@@ -110,25 +123,137 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
             object : FabricModelProvider(output) {
                 override fun generateBlockStateModels(blockStateModelGenerator: BlockModelGenerators) {
                     DataGenerationEvents.onGenerateBlockModel.fire {
-                        it(blockStateModelGenerator)
-                    }
-                    DataGenerationEvents.onGenerateBlockModel2.fire {
                         val (identifier, creator) = it()
                         blockStateModelGenerator.modelOutput.accept(identifier) { creator() }
+                    }
+                    DataGenerationEvents.onGenerateCrossBlockModel.fire {
+                        val (identifier, texture) = it()
+                        ModelTemplates.CROSS.create(
+                            identifier,
+                            TextureMapping()
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                .put(TextureSlot.CROSS, texture),
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                .put(TextureSlot.CROSS, Material(texture)),
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
+                            blockStateModelGenerator.modelOutput,
+                        )
+                    }
+                    DataGenerationEvents.onGenerateCubeAllBlockModel.fire {
+                        val (identifier, texture) = it()
+                        ModelTemplates.CUBE_ALL.create(
+                            identifier,
+                            TextureMapping()
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                .put(TextureSlot.ALL, texture),
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                .put(TextureSlot.ALL, Material(texture)),
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
+                            blockStateModelGenerator.modelOutput,
+                        )
+                    }
+                    DataGenerationEvents.onGenerateCubeBottomTopBlockModel.fire {
+                        val (identifier, textures) = it()
+                        val (top, bottom, side) = textures
+                        ModelTemplates.CUBE_BOTTOM_TOP.create(
+                            identifier,
+                            TextureMapping()
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                .put(TextureSlot.TOP, top)
+                                .put(TextureSlot.BOTTOM, bottom)
+                                .put(TextureSlot.SIDE, side),
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                .put(TextureSlot.TOP, Material(top))
+                                .put(TextureSlot.BOTTOM, Material(bottom))
+                                .put(TextureSlot.SIDE, Material(side)),
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
+                            blockStateModelGenerator.modelOutput,
+                        )
+                    }
+                    DataGenerationEvents.onGenerateCubeColumnBlockModel.fire {
+                        val (identifier, side, end) = it()
+                        ModelTemplates.CUBE_COLUMN.create(
+                            identifier,
+                            TextureMapping()
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                .put(TextureSlot.SIDE, side)
+                                .put(TextureSlot.END, end),
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                .put(TextureSlot.SIDE, Material(side))
+                                .put(TextureSlot.END, Material(end)),
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
+                            blockStateModelGenerator.modelOutput,
+                        )
+                    }
+                    DataGenerationEvents.onGenerateCubeColumnHorizontalBlockModel.fire {
+                        val (identifier, side, end) = it()
+                        ModelTemplates.CUBE_COLUMN_HORIZONTAL.create(
+                            identifier,
+                            TextureMapping()
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                .put(TextureSlot.SIDE, side)
+                                .put(TextureSlot.END, end),
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                .put(TextureSlot.SIDE, Material(side))
+                                .put(TextureSlot.END, Material(end)),
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
+                            blockStateModelGenerator.modelOutput,
+                        )
+                    }
+                    DataGenerationEvents.onGenerateCubeOrientableBlockModel.fire {
+                        val (identifier, textures) = it()
+                        val (top, side, front) = textures
+                        ModelTemplates.CUBE_ORIENTABLE.create(
+                            identifier,
+                            TextureMapping()
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                .put(TextureSlot.TOP, top)
+                                .put(TextureSlot.SIDE, side)
+                                .put(TextureSlot.FRONT, front),
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                .put(TextureSlot.TOP, Material(top))
+                                .put(TextureSlot.SIDE, Material(side))
+                                .put(TextureSlot.FRONT, Material(front)),
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
+                            blockStateModelGenerator.modelOutput,
+                        )
                     }
                     DataGenerationEvents.onGenerateBlockFamilyBlockModel.fire {
                         val (family, hasSeparateSideTexture) = it()
                         val fullBlock = "block/" * family.baseBlock.getIdentifier()
                         val textureMapping = if (hasSeparateSideTexture) {
                             TextureMapping()
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.TOP, fullBlock)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.BOTTOM, fullBlock)
-                                .put__MIGRATION2612_989_ReplaceMethod(TextureSlot.SIDE, fullBlock * "_side")
+                                // MIGRATION2612_0 ----- DELETE START ----- //
+                                .put(TextureSlot.TOP, fullBlock)
+                                .put(TextureSlot.BOTTOM, fullBlock)
+                                .put(TextureSlot.SIDE, fullBlock * "_side")
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                .put(TextureSlot.TOP, Material(fullBlock))
+                                .put(TextureSlot.BOTTOM, Material(fullBlock))
+                                .put(TextureSlot.SIDE, Material(fullBlock * "_side"))
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
                         } else {
-                            TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.ALL, fullBlock)
+                            // MIGRATION2612_0 ----- DELETE START ----- //
+                            TextureMapping().put(TextureSlot.ALL, fullBlock)
+                            // MIGRATION2612_0 ----- DELETE END ----- //
+                            /* MIGRATION2612_0 +++++ ADD START +++++ //
+                            TextureMapping().put(TextureSlot.ALL, Material(fullBlock))
+                            // MIGRATION2612_0 +++++ ADD END +++++ */
                         }
                         val blockFamilyProvider = blockStateModelGenerator.BlockFamilyProvider(textureMapping)
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         blockFamilyProvider.fullBlock = fullBlock
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        blockFamilyProvider.fullBlock = Variant(fullBlock)
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                         blockFamilyProvider.generateFor(family)
                     }
                     DataGenerationEvents.onGenerateLogWithHorizontalBlockModel.fire {
@@ -142,21 +267,40 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                     DataGenerationEvents.onGenerateBlockState.fire {
                         it { block, creator ->
                             blockStateModelGenerator.blockStateOutput.accept(object : BlockModelDefinitionGenerator {
+                                // MIGRATION2612_0 ----- DELETE START ----- //
                                 override fun get() = creator()
                                 override fun getBlock() = block
+                                // MIGRATION2612_0 ----- DELETE END ----- //
+                                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                                override fun create(): BlockStateModelDispatcher = BlockStateModelDispatcher.CODEC.parse(JsonOps.INSTANCE, creator()).getOrThrow()
+                                override fun block() = block
+                                // MIGRATION2612_0 +++++ ADD END +++++ */
                             })
                         }
                     }
                 }
 
                 override fun generateItemModels(itemModelGenerator: ItemModelGenerators) {
-                    DataGenerationEvents.onGenerateFlatItemModel.fire {
-                        val (item, texture) = it()
+                    DataGenerationEvents.onGenerateItemModel.fire {
+                        val (item, creator) = it()
+                        val modelIdentifier = "item/" * item.getIdentifier()
                         // MIGRATION2612_0 ----- DELETE START ----- //
-                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.LAYER0, texture), itemModelGenerator.output)
+                        itemModelGenerator.output.accept(modelIdentifier) { creator() }
                         // MIGRATION2612_0 ----- DELETE END ----- //
                         /* MIGRATION2612_0 +++++ ADD START +++++ //
-                        ModelTemplates.FLAT_ITEM.create("item/" * item.getIdentifier(), TextureMapping().put__MIGRATION2612_989_ReplaceMethod(TextureSlot.LAYER0, texture), itemModelGenerator.modelOutput)
+                        itemModelGenerator.modelOutput.accept(modelIdentifier) { creator() }
+                        itemModelGenerator.itemModelOutput.accept(item, ItemModelUtils.plainModel(modelIdentifier))
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
+                    }
+                    DataGenerationEvents.onGenerateFlatItemModel.fire {
+                        val (item, texture) = it()
+                        val modelIdentifier = "item/" * item.getIdentifier()
+                        // MIGRATION2612_0 ----- DELETE START ----- //
+                        ModelTemplates.FLAT_ITEM.create(modelIdentifier, TextureMapping().put(TextureSlot.LAYER0, texture), itemModelGenerator.output)
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        ModelTemplates.FLAT_ITEM.create(modelIdentifier, TextureMapping().put(TextureSlot.LAYER0, Material(texture)), itemModelGenerator.modelOutput)
+                        itemModelGenerator.itemModelOutput.accept(item, ItemModelUtils.plainModel(modelIdentifier))
                         // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
                 }
@@ -199,7 +343,12 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
             val registries = registriesFuture.join()
             object : SimpleFabricLootTableSubProvider(output, registriesFuture, LootContextParamSets.ENTITY) {
                 override fun generate(exporter: BiConsumer<ResourceKey<LootTable>, LootTable.Builder>) {
+                    // MIGRATION2612_0 ----- DELETE START ----- //
                     DataGenerationEvents.onGenerateEntityLootTable.fire { it({ entityType, builder -> exporter.accept(entityType.defaultLootTable, builder) }, registries) }
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    DataGenerationEvents.onGenerateEntityLootTable.fire { it({ entityType, builder -> exporter.accept(entityType.defaultLootTable.orElseThrow(), builder) }, registries) }
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                 }
             }
         }
@@ -214,9 +363,30 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
 
         // レシピ
         pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
+            // MIGRATION2612_0 ----- DELETE START ----- //
             val registries = registriesFuture.join()
+            // MIGRATION2612_0 ----- DELETE END ----- //
             object : FabricRecipeProvider(output, registriesFuture) {
-                override fun buildRecipes(recipeOutput: RecipeOutput) = DataGenerationEvents.onGenerateRecipe.fire { it(recipeOutput, registries) }
+                // MIGRATION2612_0 ----- DELETE START ----- //
+                override fun buildRecipes(recipeOutput: RecipeOutput) {
+                    DataGenerationEvents.onGenerateRecipe.fire { listener ->
+                        listener(recipeOutput, registries) { family, features -> RecipeProvider.generateRecipes(recipeOutput, family, features) }
+                    }
+                }
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                override fun getName() = "Recipes"
+
+                override fun createRecipeProvider(registries: HolderLookup.Provider, recipeOutput: RecipeOutput): RecipeProvider {
+                    return object : RecipeProvider(registries, recipeOutput) {
+                        override fun buildRecipes() {
+                            DataGenerationEvents.onGenerateRecipe.fire { listener ->
+                                listener(recipeOutput, registries) { family, features -> generateRecipes(family, features) }
+                            }
+                        }
+                    }
+                }
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
 
@@ -332,29 +502,28 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
         // レポート
         /** @see [net.minecraft.data.Main.createStandardGenerator] */
         pack.addProvider { output: FabricPackOutput, registriesFuture: CompletableFuture<HolderLookup.Provider> ->
-            val itemListReport = ItemListReport(output, registriesFuture)
             object : DataProvider {
-                override fun getName() = itemListReport.name
+                override fun getName() = "Item List"
                 override fun run(writer: CachedOutput): CompletableFuture<*> {
-                    val futures = mutableListOf<CompletableFuture<*>>()
-                    return itemListReport.run { filePath, data, _ ->
-                        val root = data.decodeToString().toJsonElement().toJsonWrapper()
-
-                        // MODのコンテンツでないものを削除するのだ～🌱
-                        root.asJsonObject().keySet().toList().forEach { key ->
-                            if (key.toIdentifier().namespace != MirageFairy2024.MOD_ID) {
-                                root.asJsonObject().remove(key)
-                            }
+                    return registriesFuture.thenCompose { registries ->
+                        val ops = registries.createSerializationContext(JsonOps.INSTANCE)
+                        val report = JsonObject()
+                        registries.lookupOrThrow(Registries.ITEM).listElements().forEach { holder ->
+                            // MIGRATION2612_0 ----- DELETE START ----- //
+                            val identifier = holder.key().location()
+                            // MIGRATION2612_0 ----- DELETE END ----- //
+                            /* MIGRATION2612_0 +++++ ADD START +++++ //
+                            val identifier = holder.key().identifier()
+                            // MIGRATION2612_0 +++++ ADD END +++++ */
+                            if (identifier.namespace != MirageFairy2024.MOD_ID) return@forEach
+                            val item = holder.value()
+                            report.add(identifier.string, JsonObject().also {
+                                it.add("components", DataComponentMap.CODEC.encodeStart(ops, item.components()).getOrThrow())
+                                it.addProperty("class", item.javaClass.name)
+                            })
                         }
-
-                        // アイテムのクラスはバニラのレポートに出力されないから、足すのだ～🌱
-                        val registries = registriesFuture.join()
-                        root.asJsonObject().entrySet().toList().forEach { (key, item) ->
-                            item.asJsonObject.addProperty("class", registries[Registries.ITEM, Registries.ITEM with key.toIdentifier()].value().javaClass.name)
-                        }
-
-                        futures.add(DataProvider.saveStable(writer, root.jsonElement!!, filePath))
-                    }.thenCompose { CompletableFuture.allOf(*futures.toTypedArray()) }
+                        DataProvider.saveStable(writer, report, output.getOutputFolder(PackOutput.Target.REPORTS).resolve("items.json"))
+                    }
                 }
             }
         }

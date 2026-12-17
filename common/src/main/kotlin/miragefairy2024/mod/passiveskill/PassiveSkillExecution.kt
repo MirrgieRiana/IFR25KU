@@ -1,9 +1,9 @@
 package miragefairy2024.mod.passiveskill
 
 import com.mojang.serialization.Codec
+import dev.architectury.event.events.common.TickEvent
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.migration.get__MIGRATION2612_879_ReplaceMethod
 import miragefairy2024.mod.fairy.SoulStream
 import miragefairy2024.mod.fairy.contains
 import miragefairy2024.mod.fairy.soulStream
@@ -25,7 +25,6 @@ import mirrg.kotlin.helium.Slot
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -55,7 +54,7 @@ fun initPassiveSkillExecution() {
     // MIGRATION2612_0 ----- DELETE END ----- //
 
     // イベント処理
-    ServerTickEvents.END_SERVER_TICK.register { server ->
+    TickEvent.SERVER_POST.register { server ->
         if (server.tickCount % 20 == 0) {
             server.playerList.players.forEach { player ->
                 if (!player.isValid) return@forEach
@@ -232,7 +231,12 @@ class PassiveSkillResult() {
                 val value = PassiveSkillResult()
                 val size = buffer.readVarInt()
                 repeat(size) { _ ->
-                    val passiveSkillEffect = passiveSkillEffectRegistry.get__MIGRATION2612_879_ReplaceMethod(Identifier.STREAM_CODEC.decode(buffer))!!
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    val passiveSkillEffect = passiveSkillEffectRegistry.get(Identifier.STREAM_CODEC.decode(buffer))!!
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    val passiveSkillEffect = passiveSkillEffectRegistry.getValue(Identifier.STREAM_CODEC.decode(buffer))!!
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     fun <T : Any> f(passiveSkillEffect: PassiveSkillEffect<T>) {
                         val it = passiveSkillEffect.streamCodec().decode(buffer)
                         value.map[passiveSkillEffect] = it

@@ -33,7 +33,7 @@ fun initLastFoodModule() {
     LAST_FOOD_ATTACHMENT_TYPE.registerLegacyAttachmentSync()
     // MIGRATION2612_0 ----- DELETE END ----- //
     EatFoodCallback.EVENT.register { entity, level, stack, foodProperties ->
-        if (level.isClientSide) return@register
+        if (level.isClientSide()) return@register
         if (entity !is Player) return@register
         entity as ServerPlayer
         entity.lastFood.set(LastFood(stack.copy(), Instant.now()))

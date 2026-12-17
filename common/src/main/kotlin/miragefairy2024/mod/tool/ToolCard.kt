@@ -45,7 +45,10 @@ import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemGroupCard
+import miragefairy2024.util.ModelData
+import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.on
@@ -53,16 +56,22 @@ import miragefairy2024.util.register
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
+import miragefairy2024.util.string
+import miragefairy2024.util.times
 import miragefairy2024.util.toBlockTag
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.withId
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.helium.toUpperCamelCase
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.core.HolderSet
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.BuiltInRegistries
 // MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.ModelTemplates
 import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.ModelTemplates
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BlockTags
@@ -117,27 +126,27 @@ class ToolCard(
 
         private fun pickaxe(path: String, jaName: String, toolMaterialCard: ToolMaterialCard, input: TagKey<Item>, configurator: Configurator<FairyPickaxeConfiguration>) = !ToolCard(
             "${path}_pickaxe", EnJa("${path.toUpperCamelCase("_", " ")} Pickaxe", "${jaName}のツルハシ"),
-            FairyPickaxeConfiguration(toolMaterialCard).also { configurator.configure(it) }
+            FairyPickaxeConfiguration(toolMaterialCard).also { configurator.configure(it) },
         ) { registerPickaxeRecipeGeneration(item, input) }
 
         private fun axe(path: String, jaName: String, toolMaterialCard: ToolMaterialCard, input: TagKey<Item>, configurator: Configurator<FairyAxeConfiguration>) = !ToolCard(
             "${path}_axe", EnJa("${path.toUpperCamelCase("_", " ")} Axe", "${jaName}の斧"),
-            FairyAxeConfiguration(toolMaterialCard).also { configurator.configure(it) }
+            FairyAxeConfiguration(toolMaterialCard).also { configurator.configure(it) },
         ) { registerAxeRecipeGeneration(item, input) }
 
         private fun shovel(path: String, jaName: String, toolMaterialCard: ToolMaterialCard, input: TagKey<Item>, configurator: Configurator<FairyShovelConfiguration>) = !ToolCard(
             "${path}_shovel", EnJa("${path.toUpperCamelCase("_", " ")} Shovel", "${jaName}のシャベル"),
-            FairyShovelConfiguration(toolMaterialCard).also { configurator.configure(it) }
+            FairyShovelConfiguration(toolMaterialCard).also { configurator.configure(it) },
         ) { registerShovelRecipeGeneration(item, input) }
 
         private fun hoe(path: String, jaName: String, toolMaterialCard: ToolMaterialCard, input: TagKey<Item>, configurator: Configurator<FairyHoeConfiguration>) = !ToolCard(
             "${path}_hoe", EnJa("${path.toUpperCamelCase("_", " ")} Hoe", "${jaName}のクワ"),
-            FairyHoeConfiguration(toolMaterialCard).also { configurator.configure(it) }
+            FairyHoeConfiguration(toolMaterialCard).also { configurator.configure(it) },
         ) { registerHoeRecipeGeneration(item, input) }
 
         private fun sword(path: String, jaName: String, toolMaterialCard: ToolMaterialCard, input: TagKey<Item>, configurator: Configurator<FairySwordConfiguration>) = !ToolCard(
             "${path}_sword", EnJa("${path.toUpperCamelCase("_", " ")} Sword", "${jaName}の剣"),
-            FairySwordConfiguration(toolMaterialCard).also { configurator.configure(it) }
+            FairySwordConfiguration(toolMaterialCard).also { configurator.configure(it) },
         ) { registerSwordRecipeGeneration(item, input) }
 
         class ToolSet(val pickaxe: ToolCard, val axe: ToolCard, val shovel: ToolCard, val hoe: ToolCard, val sword: ToolCard)
@@ -561,18 +570,37 @@ class ToolCard(
 
     val item = Registration(BuiltInRegistries.ITEM, identifier) {
         configuration.createItem(run {
-            val miningSpeedMultiplier = configuration.miningSpeedMultiplierOverride ?: configuration.toolMaterialCard.toolMaterial.speed
+            val miningSpeedMultiplier = configuration.miningSpeedMultiplierOverride ?: configuration.toolMaterialCard.speed
 
             val rules = mutableListOf<Tool.Rule>()
 
-            rules += Tool.Rule.deniesDrops(configuration.toolMaterialCard.toolMaterial.incorrectBlocksForDrops) // ツールレベル不足で掘れない
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            rules += Tool.Rule.deniesDrops(configuration.toolMaterialCard.tier.incorrectBlocksForDrops) // ツールレベル不足でドロップしない
             if (configuration.superEffectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(configuration.superEffectiveBlocks, miningSpeedMultiplier * 10F) // 剣の蜘蛛の巣特効とか
             if (configuration.effectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(configuration.effectiveBlocks, miningSpeedMultiplier) // 特別に対応してるブロック
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            val blocks = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK)
+            rules += Tool.Rule.deniesDrops(blocks.getOrThrow(configuration.toolMaterialCard.toolMaterial.incorrectBlocksForDrops())) // ツールレベル不足でドロップしない
+            if (configuration.superEffectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(HolderSet.direct(configuration.superEffectiveBlocks.map { it.builtInRegistryHolder() }), miningSpeedMultiplier * 10F) // 剣の蜘蛛の巣特効とか
+            if (configuration.effectiveBlocks.isNotEmpty()) rules += Tool.Rule.minesAndDrops(HolderSet.direct(configuration.effectiveBlocks.map { it.builtInRegistryHolder() }), miningSpeedMultiplier) // 特別に対応してるブロック
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             configuration.effectiveBlockTags.forEach { // タグによる適正
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 rules += Tool.Rule.minesAndDrops(it, miningSpeedMultiplier)
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                rules += Tool.Rule.minesAndDrops(blocks.getOrThrow(it), miningSpeedMultiplier)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
 
+            // MIGRATION2612_0 ----- DELETE START ----- //
             FairyToolProperties(Tool(rules, 1F, configuration.miningDamage))
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            FairyToolProperties(rules, configuration.miningDamage, configuration.itemDamagePerAttackOverride)
+                .withId(identifier)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 .let { if (configuration.fireResistant) it.fireResistant() else it }
         })
     }
@@ -583,9 +611,19 @@ class ToolCard(
     fun init() {
         item.register()
 
-        item.registerItemGroup(toolsItemGroupCard.itemGroupKey)
+        item.registerItemGroup(toolsItemGroupCard)
 
-        item.registerModelGeneration(configuration.modelTemplateOverride ?: ModelTemplates.FLAT_HANDHELD_ITEM)
+        item.registerModelGeneration {
+            val modelDataCreatorOverride = configuration.modelDataCreatorOverride
+            if (modelDataCreatorOverride != null) {
+                modelDataCreatorOverride("item/" * identifier)
+            } else {
+                ModelData(
+                    parent = identifierOf("item/handheld"),
+                    textures = ModelTexturesData("layer0" to ("item/" * identifier).string),
+                )
+            }
+        }
 
         item.enJa(name)
 

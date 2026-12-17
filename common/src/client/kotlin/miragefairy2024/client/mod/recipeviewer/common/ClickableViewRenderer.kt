@@ -17,8 +17,15 @@ import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.gui.GuiGraphicsExtractor
 // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.gui.navigation.CommonInputs
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.input.KeyEvent
+// MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.RenderType
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.sounds.SoundEvents
 
@@ -35,7 +42,12 @@ object ClickableViewRenderer : ViewRenderer<ClickableView, Unit> {
     }
 
     override fun keyPressed(view: ClickableView, state: Slot<Unit>, bounds: IntRectangle, keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         if (!CommonInputs.selected(keyCode)) return false
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        if (!KeyEvent(keyCode, scanCode, modifiers).isSelection) return false
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         return activate(view)
     }
 
@@ -43,7 +55,9 @@ object ClickableViewRenderer : ViewRenderer<ClickableView, Unit> {
         val color = view.hoverOverlayColor
         if (isHovered && color.alphaOfArgb != 0) {
             graphics.fill(
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 RenderType.guiOverlay(),
+                // MIGRATION2612_0 ----- DELETE END ----- //
                 bounds.x1,
                 bounds.y1,
                 bounds.x2,

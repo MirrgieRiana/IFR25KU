@@ -34,7 +34,7 @@
         "adapter": "kotlin"
       }
     ],
-    "rei_server": [
+    "rei_common": [
       {
         "value": "miragefairy2024.fabric.MirageFairy2024FabricReiServerPlugin",
         "adapter": "kotlin"

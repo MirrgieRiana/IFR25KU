@@ -16,7 +16,9 @@ import net.minecraft.world.ItemInteractionResult
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.InteractionResult
 // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.entity.LivingEntity
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
@@ -40,15 +42,20 @@ abstract class IncisableLogBlock(settings: Properties) : RotatedPillarBlock(sett
         if (state[AXIS] != Direction.Axis.Y) @Suppress("DEPRECATION") return super.useItemOn(stack, state, level, pos, player, hand, hitResult) // 縦方向でなければスルー
         if (stack isNotIn ItemTags.SWORDS) @Suppress("DEPRECATION") return super.useItemOn(stack, state, level, pos, player, hand, hitResult) // 剣でなければスルー
         // MIGRATION2612_0 ----- DELETE START ----- //
-        if (level.isClientSide) return ItemInteractionResult.SUCCESS
+        if (level.isClientSide()) return ItemInteractionResult.SUCCESS
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        if (level.isClientSide) return InteractionResult.SUCCESS
+        if (level.isClientSide()) return InteractionResult.SUCCESS
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val direction = if (hitResult.direction.axis === Direction.Axis.Y) player.direction.opposite else hitResult.direction
 
         // 加工
+        // MIGRATION2612_0 ----- DELETE START ----- //
         stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        stack.hurtAndBreak(1, player, hand.asEquipmentSlot())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         level.setBlock(pos, getIncisedLogBlock().defaultBlockState().with(HorizontalDirectionalBlock.FACING, direction), UPDATE_ALL or UPDATE_IMMEDIATE)
         level.gameEvent(player, GameEvent.SHEAR, pos)
         player.awardStat(Stats.ITEM_USED.get(stack.item))

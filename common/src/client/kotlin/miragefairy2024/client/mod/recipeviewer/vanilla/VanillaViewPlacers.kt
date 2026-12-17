@@ -133,7 +133,12 @@ fun initVanillaViewPlacers() {
     }
     VANILLA_VIEW_PLACER_REGISTRY.register { context, view: TextButtonView, bounds ->
         // TODO onClick の戻り値によるイベントの消費判定と、未消費をバニラの Button の入力処理へ反映する方法は検討が必要なのだ～🌱
+        // MIGRATION2612_0 ----- DELETE START ----- //
         class TextButtonWidget : Button(
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        class TextButtonWidget : Button.Plain(
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             bounds.x,
             bounds.y,
             bounds.sizeX,

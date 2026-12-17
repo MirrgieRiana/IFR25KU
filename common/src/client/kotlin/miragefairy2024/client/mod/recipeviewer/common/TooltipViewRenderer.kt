@@ -4,8 +4,8 @@ import miragefairy2024.client.mod.recipeviewer.ViewRenderer
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.TooltipView
 import mirrg.kotlin.helium.Slot
-import net.minecraft.client.Minecraft
 // MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -18,7 +18,12 @@ object TooltipViewRenderer : ViewRenderer<TooltipView, Unit> {
         if (isHovered) {
             val tooltip = view.tooltipProvider(mouseX, mouseY)
             if (tooltip.isNotEmpty()) {
+                // MIGRATION2612_0 ----- DELETE START ----- //
                 Minecraft.getInstance().screen?.setTooltipForNextRenderPass(tooltip.map { it.visualOrderText })
+                // MIGRATION2612_0 ----- DELETE END ----- //
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                graphics.setTooltipForNextFrame(tooltip.map { it.visualOrderText }, mouseX, mouseY)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }

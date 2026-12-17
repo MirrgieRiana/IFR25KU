@@ -9,15 +9,16 @@ import miragefairy2024.mod.plus
 import miragefairy2024.mod.tool.items.FairyToolItem
 import miragefairy2024.mod.tool.items.onAfterBreakBlock
 import miragefairy2024.mod.tool.items.onKilled
+import miragefairy2024.util.ModelData
 import miragefairy2024.util.generator
 import miragefairy2024.util.registerChild
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents
 import net.minecraft.core.BlockPos
 // MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.data.models.model.ModelTemplate
+import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.data.models.model.ModelTemplate
+import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.TagKey
 import net.minecraft.world.damagesource.DamageSource
@@ -83,13 +84,16 @@ abstract class ToolConfiguration {
 
     abstract val toolMaterialCard: ToolMaterialCard
     val tags = mutableListOf<TagKey<Item>>()
-    var modelTemplateOverride: ModelTemplate? = null
+    var modelDataCreatorOverride: ((Identifier) -> ModelData)? = null
     var miningSpeedMultiplierOverride: Float? = null
     val superEffectiveBlocks = mutableListOf<Block>()
     val effectiveBlocks = mutableListOf<Block>()
     val effectiveBlockTags = mutableListOf<TagKey<Block>>()
     var miningDamage = 1
     var magicMiningDamage = 1.0
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    var itemDamagePerAttackOverride: Int? = null
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val descriptions = mutableListOf<Poem>()
     var hasGlint = false
     var fireResistant = false
@@ -98,7 +102,7 @@ abstract class ToolConfiguration {
     val onPostMineListeners = mutableListOf<(item: Item, stack: ItemStack, level: Level, state: BlockState, pos: BlockPos, miner: LivingEntity) -> Unit>()
     val onAfterBreakBlockListeners = mutableListOf<(item: Item, level: Level, player: Player, pos: BlockPos, state: BlockState, blockEntity: BlockEntity?, tool: ItemStack) -> Unit>()
     val onKilledListeners = mutableListOf<(item: Item, entity: LivingEntity, attacker: LivingEntity, damageSource: DamageSource) -> Unit>()
-    val onInventoryTickListeners = mutableListOf<(item: Item, stack: ItemStack, level: Level, entity: Entity, slot: Int, selected: Boolean) -> Unit>()
+    val onInventoryTickListeners = mutableListOf<(item: Item, stack: ItemStack, level: Level, entity: Entity) -> Unit>()
 
     abstract fun createItem(properties: Item.Properties): Item
 

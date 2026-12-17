@@ -7,7 +7,7 @@ import miragefairy2024.util.ModelElementsData
 import miragefairy2024.util.ModelFaceData
 import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.isIn
 import miragefairy2024.util.string
 import miragefairy2024.util.with
@@ -19,8 +19,17 @@ import net.minecraft.resources.ResourceLocation as Identifier
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.RandomSource
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.context.BlockPlaceContext
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.LevelAccessor
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.LevelReader
+import net.minecraft.world.level.ScheduledTickAccess
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.PipeBlock
 import net.minecraft.world.level.block.TransparentBlock
@@ -43,7 +52,7 @@ class FairyCrystalGlassBlock(properties: Properties) : TransparentBlock(properti
                 .with(BlockStateProperties.SOUTH, false)
                 .with(BlockStateProperties.WEST, false)
                 .with(BlockStateProperties.UP, false)
-                .with(BlockStateProperties.DOWN, false)
+                .with(BlockStateProperties.DOWN, false),
         )
     }
 
@@ -68,14 +77,19 @@ class FairyCrystalGlassBlock(properties: Properties) : TransparentBlock(properti
             .with(BlockStateProperties.DOWN, context.level.getBlockState(context.clickedPos.below()) isIn this)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun updateShape(state: BlockState, direction: Direction, neighborState: BlockState, level: LevelAccessor, pos: BlockPos, neighborPos: BlockPos): BlockState {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun updateShape(state: BlockState, level: LevelReader, ticks: ScheduledTickAccess, pos: BlockPos, direction: Direction, neighbourPos: BlockPos, neighborState: BlockState, random: RandomSource): BlockState {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         return state.with(PipeBlock.PROPERTY_BY_DIRECTION[direction]!!, neighborState isIn this)
     }
 }
 
 fun createFairyCrystalGlassFrameBlockModel(texture: Identifier): ModelData {
     return ModelData(
-        parent = ResourceLocation("block/block"),
+        parent = identifierOf("block/block"),
         textures = ModelTexturesData(
             "particle" to texture.string,
             "texture" to texture.string,
@@ -109,7 +123,7 @@ fun createFairyCrystalGlassBlockModel(texture: Identifier): ModelData {
         ),
     )
     return ModelData(
-        parent = ResourceLocation("block/block"),
+        parent = identifierOf("block/block"),
         textures = ModelTexturesData(
             "particle" to texture.string,
             "texture" to texture.string,

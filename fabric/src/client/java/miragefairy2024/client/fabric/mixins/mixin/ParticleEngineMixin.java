@@ -1,15 +1,20 @@
 package miragefairy2024.client.fabric.mixins.mixin;
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 import com.google.common.collect.ImmutableList;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.MeshData;
 import miragefairy2024.client.mod.particle.AdditiveParticleRenderType;
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.particle.ParticleEngine;
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.particle.ParticleRenderType;
 import org.spongepowered.asm.mixin.Final;
+// MIGRATION2612_0 ----- DELETE END ----- //
 import org.spongepowered.asm.mixin.Mixin;
+// MIGRATION2612_0 ----- DELETE START ----- //
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,9 +22,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
+// MIGRATION2612_0 ----- DELETE END ----- //
 
 @Mixin(ParticleEngine.class)
 public class ParticleEngineMixin {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     @Shadow
     @Final
     @Mutable
@@ -47,4 +54,5 @@ public class ParticleEngineMixin {
             RenderSystem.defaultBlendFunc();
         }
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
 }

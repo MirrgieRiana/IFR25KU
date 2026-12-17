@@ -6,6 +6,8 @@
     "AbstractBlockMixin",
     "BlockBehaviourMixin",
     "BlockMixin",
+    "DataFixerUpperMixin",
+    "FoodPropertiesMixin",
     "LivingEntityMixin",
     "PlayerEntityMixin",
     "ServerGamePacketListenerImplMixin",
