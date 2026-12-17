@@ -1,8 +1,5 @@
 package miragefairy2024.util
 
-import miragefairy2024.ModContext
-import net.minecraft.world.item.Items
-
 object ConventionalBiomeTags {
     val IS_AQUATIC_ICY = identifierOf("c", "is_aquatic_icy").toBiomeTag()
     val IS_BADLANDS = identifierOf("c", "is_badlands").toBiomeTag()
@@ -54,30 +51,4 @@ object ConventionalItemTags {
     val NETHER_STARS = identifierOf("c", "nether_stars").toItemTag()
     val OBSIDIANS = identifierOf("c", "obsidians").toItemTag()
     val RANGED_WEAPON_TOOLS = identifierOf("c", "tools/ranged_weapon").toItemTag()
-}
-
-
-context(_: ModContext)
-fun registerConventionalTags() {
-    listOf(
-        ConventionalBiomeTags.IS_COLD_OVERWORLD to "climate_cold",
-        ConventionalBiomeTags.IS_DRY_OVERWORLD to "climate_dry",
-        ConventionalBiomeTags.IS_END to "in_the_end",
-        ConventionalBiomeTags.IS_HOT_OVERWORLD to "climate_hot",
-        ConventionalBiomeTags.IS_NETHER to "in_nether",
-        ConventionalBiomeTags.IS_OVERWORLD to "in_the_overworld",
-        ConventionalBiomeTags.IS_WET_OVERWORLD to "climate_wet",
-    ).forEach { (tag, alias) ->
-        tag.generator.registerChild(identifierOf("c", alias).toBiomeTag())
-    }
-    listOf(
-        ConventionalItemTags.MELEE_WEAPON_TOOLS to "tools/melee_weapons",
-        ConventionalItemTags.MINING_TOOL_TOOLS to "tools/mining_tools",
-        ConventionalItemTags.RANGED_WEAPON_TOOLS to "tools/ranged_weapons",
-    ).forEach { (tag, alias) ->
-        tag.generator.registerChild(identifierOf("c", alias).toItemTag())
-    }
-    ConventionalItemTags.DRINK_CONTAINING_BOTTLE.generator.registerChild { Items.HONEY_BOTTLE }
-    ConventionalItemTags.DRINK_CONTAINING_BOTTLE.generator.registerChild { Items.OMINOUS_BOTTLE }
-    ConventionalItemTags.DRINK_CONTAINING_BOTTLE.generator.registerChild { Items.POTION }
 }
