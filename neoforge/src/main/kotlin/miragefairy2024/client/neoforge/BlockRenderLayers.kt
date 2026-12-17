@@ -52,23 +52,26 @@ private class BlockRenderLayerModel(model: BlockStateModel, private val layer: C
 }
 
 private class BlockRenderLayerModelPart(private val part: BlockStateModelPart, private val layer: ChunkSectionLayer) : BlockStateModelPart by part {
-    override fun getQuads(direction: Direction?): List<BakedQuad> = part.getQuads(direction).map { quad ->
-        val material: BakedQuad.MaterialInfo = quad.materialInfo()
-        if (material.layer() == layer) {
-            quad
-        } else {
-            BakedQuad(
-                quad.position0(), quad.position1(), quad.position2(), quad.position3(),
-                quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
-                quad.direction(),
-                BakedQuad.MaterialInfo(material.sprite(), layer, material.itemRenderType(), material.tintIndex(), material.shade(), material.lightEmission(), material.ambientOcclusion()),
-            )
+    override fun getQuads(direction: Direction?): List<BakedQuad> {
+        return part.getQuads(direction).map { quad ->
+            val material: BakedQuad.MaterialInfo = quad.materialInfo()
+            if (material.layer() == layer) {
+                quad
+            } else {
+                BakedQuad(
+                    quad.position0(), quad.position1(), quad.position2(), quad.position3(),
+                    quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
+                    quad.direction(),
+                    BakedQuad.MaterialInfo(material.sprite(), layer, material.itemRenderType(), material.tintIndex(), material.shade(), material.lightEmission(), material.ambientOcclusion()),
+                    quad.bakedNormals(),
+                    quad.bakedColors(),
+                )
+            }
         }
     }
 
     override fun materialFlags() = applyLayer(part.materialFlags(), layer)
 }
 
-private fun applyLayer(flags: Int, layer: ChunkSectionLayer) =
-    if (layer == ChunkSectionLayer.TRANSLUCENT) flags or BakedQuad.FLAG_TRANSLUCENT else flags and BakedQuad.FLAG_TRANSLUCENT.inv()
+private fun applyLayer(flags: Int, layer: ChunkSectionLayer) = if (layer == ChunkSectionLayer.TRANSLUCENT) flags or BakedQuad.FLAG_TRANSLUCENT else flags and BakedQuad.FLAG_TRANSLUCENT.inv()
 // MIGRATION2612_0 +++++ ADD END +++++ */
