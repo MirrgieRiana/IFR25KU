@@ -66,7 +66,7 @@ fun registerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTextureSo
         }
     }
     item.register()
-    item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+    item.registerItemGroup(mirageFairy2024ItemGroupCard)
     item.registerGeneratedModelGeneration { icon.getTextureIdentifier() }
     item.registerColorProvider { _, _ -> color }
 }
