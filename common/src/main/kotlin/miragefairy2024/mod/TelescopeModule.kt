@@ -40,13 +40,13 @@ import miragefairy2024.util.on
 import miragefairy2024.util.optional
 import miragefairy2024.util.plus
 import miragefairy2024.util.register
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.registerLegacyAttachmentSync
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.util.registerLegacyAttachmentSync
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerServerDebugItem
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
@@ -139,8 +139,8 @@ fun initTelescopeModule() {
 
     // MIGRATION2612_0 ----- DELETE START ----- //
     TELESCOPE_MISSION_ATTACHMENT_TYPE.registerLegacyAttachmentSync()
-    // MIGRATION2612_0 ----- DELETE END ----- //
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("telescope")) { TelescopeBlock.CODEC }.register()
 
     TelescopeCard.let { card ->

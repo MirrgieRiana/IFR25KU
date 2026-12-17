@@ -50,8 +50,8 @@ fun initCollectionEnabled() {
 
     // MIGRATION2612_0 ----- DELETE START ----- //
     COLLECTION_ENABLED_ATTACHMENT_TYPE.registerLegacyAttachmentSync()
-    // MIGRATION2612_0 ----- DELETE END ----- //
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     ModEvents.onInitialize {
         SetCollectionEnabledChannel.registerServerPacketReceiver { player, value ->
             player.collectionEnabled.set(value)

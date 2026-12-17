@@ -63,8 +63,8 @@ fun initFairyDreamContainer() {
 
     // MIGRATION2612_0 ----- DELETE START ----- //
     FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE.registerLegacyAttachmentSync()
-    // MIGRATION2612_0 ----- DELETE END ----- //
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     registerServerDebugItem("debug_clear_fairy_dream", Items.STRING.toTextureSource(), 0xFF0000DD.toInt()) { level, player, _, _ ->
         player.fairyDreamContainer.set(FairyDreamContainer())
         // MIGRATION2612_0 ----- DELETE START ----- //

@@ -58,8 +58,6 @@ class FairyHistoryContainer {
 
     private val map = mutableMapOf<Motif, BigInteger>()
 
-    fun copy() = FairyHistoryContainer().also { it.map.putAll(map) }
-
     val entries get() = map.entries
 
     operator fun get(motif: Motif): BigInteger = map.getOrElse(motif) { BigInteger.ZERO }
@@ -76,4 +74,6 @@ class FairyHistoryContainer {
             map.remove(motif)
         }
     }
+
+    fun copy() = FairyHistoryContainer().also { it.map.putAll(map) }
 }

@@ -65,8 +65,8 @@ fun initSoulStream() {
     // MIGRATION2612_0 ----- DELETE START ----- //
     // プレイヤー追加データ
     SOUL_STREAM_ATTACHMENT_TYPE.registerLegacyAttachmentSync()
-    // MIGRATION2612_0 ----- DELETE END ----- //
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     // ソウルストリームを開く要求パケット
     ModEvents.onInitialize {
         OpenSoulStreamChannel.registerServerPacketReceiver { player, _ ->

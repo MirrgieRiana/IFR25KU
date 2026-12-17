@@ -51,8 +51,8 @@ fun initPassiveSkillExecution() {
     // MIGRATION2612_0 ----- DELETE START ----- //
     // プレイヤー追加データ登録
     PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE.registerLegacyAttachmentSync()
-    // MIGRATION2612_0 ----- DELETE END ----- //
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     // イベント処理
     TickEvent.SERVER_POST.register { server ->
         if (server.tickCount % 20 == 0) {
