@@ -342,7 +342,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
             object : FabricBlockLootSubProvider(output, registriesFuture) {
                 override fun generate() {
                     val provider = this
-                    val generation = object : BlockLootGeneration {
+                    val generation: BlockLootGeneration = object : BlockLootGeneration {
                         override fun hasSilkTouch(): LootItemCondition.Builder = provider.hasSilkTouch()
                         override fun doesNotHaveSilkTouch(): LootItemCondition.Builder = provider.doesNotHaveSilkTouch()
                         override fun doesNotHaveShearsOrSilkTouch(): LootItemCondition.Builder = provider.doesNotHaveShearsOrSilkTouch()

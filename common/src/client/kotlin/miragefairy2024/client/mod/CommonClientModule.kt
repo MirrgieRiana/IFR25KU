@@ -47,9 +47,17 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private val LINES_NO_DEPTH by lazy {
-    // MIGRATION2612_0 ----- DELETE START ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val pipeline: RenderPipeline = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
+        .withLocation(MirageFairy2024.identifier("pipeline/lines_no_depth"))
+        .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
+        .withDepthStencilState(Optional.empty())
+        .withCull(false)
+        .build()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     RenderType.create(
         "miragefairy2024:lines_no_depth",
+    // MIGRATION2612_0 ----- DELETE START ----- //
         DefaultVertexFormat.POSITION_COLOR_NORMAL,
         VertexFormat.Mode.LINES,
         1536,
@@ -63,23 +71,14 @@ private val LINES_NO_DEPTH by lazy {
             .setWriteMaskState(RenderType.COLOR_WRITE)
             .setCullState(RenderType.NO_CULL)
             .createCompositeState(false),
-    )
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val pipeline = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
-        .withLocation(MirageFairy2024.identifier("pipeline/lines_no_depth"))
-        .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
-        .withDepthStencilState(Optional.empty())
-        .withCull(false)
-        .build()
-    RenderType.create(
-        "miragefairy2024:lines_no_depth",
         RenderSetup.builder(pipeline)
             .bufferSize(1536)
             .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
             .createRenderSetup(),
-    )
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    )
 }
 
 private class Outline(val blockPoses: Set<BlockPos>, val red: Int, val green: Int, val blue: Int, val alpha: Int)
@@ -87,12 +86,12 @@ private class Outline(val blockPoses: Set<BlockPos>, val red: Int, val green: In
 context(_: ModContext)
 fun initCommonClientModule() {
     clientPlatform.registerOutlineRenderer(extract = extract@{
-        val minecraft = Minecraft.getInstance()
+        val minecraft: Minecraft = Minecraft.getInstance()
         val level = minecraft.level ?: return@extract null
         val player = minecraft.player ?: return@extract null
         if (!player.isValid) return@extract null
 
-        val context = object : RenderBlockPosesOutlineContext {
+        val context: RenderBlockPosesOutlineContext = object : RenderBlockPosesOutlineContext {
             override val level get() = level
             override val player get() = player
             override val hitResult get() = minecraft.hitResult

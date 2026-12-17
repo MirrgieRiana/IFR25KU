@@ -28,7 +28,7 @@ import java.util.stream.Stream
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
 fun <T : CommonIngredient> registerFabricIngredient(type: CustomIngredientType<T>): (T) -> Ingredient {
-    val serializer = object : CustomIngredientSerializer<FabricIngredient<T>> {
+    val serializer: CustomIngredientSerializer<FabricIngredient<T>> = object : CustomIngredientSerializer<FabricIngredient<T>> {
         override fun getIdentifier() = type.identifier
 
         private val mapCodec: MapCodec<FabricIngredient<T>> = RecordCodecBuilder.mapCodec { instance ->

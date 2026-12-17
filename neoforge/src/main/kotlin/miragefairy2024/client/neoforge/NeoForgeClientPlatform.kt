@@ -83,7 +83,7 @@ class NeoForgeClientPlatform(private val modEventBus: IEventBus) : ClientPlatfor
         // MIGRATION2612_0 ----- DELETE START ----- //
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent::class.java) { event ->
             if (event.stage != RenderLevelStageEvent.Stage.AFTER_LEVEL) return@addListener
-            val minecraft = Minecraft.getInstance()
+            val minecraft: Minecraft = Minecraft.getInstance()
             if (!(minecraft.gameRenderer as GameRendererAccessor).mirageFairy2024ShouldRenderBlockOutline()) return@addListener
             val state = extract() ?: return@addListener
             val poseStack = event.poseStack ?: PoseStack().also {
@@ -95,7 +95,7 @@ class NeoForgeClientPlatform(private val modEventBus: IEventBus) : ClientPlatfor
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         val key = ContextKey<T>(MirageFairy2024.identifier("block_outlines"))
         NeoForge.EVENT_BUS.addListener(ExtractLevelRenderStateEvent::class.java) { event ->
-            val minecraft = Minecraft.getInstance()
+            val minecraft: Minecraft = Minecraft.getInstance()
             val state = if ((minecraft.gameRenderer as GameRendererAccessor).mirageFairy2024ShouldRenderBlockOutline()) extract() else null
             event.renderState.setRenderData(key, state)
         }

@@ -163,8 +163,10 @@ class FabricPlatformProxy : PlatformProxy {
 
     override fun getCraftingRemainder(stack: ItemStack): ItemStack = stack.item.getRecipeRemainder(stack)
 
-    override fun createApostleWandItem(settings: Item.Properties): ApostleWandItem = object : ApostleWandItem(settings) {
-        override fun getRecipeRemainder(stack: ItemStack) = stack.item.createItemStack()
+    override fun createApostleWandItem(settings: Item.Properties): ApostleWandItem {
+        return object : ApostleWandItem(settings) {
+            override fun getRecipeRemainder(stack: ItemStack) = stack.item.createItemStack()
+        }
     }
     // MIGRATION2612_0 ----- DELETE END ----- //
 

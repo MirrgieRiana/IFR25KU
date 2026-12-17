@@ -159,8 +159,10 @@ class NeoForgePlatformProxy(private val modEventBus: IEventBus) : PlatformProxy 
 
     override fun getCraftingRemainder(stack: ItemStack): ItemStack = stack.craftingRemainingItem
 
-    override fun createApostleWandItem(settings: Item.Properties): ApostleWandItem = object : ApostleWandItem(settings) {
-        override fun getCraftingRemainingItem(itemStack: ItemStack) = itemStack.item.createItemStack()
+    override fun createApostleWandItem(settings: Item.Properties): ApostleWandItem {
+        return object : ApostleWandItem(settings) {
+            override fun getCraftingRemainingItem(itemStack: ItemStack) = itemStack.item.createItemStack()
+        }
     }
     // MIGRATION2612_0 ----- DELETE END ----- //
 
