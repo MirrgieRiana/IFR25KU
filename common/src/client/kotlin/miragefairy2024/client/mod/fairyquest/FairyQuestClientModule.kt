@@ -14,7 +14,7 @@ import miragefairy2024.mixin.client.api.RenderItemHandler
 import miragefairy2024.mod.fairyquest.FairyQuestCardCard
 import miragefairy2024.mod.fairyquest.getFairyQuestRecipe
 // MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.createItemStack
 // MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.isNotIn
@@ -55,7 +55,7 @@ fun initFairyQuestClientModule() {
             matrices.stack {
                 matrices.translate(0F, 1F / 16F, 0F)
                 matrices.scale(0.5F, 0.5F, 0.01F)
-                val resultModel = Minecraft.getInstance().modelManager.getModel(ModelResourceLocation(ResourceLocation("minecraft", "nether_portal"), "axis=x"))
+                val resultModel = Minecraft.getInstance().modelManager.getModel(ModelResourceLocation(identifierOf("minecraft", "nether_portal"), "axis=x"))
                 Minecraft.getInstance().itemRenderer.render(Items.DIRT.createItemStack(), ItemDisplayContext.GUI, false, matrices, vertexConsumers, light, overlay, resultModel)
             }
 

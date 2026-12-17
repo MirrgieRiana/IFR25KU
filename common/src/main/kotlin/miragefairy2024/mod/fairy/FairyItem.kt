@@ -48,7 +48,7 @@ import miragefairy2024.util.ItemGroupCard
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.ResourceLocation
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.Translation
 import miragefairy2024.util.aqua
 import miragefairy2024.util.createItemStack
@@ -118,9 +118,13 @@ import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemStackTemplate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
+import net.minecraft.world.item.crafting.display.SlotDisplay
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 import java.math.BigInteger
@@ -159,7 +163,7 @@ fun initFairyItem() {
     FairyCard.let { card ->
         card.item.register()
 
-        card.item.registerItemGroup(fairiesItemGroupCard.itemGroupKey) {
+        card.item.registerItemGroup(fairiesItemGroupCard) {
             motifRegistry.sortedEntrySet.map { it.value.createFairyItemStack() }
         }
 
@@ -233,7 +237,7 @@ fun initFairyItem() {
 
 private fun createFairyModel(): ModelData {
     return ModelData(
-        parent = ResourceLocation("item/generated"),
+        parent = identifierOf("item/generated"),
         textures = ModelTexturesData(
             "layer0" to MirageFairy2024.identifier("item/fairy_skin").string,
             "layer1" to MirageFairy2024.identifier("item/fairy_front").string,
@@ -319,7 +323,7 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
                 if (stack.count != 1) " *${stack.count}"() else empty(),
                 *(if (tooltipFlag.isAdvanced) listOf(
                     "  (History: ${player?.fairyHistoryContainer?.getOrDefault()?.get(motif) ?: BigInteger.ZERO}, Dream: ${player?.fairyDreamContainer?.getOrDefault()?.entries?.size ?: 0})"(), // TODO もっといい表示に
-                ) else listOf()).toTypedArray()
+                ) else listOf()).toTypedArray(),
             ).join().green
         })
 
@@ -474,10 +478,13 @@ class FairyMotifIngredient(val motif: Motif) : CustomIngredient {
 
     override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyCard.item() && stack.getFairyMotif() == motif
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun getMatchingStacks() = listOf(motif.createFairyItemStack())
+    // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun items(): Stream<Holder<Item>> = Stream.of(FairyCard.item().builtInRegistryHolder())
+    override fun display(): SlotDisplay = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(motif.createFairyItemStack()))
     // MIGRATION2612_0 +++++ ADD END +++++ */
-    override fun getMatchingStacks() = listOf(motif.createFairyItemStack())
     override fun getSerializer() = SERIALIZER
 }
 
@@ -494,7 +501,7 @@ val rare10Advancement = AdvancementCard(
                 ItemPredicate.Builder.item()
                     // MIGRATION2612_0 ----- DELETE START ----- //
                     .of(FairyCard.item())
-                    .withSubPredicate(FairyRareItemSubPredicate.INSTANCE(), FairyRareItemSubPredicate(MinMaxBounds.Ints.atLeast(10)))
+                    .withSubPredicate(FairyRareItemSubPredicate.INSTANCE(), FairyRareItemSubPredicate(MinMaxBounds.Ints.atLeast(10))),
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
                     .of(BuiltInRegistries.ITEM, FairyCard.item())
@@ -502,9 +509,9 @@ val rare10Advancement = AdvancementCard(
                         DataComponentMatchers.Builder.components()
                             .partial(FairyRareItemSubPredicate.INSTANCE(), FairyRareItemSubPredicate(MinMaxBounds.Ints.atLeast(10)))
                             .build(),
-                    )
+                    ),
                     // MIGRATION2612_0 +++++ ADD END +++++ */
-            )
+            ),
         )
     },
     type = AdvancementCardType.NORMAL,
@@ -521,7 +528,7 @@ val timiaAdvancement = AdvancementCard(
                 ItemPredicate.Builder.item()
                     // MIGRATION2612_0 ----- DELETE START ----- //
                     .of(FairyCard.item())
-                    .withSubPredicate(FairyMotifItemSubPredicate.INSTANCE(), FairyMotifItemSubPredicate(HolderSet.direct(motifRegistry.wrapAsHolder(MotifCard.TIME))))
+                    .withSubPredicate(FairyMotifItemSubPredicate.INSTANCE(), FairyMotifItemSubPredicate(HolderSet.direct(motifRegistry.wrapAsHolder(MotifCard.TIME)))),
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
                     .of(BuiltInRegistries.ITEM, FairyCard.item())
@@ -529,9 +536,9 @@ val timiaAdvancement = AdvancementCard(
                         DataComponentMatchers.Builder.components()
                             .partial(FairyMotifItemSubPredicate.INSTANCE(), FairyMotifItemSubPredicate(HolderSet.direct(motifRegistry.wrapAsHolder(MotifCard.TIME))))
                             .build(),
-                    )
+                    ),
                     // MIGRATION2612_0 +++++ ADD END +++++ */
-            )
+            ),
         )
     },
     type = AdvancementCardType.CHALLENGE,

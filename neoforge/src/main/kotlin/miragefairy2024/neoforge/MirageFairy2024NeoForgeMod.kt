@@ -10,6 +10,10 @@ import miragefairy2024.ModEvents
 import miragefairy2024.Modules
 import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.util.CuboidItemModelOverlay
+import miragefairy2024.client.util.registerBlockTintSources
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.clientProxy
 import miragefairy2024.platformProxy
 import miragefairy2024.util.Registration
@@ -22,11 +26,11 @@ import net.neoforged.fml.common.Mod
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
 import net.neoforged.fml.loading.FMLEnvironment
-import net.neoforged.neoforge.registries.RegisterEvent
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.client.util.CuboidItemModelOverlay
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent
 import net.neoforged.neoforge.client.event.RegisterItemModelsEvent
 // MIGRATION2612_0 +++++ ADD END +++++ */
+import net.neoforged.neoforge.registries.RegisterEvent
 
 @Mod(MirageFairy2024.MOD_ID)
 class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContainer) {
@@ -43,6 +47,11 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
                 initClientModules()
                 modEventBus.addListener(RegisterItemModelsEvent::class.java) { event ->
                     event.register(CuboidItemModelOverlay.IDENTIFIER, CuboidItemModelOverlay.CODEC)
+                }
+                modEventBus.addListener(RegisterColorHandlersEvent.BlockTintSources::class.java) { event ->
+                    registerBlockTintSources { tintSources, block ->
+                        event.register(tintSources, block)
+                    }
                 }
             }
             // MIGRATION2612_0 +++++ ADD END +++++ */
