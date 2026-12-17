@@ -18,6 +18,9 @@ import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.AxeItem
 import net.minecraft.world.item.Item
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemInstance
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
@@ -30,12 +33,15 @@ open class FairyBattleAxeConfiguration(
     override fun createItem(properties: Item.Properties) = FairyBattleAxeItem(this, properties)
 
     init {
-        this.attackDamage = -toolMaterialCard.tier.attackDamageBonus + 7F + toolMaterialCard.axeAttackDamage
+        this.attackDamage = -toolMaterialCard.attackDamageBonus + 7F + toolMaterialCard.axeAttackDamageBonus
         // 素材の採掘速度が4のとき-3.2、8のとき-3.0で線形補間
         // それ以外は平坦
-        val a = ((toolMaterialCard.tier.speed atLeast 4F atMost 8F) - 4F) / 4F
+        val a = ((toolMaterialCard.speed atLeast 4F atMost 8F) - 4F) / 4F
         this.attackSpeed = -3.2F + 0.2F * a
         this.miningDamage = 2
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        this.itemDamagePerAttackOverride = 1
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         this.tags += ItemTags.AXES
         this.tags += ConventionalItemTags.MELEE_WEAPON_TOOLS
         this.effectiveBlockTags += BlockTags.MINEABLE_WITH_AXE
@@ -53,10 +59,17 @@ class FairyBattleAxeItem(override val configuration: FairyBattleAxeConfiguration
         return true
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity): Boolean {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun hurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         super.hurtEnemy(stack, target, attacker)
         postHitImpl(stack, target, attacker)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         return true
+        // MIGRATION2612_0 ----- DELETE END ----- //
     }
 
     // MIGRATION2612_0 ----- DELETE START ----- //
@@ -70,14 +83,24 @@ class FairyBattleAxeItem(override val configuration: FairyBattleAxeConfiguration
         inventoryTickImpl(stack, level, entity)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun modifyItemEnchantments(itemStack: ItemStack, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemStack, mutableItemEnchantments, enchantmentLookup)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun modifyItemEnchantments(itemInstance: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>) = modifyItemEnchantmentsImpl(itemInstance, mutableItemEnchantments, enchantmentLookup)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     override fun isFoil(stack: ItemStack) = super.isFoil(stack) || hasGlintImpl(stack)
 
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 open class BattleAxeItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(toolMaterialCard.tier, settings.attributes(createAttributes(toolMaterialCard.tier, attackDamage, attackSpeed))) {
     override fun postHurtEnemy(stack: ItemStack, target: LivingEntity, attacker: LivingEntity) {
         stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND)
     }
 }
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+open class BattleAxeItem(toolMaterialCard: ToolMaterialCard, attackDamage: Float, attackSpeed: Float, settings: Properties) : AxeItem(toolMaterialCard.toolMaterial, attackDamage, attackSpeed, settings)
+// MIGRATION2612_0 +++++ ADD END +++++ */

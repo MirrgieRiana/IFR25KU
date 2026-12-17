@@ -299,7 +299,7 @@ val generateOgImages = tasks.register("generateOgImages") {
                     JsonObject().also {
                         it.addProperty("background_hash", effectiveFile.sha256())
                         it.addProperty("html_hash", buildOgHtml(title, "BACKGROUND", pixelated).sha256())
-                    }.normalizeJson()
+                    }.normalizeJson(),
                 )
 
                 // 入力に変化が無いときはスキップするのだ～🌱 -Pregenerateを付けると強制的に再生成するのだ～🌱

@@ -38,9 +38,8 @@ subprojects.filter { it.name in listOf("common", "fabric", "neoforge") }.f {
     apply(plugin = "architectury-plugin")
     //apply(plugin = "maven-publish")
 
-    pluginManager.withPlugin("dev.architectury.loom") {
+    run {
         val libs = rootProject.extensions.getByType<VersionCatalogsExtension>().named("libs")
-        val loom = extensions.getByType<LoomGradleExtensionAPI>()
 
         base {
             // Set up a suffixed format for the mod jar names, e.g. `example-fabric`.
@@ -68,29 +67,33 @@ subprojects.filter { it.name in listOf("common", "fabric", "neoforge") }.f {
             }
         }
 
-        // configurationの追加のためにdependenciesより上にある必要がある
-        extensions.configure<LoomGradleExtensionAPI> {
-            silentMojangMappingsLicense()
+        pluginManager.withPlugin("dev.architectury.loom") {
+            val loom = extensions.getByType<LoomGradleExtensionAPI>()
 
-            runs {
-                named("client") {
-                    vmArgs += listOf("-Xmx4G", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
-                    programArgs += listOf("--username", "Player1")
-                }
-                named("server") {
-                    runDir = "run_server" // ファイルロックを回避しクライアントと同時に起動可能にする
-                    vmArgs += listOf("-Xmx4G", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
+            // configurationの追加のためにdependenciesより上にある必要がある
+            extensions.configure<LoomGradleExtensionAPI> {
+                silentMojangMappingsLicense()
+
+                runs {
+                    named("client") {
+                        vmArgs += listOf("-Xmx4G", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
+                        programArgs += listOf("--username", "Player1")
+                    }
+                    named("server") {
+                        runDir = "run_server" // ファイルロックを回避しクライアントと同時に起動可能にする
+                        vmArgs += listOf("-Xmx4G", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
+                    }
                 }
             }
-        }
 
-        dependencies {
-            // バージョンを変更するには、gradle.properties ファイルを参照してください。
-            "minecraft"("net.minecraft:minecraft:${libs.findVersion("minecraft").get().requiredVersion}")
-            "mappings"(loom.layered {
-                officialMojangMappings()
-                parchment("org.parchmentmc.data:parchment-${libs.findVersion("minecraft").get().requiredVersion}:${libs.findVersion("parchmentMappings").get().requiredVersion}@zip")
-            })
+            dependencies {
+                // バージョンを変更するには、gradle.properties ファイルを参照してください。
+                "minecraft"("net.minecraft:minecraft:${libs.findVersion("minecraft").get().requiredVersion}")
+                "mappings"(loom.layered {
+                    officialMojangMappings()
+                    parchment("org.parchmentmc.data:parchment-${libs.findVersion("minecraft").get().requiredVersion}:${libs.findVersion("parchmentMappings").get().requiredVersion}@zip")
+                })
+            }
         }
 
         java {
