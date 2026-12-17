@@ -22,9 +22,6 @@ date_format: "%Y-%m-%d"
 
 future: true
 
-include:
-  - _redirects
-
 plugins:
   - jekyll-include-cache
 
