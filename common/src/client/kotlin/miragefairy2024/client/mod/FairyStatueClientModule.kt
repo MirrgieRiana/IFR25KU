@@ -43,7 +43,6 @@ fun initFairyStatueClientModule() {
 }
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-
 private val FAIRY_TRANSFORMATION: Matrix4fc = Matrix4f().scaling(0.5F)
 
 fun addFairyStatueOverlay(stack: ItemStack, layers: CuboidItemModelOverlay.Layers) {
