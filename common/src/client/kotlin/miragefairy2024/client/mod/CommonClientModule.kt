@@ -197,7 +197,7 @@ fun extractBlockPosesOutline(level: ClientLevel): OutlineDrawState? {
     if (!player.isValid) return null
     if (!(minecraft.gameRenderer as GameRendererAccessor).`mirageFairy2024$shouldRenderBlockOutline`()) return null
 
-    val outlineContext = object : RenderBlockPosesOutlineContext {
+    val outlineContext: RenderBlockPosesOutlineContext = object : RenderBlockPosesOutlineContext {
         override val level get() = level
         override val player get() = player
         override val hitResult get() = minecraft.hitResult
