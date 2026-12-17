@@ -26,7 +26,8 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 context(_: ModContext)
 fun initEmiViewPlacers() {
     EMI_VIEW_PLACER_REGISTRY.register { context, view: InputSlotView, bounds ->
-        context.containerWidget place SlotWidget(view.itemStacks.toEmiIngredient(), bounds.x - 1 + view.margin, bounds.y - 1 + view.margin)
+        val itemStacks = view.ingredientStack?.getDisplayItemStacks(context.emiRecipe.recipeEntry.registryAccess).orEmpty()
+        context.containerWidget place SlotWidget(itemStacks.toEmiIngredient(), bounds.x - 1 + view.margin, bounds.y - 1 + view.margin)
             .drawBack(view.drawBackground)
             .also { widget ->
                 view.additionalTooltip.forEach {

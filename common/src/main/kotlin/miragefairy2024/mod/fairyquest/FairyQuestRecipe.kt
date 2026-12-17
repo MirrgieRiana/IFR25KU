@@ -631,7 +631,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
                     recipeEntry.recipe.inputs.chunked(inputColumnCount).forEach { chunk ->
                         view += XListView().configure {
                             chunk.forEach {
-                                view += InputSlotView(it().getDisplayItemStacks(recipeEntry.registryAccess))
+                                view += InputSlotView(it())
                             }
                         }
                     }
