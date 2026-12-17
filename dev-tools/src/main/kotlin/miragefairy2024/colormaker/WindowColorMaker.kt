@@ -29,7 +29,7 @@ class LayerSetting(val imagePath: String, val colorExpression: ColorExpression)
 class WindowColorMaker(
     private val imageLoader: (String) -> BufferedImage,
     private val layeredImageSettings: List<LayeredImageSetting>,
-    private val sliderNames: List<String>
+    private val sliderNames: List<String>,
 ) : JFrame() {
     private val panelColorSliders = mutableListOf<PanelColorSlider>()
 
@@ -123,7 +123,7 @@ class WindowColorMaker(
                             it.insets = Insets(0, 0, 5, 0)
                             it.gridx = 0
                             it.gridy = 0
-                        }
+                        },
                     )
                     sliderNames.forEachIndexed { i, name ->
                         rightPane.add(
@@ -144,7 +144,7 @@ class WindowColorMaker(
                                 it.insets = Insets(0, 0, 5, 0)
                                 it.gridx = 0
                                 it.gridy = 1 + i
-                            }
+                            },
                         )
                     }
 
@@ -167,7 +167,7 @@ class WindowColorMaker(
 
                 },
 
-                )
+                ),
         )
 
         backgroundColor.register { _, _, _ ->

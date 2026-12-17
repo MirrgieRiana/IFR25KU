@@ -79,7 +79,12 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
             type = AdvancementCardType.TOAST_ONLY,
         )
     },
+    // MIGRATION2612_0 ----- DELETE START ----- //
     BiomeTags.IS_OVERWORLD, BiomeTags.IS_FOREST, BiomeTags.INCREASED_FIRE_BURNOUT, ConventionalBiomeTags.IS_HOT_OVERWORLD, ConventionalBiomeTags.IS_WET_OVERWORLD,
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    BiomeTags.IS_OVERWORLD, BiomeTags.IS_FOREST, ConventionalBiomeTags.IS_HOT_OVERWORLD, ConventionalBiomeTags.IS_WET_OVERWORLD,
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 ) {
     private val giantPlasticTreePlacedFeatureKey = Registries.PLACED_FEATURE with MirageFairy2024.identifier("giant_plastic_tree_old_growth_amber_forest")
     private val smallPlasticTreePlacedFeatureKey = Registries.PLACED_FEATURE with MirageFairy2024.identifier("small_plastic_tree_old_growth_amber_forest")
@@ -101,6 +106,7 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
             .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, 0xFFB16D)
             .setAttribute(EnvironmentAttributes.FOG_COLOR, 0xFFD1B2)
             .setAttribute(EnvironmentAttributes.SKY_COLOR, 0x7098FF)
+            .setAttribute(EnvironmentAttributes.INCREASED_FIRE_BURNOUT, true)
             // MIGRATION2612_0 +++++ ADD END +++++ */
             .specialEffects(
                 BiomeSpecialEffects.Builder()
@@ -112,7 +118,7 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     .grassColorOverride(0x53B213)
                     .foliageColorOverride(0x368E25)
-                    .build()
+                    .build(),
             )
             .mobSpawnSettings(MobSpawnSettings.Builder().also { spawnSettings ->
 
@@ -272,7 +278,7 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
                                 SurfaceRules.stoneDepthCheck(0, true, 20, CaveSurface.FLOOR),
                                 SurfaceRules.ifTrue(
                                     SurfaceRules.noiseCondition(Noises.SURFACE_SECONDARY, getSurfaceNoiseThreshold(Noises.SURFACE_SECONDARY, 0.50), Double.MAX_VALUE),
-                                    SurfaceRules.state(BlockMaterialCard.RESIN_CEMENT.block().defaultBlockState())
+                                    SurfaceRules.state(BlockMaterialCard.RESIN_CEMENT.block().defaultBlockState()),
                                 ),
                             ),
                             SurfaceRules.ifTrue(
@@ -280,11 +286,11 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
                                 SurfaceRules.sequence(
                                     SurfaceRules.ifTrue(
                                         SurfaceRules.noiseCondition(Noises.SURFACE, getSurfaceNoiseThreshold(Noises.SURFACE, 0.30), Double.MAX_VALUE),
-                                        SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState())
+                                        SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState()),
                                     ),
                                     SurfaceRules.ifTrue(
                                         SurfaceRules.noiseCondition(Noises.SURFACE, getSurfaceNoiseThreshold(Noises.SURFACE, 0.40), Double.MAX_VALUE),
-                                        SurfaceRules.state(Blocks.PODZOL.defaultBlockState())
+                                        SurfaceRules.state(Blocks.PODZOL.defaultBlockState()),
                                     ),
                                 ),
                             ),
