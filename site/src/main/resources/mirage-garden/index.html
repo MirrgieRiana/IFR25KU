@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#081225">
 <title>ミラージュの庭　｜　IFR25KU</title>
+<meta name="description" content="妖花を育てて、ミラージュの花粉を集めるブラウザゲームです。">
+<link rel="canonical" href="https://ifr25ku.mirrgieriana.net/mirage-garden/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IFR25KU">
+<meta property="og:title" content="ミラージュの庭">
+<meta property="og:description" content="妖花を育てて、ミラージュの花粉を集めるブラウザゲームです。">
+<meta property="og:url" content="https://ifr25ku.mirrgieriana.net/mirage-garden/">
+<meta property="og:image" content="https://ifr25ku.mirrgieriana.net/mirage-garden/cover.png">
+<meta property="og:image:alt" content="妖精たちが飛ぶ庭で妖花ミラージュを育て、花粉を集めて品種改良するゲーム画面">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ifr25ku.mirrgieriana.net/mirage-garden/cover.png">
+<meta name="twitter:image:alt" content="妖精たちが飛ぶ庭で妖花ミラージュを育て、花粉を集めて品種改良するゲーム画面">
 <style>
 body{margin:0;color-scheme:dark;background:#060e1e radial-gradient(ellipse at center,#172c49,#050c1a 85%) fixed;display:grid;min-height:100svh;align-content:center;justify-items:center}
 main{width:min(100%,1208px);margin:auto}
@@ -1234,7 +1246,7 @@ function prefs(){
  advance(state);
  let hint=blocked?'既存のセーブを読めなかったため、上書きを保留しています。':storage?'このブラウザの Local Storage に、購入時・５秒ごと・離れるときに保存します。':hostOK()?'この画面では会話の保存機能を使います。操作のたびに記録し、復帰時にその間の収穫を加えます。':'この環境では保存領域が使えません。閉じる前にセーブコードを控えてください。';
  popup('設定とセーブ','<div class="bond"><span>庭のアニメーション</span>'+action('motion',state.calm?'静止中　›':'再生中　›')+'</div><p>'+hint+'</p><div id="saveWarning" role="alert"></div>'+
- '<div class="actions">'+action('save',blocked?'保存先を確認':'今すぐ保存',true)+'<a class="secondary" href="mirage-garden.html" download="mirage-garden.html">ゲーム本体を保存</a></div>'+
+ '<div class="actions">'+action('save',blocked?'保存先を確認':'今すぐ保存',true)+'<a class="secondary" href="" download="mirage-garden.html">ゲーム本体を保存</a></div>'+
  '<h3>セーブコード</h3><p>別の画面で続きを遊ぶときは、下のコードをコピーします。移動先でここに貼り付けて「読込」を押してください。</p><textarea id="code" aria-label="セーブコード" rows="3" maxlength="4096" spellcheck="false"></textarea><div id="saveMsg" role="status"></div><div class="actions">'+action('copy','コピー')+action('refresh','最新にする')+action('restore','読込')+'</div><div class="actions under">'+action('about','クレジット')+action('reset','庭を初期化')+'</div>');
  $('code').value=encode(state);saveStatus()
 }
