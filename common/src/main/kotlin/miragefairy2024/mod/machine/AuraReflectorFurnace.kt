@@ -1,6 +1,8 @@
 package miragefairy2024.mod.machine
 
+import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.MachineScreenHandler
@@ -21,30 +23,38 @@ import miragefairy2024.util.createItemStack
 import miragefairy2024.util.generator
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
-import miragefairy2024.util.int
 import miragefairy2024.util.normal
 import miragefairy2024.util.on
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.util.read
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.util.store
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.with
 import miragefairy2024.util.withHorizontalRotation
-import miragefairy2024.util.wrapper
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.core.HolderLookup
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.registries.BuiltInRegistries
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.nbt.CompoundTag
+// MIGRATION2612_0 ----- DELETE END ----- //
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
-import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
@@ -52,12 +62,16 @@ import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.BooleanProperty
 import net.minecraft.world.level.material.MapColor
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 object AuraReflectorFurnaceCard : SimpleMachineCard<AuraReflectorFurnaceBlock, AuraReflectorFurnaceBlockEntity, AuraReflectorFurnaceScreenHandler, AuraReflectorFurnaceRecipe>() {
     override fun createIdentifier() = MirageFairy2024.identifier("aura_reflector_furnace")
     override fun createName() = EnJa("Aura Reflector Furnace", "オーラ反射炉")
     override fun createPoemList() = PoemList(2).poem(EnJa("Life is essentially inorganic.", "生命と無機物の境界。"))
-    override fun createBlockSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).requiresCorrectToolForDrops().strength(3.0F).lightLevel(Blocks.litBlockEmission(8))
+    override fun createBlockSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).requiresCorrectToolForDrops().strength(3.0F).lightLevel { if (it[BlockStateProperties.LIT]) 8 else 0 }
     override fun createBlock() = AuraReflectorFurnaceBlock(this)
     override fun createBlockEntityAccessor() = BlockEntityAccessor(::AuraReflectorFurnaceBlockEntity)
     override fun createScreenHandler(arguments: MachineScreenHandler.Arguments) = AuraReflectorFurnaceScreenHandler(this, arguments)
@@ -152,24 +166,53 @@ class AuraReflectorFurnaceBlockEntity(private val card: AuraReflectorFurnaceCard
     private class Data {
         var fuelMax = 0
         var fuel = 0
+
+        companion object {
+            val CODEC: MapCodec<Data> = RecordCodecBuilder.mapCodec { instance ->
+                instance.group(
+                    Codec.INT.fieldOf("FuelMax").orElse(0).forGetter { it.fuelMax },
+                    Codec.INT.fieldOf("Fuel").orElse(0).forGetter { it.fuel },
+                ).apply(instance) { fuelMax, fuel ->
+                    val data = Data()
+                    data.fuelMax = fuelMax
+                    data.fuel = fuel
+                    data
+                }
+            }
+        }
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(nbt, registries)
-        val data = Data()
-        data.fuelMax = nbt.wrapper["FuelMax"].int.get() ?: 0
-        data.fuel = nbt.wrapper["Fuel"].int.get() ?: 0
+        val data = nbt.read(Data.CODEC, registries)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun loadAdditional(input: ValueInput) {
+        super.loadAdditional(input)
+        val data: Data = input.read(Data.CODEC).orElseThrow()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         fuelMax = data.fuelMax
         fuel = data.fuel
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val data = Data()
         data.fuelMax = fuelMax
         data.fuel = fuel
-        nbt.wrapper["FuelMax"].int.set(data.fuelMax)
-        nbt.wrapper["Fuel"].int.set(data.fuel)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        nbt.store(Data.CODEC, data, registries)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        output.store(Data.CODEC, data)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun setChanged() {
@@ -204,7 +247,7 @@ class AuraReflectorFurnaceBlockEntity(private val card: AuraReflectorFurnaceCard
         }
     }
 
-    override fun onRecipeCheck(level: Level, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
+    override fun onRecipeCheck(level: ServerLevel, pos: BlockPos, state: BlockState, listeners: MutableList<() -> Unit>): Boolean {
         if (!super.onRecipeCheck(level, pos, state, listeners)) return false
         if (fuel == 0) listeners += checkFuelInsert() ?: return false
         return true

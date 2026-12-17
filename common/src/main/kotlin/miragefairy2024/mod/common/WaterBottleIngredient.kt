@@ -19,9 +19,7 @@ import net.minecraft.world.item.Item
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.alchemy.PotionContents
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.alchemy.Potions
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.crafting.display.SlotDisplay
@@ -54,15 +52,13 @@ object WaterBottleIngredient : CustomIngredient {
         return false
     }
 
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun items(): Stream<Holder<Item>> = Stream.of(Items.POTION.builtInRegistryHolder())
-
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getMatchingStacks() = listOf(PotionContents.createItemStack(Items.POTION, Potions.WATER))
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun items(): Stream<Holder<Item>> = Stream.of(Items.POTION.builtInRegistryHolder())
     override fun display(): SlotDisplay = SlotDisplay.ItemStackSlotDisplay(WATER_BOTTLE_ITEM_STACK_TEMPLATE)
+
     // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getSerializer() = SERIALIZER
 }

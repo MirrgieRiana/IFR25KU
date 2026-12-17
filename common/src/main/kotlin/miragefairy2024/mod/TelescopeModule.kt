@@ -144,7 +144,7 @@ fun initTelescopeModule() {
         card.block.register()
         card.item.register()
 
-        card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        card.item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         card.block.registerVariantsBlockStateGeneration { normal("block/" * card.block().getIdentifier()).withHorizontalRotation(HorizontalDirectionalBlock.FACING) }
         card.block.registerCutoutRenderLayer()
@@ -314,11 +314,11 @@ class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(setting
     override fun isPathfindable(state: BlockState, pathComputationType: PathComputationType) = false
 
     @Suppress("OVERRIDE_DEPRECATION")
-    override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) = FACING_TO_SHAPE[state[FACING]]
+    override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext) = FACING_TO_SHAPE.getValue(state[FACING])
 
     @Suppress("OVERRIDE_DEPRECATION")
     override fun useWithoutItem(state: BlockState, level: Level, pos: BlockPos, player: Player, hitResult: BlockHitResult): InteractionResult {
-        if (level.isClientSide) return InteractionResult.SUCCESS
+        if (level.isClientSide()) return InteractionResult.SUCCESS
         player as ServerPlayer
 
         val now = Instant.now()
@@ -398,7 +398,7 @@ class TelescopeMission(var lastUsedTime: Instant? = null) {
     companion object {
         val CODEC: Codec<TelescopeMission> = RecordCodecBuilder.create { instance ->
             instance.group(
-                INSTANT_CODEC.optionalFieldOf("last_used_time").forGetter { it.lastUsedTime.toOptional() }
+                INSTANT_CODEC.optionalFieldOf("last_used_time").forGetter { it.lastUsedTime.toOptional() },
             ).apply(instance, ::TelescopeMission)
         }
         val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, TelescopeMission> = StreamCodec.composite(

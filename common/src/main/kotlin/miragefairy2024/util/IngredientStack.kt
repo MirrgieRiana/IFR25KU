@@ -2,17 +2,19 @@ package miragefairy2024.util
 
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+import net.minecraft.core.RegistryAccess
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
-import net.minecraft.tags.TagKey
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.util.context.ContextKeySet
 import net.minecraft.util.context.ContextMap
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.display.SlotDisplayContext
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 data class IngredientStack(val ingredient: Ingredient, val count: Int) {
     companion object {
@@ -20,43 +22,44 @@ data class IngredientStack(val ingredient: Ingredient, val count: Int) {
             instance.group(
                 Ingredient.CODEC.fieldOf("Ingredient").forGetter { it.ingredient },
                 Codec.INT.fieldOf("Amount").forGetter { it.count },
-            ).apply(instance, ::IngredientStack)
+            ).apply(instance, Ingredient::toIngredientStack)
         }
         val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, IngredientStack> = StreamCodec.composite(
             Ingredient.CONTENTS_STREAM_CODEC,
             { it.ingredient },
             ByteBufCodecs.VAR_INT,
             { it.count },
-            ::IngredientStack,
+            Ingredient::toIngredientStack,
         )
+    }
+
+    fun getDisplayItemStacks(registryAccess: RegistryAccess): List<ItemStack> {
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        val itemStacks: Array<ItemStack> = ingredient.items
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val itemStacks: List<ItemStack> = ingredient.display().resolveForStacks(registryAccess.toSlotDisplayContext())
+        // MIGRATION2612_0 +++++ ADD END +++++ */
+        return itemStacks.map { it.copyWithCount(count) }
     }
 }
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+fun RegistryAccess.toSlotDisplayContext(): ContextMap = ContextMap.Builder()
+    .withParameter(SlotDisplayContext.REGISTRIES, this)
+    .create(SlotDisplayContext.CONTEXT)
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
 fun IngredientStack(ingredient: Ingredient) = IngredientStack(ingredient, 1)
-fun IngredientStack(itemStack: ItemStack, amount: Int = 1) = IngredientStack(itemStack.toIngredient(), amount)
 
 fun Ingredient.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
-fun ItemStack.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
-fun Item.toIngredientStack(amount: Int = 1) = this.defaultInstance.toIngredientStack(amount)
-fun TagKey<Item>.toIngredientStack(amount: Int = 1) = IngredientStack(this.toIngredient(), amount)
 
-@JvmName("toIngredientStackFromItems")
-fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
+fun ItemStack.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
+
+fun Item.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
 @JvmName("toIngredientStackFromItemStacks")
 fun Iterable<ItemStack>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
-// MIGRATION2612_0 ----- DELETE START ----- //
-fun IngredientStack.toItemStacks(): List<ItemStack> = this.ingredient.items.map { it.copyWithCount(this.count) }
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-private val emptyDisplayContext: ContextMap = ContextMap.Builder().create(ContextKeySet.Builder().build())
-
-fun IngredientStack.toItemStacks(): List<ItemStack> {
-    val customIngredient = this.ingredient.customIngredient
-    if (customIngredient != null) {
-        return customIngredient.display().resolveForStacks(emptyDisplayContext).map { it.copyWithCount(this.count) }
-    }
-    return this.ingredient.items().map { ItemStack(it, this.count) }.toList()
-}
-// MIGRATION2612_0 +++++ ADD END +++++ */
+@JvmName("toIngredientStackFromItems")
+fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.map { it.createItemStack() }.filter { it.isNotEmpty }.toIngredientStack(amount)

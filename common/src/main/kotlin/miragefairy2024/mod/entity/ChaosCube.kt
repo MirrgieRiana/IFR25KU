@@ -155,7 +155,7 @@ object ChaosCubeCard {
         }
 
         spawnEggItem.register()
-        spawnEggItem.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        spawnEggItem.registerItemGroup(mirageFairy2024ItemGroupCard)
         spawnEggItem.registerGeneratedModelGeneration()
         spawnEggItem.enJa(EnJa("${name.en} Spawn Egg", "${name.ja}のスポーンエッグ"))
 
@@ -260,7 +260,7 @@ class ChaosCubeEntity(entityType: EntityType<out ChaosCubeEntity>, level: Level)
 
         if (!onGround() && deltaMovement.y < 0.0) deltaMovement = deltaMovement.multiply(1.0, 0.6, 1.0)
 
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
 
             if (isFirstClientTick) {
                 isFirstClientTick = false
@@ -383,7 +383,7 @@ class ChaosCubeEntity(entityType: EntityType<out ChaosCubeEntity>, level: Level)
 
                         // 発射体の生成
                         val projectileEntity = EtheroballisticBoltEntity(EtheroballisticBoltCard.entityType(), entity.level())
-                        projectileEntity.owner = entity
+                        projectileEntity.setOwner(entity)
                         projectileEntity.setPos(shootingX, shootingY, shootingZ)
                         projectileEntity.setDeltaMovement(
                             0.8 * entity.getRandom().triangle(diffX / distance, 0.05),

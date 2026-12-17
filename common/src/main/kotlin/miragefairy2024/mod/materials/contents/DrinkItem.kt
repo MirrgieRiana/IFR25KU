@@ -8,10 +8,7 @@ import miragefairy2024.util.obtain
 import miragefairy2024.util.plus
 import miragefairy2024.util.red
 import miragefairy2024.util.text
-import net.minecraft.advancements.CriteriaTriggers
 import net.minecraft.network.chat.Component
-import net.minecraft.server.level.ServerPlayer
-import net.minecraft.stats.Stats
 import net.minecraft.util.StringUtil
 import net.minecraft.world.InteractionHand
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -34,7 +31,9 @@ import net.minecraft.world.item.ItemUseAnimation
 import net.minecraft.world.item.component.TooltipDisplay
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.gameevent.GameEvent
+// MIGRATION2612_0 ----- DELETE END ----- //
 import java.util.function.Consumer
 
 class DrinkItem(settings: Properties, private val flaming: Int? = null) : FoodItem(settings) {
@@ -57,10 +56,10 @@ class DrinkItem(settings: Properties, private val flaming: Int? = null) : FoodIt
 
     override fun finishUsingItem(stack: ItemStack, level: Level, user: LivingEntity): ItemStack {
         super.finishUsingItem(stack, level, user)
-        if (user is ServerPlayer) CriteriaTriggers.CONSUME_ITEM.trigger(user, stack)
-        if (user is Player) user.awardStat(Stats.ITEM_USED.get(this))
+        // MIGRATION2612_0 ----- DELETE START ----- //
         user.gameEvent(GameEvent.DRINK)
-        if (!level.isClientSide) {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        if (!level.isClientSide()) {
             if (flaming != null) user.igniteForSeconds(flaming.toFloat())
         }
         return if (stack.isEmpty) {

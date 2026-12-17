@@ -172,7 +172,7 @@ fun initDepositedSulfurModule() {
         card.block.register()
         card.item.register()
 
-        card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        card.item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         card.block.registerBlockStateGeneration {
             fun createParts(direction: String, x: Int?, y: Int?): List<JsonElement> {
@@ -251,7 +251,7 @@ fun initDepositedSulfurModule() {
         card.item.register()
         card.blockEntityType.register()
 
-        card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        card.item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         card.block.registerSingletonBlockStateGeneration()
         card.block.registerModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
@@ -327,7 +327,7 @@ class SolfataraBlock(properties: Properties) : Block(properties), EntityBlock {
     override fun newBlockEntity(pos: BlockPos, state: BlockState) = SolfataraBlockEntity(pos, state)
 
     override fun <T : BlockEntity> getTicker(level: Level, state: BlockState, blockEntityType: BlockEntityType<T>): BlockEntityTicker<T>? {
-        if (!level.isClientSide) return null
+        if (!level.isClientSide()) return null
         return checkType(blockEntityType, SolfataraCard.blockEntityType()) { level2, blockPos, _, blockEntity ->
             blockEntity.clientTick(level2, blockPos)
         }

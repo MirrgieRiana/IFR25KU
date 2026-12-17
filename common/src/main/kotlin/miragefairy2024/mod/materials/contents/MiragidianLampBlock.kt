@@ -137,7 +137,7 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
     }
 
     override fun playerWillDestroy(level: Level, pos: BlockPos, state: BlockState, player: Player): BlockState {
-        if (!level.isClientSide && (player.isCreative || !player.hasCorrectToolForDrops(state))) {
+        if (!level.isClientSide() && (player.isCreative || !player.hasCorrectToolForDrops(state))) {
             if (state[PART] != Part.FOOT) run {
                 val parts = validate(level, pos) ?: return@run
                 val footBlockState = level.getBlockState(parts.footBlockPos)
@@ -160,31 +160,31 @@ class MiragidianLampBlock(settings: Properties) : Block(settings) {
         if (stack isNotIn asItem()) return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
 
         // MIGRATION2612_0 ----- DELETE START ----- //
-        val parts = validate(level, pos) ?: return ItemInteractionResult.sidedSuccess(level.isClientSide)
+        val parts = validate(level, pos) ?: return ItemInteractionResult.sidedSuccess(level.isClientSide())
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val parts = validate(level, pos) ?: return immediateSuccessInteractionResultOf(level.isClientSide)
+        val parts = validate(level, pos) ?: return immediateSuccessInteractionResultOf(level.isClientSide())
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val newPoleBlockPos = parts.headBlockPos
         val newHeadBlockPos = parts.headBlockPos.above()
         // MIGRATION2612_0 ----- DELETE START ----- //
-        if (newHeadBlockPos.y >= level.maxBuildHeight) return ItemInteractionResult.sidedSuccess(level.isClientSide)
+        if (newHeadBlockPos.y >= level.maxBuildHeight) return ItemInteractionResult.sidedSuccess(level.isClientSide())
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        if (newHeadBlockPos.y > level.maxY) return immediateSuccessInteractionResultOf(level.isClientSide)
+        if (newHeadBlockPos.y > level.maxY) return immediateSuccessInteractionResultOf(level.isClientSide())
         // MIGRATION2612_0 +++++ ADD END +++++ */
         // MIGRATION2612_0 ----- DELETE START ----- //
-        if (!level.getBlockState(newHeadBlockPos).canBeReplaced()) return ItemInteractionResult.sidedSuccess(level.isClientSide)
+        if (!level.getBlockState(newHeadBlockPos).canBeReplaced()) return ItemInteractionResult.sidedSuccess(level.isClientSide())
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        if (!level.getBlockState(newHeadBlockPos).canBeReplaced()) return immediateSuccessInteractionResultOf(level.isClientSide)
+        if (!level.getBlockState(newHeadBlockPos).canBeReplaced()) return immediateSuccessInteractionResultOf(level.isClientSide())
         // MIGRATION2612_0 +++++ ADD END +++++ */
 
         // MIGRATION2612_0 ----- DELETE START ----- //
-        if (level.isClientSide) return ItemInteractionResult.SUCCESS
+        if (level.isClientSide()) return ItemInteractionResult.SUCCESS
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        if (level.isClientSide) return InteractionResult.SUCCESS
+        if (level.isClientSide()) return InteractionResult.SUCCESS
         // MIGRATION2612_0 +++++ ADD END +++++ */
 
         level.setBlock(newPoleBlockPos, defaultBlockState().with(PART, Part.POLE), 2)

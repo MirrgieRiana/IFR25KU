@@ -108,8 +108,8 @@ class SoulStream() : SimpleContainer(SLOT_COUNT) {
         const val SLOT_COUNT = 9 * 31
         const val PASSIVE_SKILL_SLOT_COUNT = 9
 
-        val CODEC: Codec<SoulStream> = ItemStacks.CODEC.xmap(::fromItemStacks, ::toItemStacks)
-        val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, SoulStream> = ItemStacks.STREAM_CODEC.map(::fromItemStacks, ::toItemStacks)
+        val CODEC: Codec<SoulStream> = ItemStacks.LEGACY_INT_CODEC.xmap(::fromItemStacks, ::toItemStacks)
+        val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, SoulStream> = ItemStacks.INT_STREAM_CODEC.map(::fromItemStacks, ::toItemStacks)
 
         fun fromItemStacks(itemStacks: ItemStacks) = SoulStream(itemStacks.itemStacks)
         fun toItemStacks(soulStream: SoulStream) = ItemStacks(soulStream.items)

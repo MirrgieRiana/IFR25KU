@@ -2,8 +2,12 @@ package miragefairy2024.util
 
 import com.mojang.serialization.Codec
 import com.mojang.serialization.DataResult
+import com.mojang.serialization.DynamicOps
+import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.PrimitiveCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import io.netty.buffer.ByteBuf
+import mirrg.kotlin.slf4j.hydrogen.getLogger
 import net.minecraft.core.HolderSet
 import net.minecraft.core.Registry
 import net.minecraft.core.RegistryCodecs
@@ -11,6 +15,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.resources.ResourceKey
+import net.minecraft.util.ExtraCodecs
 import net.minecraft.world.item.ItemStack
 import java.math.BigInteger
 import java.time.Instant
@@ -19,8 +24,24 @@ import java.util.Optional
 fun <B : ByteBuf, V : Any> StreamCodec<B, V>.optional(): StreamCodec<B, Optional<V>> = ByteBufCodecs.optional(this)
 fun <B : ByteBuf, V : Any> StreamCodec<B, V>.list(): StreamCodec<B, List<V>> = this.apply(ByteBufCodecs.list())
 
+fun <T : Any> Codec<List<T>>.validateNonEmptyList(): Codec<List<T>> = ExtraCodecs.nonEmptyList(this)
+
 val INSTANT_CODEC: Codec<Instant> = Codec.LONG.xmap(Instant::ofEpochMilli, Instant::toEpochMilli)
 val INSTANT_STREAM_CODEC: StreamCodec<ByteBuf, Instant> = ByteBufCodecs.VAR_LONG.map(Instant::ofEpochMilli, Instant::toEpochMilli)
+
+val UNSIGNED_BYTE_OR_INT_CODEC: Codec<Int> = object : PrimitiveCodec<Int> {
+    override fun <T> read(ops: DynamicOps<T>, input: T): DataResult<Int> {
+        return ops.getNumberValue(input).flatMap { number ->
+            when (number) {
+                is Byte -> DataResult.success(number.toUByte().toInt())
+                is Int -> DataResult.success(number)
+                else -> DataResult.error { "Expected a byte or int, got $number" }
+            }
+        }
+    }
+
+    override fun <T> write(ops: DynamicOps<T>, value: Int): T = if (value in 0..255) ops.createByte(value.toByte()) else ops.createInt(value)
+}
 
 val BIG_INTEGER_CODEC: Codec<BigInteger> = Codec.withAlternative(
     Codec.withAlternative(
@@ -29,7 +50,7 @@ val BIG_INTEGER_CODEC: Codec<BigInteger> = Codec.withAlternative(
                 val bigInteger = it.toBigIntegerOrNull() ?: return@a DataResult.error { "invalid BigInteger: $it" }
                 DataResult.success(bigInteger)
             },
-            BigInteger::toString
+            BigInteger::toString,
         ),
         Codec.LONG,
         Long::toBigInteger,
@@ -43,7 +64,7 @@ fun <A, B> pairCodecOf(codecA: Codec<A>, codecB: Codec<B>): Codec<Pair<A, B>> {
     return RecordCodecBuilder.create { instance ->
         instance.group(
             codecA.fieldOf("A").forGetter { it.first },
-            codecB.fieldOf("B").forGetter { it.second }
+            codecB.fieldOf("B").forGetter { it.second },
         ).apply(instance, ::Pair)
     }
 }
@@ -54,7 +75,9 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
         val EMPTY = ItemStacks(listOf())
 
         val CODEC: Codec<ItemStacks> = Slot.CODEC.listOf().xmap(::fromSlots, ::toSlots)
-        val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, ItemStacks> = Slot.STREAM_CODEC.list().map(::fromSlots, ::toSlots)
+        val LEGACY_INT_CODEC: Codec<ItemStacks> = Slot.LEGACY_INT_CODEC.listOf().xmap(::fromSlots, ::toSlots)
+        val INVENTORY_CODEC: Codec<ItemStacks> = CODEC.fieldOf("Items").orElse(EMPTY).codec()
+        val INT_STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, ItemStacks> = Slot.INT_STREAM_CODEC.list().map(::fromSlots, ::toSlots)
 
         fun fromSlots(slots: List<Slot>): ItemStacks {
             val maxSlot = slots.maxOfOrNull { it.slot } ?: return EMPTY
@@ -75,16 +98,26 @@ data class ItemStacks(val itemStacks: List<ItemStack>) {
         companion object {
             val CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
                 instance.group(
-                    ItemStack.CODEC.fieldOf("item").forGetter { it.item },
-                    Codec.INT.fieldOf("slot").forGetter { it.slot }
+                    MapCodec.assumeMapUnsafe(ItemStack.CODEC.promotePartial { message ->
+                        getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
+                    }).orElse(EMPTY_ITEM_STACK).forGetter { it.item },
+                    UNSIGNED_BYTE_OR_INT_CODEC.validate(Codec.checkRange(0, Int.MAX_VALUE)).optionalFieldOf("Slot").xmap({ it.orElse(0) }, { Optional.of(it) }).forGetter { it.slot },
                 ).apply(instance, ::Slot)
             }
-            val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Slot> = StreamCodec.composite(
+            val LEGACY_INT_CODEC: Codec<Slot> = RecordCodecBuilder.create { instance ->
+                instance.group(
+                    ItemStack.CODEC.promotePartial { message ->
+                        getLogger(ItemStack::class.java).error("Tried to load invalid item: '{}'", message)
+                    }.fieldOf("item").orElse(EMPTY_ITEM_STACK).forGetter { it.item },
+                    Codec.INT.fieldOf("slot").forGetter { it.slot },
+                ).apply(instance, ::Slot)
+            }
+            val INT_STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Slot> = StreamCodec.composite(
                 ItemStack.STREAM_CODEC,
                 { it.item },
                 ByteBufCodecs.INT,
                 { it.slot },
-                ::Slot
+                ::Slot,
             )
         }
     }
