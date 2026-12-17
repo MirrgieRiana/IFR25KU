@@ -22,8 +22,6 @@ fun ItemStack.toEntryIngredient(): EntryIngredient = this.toEntryStack().toEntry
 fun Iterable<EntryStack<*>>.toEntryIngredient(): EntryIngredient = EntryIngredient.of(this)
 fun Collection<ItemStack>.toEntryIngredient(): EntryIngredient = EntryIngredients.ofItemStacks(this)
 
-fun IngredientStack.toEntryIngredient(): EntryIngredient = this.getDisplayItemStacks().toEntryIngredient()
-
 
 fun IntPoint.toReiPoint() = Point(x, y)
 fun IntPoint.toReiDimension() = Dimension(x, y)

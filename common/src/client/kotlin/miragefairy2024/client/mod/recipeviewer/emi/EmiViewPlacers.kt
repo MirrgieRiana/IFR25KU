@@ -1,7 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.emi
 
 import dev.emi.emi.api.render.EmiTexture
-import dev.emi.emi.api.stack.EmiStack
 import dev.emi.emi.api.widget.FillingArrowWidget
 import dev.emi.emi.api.widget.SlotWidget
 import dev.emi.emi.api.widget.TextureWidget
@@ -27,8 +26,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 context(_: ModContext)
 fun initEmiViewPlacers() {
     EMI_VIEW_PLACER_REGISTRY.register { context, view: InputSlotView, bounds ->
-        val ingredient = view.ingredientStack?.toEmiIngredient() ?: EmiStack.EMPTY
-        context.containerWidget place SlotWidget(ingredient, bounds.x - 1 + view.margin, bounds.y - 1 + view.margin)
+        context.containerWidget place SlotWidget(view.itemStacks.toEmiIngredient(), bounds.x - 1 + view.margin, bounds.y - 1 + view.margin)
             .drawBack(view.drawBackground)
             .also { widget ->
                 view.additionalTooltip.forEach {

@@ -6,7 +6,6 @@ import miragefairy2024.mod.recipeviewer.view.Sizing
 import miragefairy2024.mod.recipeviewer.view.ViewPlacer
 import miragefairy2024.mod.recipeviewer.view.evaluateActualSize
 import miragefairy2024.mod.recipeviewer.view.sized
-import miragefairy2024.util.IngredientStack
 import mirrg.kotlin.helium.atLeast
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
@@ -26,6 +25,6 @@ fun <V : SlotView> V.noBackground() = this.apply { this.drawBackground = false }
 fun <V : SlotView> V.margin(margin: Int) = this.apply { this.margin = margin }
 fun <V : SlotView> V.noMargin() = this.margin(0)
 
-class InputSlotView(val ingredientStack: IngredientStack?) : SlotView()
+class InputSlotView(val itemStacks: List<ItemStack>) : SlotView()
 class CatalystSlotView(val itemStacks: List<ItemStack>) : SlotView()
 class OutputSlotView(val itemStack: ItemStack) : SlotView()

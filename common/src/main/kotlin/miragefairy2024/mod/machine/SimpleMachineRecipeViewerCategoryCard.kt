@@ -39,7 +39,7 @@ abstract class SimpleMachineRecipeViewerCategoryCard<R : SimpleMachineRecipe> : 
     override fun getIcon() = getRecipeCard().getIcon()
     override fun getWorkstations() = listOf(getMachineCard().item().createItemStack())
     override fun getRecipeCodec(registryAccess: RegistryAccess): Codec<R> = getRecipeCard().serializer.codec().codec()
-    override fun getInputs(recipeEntry: RecipeEntry<R>) = recipeEntry.recipe.inputs.map { input -> Input(input.ingredientStack.getDisplayItemStacks(), false) }
+    override fun getInputs(recipeEntry: RecipeEntry<R>) = recipeEntry.recipe.inputs.map { input -> Input(input.ingredientStack.getDisplayItemStacks(recipeEntry.registryAccess), false) }
     override fun getOutputs(recipeEntry: RecipeEntry<R>): List<ItemStack> {
         val remainingItemStacks = mutableListOf<ItemStack>()
         recipeEntry.recipe.inputs.forEach { input ->
@@ -90,7 +90,7 @@ abstract class SimpleMachineRecipeViewerCategoryCard<R : SimpleMachineRecipe> : 
             }
 
             // アイテム
-            view += InputSlotView(input?.ingredientStack).noBackground().noMargin().configure {
+            view += InputSlotView(input?.ingredientStack?.getDisplayItemStacks(recipeEntry.registryAccess).orEmpty()).noBackground().noMargin().configure {
                 if (input != null && input.consumptionChance < 1.0) {
                     view.additionalTooltip = listOf(text { (CONSUMPTION_CHANCE_TRANSLATION() + ": ${(input.consumptionChance * 100.0 formatAs "%.8f").stripTrailingZeros()}%"()).gold })
                 }

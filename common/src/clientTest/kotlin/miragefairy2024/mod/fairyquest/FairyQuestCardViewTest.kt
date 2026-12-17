@@ -25,6 +25,7 @@ import miragefairy2024.util.text
 import miragefairy2024.util.toIngredientStack
 import net.minecraft.SharedConstants
 import net.minecraft.core.Holder
+import net.minecraft.core.RegistryAccess
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
@@ -39,8 +40,16 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.ItemStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemStackTemplate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.ItemLore
+import net.minecraft.world.item.crafting.Ingredient
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.display.SlotDisplay
+// MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.world.level.Level
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -64,10 +73,47 @@ class FairyQuestCardViewTest {
     }
 
     @Test
+    fun `名前付き名札の素材からコンポーネントと要求数を表示用スタックに引き継ぐのだ`() {
+        val name = text { "sample name"() }
+        val sample = ItemStack(Items.NAME_TAG)
+        sample.set(DataComponents.CUSTOM_NAME, name)
+        val ingredient = Mockito.mock(Ingredient::class.java)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        Mockito.`when`(ingredient.items).thenReturn(arrayOf(sample))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        Mockito.`when`(ingredient.display()).thenReturn(SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(sample)))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
+        val ingredientStack = ingredient.toIngredientStack(2)
+
+        val display = ingredientStack.getDisplayItemStacks(RegistryAccess.EMPTY).single()
+
+        Assertions.assertSame(Items.NAME_TAG, display.item)
+        Assertions.assertEquals(name, display.get(DataComponents.CUSTOM_NAME))
+        Assertions.assertEquals(2, display.count)
+
+        display.count = 1
+        Assertions.assertEquals(2, ingredientStack.getDisplayItemStacks(RegistryAccess.EMPTY).single().count)
+        Assertions.assertEquals(1, sample.count)
+    }
+
+    @Test
     fun `本文だけをスクロール領域に入れて取引欄のゴーストと実スロットを重ねるのだ`() {
         val cardTitle = text { "title"() }
         val nameTagName = text { "sender"() }
         val nameTagLore = ItemLore(listOf(text { "example@example.test"() }))
+        val nameTag = ItemStack(Items.NAME_TAG).also {
+            it[DataComponents.CUSTOM_NAME] = nameTagName
+            it[DataComponents.LORE] = nameTagLore
+        }
+        val ingredient: Ingredient = Mockito.mock(Ingredient::class.java)
+        Mockito.`when`(ingredient.test(nameTag)).thenReturn(true)
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        Mockito.`when`(ingredient.items).thenReturn(arrayOf(nameTag))
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        Mockito.`when`(ingredient.display()).thenReturn(SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(nameTag)))
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val recipe = object : FairyQuestRecipe {
             override val color = 0
             override val icon = { ItemStack(Items.WHITE_BED) }
@@ -75,22 +121,18 @@ class FairyQuestCardViewTest {
             override val message = text { "message ".repeat(100)() }
             override val client = cardTitle
             override val duration = 10
-            override val inputs = listOf(
-                { Items.DIRT.toIngredientStack(8) },
-                {
-                    ItemStack(Items.NAME_TAG).also {
-                        it[DataComponents.CUSTOM_NAME] = nameTagName
-                        it[DataComponents.LORE] = nameTagLore
-                    }.toIngredientStack()
-                },
-            )
+            override val inputs = listOf({ Items.DIRT.toIngredientStack(8) }, { ingredient.toIngredientStack() })
             override val outputs = listOf(icon)
         }
+        val player: Player = Mockito.mock(Player::class.java)
+        val level: Level = Mockito.mock(Level::class.java)
+        Mockito.`when`(player.level()).thenReturn(level)
+        Mockito.`when`(level.registryAccess()).thenReturn(RegistryAccess.EMPTY)
         // MIGRATION2612_0 ----- DELETE START ----- //
-        val inventory = Inventory(Mockito.mock(Player::class.java))
+        val inventory = Inventory(player)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        val inventory = Inventory(Mockito.mock(Player::class.java), EntityEquipment())
+        val inventory = Inventory(player, EntityEquipment())
         // MIGRATION2612_0 +++++ ADD END +++++ */
         val menu = FairyQuestCardScreenHandler(0, inventory, recipe, ContainerLevelAccess.NULL)
         val slots = menu.slots
@@ -154,7 +196,8 @@ class FairyQuestCardViewTest {
         val displayNameTag = ghosts[1].first.itemStacks.single()
         Assertions.assertEquals(nameTagName, displayNameTag[DataComponents.CUSTOM_NAME])
         Assertions.assertEquals(nameTagLore, displayNameTag[DataComponents.LORE])
-        Assertions.assertTrue(slots[37].mayPlace(ItemStack(Items.NAME_TAG)))
+        Assertions.assertTrue(slots[37].mayPlace(nameTag))
+        Assertions.assertFalse(slots[37].mayPlace(ItemStack(Items.NAME_TAG)))
         Assertions.assertFalse(slots[37].mayPlace(ItemStack(Items.DIRT)))
 
         slots[36].set(ItemStack(Items.DIRT))

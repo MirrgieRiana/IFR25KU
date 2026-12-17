@@ -18,7 +18,6 @@ import miragefairy2024.mod.recipeviewer.views.plusAssign
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.get
-import miragefairy2024.util.toIngredientStack
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.registries.Registries
 import net.minecraft.world.level.Level
@@ -44,7 +43,7 @@ object AuraReflectorFurnaceFuelRecipeViewerCategoryCard : RecipeViewerCategoryCa
 
     override fun createView(recipeEntry: RecipeEntry<AuraReflectorFurnaceFuel>, level: Level) = View {
         view += XListView().configure {
-            view += InputSlotView(level.registryAccess()[Registries.ITEM, recipeEntry.recipe.fuel].value().toIngredientStack())
+            view += InputSlotView(listOf(recipeEntry.registryAccess[Registries.ITEM, recipeEntry.recipe.fuel].value().createItemStack()))
             view += XSpaceView(4)
             view += BlueFuelView().configure {
                 position.alignmentY = Alignment.CENTER
