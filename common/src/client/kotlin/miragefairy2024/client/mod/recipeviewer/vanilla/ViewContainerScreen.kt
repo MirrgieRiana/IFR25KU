@@ -106,8 +106,8 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
 
     // MIGRATION2612_0 ----- DELETE START ----- //
     private var slotScissorEnabled = false
-    // MIGRATION2612_0 ----- DELETE END ----- //
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         viewAdapter.beforeRender()
         try {
@@ -136,7 +136,12 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
     override fun renderSlot(graphics: GuiGraphicsExtractor, slot: Slot) {
         // 前のスロットの描画の終了処理なのだ～🌱
         disableSlotScissor(graphics)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun extractSlot(graphics: GuiGraphicsExtractor, slot: Slot, mouseX: Int, mouseY: Int) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val clipBounds = getSlotClipBounds(slot)
+    // MIGRATION2612_0 ----- DELETE START ----- //
         if (clipBounds != null) {
             val (x, y, sizeX, sizeY) = clipBounds
             graphics.enableScissor(x, y, x + sizeX, y + sizeY)
@@ -155,8 +160,6 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
     }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun extractSlot(graphics: GuiGraphicsExtractor, slot: Slot, mouseX: Int, mouseY: Int) {
-        val clipBounds = getSlotClipBounds(slot)
         // ドラッグ配布中は、親の描画処理が配布先と残数も更新するのだ～🌱
         if (clipBounds != null && !isQuickCrafting && !isSlotVisible(slot, clipBounds)) return
         withSlotClipBounds(graphics, clipBounds) {
