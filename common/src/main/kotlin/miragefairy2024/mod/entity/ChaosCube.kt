@@ -153,7 +153,7 @@ object ChaosCubeCard {
         platformProxy!!.registerSpawnPlacement(entityType, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules)
 
         spawnEggItem.register()
-        spawnEggItem.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        spawnEggItem.registerItemGroup(mirageFairy2024ItemGroupCard)
         spawnEggItem.registerGeneratedModelGeneration()
         spawnEggItem.enJa(EnJa("${name.en} Spawn Egg", "${name.ja}のスポーンエッグ"))
 

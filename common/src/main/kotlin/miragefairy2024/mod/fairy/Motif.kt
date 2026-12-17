@@ -62,6 +62,7 @@ import miragefairy2024.util.using
 import miragefairy2024.util.writeAction
 import mirrg.kotlin.helium.join
 import net.minecraft.core.Holder
+import net.minecraft.core.HolderGetter
 import net.minecraft.core.Registry
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceKey
@@ -1468,7 +1469,7 @@ private fun metamorphosis(
             { SimpleMachineRecipe.Input(FairyMotifIngredient(motif).toVanilla(), 1, consumptionChance = 0.0) },
             { SimpleMachineRecipe.Input(MaterialCard.AQUA_VITAE.item().toIngredient(), aquaVitaeCount) },
             *inputs.map {
-                { SimpleMachineRecipe.Input(it().ingredient, it().count) }
+                { _: HolderGetter<Item> -> SimpleMachineRecipe.Input(it().ingredient, it().count) }
             }.toTypedArray(),
         ),
         outputs = listOf(output),

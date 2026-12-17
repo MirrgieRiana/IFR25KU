@@ -94,7 +94,7 @@ object FairyForestBiomeCard : BiomeCard(
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     .grassColorOverride(0x82FFBF)
                     .foliageColorOverride(0xCDAFFF)
-                    .build()
+                    .build(),
             )
             .mobSpawnSettings(MobSpawnSettings.Builder().also { spawnSettings ->
 

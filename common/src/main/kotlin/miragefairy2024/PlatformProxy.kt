@@ -20,7 +20,12 @@ import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.entity.SpawnPlacementType
 import net.minecraft.world.entity.SpawnPlacements
 import net.minecraft.world.item.Item
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.ItemStack
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemInstance
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.item.enchantment.Enchantment
 import net.minecraft.world.item.enchantment.ItemEnchantments
@@ -78,5 +83,10 @@ interface PlatformProxy {
 }
 
 fun interface ModifyItemEnchantmentsHandler {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     fun modifyItemEnchantments(itemStack: ItemStack, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    fun modifyItemEnchantments(itemInstance: ItemInstance, mutableItemEnchantments: ItemEnchantments.Mutable, enchantmentLookup: HolderLookup.RegistryLookup<Enchantment>)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }

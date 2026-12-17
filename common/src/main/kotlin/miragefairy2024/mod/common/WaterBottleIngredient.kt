@@ -14,10 +14,14 @@ import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.Item
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemStackTemplate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.alchemy.PotionContents
 import net.minecraft.world.item.alchemy.Potions
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.crafting.display.SlotDisplay
 import java.util.stream.Stream
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
@@ -39,10 +43,13 @@ object WaterBottleIngredient : CustomIngredient {
         return false
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun getMatchingStacks() = listOf(PotionContents.createItemStack(Items.POTION, Potions.WATER))
+    // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun items(): Stream<Holder<Item>> = Stream.of(Items.POTION.builtInRegistryHolder())
+    override fun display(): SlotDisplay = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(PotionContents.createItemStack(Items.POTION, Potions.WATER)))
 
     // MIGRATION2612_0 +++++ ADD END +++++ */
-    override fun getMatchingStacks() = listOf(PotionContents.createItemStack(Items.POTION, Potions.WATER))
     fun toVanilla() = TYPE.toVanilla(this)
 }

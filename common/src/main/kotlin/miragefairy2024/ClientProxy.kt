@@ -35,7 +35,9 @@ interface ClientProxy<S : Any> {
     fun registerTranslucentRenderLayer(block: () -> Block)
     fun getClientPlayer(): Player?
     fun getBlockColorProvider(block: Block): BlockColorProvider?
+    // MIGRATION2612_0 ----- DELETE START ----- //
     fun registerBlockColorProvider(block: () -> Block, provider: BlockColorProvider)
+    // MIGRATION2612_0 ----- DELETE END ----- //
     fun getGrassBlockColorProvider(): BlockColorProvider
     fun getFoliageBlockColorProvider(): BlockColorProvider
     fun registerItemColorProvider(item: Item, provider: ItemColorProvider)
@@ -73,7 +75,7 @@ interface RenderingProxy {
 
     fun renderItemStack(itemStack: ItemStack)
     fun renderFixedItemStack(itemStack: ItemStack)
-    fun renderCutoutBlock(identifier: Identifier, variant: String?, red: Float, green: Float, blue: Float, light: Int, overlay: Int)
+    fun renderCutoutBlock(identifier: Identifier, variant: String?, light: Int, overlay: Int)
 }
 
 interface RenderingProxyBlockEntity {

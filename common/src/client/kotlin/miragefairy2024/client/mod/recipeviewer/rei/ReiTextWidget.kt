@@ -1,6 +1,9 @@
 package miragefairy2024.client.mod.recipeviewer.rei
 
 import me.shedaniel.rei.api.client.REIRuntime
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import me.shedaniel.rei.api.client.gui.compat.GuiGraphics
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import me.shedaniel.rei.api.client.gui.widgets.WidgetWithBounds
 import miragefairy2024.client.util.drawScrollingString
 import miragefairy2024.mod.recipeviewer.view.Alignment
@@ -12,9 +15,6 @@ import miragefairy2024.util.toReiRectangle
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 // MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.gui.GuiGraphicsExtractor
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.components.events.GuiEventListener
 
 class ReiTextWidget(private val offset: IntPoint, private val view: TextView) : WidgetWithBounds() {
@@ -26,7 +26,12 @@ class ReiTextWidget(private val offset: IntPoint, private val view: TextView) : 
 
     private val startNanoTime by lazy { System.nanoTime() }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val color = if (REIRuntime.getInstance().isDarkThemeEnabled) view.color.darkModeArgb else view.color.lightModeArgb
         if (view.scroll && font.width(view.text.value) > view.evaluateActualSizeX()) {
             graphics.drawScrollingString(

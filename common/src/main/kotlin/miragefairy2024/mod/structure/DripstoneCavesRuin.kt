@@ -210,7 +210,7 @@ object DripstoneCavesRuinCard {
                             // MIGRATION2612_0 ----- DELETE START ----- //
                             WeightedRandomList.create(
                                 MobSpawnSettings.SpawnerData(ChaosCubeCard.entityType(), 10, 1, 4),
-                            )
+                            ),
                             // MIGRATION2612_0 ----- DELETE END ----- //
                             /* MIGRATION2612_0 +++++ ADD START +++++ //
                             WeightedList.builder<MobSpawnSettings.SpawnerData>()
