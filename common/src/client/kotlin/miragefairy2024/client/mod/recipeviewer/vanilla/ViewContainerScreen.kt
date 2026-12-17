@@ -107,9 +107,13 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
     // MIGRATION2612_0 ----- DELETE START ----- //
     private var slotScissorEnabled = false
 
-    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         viewAdapter.beforeRender()
+        // MIGRATION2612_0 ----- DELETE START ----- //
         try {
             super.render(graphics, mouseX, mouseY, partialTick)
         } finally {
@@ -117,6 +121,10 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
             disableSlotScissor(graphics)
         }
         renderTooltip(graphics, mouseX, mouseY)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     private fun getSlotClipBounds(slot: Slot): IntRectangle? {
@@ -279,13 +287,20 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         return clipBounds.contains(mouseX, mouseY)
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     /** 枠の絵はViewのツリーが描くのだ～🌱 */
     override fun renderBg(graphics: GuiGraphicsExtractor, partialTick: Float, mouseX: Int, mouseY: Int) = Unit
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     /** 題名とインベントリの名前もViewのツリーが描くのだ～🌱 */
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun renderLabels(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
         // 最後のスロットのレンダリングの終了処理はここで受けるのだ～🌱
         disableSlotScissor(graphics)
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun extractLabels(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) = Unit
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
 }

@@ -141,35 +141,35 @@ open class BlockMaterialCard(
             PoemList(null),
             MapColor.TERRACOTTA_BLUE, 5.0F, 5.0F, ore = Ore(Shape.STORAGE_BLOCKS, Material.MAGNETITE),
         ).needTool(ToolType.PICKAXE).beaconBase().tag(STICKY_MINING_BLOCK_TAG).init {
-            registerCompressionRecipeGeneration(MaterialCard.MAGNETITE.item, { MaterialCard.MAGNETITE.ore!!.ingredient }, item, { ore!!.ingredient })
+            registerCompressionRecipeGeneration(MaterialCard.MAGNETITE.item, { MaterialCard.MAGNETITE.ore!!.ingredient(it) }, item, { ore!!.ingredient(it) })
         }
         val FLUORITE_BLOCK = !BlockMaterialCard(
             "fluorite_block", EnJa("Fluorite Block", "蛍石ブロック"),
             PoemList(null),
             MapColor.WARPED_WART_BLOCK, 5.0F, 5.0F, ore = Ore(Shape.STORAGE_BLOCKS, Material.FLUORITE),
         ).needTool(ToolType.PICKAXE).beaconBase().init {
-            registerCompressionRecipeGeneration(MaterialCard.FLUORITE.item, { MaterialCard.FLUORITE.ore!!.ingredient }, item, { ore!!.ingredient })
+            registerCompressionRecipeGeneration(MaterialCard.FLUORITE.item, { MaterialCard.FLUORITE.ore!!.ingredient(it) }, item, { ore!!.ingredient(it) })
         }
         val SULFUR_BLOCK = !BlockMaterialCard(
             "sulfur_block", EnJa("Sulfur Block", "硫黄ブロック"),
             PoemList(null),
             MapColor.COLOR_YELLOW, 5.0F, 5.0F, ore = Ore(Shape.STORAGE_BLOCKS, Material.SULFUR),
         ).needTool(ToolType.PICKAXE).beaconBase().init {
-            registerCompressionRecipeGeneration(MaterialCard.SULFUR.item, { MaterialCard.SULFUR.ore!!.ingredient }, item, { ore!!.ingredient })
+            registerCompressionRecipeGeneration(MaterialCard.SULFUR.item, { MaterialCard.SULFUR.ore!!.ingredient(it) }, item, { ore!!.ingredient(it) })
         }
         val NEPHRITE_BLOCK = !BlockMaterialCard(
             "nephrite_block", EnJa("Nephrite Block", "ネフライトブロック"),
             PoemList(null),
             MapColor.WARPED_WART_BLOCK, 5.0F, 5.0F, ore = Ore(Shape.STORAGE_BLOCKS, Material.NEPHRITE),
         ).needTool(ToolType.PICKAXE, ToolLevel.STONE).beaconBase().init {
-            registerCompressionRecipeGeneration(MaterialCard.NEPHRITE.item, { MaterialCard.NEPHRITE.ore!!.ingredient }, item, { ore!!.ingredient })
+            registerCompressionRecipeGeneration(MaterialCard.NEPHRITE.item, { MaterialCard.NEPHRITE.ore!!.ingredient(it) }, item, { ore!!.ingredient(it) })
         }
         val XARPITE_BLOCK = !BlockMaterialCard(
             "xarpite_block", EnJa("Xarpite Block", "紅天石ブロック"),
             PoemList(2).poem(EnJa("Loss and reconstruction of perception", "夢の世界の如き紅。")),
             MapColor.NETHER, 3.0F, 3.0F, ore = Ore(Shape.STORAGE_BLOCKS, Material.XARPITE),
         ).needTool(ToolType.PICKAXE, ToolLevel.STONE).beaconBase().init {
-            registerCompressionRecipeGeneration(MaterialCard.XARPITE.item, { MaterialCard.XARPITE.ore!!.ingredient }, item, { ore!!.ingredient })
+            registerCompressionRecipeGeneration(MaterialCard.XARPITE.item, { MaterialCard.XARPITE.ore!!.ingredient(it) }, item, { ore!!.ingredient(it) })
         }
         val MIRAGE_LEAVES_BLOCK: BlockMaterialCard = !object : BlockMaterialCard(
             "mirage_leaves_block", EnJa("Mirage Leaves Block", "ミラージュの葉ブロック"),
@@ -244,7 +244,7 @@ open class BlockMaterialCard(
                 AthanorRecipeCard,
                 inputs = listOf(
                     { SimpleMachineRecipe.Input(Items.SANDSTONE.toIngredient(), 1) },
-                    { SimpleMachineRecipe.Input(MaterialCard.XARPITE.ore!!.ingredient, 1) },
+                    { SimpleMachineRecipe.Input(MaterialCard.XARPITE.ore!!.ingredient(it), 1) },
                 ),
                 outputs = listOf({ item().createItemStack(1) }),
                 duration = 20 * 60 * 5,
@@ -391,7 +391,7 @@ open class BlockMaterialCard(
             PoemList(2).poem(EnJa("Passivation confines discontinuous space", "虚空に導かれし、神域との接合点。")),
             MapColor.LAPIS, 3.0F, 3.0F, ore = Ore(Shape.STORAGE_BLOCKS, Material.MIRANAGITE),
         ).needTool(ToolType.PICKAXE, ToolLevel.STONE).beaconBase().tag(LOCAL_VACUUM_DECAY_RESISTANT_BLOCK_TAG).init {
-            registerCompressionRecipeGeneration(MaterialCard.MIRANAGITE.item, { MaterialCard.MIRANAGITE.ore!!.ingredient }, item, { ore!!.ingredient })
+            registerCompressionRecipeGeneration(MaterialCard.MIRANAGITE.item, { MaterialCard.MIRANAGITE.ore!!.ingredient(it) }, item, { ore!!.ingredient(it) })
         }
         val MIRANAGITE_TILES = !BlockMaterialCard(
             "miranagite_tiles", EnJa("Miranagite Tiles", "蒼天石タイル"),
@@ -448,21 +448,21 @@ open class BlockMaterialCard(
             PoemList(4).poem(EnJa("The eye of entropy.", "無秩序の目。")),
             MapColor.TERRACOTTA_ORANGE, 5.0F, 5.0F, ore = Ore(Shape.STORAGE_BLOCKS, Material.CHAOS_STONE),
         ).needTool(ToolType.PICKAXE, ToolLevel.STONE).beaconBase().init {
-            registerCompressionRecipeGeneration(MaterialCard.CHAOS_STONE.item, { MaterialCard.CHAOS_STONE.ore!!.ingredient }, item, { ore!!.ingredient })
+            registerCompressionRecipeGeneration(MaterialCard.CHAOS_STONE.item, { MaterialCard.CHAOS_STONE.ore!!.ingredient(it) }, item, { ore!!.ingredient(it) })
         }
         val NOISE_BLOCK = !BlockMaterialCard(
             "noise_block", EnJa("Noise Block", "ノイズブロック"),
             PoemList(5).poem(EnJa("No one can block that noise.", "誰もその雑音を止めることはできない。")),
             MapColor.COLOR_GRAY, 8.0F, 8.0F, ore = Ore(Shape.STORAGE_BLOCKS, Material.NOISE),
         ).needTool(ToolType.NOISE).soulStream().init {
-            registerCompressionRecipeGeneration(MaterialCard.NOISE.item, { MaterialCard.NOISE.ore!!.ingredient }, item, { ore!!.ingredient })
+            registerCompressionRecipeGeneration(MaterialCard.NOISE.item, { MaterialCard.NOISE.ore!!.ingredient(it) }, item, { ore!!.ingredient(it) })
         }
         val MIRAGIDIAN_BLOCK = !BlockMaterialCard(
             "miragidian_block", EnJa("Miragidian Block", "ミラジディアンブロック"),
             PoemList(4).poem(EnJa("The wall feels like it's protecting us", "その身に宿る、黒曜石の魂。")),
             MapColor.TERRACOTTA_BLUE, 120.0F, 1200.0F, ore = Ore(Shape.STORAGE_BLOCKS, Material.MIRAGIDIAN),
         ).needTool(ToolType.PICKAXE, ToolLevel.DIAMOND).noBurn().soulStream().beaconBase().init {
-            registerCompressionRecipeGeneration(MaterialCard.MIRAGIDIAN.item, { MaterialCard.MIRAGIDIAN.ore!!.ingredient }, item, { ore!!.ingredient })
+            registerCompressionRecipeGeneration(MaterialCard.MIRAGIDIAN.item, { MaterialCard.MIRAGIDIAN.ore!!.ingredient(it) }, item, { ore!!.ingredient(it) })
         }
         val MIRAGIDIAN_STEEL_TILES = !BlockMaterialCard(
             "miragidian_steel_tiles", EnJa("Miragidian Steel Block", "ミラジディアンスチールブロック"),
@@ -535,7 +535,7 @@ open class BlockMaterialCard(
             override fun createBlockProperties(): BlockBehaviour.Properties = super.createBlockProperties().noOcclusion().lightLevel { 15 }.isRedstoneConductor { _, _, _ -> false }
             override suspend fun createBlock(properties: BlockBehaviour.Properties) = SemiOpaqueTransparentBlock(properties)
         }.translucent().sound(SoundType.GLASS).needTool(ToolType.PICKAXE, ToolLevel.IRON).beaconBase().init {
-            registerCompressionRecipeGeneration(MaterialCard.LUMINITE.item, { MaterialCard.LUMINITE.ore!!.ingredient }, item, { ore!!.ingredient })
+            registerCompressionRecipeGeneration(MaterialCard.LUMINITE.item, { MaterialCard.LUMINITE.ore!!.ingredient(it) }, item, { ore!!.ingredient(it) })
         }
         val DRYWALL = !BlockMaterialCard(
             "drywall", EnJa("Drywall", "石膏ボード"),
@@ -632,7 +632,7 @@ open class BlockMaterialCard(
             // 枠パーツモデル
             registerModelGeneration({ "block/" * identifier * "_frame" }) { createFairyCrystalGlassFrameBlockModel("block/" * identifier * "_frame") }
 
-            registerCompressionRecipeGeneration(MaterialCard.FAIRY_CRYSTAL.item, { MaterialCard.FAIRY_CRYSTAL.ore!!.ingredient }, item, { ore!!.ingredient })
+            registerCompressionRecipeGeneration(MaterialCard.FAIRY_CRYSTAL.item, { MaterialCard.FAIRY_CRYSTAL.ore!!.ingredient(it) }, item, { ore!!.ingredient(it) })
         }
         val FAIRY_CERAMIC = !BlockMaterialCard(
             "fairy_ceramic", EnJa("Fairy Ceramic", "妖精のセラミック"),
@@ -903,14 +903,14 @@ open class BlockMaterialCard(
             PoemList(null),
             MapColor.TERRACOTTA_YELLOW, 5.0F, 6.0F, ore = Ore(Shape.STORAGE_BLOCKS, Material.RETINITE),
         ).needTool(ToolType.PICKAXE, ToolLevel.STONE).init {
-            registerCompressionRecipeGeneration(MaterialCard.RETINITE.item, { MaterialCard.RETINITE.ore!!.ingredient }, item, { ore!!.ingredient })
+            registerCompressionRecipeGeneration(MaterialCard.RETINITE.item, { MaterialCard.RETINITE.ore!!.ingredient(it) }, item, { ore!!.ingredient(it) })
         }
         val COPAL_BLOCK = !BlockMaterialCard(
             "copal_block", EnJa("Copal Block", "コーパルブロック"),
             PoemList(null),
             MapColor.GOLD, 3.0F, 3.0F, ore = Ore(Shape.STORAGE_BLOCKS, Material.COPAL),
         ).needTool(ToolType.PICKAXE, ToolLevel.STONE).beaconBase().init {
-            registerCompressionRecipeGeneration(MaterialCard.COPAL.item, { MaterialCard.COPAL.ore!!.ingredient }, item, { ore!!.ingredient })
+            registerCompressionRecipeGeneration(MaterialCard.COPAL.item, { MaterialCard.COPAL.ore!!.ingredient(it) }, item, { ore!!.ingredient(it) })
         }
         val MIRAMERA: BlockMaterialCard = !object : BlockMaterialCard(
             "miramera", EnJa("Miramera", "ミラメラ"),
@@ -1082,7 +1082,7 @@ open class BlockMaterialCard(
         block.register()
         item.register()
 
-        item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         initBlockStateGeneration()
         initModelGeneration()
@@ -1159,7 +1159,7 @@ fun initBlockMaterialsModule() {
     // 耐霊石の分解レシピ
     registerSimpleMachineRecipeGeneration(
         AthanorRecipeCard,
-        inputs = listOf({ SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMICS_TAG.toIngredient(), 4) }),
+        inputs = listOf({ items -> SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMICS_TAG.toIngredient(items), 4) }),
         outputs = listOf(
             { Items.SANDSTONE.createItemStack(4) },
             { MaterialCard.XARPITE.item().createItemStack(1) },
@@ -1168,7 +1168,7 @@ fun initBlockMaterialsModule() {
     ) on AURA_RESISTANT_CERAMICS_TAG modId MirageFairy2024.MOD_ID from AURA_RESISTANT_CERAMICS_TAG
     registerSimpleMachineRecipeGeneration(
         AthanorRecipeCard,
-        inputs = listOf({ SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMIC_SLABS_TAG.toIngredient(), 8) }),
+        inputs = listOf({ items -> SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMIC_SLABS_TAG.toIngredient(items), 8) }),
         outputs = listOf(
             { Items.SANDSTONE_SLAB.createItemStack(8) },
             { MaterialCard.XARPITE.item().createItemStack(1) },
@@ -1177,7 +1177,7 @@ fun initBlockMaterialsModule() {
     ) on AURA_RESISTANT_CERAMIC_SLABS_TAG modId MirageFairy2024.MOD_ID from AURA_RESISTANT_CERAMIC_SLABS_TAG
     registerSimpleMachineRecipeGeneration(
         AthanorRecipeCard,
-        inputs = listOf({ SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMIC_STAIRS_TAG.toIngredient(), 16) }),
+        inputs = listOf({ items -> SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMIC_STAIRS_TAG.toIngredient(items), 16) }),
         outputs = listOf(
             { Items.SANDSTONE_STAIRS.createItemStack(16) },
             { MaterialCard.XARPITE.item().createItemStack(3) },
