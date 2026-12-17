@@ -1206,7 +1206,7 @@ function journal(i=Math.min(entries(state)-1,state.read)){
  const n=entries(state);
  if(i===state.read){state.read++;$('unread').hidden=state.read>=n;advance(state);save(true)}
  const icon=i<7?'@'+i:i===7?'card':'orbit';
- let msg=i!==n-1?'':n<7?tiers[n]+'の花粉を濃縮すると次の頁が開きます。':n===7?'並行世界と接続すると次の頁が開きます。':n===8?'８つの並行世界と接続すると最後の頁が開きます。':'すべての記録が揃いました。庭はいつまでも育ち続けます。';
+ let msg=i!==n-1?'':n<7?tiers[n]+'の花粉を作ると次の頁が開きます。':n===7?'並行世界と接続すると次の頁が開きます。':n===8?'８つの並行世界と接続すると最後の頁が開きます。':'すべての記録が揃いました。庭はいつまでも育ち続けます。';
  popup('観測手帳　'+(i+1)+' / '+notes.length,lead(icon,notes[i][0],'テルティア　／　妖精の森')+'<div class="story">'+notes[i][1]+'</div><div class="actions pages">'+(i?action('note'+(i-1),'‹　前の頁'):'<span></span>')+'<span>'+(i+1)+' / '+n+'</span>'+(i<n-1?action('note'+(i+1),'次の頁　›'):action('dismiss','庭へ戻る'))+'</div><small>'+msg+'</small>')
 }
 function help(){
@@ -1271,11 +1271,14 @@ async function handleAction(a){
   pending=null;popup('庭を初期化','<p>栽培、妖精、研究、観測手帳をすべて消して、最初の一株から始めます。以前の庭に戻るにはセーブコードが必要です。</p><div class="actions">'+action('prefs','戻る')+action('confirm','最初から始める',true)+'</div>')
  }
  if(a==='confirm'){
-  const message=pending===state?'保存先に上書きしました':pending?'庭を読み込みました':'庭を初期化しました';
+  const message=pending===state?'':pending?'庭を読み込みました':'庭を初期化しました';
   state=pending||fresh();pending=null;tab=0;bulk=1;bondBulk=1;page=0;advance(state);
   const saved=save(true,true);P.close();render();
-  if(saved)notifyUser(message);
-  else notifyUser(blocked?'上書きできませんでした。設定で保存先を確認するか、セーブコードを控えてください。':saveFailed?saveWarning:'保存できませんでした。設定からセーブコードを控えてください。',7000)
+  if(saved)notifyUser(message||'保存先に上書きしました');
+  else {
+   const warning=blocked?'上書きできませんでした。設定で保存先を確認するか、セーブコードを控えてください。':saveFailed?'端末への保存に失敗したため再試行します。閉じる前にセーブコードを控えてください。':'保存できませんでした。設定からセーブコードを控えてください。';
+   notifyUser((message?message+'。':'')+warning,7000)
+  }
  }
 }
 $('journal').onclick=()=>journal();
