@@ -125,7 +125,7 @@ fun initFairyFountainModule() {
         card.block.register()
         card.item.register()
 
-        card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        card.item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         card.block.registerVariantsBlockStateGeneration { normal("block/" * card.block().getIdentifier()).withHorizontalRotation(HorizontalDirectionalBlock.FACING) }
         card.block.registerCutoutRenderLayer()

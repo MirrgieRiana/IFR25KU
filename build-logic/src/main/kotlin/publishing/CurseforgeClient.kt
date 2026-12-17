@@ -31,7 +31,7 @@ class CurseforgeClient(private val token: String) {
             VersionType(
                 id = item["id"].asInt,
                 name = item["name"].asString,
-                slug = item["slug"].asString
+                slug = item["slug"].asString,
             )
         }
     }
@@ -48,7 +48,7 @@ class CurseforgeClient(private val token: String) {
                 gameVersionTypeID = item["gameVersionTypeID"].asInt,
                 name = item["name"].asString,
                 slug = item["slug"].asString,
-                apiVersion = item["apiVersion"].takeIf { !it.isJsonNull }?.asString
+                apiVersion = item["apiVersion"].takeIf { !it.isJsonNull }?.asString,
             )
         }
     }

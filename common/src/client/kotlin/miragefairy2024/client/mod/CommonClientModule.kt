@@ -93,7 +93,7 @@ private val LINES_NO_DEPTH by lazy {
             .setDepthTestState(RenderType.NO_DEPTH_TEST)
             .setWriteMaskState(RenderType.COLOR_WRITE)
             .setCullState(RenderType.NO_CULL)
-            .createCompositeState(false)
+            .createCompositeState(false),
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         RenderSetup.builder(pipeline)

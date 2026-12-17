@@ -96,10 +96,10 @@ fun initNegativeTraitBits() {
                                                 NegativeTraitBitsRegistry.set(trait, mask)
                                                 clientProxy!!.getClientPlayer()!!.sendSystemMessage(text { SUCCESS_TRANSLATION(trait.getName(), "$rawBits") })
                                                 success()
-                                            }
-                                    )
-                            )
-                    )
+                                            },
+                                    ),
+                            ),
+                    ),
             )
     }
 }

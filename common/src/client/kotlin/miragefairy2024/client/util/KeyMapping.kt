@@ -1,14 +1,9 @@
 package miragefairy2024.client.util
 
+import dev.architectury.registry.client.keymappings.KeyMappingRegistry
 import miragefairy2024.ModContext
 import miragefairy2024.mixin.client.api.inputEventsHandlers
 import miragefairy2024.util.TextScope
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper as KeyMappingHelper
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.KeyMapping
 import net.minecraft.network.chat.Component
 
@@ -36,12 +31,7 @@ class KeyMappingCard(
                 listener()
             }
         }
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        KeyMappingHelper.registerKeyBinding(keyMapping)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        KeyMappingHelper.registerKeyMapping(keyMapping)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
+        KeyMappingRegistry.register(keyMapping)
     }
 }
 
