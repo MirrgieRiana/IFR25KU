@@ -77,7 +77,7 @@ class InputSlotViewTest {
         val sample = ItemStack(Items.NAME_TAG)
         sample.set(DataComponents.CUSTOM_NAME, text { "sample name"() })
         sample.set(DataComponents.LORE, ItemLore(listOf(text { "sample lore"() })))
-        val ingredient = Mockito.mock(Ingredient::class.java)
+        val ingredient: Ingredient = Mockito.mock(Ingredient::class.java)
         // MIGRATION2612_0 ----- DELETE START ----- //
         Mockito.`when`(ingredient.items).thenReturn(arrayOf(sample))
         // MIGRATION2612_0 ----- DELETE END ----- //
@@ -111,8 +111,8 @@ class InputSlotViewTest {
 
         GuiTestEnvironment().use {
             val container = ReiContainerWidget(RegistryAccess.EMPTY)
-            val slot = Mockito.mock(Slot::class.java, Mockito.RETURNS_SELF)
-            val entries = Mockito.mock(EntryIngredient::class.java)
+            val slot: Slot = Mockito.mock(Slot::class.java, Mockito.RETURNS_SELF)
+            val entries: EntryIngredient = Mockito.mock(EntryIngredient::class.java)
             Mockito.mockStatic(Widgets::class.java).use { widgets ->
                 widgets.`when`<Slot> { Widgets.createSlot(Mockito.any(Point::class.java)) }.thenReturn(slot)
                 Mockito.mockStatic(EntryIngredients::class.java).use { ingredients ->
@@ -127,12 +127,12 @@ class InputSlotViewTest {
             }
         }
 
-        val recipe = Mockito.mock(SupportedEmiRecipe::class.java)
-        val entry = Mockito.mock(RecipeViewerCategoryCard.RecipeEntry::class.java)
+        val recipe: SupportedEmiRecipe<*> = Mockito.mock(SupportedEmiRecipe::class.java)
+        val entry: RecipeViewerCategoryCard.RecipeEntry<*> = Mockito.mock(RecipeViewerCategoryCard.RecipeEntry::class.java)
         Mockito.`when`(entry.registryAccess).thenReturn(RegistryAccess.EMPTY)
         Mockito.doReturn(entry).`when`(recipe).recipeEntry
         val context = EmiViewPlacerContext(mutableListOf(), EmiContainerWidget(), recipe)
-        val ingredient = Mockito.mock(EmiIngredient::class.java)
+        val ingredient: EmiIngredient = Mockito.mock(EmiIngredient::class.java)
         Mockito.mockStatic(EmiIngredient::class.java).use { ingredients ->
             ingredients.`when`<EmiIngredient> { EmiIngredient.of(Mockito.anyList<EmiStack>()) }.thenAnswer {
                 checkStacks(it.getArgument<List<EmiStack>>(0).map { stack -> stack.itemStack })
