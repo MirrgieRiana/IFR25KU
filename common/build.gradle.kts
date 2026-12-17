@@ -121,6 +121,7 @@ dependencies {
     modImplementation("com.github.glitchfiend:TerraBlender-fabric:${libs.versions.terraBlenderFabric.get()}")
 
     modCompileOnly("dev.emi:emi-fabric:${libs.versions.emi.get()}:api")
+    modRuntimeOnly("dev.emi:emi-fabric:${libs.versions.emi.get()}")
 
     // テスト専用なのだ～🌱
     "clientTestImplementation"("org.mockito:mockito-core:${libs.versions.mockito.get()}")
