@@ -65,6 +65,7 @@ class InputSlotViewTest {
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         bootstrapMinecraftTestRegistries()
         // MIGRATION2612_0 +++++ ADD END +++++ */
+        initTestViewRenderers()
         with(ModContext()) {
             initReiViewPlacers()
             initEmiViewPlacers()
