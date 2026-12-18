@@ -18,8 +18,6 @@ val Container.size get() = this.containerSize
 val Container.indices get() = 0 until this.size
 val Container.itemStacks get() = this.indices.map { this[it] }
 
-val Player.armorStacks get() = listOf(getItemBySlot(EquipmentSlot.FEET), getItemBySlot(EquipmentSlot.LEGS), getItemBySlot(EquipmentSlot.CHEST), getItemBySlot(EquipmentSlot.HEAD))
-
 class FilteringSlot(inventory: Container, index: Int, x: Int, y: Int) : Slot(inventory, index, x, y) {
     override fun mayPlace(stack: ItemStack) = container.canPlaceItem(index, stack)
 }

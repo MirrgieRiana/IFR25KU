@@ -83,7 +83,7 @@ context(_: ModContext)
 fun initFairyQuestCardItem() {
     FairyQuestCardCard.let { card ->
         card.item.register()
-        card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey) {
+        card.item.registerItemGroup(mirageFairy2024ItemGroupCard) {
             fairyQuestRecipeRegistry.sortedEntrySet.map {
                 val itemStack = card.item().createItemStack()
                 itemStack.setFairyQuestRecipe(it.value)
@@ -182,14 +182,12 @@ object FairyQuestCardIngredient : CustomIngredient {
     override fun test(stack: ItemStack) = stack isIn FairyQuestCardCard.item()
 
     override fun items(): Stream<Holder<Item>> = Stream.of(FairyQuestCardCard.item().builtInRegistryHolder())
+    override fun display(): SlotDisplay = SlotDisplay.Composite(createDisplayItemStacks().map { SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(it)) })
 
-    override fun display(): SlotDisplay {
-        val displays = fairyQuestRecipeRegistry.sortedEntrySet.map {
-            val itemStack = FairyQuestCardCard.item().createItemStack()
-            itemStack.setFairyQuestRecipe(it.value)
-            SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(itemStack))
-        }
-        return SlotDisplay.Composite(displays)
+    private fun createDisplayItemStacks() = fairyQuestRecipeRegistry.sortedEntrySet.map {
+        val itemStack = FairyQuestCardCard.item().createItemStack()
+        itemStack.setFairyQuestRecipe(it.value)
+        itemStack
     }
 
     override fun getSerializer() = SERIALIZER

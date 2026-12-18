@@ -121,8 +121,8 @@ class AdvancementCard(
                     "visit_${structure.identifier().path}",
                     PlayerTrigger.TriggerInstance.located(
                         LocationPredicate.Builder.inStructure(
-                            registries[Registries.STRUCTURE, structure]
-                        )
+                            registries[Registries.STRUCTURE, structure],
+                        ),
                     ),
                 )
             }
@@ -135,8 +135,8 @@ class AdvancementCard(
                     biome.identifier().path,
                     PlayerTrigger.TriggerInstance.located(
                         LocationPredicate.Builder.inBiome(
-                            registries[Registries.BIOME, biome]
-                        )
+                            registries[Registries.BIOME, biome],
+                        ),
                     ),
                 )
             }

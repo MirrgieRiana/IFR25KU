@@ -123,7 +123,6 @@ class ClientProxyImpl : ClientProxy<Screen> {
 
     override fun getItemTooltip(itemStack: ItemStack): List<Component> = Screen.getTooltipFromItem(Minecraft.getInstance(), itemStack)
 
-
     override fun registerCutoutRenderLayer(block: () -> Block) {
         blockRenderLayers[block()] = ChunkSectionLayer.CUTOUT
     }
@@ -137,7 +136,11 @@ class ClientProxyImpl : ClientProxy<Screen> {
     override fun getBlockColorProvider(block: Block): BlockColorProvider {
         return BlockColorProvider { blockState, level, blockPos, tintIndex ->
             val source = Minecraft.getInstance().blockColors.getTintSource(blockState, tintIndex) ?: return@BlockColorProvider -1
-            if (level == null || blockPos == null) source.color(blockState) else source.colorInWorld(blockState, level as BlockAndTintGetter, blockPos)
+            if (level == null || blockPos == null) {
+                source.color(blockState)
+            } else {
+                source.colorInWorld(blockState, level as BlockAndTintGetter, blockPos)
+            }
         }
     }
 

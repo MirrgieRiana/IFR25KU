@@ -83,7 +83,7 @@ fun initFairyDreamContainer() {
                                         val count = player.fairyDreamContainer.getOrCreate().gain(player, motifRegistry.toSet())
                                         context.source.sendSuccess({ text { GIVE_ALL_SUCCESS_TRANSLATION("$count") } }, true)
                                         success()
-                                    }
+                                    },
                             )
                             .then(
                                 Commands.argument("motif", IdentifierArgument.id())
@@ -105,8 +105,8 @@ fun initFairyDreamContainer() {
                                             failure(text { ALREADY_HAVE_DREAM_TRANSLATION(motif.displayName) })
                                         }
                                         success()
-                                    }
-                            )
+                                    },
+                            ),
                     )
                     .then(
                         Commands.literal("remove")
@@ -119,7 +119,7 @@ fun initFairyDreamContainer() {
                                         player.fairyDreamContainer.mutate { it.clear() }
                                         context.source.sendSuccess({ text { REMOVE_ALL_SUCCESS_TRANSLATION("$count") } }, true)
                                         success()
-                                    }
+                                    },
                             )
                             .then(
                                 Commands.argument("motif", IdentifierArgument.id())
@@ -142,9 +142,9 @@ fun initFairyDreamContainer() {
                                             failure(text { DO_NOT_HAVE_DREAM_TRANSLATION(motif.displayName) })
                                         }
                                         success()
-                                    }
-                            )
-                    )
+                                    },
+                            ),
+                    ),
             )
     }
 

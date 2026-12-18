@@ -80,12 +80,6 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
         }
     }
 
-    override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
-        super.preRemoveSideEffects(pos, state)
-        val level = level as? ServerLevel ?: return
-        (state.block as? MagicPlantBlock)?.dropExperienceOnRemoval(level, pos, state, this)
-    }
-
     private class Data {
         var traitStacks: Optional<TraitStacks> = Optional.empty()
         var isRare = false
@@ -136,6 +130,14 @@ class MagicPlantBlockEntity(private val card: MagicPlantCard<*>, pos: BlockPos, 
     }
 
     override fun getUpdatePacket(): Packet<ClientGamePacketListener>? = ClientboundBlockEntityDataPacket.create(this)
+
+
+    override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
+        super.preRemoveSideEffects(pos, state)
+        val level = level as? ServerLevel ?: return
+        val block = state.block as? MagicPlantBlock ?: return
+        block.dropExperienceOnRemoval(level, pos, state, this)
+    }
 
 }
 

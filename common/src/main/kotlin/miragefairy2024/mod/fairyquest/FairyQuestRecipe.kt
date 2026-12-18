@@ -304,7 +304,7 @@ enum class FairyQuestRecipeCard(
                 it[DataComponents.CUSTOM_NAME] = text { "From: Tirirknofe Herirmina"() }
                 it[DataComponents.LORE] = ItemLore(listOf(text { "<@ifr.ethics.tirirknofe-herirmina>"().gray }))
             }
-            IngredientStack(ItemStackIngredient(listOf(itemStack)).toVanilla(), 1) { listOf(itemStack) }
+            ItemStackIngredient(listOf(itemStack)).toVanilla().toIngredientStack()
         },
         listOf {
             Items.NAME_TAG.createItemStack().also {
@@ -527,7 +527,7 @@ object FairyQuestRecipeRecipeViewerCategoryCard : RecipeViewerCategoryCard<Fairy
     override fun getInputs(recipeEntry: RecipeEntry<FairyQuestRecipe>): List<Input> {
         return listOf(
             Input(listOf(FairyQuestCardCard.item().createItemStack().also { it.setFairyQuestRecipe(recipeEntry.recipe) }), true),
-            *recipeEntry.recipe.inputs.map { input -> Input(input().getDisplayItemStacks(), false) }.toTypedArray<Input>(),
+            *recipeEntry.recipe.inputs.map { input -> Input(input().getDisplayItemStacks(recipeEntry.registryAccess), false) }.toTypedArray<Input>(),
         )
     }
 

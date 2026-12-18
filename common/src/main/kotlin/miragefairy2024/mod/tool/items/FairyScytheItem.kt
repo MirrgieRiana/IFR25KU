@@ -54,7 +54,7 @@ import net.minecraft.world.phys.BlockHitResult
 
 open class FairyScytheConfiguration(
     override val toolMaterialCard: ToolMaterialCard,
-    private val range: Int = 1
+    private val range: Int = 1,
 ) : FairyMiningToolConfiguration() {
     override fun createItem(properties: Item.Properties) = FairyScytheItem(this, range, properties)
 
@@ -62,7 +62,6 @@ open class FairyScytheConfiguration(
         this.attackDamage = 4.0F
         this.attackSpeed = -3.2F
         this.magicMiningDamage = 0.2
-        this.attackDurabilityCost = 2
         this.areaMining(range, range, range)
         this.enchantment(EnchantmentCard.AREA_MINING_ACCELERATION.key, 3)
         this.tags += SCYTHE_ITEM_TAG

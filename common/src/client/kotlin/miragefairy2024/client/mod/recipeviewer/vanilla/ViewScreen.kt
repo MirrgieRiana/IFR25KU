@@ -102,8 +102,7 @@ abstract class ViewScreen(title: Component) : Screen(title), ChildMouseClickList
     }
 
     override fun keyPressed(event: KeyEvent): Boolean {
-        val keyCode = event.key()
-        when (keyCode) {
+        when (event.key()) {
             GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT -> return super.keyPressed(event)
         }
         if (viewAdapter.keyPressed(event)) return true

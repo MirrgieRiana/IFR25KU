@@ -133,7 +133,7 @@ fun initFairyItem() {
     FairyCard.let { card ->
         card.item.register()
 
-        card.item.registerItemGroup(fairiesItemGroupCard.itemGroupKey) {
+        card.item.registerItemGroup(fairiesItemGroupCard) {
             motifRegistry.sortedEntrySet.map { it.value.createFairyItemStack() }
         }
 
@@ -286,7 +286,7 @@ class FairyItem(settings: Properties) : Item(settings), PassiveSkillProvider {
                 if (stack.count != 1) " *${stack.count}"() else empty(),
                 *(if (tooltipFlag.isAdvanced) listOf(
                     "  (History: ${player?.fairyHistoryContainer?.getOrDefault()?.get(motif) ?: BigInteger.ZERO}, Dream: ${player?.fairyDreamContainer?.getOrDefault()?.entries?.size ?: 0})"(), // TODO もっといい表示に
-                ) else listOf()).toTypedArray()
+                ) else listOf()).toTypedArray(),
             ).join().green
         })
 
@@ -416,7 +416,7 @@ class FairyMotifIngredient(val motif: Motif) : CustomIngredient {
     override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyCard.item() && stack.getFairyMotif() == motif
     override fun items(): Stream<Holder<Item>> = Stream.of(FairyCard.item().builtInRegistryHolder())
-    override fun display() = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(motif.createFairyItemStack()))
+    override fun display(): SlotDisplay = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(motif.createFairyItemStack()))
     override fun getSerializer() = SERIALIZER
 }
 
@@ -436,8 +436,8 @@ val rare10Advancement = AdvancementCard(
                         DataComponentMatchers.Builder.components()
                             .partial(FairyRareItemSubPredicate.INSTANCE(), FairyRareItemSubPredicate(MinMaxBounds.Ints.atLeast(10)))
                             .build(),
-                    )
-            )
+                    ),
+            ),
         )
     },
     type = AdvancementCardType.NORMAL,
@@ -457,8 +457,8 @@ val timiaAdvancement = AdvancementCard(
                         DataComponentMatchers.Builder.components()
                             .partial(FairyMotifItemSubPredicate.INSTANCE(), FairyMotifItemSubPredicate(HolderSet.direct(motifRegistry.wrapAsHolder(MotifCard.TIME))))
                             .build(),
-                    )
-            )
+                    ),
+            ),
         )
     },
     type = AdvancementCardType.CHALLENGE,

@@ -71,7 +71,7 @@ object DeepFairyForestBiomeCard : BiomeCard(
                     .waterColor(0xD1FCFF)
                     .grassColorOverride(0x31EDCD)
                     .foliageColorOverride(0xB2A8FF)
-                    .build()
+                    .build(),
             )
             .mobSpawnSettings(MobSpawnSettings.Builder().also { spawnSettings ->
 
@@ -142,11 +142,11 @@ object DeepFairyForestBiomeCard : BiomeCard(
                             SurfaceRules.sequence(
                                 SurfaceRules.ifTrue(
                                     SurfaceRules.noiseCondition(Noises.SURFACE, getSurfaceNoiseThreshold(Noises.SURFACE, 0.25), Double.MAX_VALUE),
-                                    SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState())
+                                    SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState()),
                                 ),
                                 SurfaceRules.ifTrue(
                                     SurfaceRules.noiseCondition(Noises.SURFACE, getSurfaceNoiseThreshold(Noises.SURFACE, 0.64), Double.MAX_VALUE),
-                                    SurfaceRules.state(Blocks.PODZOL.defaultBlockState())
+                                    SurfaceRules.state(Blocks.PODZOL.defaultBlockState()),
                                 ),
                             ),
                         ),

@@ -25,7 +25,9 @@ class AntimatterBoltEntityRenderer(context: EntityRendererProvider.Context) : En
         }
     }
 
-    private val renderType: RenderType = RenderTypes.entityCutout("textures/entity/" * AntimatterBoltCard.identifier * ".png")
+    private val texture = "textures/entity/" * AntimatterBoltCard.identifier * ".png"
+
+    private val renderType: RenderType = RenderTypes.entityCutout(texture)
     private val modelPart: ModelPart = context.bakeLayer(MAIN.entityModelLayer)
 
     override fun createRenderState() = BoltRenderState()

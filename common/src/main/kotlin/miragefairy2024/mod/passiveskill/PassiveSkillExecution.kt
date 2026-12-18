@@ -10,7 +10,6 @@ import miragefairy2024.mod.fairy.soulStream
 import miragefairy2024.mod.passiveskill.effects.ManaBoostPassiveSkillEffect
 import miragefairy2024.util.PLAYER_ARMOR_SLOTS
 import miragefairy2024.util.Translation
-import miragefairy2024.util.armorStacks
 import miragefairy2024.util.enJa
 import miragefairy2024.util.eyeBlockPos
 import miragefairy2024.util.get

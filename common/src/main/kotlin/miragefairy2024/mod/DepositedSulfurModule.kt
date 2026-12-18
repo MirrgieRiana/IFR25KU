@@ -135,7 +135,7 @@ fun initDepositedSulfurModule() {
         card.block.register()
         card.item.register()
 
-        card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        card.item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         card.block.registerBlockStateGeneration {
             fun createParts(direction: String, x: Int?, y: Int?): List<JsonElement> {
@@ -214,7 +214,7 @@ fun initDepositedSulfurModule() {
         card.item.register()
         card.blockEntityType.register()
 
-        card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        card.item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         card.block.registerSingletonBlockStateGeneration()
         card.block.registerModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }

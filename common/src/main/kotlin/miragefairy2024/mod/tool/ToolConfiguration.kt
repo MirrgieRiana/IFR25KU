@@ -85,7 +85,6 @@ abstract class ToolConfiguration {
     val effectiveBlocks = mutableListOf<Block>()
     val effectiveBlockTags = mutableListOf<TagKey<Block>>()
     var miningDamage = 1
-    var attackDurabilityCost: Int? = null
     var magicMiningDamage = 1.0
     var itemDamagePerAttackOverride: Int? = null
     val descriptions = mutableListOf<Poem>()

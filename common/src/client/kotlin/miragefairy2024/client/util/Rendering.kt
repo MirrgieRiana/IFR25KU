@@ -152,6 +152,7 @@ fun GuiGraphicsExtractor.drawNinePatchImage(bounds: IntRectangle, ninePatchTextu
     val dy2 = bounds.y + bounds.sizeY - sh3
     // val dy3 = bounds.y + bounds.sizeY
 
+    /** 9 分割画像のパッチ 1 枚分の描画を追加するのだ～🌱 */
     fun addQuad(x: Int, y: Int, width: Int, height: Int, u: Int, v: Int, uWidth: Int, vHeight: Int) {
         val minU = u.toFloat() / sw0
         val maxU = (u.toFloat() + uWidth) / sw0

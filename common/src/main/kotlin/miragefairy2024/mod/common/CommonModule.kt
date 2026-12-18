@@ -226,7 +226,7 @@ fun initCommonModule() {
                             )
                         }.jsonObject
                     }
-                }.jsonArray
+                }.jsonArray,
             )
         }.jsonArray.let { writeAction(player, "dump_biome_features_matrix.json", it.toJson { setPrettyPrinting() }) }
     }

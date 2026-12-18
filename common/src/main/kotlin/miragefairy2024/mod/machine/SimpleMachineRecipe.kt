@@ -129,6 +129,7 @@ open class SimpleMachineRecipe(
 
     override fun group() = group
     override fun showNotification() = true
+
     override fun placementInfo(): PlacementInfo = PlacementInfo.create(inputs.map { it.ingredient })
     override fun recipeBookCategory(): RecipeBookCategory = RecipeBookCategories.CRAFTING_MISC
 
@@ -283,7 +284,9 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
     override fun group(string: String?) = this.also { this.group = string ?: "" }
     override fun defaultId(): ResourceKey<Recipe<*>> = Registries.RECIPE with outputTemplates.first().item().value().getIdentifier()
 
-    override fun save(recipeOutput: RecipeOutput, recipeId: ResourceKey<Recipe<*>>) {
+    override fun save(output: RecipeOutput, location: ResourceKey<Recipe<*>>) {
+        val recipeOutput = output
+        val recipeId = location
         check(criteria.isNotEmpty()) { "No way of obtaining recipe $recipeId" }
         val advancementBuilder = recipeOutput.advancement()
             .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))

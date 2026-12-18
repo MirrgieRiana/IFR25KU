@@ -2,20 +2,17 @@ package miragefairy2024.util
 
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
-import net.minecraft.core.HolderGetter
-import net.minecraft.core.HolderSet
+import net.minecraft.core.RegistryAccess
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
-import net.minecraft.tags.TagKey
-import net.minecraft.util.context.ContextKeySet
 import net.minecraft.util.context.ContextMap
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.Ingredient
+import net.minecraft.world.item.crafting.display.SlotDisplayContext
 
-data class IngredientStack(val ingredient: Ingredient, val count: Int, val getDisplayItemStacks: () -> List<ItemStack>) {
+data class IngredientStack(val ingredient: Ingredient, val count: Int) {
     companion object {
         val CODEC: Codec<IngredientStack> = RecordCodecBuilder.create { instance ->
             instance.group(
@@ -31,50 +28,27 @@ data class IngredientStack(val ingredient: Ingredient, val count: Int, val getDi
             Ingredient::toIngredientStack,
         )
     }
-}
 
-private val emptyDisplayContext = ContextMap.Builder().create(ContextKeySet.Builder().build())
-
-fun Ingredient.toIngredientStack(amount: Int = 1): IngredientStack {
-    return IngredientStack(this, amount) {
-        val customIngredient = this.customIngredient
-        if (customIngredient != null) {
-            customIngredient.display().resolveForStacks(emptyDisplayContext).map { it.copyWithCount(amount) }
-        } else {
-            this.items().map { ItemStack(it, amount) }.toList()
-        }
+    fun getDisplayItemStacks(registryAccess: RegistryAccess): List<ItemStack> {
+        val itemStacks: List<ItemStack> = ingredient.display().resolveForStacks(registryAccess.toSlotDisplayContext())
+        return itemStacks.map { it.copyWithCount(count) }
     }
 }
 
-fun IngredientStack(itemStack: ItemStack, amount: Int = 1): IngredientStack {
-    val itemStacks = listOf(itemStack).filter { it.isNotEmpty }
-    return IngredientStack(itemStack.toIngredient(), amount) { itemStacks.map { it.copyWithCount(amount) } }
-}
+fun RegistryAccess.toSlotDisplayContext(): ContextMap = ContextMap.Builder()
+    .withParameter(SlotDisplayContext.REGISTRIES, this)
+    .create(SlotDisplayContext.CONTEXT)
 
-fun ItemStack.toIngredientStack(amount: Int = 1): IngredientStack {
-    return IngredientStack(this, amount)
-}
+fun IngredientStack(ingredient: Ingredient) = IngredientStack(ingredient, 1)
 
-fun Item.toIngredientStack(amount: Int = 1): IngredientStack {
-    return IngredientStack(this.toIngredient(), amount) {
-        val itemStack: ItemStack = this.defaultInstance
-        if (itemStack.isEmpty) emptyList() else listOf(itemStack.copyWithCount(amount))
-    }
-}
+fun Ingredient.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount)
 
-fun TagKey<Item>.toIngredientStack(items: HolderGetter<Item>, amount: Int = 1): IngredientStack {
-    val holders: HolderSet.Named<Item> = items.getOrThrow(this)
-    return IngredientStack(Ingredient.of(holders), amount) { holders.map { it.value().createItemStack(amount) } }
-}
+fun ItemStack.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
-@JvmName("toIngredientStackFromItems")
-fun Iterable<Item>.toIngredientStack(amount: Int = 1): IngredientStack {
-    val items = this.filter { it != Items.AIR }
-    return IngredientStack(items.toIngredient(), amount) { items.map { it.createItemStack().copyWithCount(amount) } }
-}
+fun Item.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
 @JvmName("toIngredientStackFromItemStacks")
-fun Iterable<ItemStack>.toIngredientStack(amount: Int = 1): IngredientStack {
-    val itemStacks = this.filter { it.isNotEmpty }
-    return IngredientStack(itemStacks.toIngredient(), amount) { itemStacks.map { it.copyWithCount(amount) } }
-}
+fun Iterable<ItemStack>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
+
+@JvmName("toIngredientStackFromItems")
+fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.map { it.createItemStack() }.filter { it.isNotEmpty }.toIngredientStack(amount)

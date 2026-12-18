@@ -25,6 +25,8 @@ import miragefairy2024.util.text
 import miragefairy2024.util.toIngredientStack
 import net.minecraft.SharedConstants
 import net.minecraft.core.Holder
+import net.minecraft.core.RegistryAccess
+import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
 import net.minecraft.util.FormattedCharSequence
@@ -32,7 +34,11 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.Items
+import net.minecraft.world.item.crafting.Ingredient
+import net.minecraft.world.item.crafting.display.SlotDisplay
+import net.minecraft.world.level.Level
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -51,6 +57,26 @@ class FairyQuestCardViewTest {
     }
 
     @Test
+    fun `名前付き名札の素材からコンポーネントと要求数を表示用スタックに引き継ぐのだ`() {
+        val name = text { "sample name"() }
+        val sample = ItemStack(Items.NAME_TAG)
+        sample.set(DataComponents.CUSTOM_NAME, name)
+        val ingredient = Mockito.mock(Ingredient::class.java)
+        Mockito.`when`(ingredient.display()).thenReturn(SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(sample)))
+        val ingredientStack = ingredient.toIngredientStack(2)
+
+        val display = ingredientStack.getDisplayItemStacks(RegistryAccess.EMPTY).single()
+
+        Assertions.assertSame(Items.NAME_TAG, display.item)
+        Assertions.assertEquals(name, display.get(DataComponents.CUSTOM_NAME))
+        Assertions.assertEquals(2, display.count)
+
+        display.count = 1
+        Assertions.assertEquals(2, ingredientStack.getDisplayItemStacks(RegistryAccess.EMPTY).single().count)
+        Assertions.assertEquals(1, sample.count)
+    }
+
+    @Test
     fun `本文だけをスクロール領域に入れて取引欄のゴーストと実スロットを重ねるのだ`() {
         val cardTitle = text { "title"() }
         val recipe = object : FairyQuestRecipe {
@@ -63,7 +89,11 @@ class FairyQuestCardViewTest {
             override val inputs = listOf({ Items.DIRT.toIngredientStack(8) })
             override val outputs = listOf(icon)
         }
-        val inventory = Inventory(Mockito.mock(Player::class.java), EntityEquipment())
+        val player: Player = Mockito.mock(Player::class.java)
+        val level: Level = Mockito.mock(Level::class.java)
+        Mockito.`when`(player.level()).thenReturn(level)
+        Mockito.`when`(level.registryAccess()).thenReturn(RegistryAccess.EMPTY)
+        val inventory = Inventory(player, EntityEquipment())
         val menu = FairyQuestCardScreenHandler(0, inventory, recipe, ContainerLevelAccess.NULL)
         val slots = menu.slots
         val screenEventSource = ScreenEventSource()

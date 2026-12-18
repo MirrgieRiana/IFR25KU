@@ -25,7 +25,9 @@ class EtheroballisticBoltEntityRenderer(context: EntityRendererProvider.Context)
         }
     }
 
-    private val renderType: RenderType = RenderTypes.entityCutout("textures/entity/" * EtheroballisticBoltCard.identifier * ".png")
+    private val texture = "textures/entity/" * EtheroballisticBoltCard.identifier * ".png"
+
+    private val renderType: RenderType = RenderTypes.entityCutout(texture)
     private val modelPart: ModelPart = context.bakeLayer(MAIN.entityModelLayer)
 
     override fun createRenderState() = BoltRenderState()

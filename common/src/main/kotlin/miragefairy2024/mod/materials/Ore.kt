@@ -14,5 +14,5 @@ data class Ore(val shape: Shape, val material: Material)
 val Ore.title get() = EnJa("${this.material.prefix.en} ${this.shape.title.en}", "${this.material.prefix.ja}の${this.shape.title.ja}")
 val Ore.tag get() = identifierOf("c", "${this.shape.path}/${this.material.path}").toItemTag()
 val Ore.blockTag get() = identifierOf("c", "${this.shape.path}/${this.material.path}").toBlockTag()
-fun Ore.ingredient(items: HolderGetter<Item>): Ingredient = Ingredient.of(items.getOrThrow(this.tag))
+fun Ore.ingredient(items: HolderGetter<Item>) = this.tag.toIngredient(items)
 fun tagOf(shape: Shape, material: Material) = Ore(shape, material).tag

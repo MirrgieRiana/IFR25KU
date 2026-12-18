@@ -16,7 +16,7 @@ import org.joml.Matrix4f
 import org.joml.Vector3fc
 import java.util.function.Consumer
 
-internal abstract class CuboidItemModelOverlay<T : Any>(
+abstract class CuboidItemModelOverlay<T : Any>(
     private val baseModel: ItemModel,
     source: CuboidItemModelWrapper.Unbaked,
     context: ModelModifier.AfterBakeItem.Context,

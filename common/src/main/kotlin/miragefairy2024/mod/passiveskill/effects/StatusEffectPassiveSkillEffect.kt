@@ -57,7 +57,7 @@ object StatusEffectPassiveSkillEffect : AbstractPassiveSkillEffect<StatusEffectP
                 PassiveSkillEffectFilter(
                     this,
                     identifier * "/" * statusEffect.key().identifier().pathString,
-                    text { Emoji.POTION() + " "() + statusEffect.value().displayName }
+                    text { Emoji.POTION() + " "() + statusEffect.value().displayName },
                 ) { statusEffect in it.map.keys }
             }
     }

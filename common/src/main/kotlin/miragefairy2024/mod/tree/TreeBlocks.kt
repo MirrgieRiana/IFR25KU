@@ -288,7 +288,7 @@ abstract class TreeBlockCard(val configuration: TreeBlockConfiguration) {
         item.register()
 
         // カテゴリ
-        item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         // テキスト
         block.enJa(configuration.name)

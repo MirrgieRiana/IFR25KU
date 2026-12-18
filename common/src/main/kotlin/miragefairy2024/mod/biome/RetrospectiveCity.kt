@@ -63,7 +63,7 @@ object RetrospectiveCityBiomeCard : BiomeCard(
                     .waterColor(0x5D7C8C)
                     .grassColorOverride(0xCCA672)
                     .foliageColorOverride(0x9E6045)
-                    .build()
+                    .build(),
             )
             .mobSpawnSettings(MobSpawnSettings.Builder().also { spawnSettings ->
                 BiomeDefaultFeatures.plainsSpawns(spawnSettings)
@@ -114,11 +114,11 @@ object RetrospectiveCityBiomeCard : BiomeCard(
                             SurfaceRules.sequence(
                                 SurfaceRules.ifTrue(
                                     SurfaceRules.noiseCondition(Noises.SURFACE, getSurfaceNoiseThreshold(Noises.SURFACE, 0.22), Double.MAX_VALUE),
-                                    SurfaceRules.state(BlockMaterialCard.AURA_RESISTANT_CERAMIC_TILES.block().defaultBlockState())
+                                    SurfaceRules.state(BlockMaterialCard.AURA_RESISTANT_CERAMIC_TILES.block().defaultBlockState()),
                                 ),
                                 SurfaceRules.ifTrue(
                                     SurfaceRules.noiseCondition(Noises.SURFACE, getSurfaceNoiseThreshold(Noises.SURFACE, 0.24), Double.MAX_VALUE),
-                                    SurfaceRules.state(BlockMaterialCard.COBBLED_AURA_RESISTANT_CERAMIC.block().defaultBlockState())
+                                    SurfaceRules.state(BlockMaterialCard.COBBLED_AURA_RESISTANT_CERAMIC.block().defaultBlockState()),
                                 ),
                             ),
                         ),

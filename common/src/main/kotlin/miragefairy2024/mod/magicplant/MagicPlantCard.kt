@@ -84,7 +84,7 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
         item.register()
 
         // 分類
-        item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         // 見た目
         block.registerCutoutRenderLayer()
