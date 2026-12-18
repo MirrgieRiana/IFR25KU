@@ -32,7 +32,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.Slot
 
 /** 中身をViewのツリーで組むメニューの画面の土台なのだ～🌱 */
-abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInventory: Inventory, title: Component) : AbstractContainerScreen<T>(menu, playerInventory, title), SlotHovering, ContainerScreenLayout, ChildMouseClickListener {
+abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInventory: Inventory, title: Component) : AbstractContainerScreen<T>(menu, playerInventory, title), SlotHovering, ChildMouseClickListener {
 
     protected abstract fun createRootView(screenEventSource: ScreenEventSource): View
 
@@ -43,7 +43,6 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
      * キーが存在して値が `null` の場合、そのスロットは配置解除済みなのだ～🌱
      */
     private val slotPlacementMap = mutableMapOf<Int, SlotPlacement?>()
-    private var viewSize = IntPoint.ZERO
 
     private val viewAdapter = ViewAdapter(object : ViewAdapterHost {
 
@@ -59,7 +58,7 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
 
         override fun getUiOffset() = IntPoint(this@ViewContainerScreen.leftPos, this@ViewContainerScreen.topPos)
         override fun setUiSize(uiSize: IntPoint) {
-            viewSize = uiSize
+            (this@ViewContainerScreen as ContainerScreenLayout).`mirageFairy2024$setImageSize`(uiSize.x, uiSize.y)
         }
 
         override fun init() {
@@ -143,9 +142,6 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
             super.extractSlot(graphics, slot, mouseX, mouseY)
         }
     }
-
-    override fun `mirageFairy2024$getImageWidth`(vanillaWidth: Int) = viewSize.x
-    override fun `mirageFairy2024$getImageHeight`(vanillaHeight: Int) = viewSize.y
 
     override fun `mirageFairy2024$withSlotScissor`(graphics: GuiGraphicsExtractor, slot: Slot?, draw: Runnable) {
         val clipBounds = if (slot != null) getSlotClipBounds(slot) else null

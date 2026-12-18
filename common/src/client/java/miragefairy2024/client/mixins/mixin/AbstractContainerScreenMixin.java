@@ -10,6 +10,16 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(AbstractContainerScreen.class)
 public class AbstractContainerScreenMixin implements SlotHovering, ContainerScreenLayout {
     @Shadow
+    @Final
+    @Mutable
+    protected int imageWidth;
+
+    @Shadow
+    @Final
+    @Mutable
+    protected int imageHeight;
+
+    @Shadow
     @Nullable
     protected Slot hoveredSlot;
 
@@ -18,16 +28,10 @@ public class AbstractContainerScreenMixin implements SlotHovering, ContainerScre
         return mirageFairy2024$isHovering(slot, mouseX, mouseY, hovering);
     }
 
-    @ModifyExpressionValue(method = {"init()V", "hasClickedOutside", "extractSlot", "renderSlotContents", "getImageWidth()I"},
-            at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;imageWidth:I"))
-    private int getLayoutWidth(int vanillaWidth) {
-        return mirageFairy2024$getImageWidth(vanillaWidth);
-    }
-
-    @ModifyExpressionValue(method = {"init()V", "hasClickedOutside", "getImageHeight()I"},
-            at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;imageHeight:I"))
-    private int getLayoutHeight(int vanillaHeight) {
-        return mirageFairy2024$getImageHeight(vanillaHeight);
+    @Override
+    public void mirageFairy2024$setImageSize(int width, int height) {
+        imageWidth = width;
+        imageHeight = height;
     }
 
     @WrapOperation(method = "extractContents", at = {
