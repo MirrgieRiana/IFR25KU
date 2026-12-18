@@ -246,17 +246,21 @@ object FairyQuestCardIngredient : CustomIngredient {
 
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getMatchingStacks() = createDisplayItemStacks()
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun items(): Stream<Holder<Item>> = Stream.of(FairyQuestCardCard.item().builtInRegistryHolder())
-    override fun display(): SlotDisplay = SlotDisplay.Composite(createDisplayItemStacks().map { SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(it)) })
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     private fun createDisplayItemStacks() = fairyQuestRecipeRegistry.sortedEntrySet.map {
         val itemStack = FairyQuestCardCard.item().createItemStack()
         itemStack.setFairyQuestRecipe(it.value)
         itemStack
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun items(): Stream<Holder<Item>> = Stream.of(FairyQuestCardCard.item().builtInRegistryHolder())
+    override fun display(): SlotDisplay {
+        return SlotDisplay.Composite(fairyQuestRecipeRegistry.sortedEntrySet.map { entry ->
+            SlotDisplay.ItemStackSlotDisplay(FairyQuestCardCard.item().toTemplate { it.set(FAIRY_QUEST_RECIPE_DATA_COMPONENT_TYPE, entry.value) })
+        })
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     override fun getSerializer() = SERIALIZER
 }

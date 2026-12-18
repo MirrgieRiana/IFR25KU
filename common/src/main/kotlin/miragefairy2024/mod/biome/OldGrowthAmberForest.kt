@@ -196,7 +196,7 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
                     CountPlacement.of(tries),
                     RandomOffsetPlacement.of(UniformInt.of(0, xzSpread), UniformInt.of(0, ySpread)),
                     RandomOffsetPlacement.of(UniformInt.of(-xzSpread, 0), UniformInt.of(-ySpread, 0)),
-                    BlockPredicateFilter.forPredicate(BlockPredicate.allOf(BlockPredicate.matchesBlocks(Blocks.AIR), BlockPredicate.matchesBlocks(BlockPos.ZERO.below(), groundBlock))),
+                    BlockPredicateFilter.forPredicate(BlockPredicate.allOf(BlockPredicate.matchesBlocks(Blocks.AIR), BlockPredicate.matchesBlocks(Direction.DOWN.unitVec3i, groundBlock))),
                 )
             }
 

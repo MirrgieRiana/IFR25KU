@@ -56,7 +56,30 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 
-class ClientProxyImpl : ClientProxy<Screen> {
+private val blockRenderLayers = mutableMapOf<Block, ChunkSectionLayer>()
+
+fun getBlockRenderLayer(block: Block): ChunkSectionLayer? {
+    // 葉はバニラの葉の描画設定に従うのだ～🌱
+    if (block is LeavesBlock) return null
+    return blockRenderLayers[block]
+}
+
+private val itemColorProviders = mutableMapOf<Identifier, ItemColorProvider>()
+
+fun hasItemColorProvider(identifier: Identifier) = identifier in itemColorProviders
+
+fun getItemTints(quads: QuadCollection, existingTints: List<ItemTintSource>): List<ItemTintSource> {
+    val tintCount = (quads.getAll().maxOfOrNull { it.materialInfo().tintIndex() } ?: -1) + 1
+    if (tintCount <= existingTints.size) return existingTints
+    return existingTints + (existingTints.size until tintCount).map(::RegisteredItemTint)
+}
+
+class ClientProxyImpl(private val cutoutModel: (Identifier) -> BlockStateModelPart) : ClientProxy<Screen> {
+
+    init {
+        ItemTintSources.ID_MAPPER.put(MirageFairy2024.identifier("registered_item_tint"), RegisteredItemTint.MAP_CODEC)
+    }
+
     override fun registerItemTooltipCallback(block: (stack: ItemStack, context: Item.TooltipContext, lines: MutableList<Component>) -> Unit) {
         ClientTooltipEvent.ITEM.register { stack, lines, context, _ ->
             block(stack, context, lines)
@@ -66,11 +89,11 @@ class ClientProxyImpl : ClientProxy<Screen> {
     override fun getItemTooltip(itemStack: ItemStack): List<Component> = Screen.getTooltipFromItem(Minecraft.getInstance(), itemStack)
 
     override fun registerCutoutRenderLayer(block: () -> Block) {
-        RenderTypeRegistry.register(RenderType.cutout(), block())
+        blockRenderLayers[block()] = ChunkSectionLayer.CUTOUT
     }
 
     override fun registerTranslucentRenderLayer(block: () -> Block) {
-        RenderTypeRegistry.register(RenderType.translucent(), block())
+        blockRenderLayers[block()] = ChunkSectionLayer.TRANSLUCENT
     }
 
     override fun getClientPlayer(): Player? = Minecraft.getInstance().player
@@ -113,13 +136,13 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun registerItemColorProvider(item: Item, provider: ItemColorProvider) {
-        ColorHandlerRegistry.registerItemColors({ itemStack, tintIndex ->
-            provider(itemStack, tintIndex)
-        }, item)
+        itemColorProviders[BuiltInRegistries.ITEM.getKey(item)] = provider
     }
 
     override fun <T> registerRenderingProxyBlockEntityRendererFactory(blockEntityType: BlockEntityType<T>) where T : BlockEntity, T : RenderingProxyBlockEntity {
-        BlockEntityRenderers.register(blockEntityType, ::RenderingProxyBlockEntityRenderer)
+        BlockEntityRenderers.register(blockEntityType) { context ->
+            RenderingProxyBlockEntityRenderer<T>(context, cutoutModel)
+        }
     }
 
     override fun <M, T> registerViewScreen(menuType: MenuType<M>) where M : AbstractContainerMenu, M : ViewProviderMenu<T> {
@@ -154,10 +177,34 @@ class ClientProxyImpl : ClientProxy<Screen> {
     override fun ellipsizeText(text: FormattedText, maxWidth: Int, ellipsis: FormattedText): FormattedCharSequence = Minecraft.getInstance().font.ellipsize(text, maxWidth, ellipsis)
 }
 
-class RenderingProxyBlockEntityRenderer<T>(
-    @Suppress("UNUSED_PARAMETER") ctx: BlockEntityRendererProvider.Context,
-) : BlockEntityRenderer<T> where T : BlockEntity, T : RenderingProxyBlockEntity {
-    override fun render(blockEntity: T, tickDelta: Float, matrices: PoseStack, vertexConsumers: MultiBufferSource, light: Int, overlay: Int) {
+private class RegisteredItemTint(private val index: Int) : ItemTintSource {
+    companion object {
+        val MAP_CODEC = Codec.INT.fieldOf("index").xmap(::RegisteredItemTint, RegisteredItemTint::index)
+    }
+
+    override fun calculate(stack: ItemStack, level: ClientLevel?, entity: LivingEntity?) =
+        itemColorProviders[BuiltInRegistries.ITEM.getKey(stack.item)]?.invoke(stack, index) ?: -1
+
+    override fun type() = MAP_CODEC
+}
+
+private class RenderingProxyBlockEntityRenderState : BlockEntityRenderState() {
+    val submissions = mutableListOf<(PoseStack, SubmitNodeCollector) -> Unit>()
+}
+
+private class RenderingProxyBlockEntityRenderer<T>(
+    private val context: BlockEntityRendererProvider.Context,
+    private val cutoutModel: (Identifier) -> BlockStateModelPart,
+) : BlockEntityRenderer<T, RenderingProxyBlockEntityRenderState> where T : BlockEntity, T : RenderingProxyBlockEntity {
+    override fun createRenderState() = RenderingProxyBlockEntityRenderState()
+
+    override fun extractRenderState(blockEntity: T, state: RenderingProxyBlockEntityRenderState, tickDelta: Float, cameraPosition: Vec3, crumblingOverlay: ModelFeatureRenderer.CrumblingOverlay?) {
+        super.extractRenderState(blockEntity, state, tickDelta, cameraPosition, crumblingOverlay)
+        state.submissions.clear()
+
+        val matrices = PoseStack()
+        val light = state.lightCoords
+        val overlay = OverlayTexture.NO_OVERLAY
         val renderingProxy = object : RenderingProxy {
             override fun stack(block: () -> Unit) {
                 matrices.stack {
@@ -171,24 +218,35 @@ class RenderingProxyBlockEntityRenderer<T>(
             override fun rotateY(rad: Float) = matrices.mulPose(Axis.YP.rotation(rad))
             override fun rotateZ(rad: Float) = matrices.mulPose(Axis.ZP.rotation(rad))
 
-            override fun renderItemStack(itemStack: ItemStack) {
-                Minecraft.getInstance().itemRenderer.renderStatic(itemStack, ItemDisplayContext.GROUND, light, overlay, matrices, vertexConsumers, blockEntity.level, 0)
+            override fun renderItemStack(itemStack: ItemStack) = renderItemStack(itemStack, ItemDisplayContext.GROUND)
+
+            override fun renderFixedItemStack(itemStack: ItemStack) = renderItemStack(itemStack, ItemDisplayContext.FIXED)
+
+            private fun renderItemStack(itemStack: ItemStack, displayContext: ItemDisplayContext) {
+                val item = ItemStackRenderState()
+                context.itemModelResolver().updateForTopItem(item, itemStack, displayContext, blockEntity.level, null, 0)
+                record { pose, collector -> item.submit(pose, collector, light, overlay, 0) }
             }
 
-            override fun renderFixedItemStack(itemStack: ItemStack) {
-                Minecraft.getInstance().itemRenderer.renderStatic(itemStack, ItemDisplayContext.FIXED, light, overlay, matrices, vertexConsumers, blockEntity.level, 0)
+            override fun renderCutoutBlock(identifier: Identifier, light: Int, overlay: Int) {
+                val parts = listOf(cutoutModel(identifier))
+                record { pose, collector -> collector.submitBlockModel(pose, RenderTypes.cutoutMovingBlock(), parts, intArrayOf(), light, overlay, 0) }
             }
 
-            override fun renderCutoutBlock(identifier: Identifier, variant: String?, light: Int, overlay: Int) {
-                val vertexConsumer = vertexConsumers.getBuffer(RenderType.cutout())
-                val bakedModel = if (variant != null) {
-                    Minecraft.getInstance().modelManager.getModel(ModelResourceLocation(identifier, variant))
-                } else {
-                    Minecraft.getInstance().modelManager.getModel(identifier)
+            private fun record(submit: (PoseStack, SubmitNodeCollector) -> Unit) {
+                val transform = Matrix4f(matrices.last().pose())
+                state.submissions += { pose, collector ->
+                    pose.stack {
+                        pose.mulPose(transform)
+                        submit(pose, collector)
+                    }
                 }
-                Minecraft.getInstance().blockRenderer.modelRenderer.renderModel(matrices.last(), vertexConsumer, null, bakedModel, 1.0F, 1.0F, 1.0F, light, overlay)
             }
         }
         blockEntity.render(renderingProxy, tickDelta, light, overlay)
+    }
+
+    override fun submit(state: RenderingProxyBlockEntityRenderState, matrices: PoseStack, collector: SubmitNodeCollector, camera: CameraRenderState) {
+        state.submissions.forEach { it(matrices, collector) }
     }
 }

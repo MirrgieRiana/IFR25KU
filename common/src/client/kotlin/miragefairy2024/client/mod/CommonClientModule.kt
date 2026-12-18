@@ -33,65 +33,28 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private val LINES_NO_DEPTH by lazy {
+    val pipeline: RenderPipeline = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
+        .withLocation(MirageFairy2024.identifier("pipeline/lines_no_depth"))
+        .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
+        .withDepthStencilState(Optional.empty())
+        .withCull(false)
+        .build()
     RenderType.create(
         "miragefairy2024:lines_no_depth",
-        DefaultVertexFormat.POSITION_COLOR_NORMAL,
-        VertexFormat.Mode.LINES,
-        1536,
-        RenderType.CompositeState.builder()
-            .setShaderState(RenderType.RENDERTYPE_LINES_SHADER)
-            .setLineState(RenderStateShard.LineStateShard(OptionalDouble.empty()))
-            .setLayeringState(RenderType.VIEW_OFFSET_Z_LAYERING)
-            .setTransparencyState(RenderType.TRANSLUCENT_TRANSPARENCY)
-            .setOutputState(RenderType.MAIN_TARGET)
-            .setDepthTestState(RenderType.NO_DEPTH_TEST)
-            .setWriteMaskState(RenderType.COLOR_WRITE)
-            .setCullState(RenderType.NO_CULL)
-            .createCompositeState(false),
+        RenderSetup.builder(pipeline)
+            .bufferSize(1536)
+            .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+            .createRenderSetup(),
     )
 }
 
-context(_: ModContext)
-fun initCommonClientModule() {
-    CommonRenderingEvents.onRenderBlockPosesOutline.subscribe { listener ->
-        LevelRenderEvents.LAST.register { context ->
-            val minecraft = Minecraft.getInstance() ?: return@register
-            val level = minecraft.level ?: return@register
-            val player = minecraft.player ?: return@register
-            if (!player.isValid) return@register
-            if (!context.blockOutlines()) return@register
+class OutlineDrawState(val outlines: List<Outline>, val lineWidth: Float) {
+    class Outline(val blockPoses: Set<BlockPos>, val color: Int)
 
-            val blockPosesOutline = listener.getBlockPoses(object : RenderBlockPosesOutlineContext {
-                override val level get() = level
-                override val player get() = player
-                override val hitResult get() = minecraft.hitResult
-            }) ?: return@register
-            if (blockPosesOutline.blockPoses.isEmpty()) return@register
-
-            val poseStack = context.matrixStack()!!
-            val cameraPosition = context.camera().position
-
-            val vertexConsumer = context.consumers()!!.getBuffer(LINES_NO_DEPTH)
-            val pose = poseStack.last().pose()
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            val packedLight = LevelRenderer.getLightColor(level, blockPosesOutline.baseBlockPos)
-            val skyLightLevel = LightTexture.sky(packedLight)
-            val blockLightLevel = LightTexture.block(packedLight)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            val packedLight = LevelRenderer.getLightCoords(level, blockPosesOutline.baseBlockPos)
-            val skyLightLevel = LightCoordsUtil.sky(packedLight)
-            val blockLightLevel = LightCoordsUtil.block(packedLight)
-            // MIGRATION2612_0 +++++ ADD END +++++ */
-            val skyFactor = 0.15 + 0.85 * (skyLightLevel.toDouble() / 15.0)
-            val blockFactor = 0.15 + 0.85 * (blockLightLevel.toDouble() / 15.0)
-            val lightFactor = skyFactor max blockFactor
-            val red = (((blockPosesOutline.rgb shr 16) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
-            val green = (((blockPosesOutline.rgb shr 8) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
-            val blue = ((blockPosesOutline.rgb and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
-            val theta = (System.nanoTime() % 2_000_000_000L).toDouble() / 1_000_000_000.0 * 2.0 * Math.PI
-            val alpha = (255.0 * (0.5 + 0.25 * sin(theta))).roundToInt()
-            collectEdges(blockPosesOutline.blockPoses) { x0, y0, z0, x1, y1, z1 ->
+    fun render(bufferSource: MultiBufferSource.BufferSource, pose: Matrix4f, cameraPosition: Vec3) {
+        val vertexConsumer: VertexConsumer = bufferSource.getBuffer(LINES_NO_DEPTH)
+        outlines.forEach { outline ->
+            collectEdges(outline.blockPoses) { x0, y0, z0, x1, y1, z1 ->
                 // ワールド座標のままFloatにすると、原点から遠い場所では刻みが粗くなって線が震えてしまうから、Doubleでカメラからの相対位置にしてからFloatにするのだ～🌱
                 val relativeX0 = (x0 - cameraPosition.x).toFloat()
                 val relativeY0 = (y0 - cameraPosition.y).toFloat()
@@ -101,15 +64,58 @@ fun initCommonClientModule() {
                 val relativeZ1 = (z1 - cameraPosition.z).toFloat()
                 vertexConsumer
                     .addVertex(pose, relativeX0, relativeY0, relativeZ0)
-                    .setColor(red, green, blue, alpha)
+                    .setColor(outline.color)
                     .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                    .setLineWidth(lineWidth)
                 vertexConsumer
                     .addVertex(pose, relativeX1, relativeY1, relativeZ1)
-                    .setColor(red, green, blue, alpha)
+                    .setColor(outline.color)
                     .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                    .setLineWidth(lineWidth)
             }
         }
+        bufferSource.endBatch(LINES_NO_DEPTH)
     }
+}
+
+fun extractBlockPosesOutline(level: ClientLevel): OutlineDrawState? {
+    val minecraft: Minecraft = Minecraft.getInstance()
+    val player = minecraft.player ?: return null
+    if (!player.isValid) return null
+    if (!(minecraft.gameRenderer as GameRendererAccessor).`mirageFairy2024$shouldRenderBlockOutline`()) return null
+
+    val outlineContext: RenderBlockPosesOutlineContext = object : RenderBlockPosesOutlineContext {
+        override val level get() = level
+        override val player get() = player
+        override val hitResult get() = minecraft.hitResult
+    }
+    val outlines = CommonRenderingEvents.onRenderBlockPosesOutline.getAllImmediately().mapNotNull { listener ->
+        val blockPosesOutline = listener.getBlockPoses(outlineContext) ?: return@mapNotNull null
+        if (blockPosesOutline.blockPoses.isEmpty()) return@mapNotNull null
+
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        val packedLight = LevelRenderer.getLightColor(level, blockPosesOutline.baseBlockPos)
+        val skyLightLevel = LightTexture.sky(packedLight)
+        val blockLightLevel = LightTexture.block(packedLight)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val packedLight = LevelRenderer.getLightCoords(level, blockPosesOutline.baseBlockPos)
+        val skyLightLevel = LightCoordsUtil.sky(packedLight)
+        val blockLightLevel = LightCoordsUtil.block(packedLight)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
+        val skyFactor = 0.15 + 0.85 * (skyLightLevel.toDouble() / 15.0)
+        val blockFactor = 0.15 + 0.85 * (blockLightLevel.toDouble() / 15.0)
+        val lightFactor = skyFactor max blockFactor
+        val red = (((blockPosesOutline.rgb shr 16) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
+        val green = (((blockPosesOutline.rgb shr 8) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
+        val blue = ((blockPosesOutline.rgb and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
+        val theta = (System.nanoTime() % 2_000_000_000L).toDouble() / 1_000_000_000.0 * 2.0 * Math.PI
+        val alpha = (255.0 * (0.5 + 0.25 * sin(theta))).roundToInt()
+        OutlineDrawState.Outline(blockPosesOutline.blockPoses.toSet(), ARGB.color(alpha, red, green, blue))
+    }
+    if (outlines.isEmpty()) return null
+
+    return OutlineDrawState(outlines, minecraft.window.appropriateLineWidth)
 }
 
 fun getKeyMapping(keyMappingType: KeyMappingType): KeyMapping {

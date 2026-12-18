@@ -73,7 +73,7 @@ abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockE
     fun match(level: ServerLevel, inventory: SimpleMachineRecipeInput) = level.recipeManager.getRecipeFor(recipeType, inventory, level).getOrNull()
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    fun match(level: ServerLevel, inventory: SimpleMachineRecipeInput) = level.recipeAccess().getRecipeFor(recipeType, inventory, level).getOrNull()
+    fun match(level: ServerLevel, inventory: SimpleMachineRecipeInput) = level.recipeAccess().getRecipeFor(recipeType, inventory, level).orNull
     // MIGRATION2612_0 +++++ ADD END +++++ */
 
     context(_: ModContext)
@@ -150,14 +150,14 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
         progress = data.progress
     }
 
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
         val data = Data()
         data.craftingInventory = ItemStacks(craftingInventory)
         data.waitingInventory = ItemStacks(waitingInventory)
         data.progressMax = progressMax
         data.progress = progress
-        nbt.store(Data.CODEC, data, registries)
+        output.store(Data.CODEC, data)
     }
 
     override fun setChanged() {
