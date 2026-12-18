@@ -39,6 +39,8 @@ sourceSets {
     }
 }
 
+loom.createRemapConfigurations(sourceSets["clientTest"])
+
 configurations.named("clientTestImplementation") {
     extendsFrom(configurations.named("testImplementation").get())
 }
@@ -121,9 +123,9 @@ dependencies {
     modImplementation("com.github.glitchfiend:TerraBlender-fabric:${libs.versions.terraBlenderFabric.get()}")
 
     modCompileOnly("dev.emi:emi-fabric:${libs.versions.emi.get()}:api")
-    modRuntimeOnly("dev.emi:emi-fabric:${libs.versions.emi.get()}")
 
     // テスト専用なのだ～🌱
+    "modClientTestRuntimeOnly"("dev.emi:emi-fabric:${libs.versions.emi.get()}")
     "clientTestImplementation"("org.mockito:mockito-core:${libs.versions.mockito.get()}")
 
 }
