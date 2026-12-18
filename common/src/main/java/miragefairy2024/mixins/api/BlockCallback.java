@@ -1,7 +1,7 @@
 package miragefairy2024.mixins.api;
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
+import dev.architectury.event.Event;
+import dev.architectury.event.EventFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -19,13 +19,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class BlockCallback {
-    public final static Event<AfterBreak> AFTER_BREAK = EventFactory.createArrayBacked(AfterBreak.class, callbacks -> (level, player, pos, state, blockEntity, tool) -> {
+    public final static Event<AfterBreak> AFTER_BREAK = EventFactory.of(callbacks -> (level, player, pos, state, blockEntity, tool) -> {
         for (AfterBreak callback : callbacks) {
             callback.afterBreak(level, player, pos, state, blockEntity, tool);
         }
     });
 
-    public final static Event<GetDropsByEntity> GET_DROPS_BY_ENTITY = EventFactory.createArrayBacked(GetDropsByEntity.class, callbacks -> (state, level, pos, blockEntity, entity, tool, drops) -> {
+    public final static Event<GetDropsByEntity> GET_DROPS_BY_ENTITY = EventFactory.of(callbacks -> (state, level, pos, blockEntity, entity, tool, drops) -> {
         List<ItemStack> newDrops = drops;
         for (GetDropsByEntity callback : callbacks) {
             newDrops = callback.getDrops(state, level, pos, blockEntity, entity, tool, newDrops);
@@ -33,19 +33,19 @@ public class BlockCallback {
         return newDrops;
     });
 
-    public final static Event<DropByEntity> BEFORE_DROP_BY_ENTITY = EventFactory.createArrayBacked(DropByEntity.class, callbacks -> (state, level, pos, blockEntity, entity, tool) -> {
+    public final static Event<DropByEntity> BEFORE_DROP_BY_ENTITY = EventFactory.of(callbacks -> (state, level, pos, blockEntity, entity, tool) -> {
         for (DropByEntity callback : callbacks) {
             callback.onDropByEntity(state, level, pos, blockEntity, entity, tool);
         }
     });
 
-    public final static Event<DropByEntity> AFTER_DROP_BY_ENTITY = EventFactory.createArrayBacked(DropByEntity.class, callbacks -> (state, level, pos, blockEntity, entity, tool) -> {
+    public final static Event<DropByEntity> AFTER_DROP_BY_ENTITY = EventFactory.of(callbacks -> (state, level, pos, blockEntity, entity, tool) -> {
         for (DropByEntity callback : callbacks) {
             callback.onDropByEntity(state, level, pos, blockEntity, entity, tool);
         }
     });
 
-    public final static Event<OverrideDestroySpeed> OVERRIDE_DESTROY_SPEED = EventFactory.createArrayBacked(OverrideDestroySpeed.class, callbacks -> (state, player, level, pos, f) -> {
+    public final static Event<OverrideDestroySpeed> OVERRIDE_DESTROY_SPEED = EventFactory.of(callbacks -> (state, player, level, pos, f) -> {
         float newF = f;
         for (OverrideDestroySpeed callback : callbacks) {
             newF = callback.overrideDestroySpeed(state, player, level, pos, newF);

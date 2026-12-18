@@ -1,5 +1,9 @@
 {
   "values": [
+    {
+      "id": "#c:tools/melee_weapons",
+      "required": false
+    },
     "miragefairy2024:amethyst_axe",
     "miragefairy2024:amethyst_sword",
     "miragefairy2024:bismuth_axe",

@@ -1,5 +1,9 @@
 {
   "values": [
+    {
+      "id": "#c:climate_dry",
+      "required": false
+    },
     "miragefairy2024:retrospective_city"
   ]
 }

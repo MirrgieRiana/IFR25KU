@@ -2,11 +2,11 @@ package miragefairy2024.mod.enchantment.contents.multiminehandlers
 
 import miragefairy2024.mod.enchantment.EnchantmentCard
 import miragefairy2024.mod.enchantment.contents.MultiMineHandler
+import miragefairy2024.util.ConventionalBlockTags
 import miragefairy2024.util.MultiMine
 import miragefairy2024.util.get
 import miragefairy2024.util.isIn
 import mirrg.kotlin.helium.min
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.Registries

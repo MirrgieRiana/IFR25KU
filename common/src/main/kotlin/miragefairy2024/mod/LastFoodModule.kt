@@ -5,6 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mixins.api.EatFoodCallback
+import miragefairy2024.platformProxy
+import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.INSTANT_CODEC
 import miragefairy2024.util.INSTANT_STREAM_CODEC
 import miragefairy2024.util.get
@@ -13,9 +15,6 @@ import miragefairy2024.util.register
 import miragefairy2024.util.set
 import mirrg.kotlin.java.hydrogen.orNull
 import mirrg.kotlin.java.hydrogen.toOptional
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.server.level.ServerPlayer
@@ -36,11 +35,7 @@ fun initLastFoodModule() {
     }
 }
 
-val LAST_FOOD_ATTACHMENT_TYPE: AttachmentType<LastFood> = AttachmentRegistry.create(MirageFairy2024.identifier("last_food")) {
-    it.persistent(LastFood.CODEC)
-    it.initializer(::LastFood)
-    it.syncWith(LastFood.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-}
+val LAST_FOOD_ATTACHMENT_TYPE: EntityAttachmentType<LastFood> = platformProxy!!.createEntityAttachment(MirageFairy2024.identifier("last_food"), LastFood.CODEC, LastFood.STREAM_CODEC, false, ::LastFood)
 
 val Entity.lastFood get() = this[LAST_FOOD_ATTACHMENT_TYPE]
 

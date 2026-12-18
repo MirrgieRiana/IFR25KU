@@ -1,6 +1,6 @@
 package miragefairy2024.util
 
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
+import miragefairy2024.util.ConventionalBiomeTags
 import net.minecraft.core.Holder
 import net.minecraft.world.level.biome.Biome
 

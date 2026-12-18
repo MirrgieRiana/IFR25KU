@@ -24,6 +24,7 @@ import miragefairy2024.util.humidityCategory
 import miragefairy2024.util.invoke
 import miragefairy2024.util.register
 import miragefairy2024.util.registerClientDebugItem
+import miragefairy2024.util.registerConventionalTags
 import miragefairy2024.util.registerServerDebugItem
 import miragefairy2024.util.string
 import miragefairy2024.util.temperatureCategory
@@ -94,8 +95,9 @@ context(_: ModContext)
 fun initCommonModule() {
     mirageFairy2024ItemGroupCard.init()
 
-    ItemStackIngredient.SERIALIZER.register()
-    WaterBottleIngredient.SERIALIZER.register()
+    ItemStackIngredient.TYPE.register()
+    WaterBottleIngredient.TYPE.register()
+    registerConventionalTags()
 
     rootAdvancement.init()
 

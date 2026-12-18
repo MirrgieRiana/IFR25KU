@@ -9,7 +9,9 @@ import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import miragefairy2024.Modules
 import miragefairy2024.client.ClientProxyImpl
+import miragefairy2024.client.clientPlatform
 import miragefairy2024.client.initClientModules
+import miragefairy2024.client.neoforge.NeoForgeClientPlatform
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.client.util.registerBlockTintSources
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -34,22 +36,25 @@ import net.neoforged.neoforge.registries.RegisterEvent
 class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContainer) {
     init {
         with(ModContext()) {
-            platformProxy = NeoForgePlatformProxy()
+            platformProxy = NeoForgePlatformProxy(modEventBus)
             Modules.init()
             initNeoForgeModule()
             // MIGRATION2612_0 ----- DELETE START ----- //
-            if (FMLEnvironment.dist == Dist.CLIENT) initClientModules()
+            if (FMLEnvironment.dist == Dist.CLIENT) {
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+                clientPlatform = NeoForgeClientPlatform(modEventBus)
                 initClientModules()
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 modEventBus.addListener(RegisterColorHandlersEvent.BlockTintSources::class.java) { event ->
                     registerBlockTintSources { tintSources, block ->
                         event.register(tintSources, block)
                     }
                 }
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
         ModEvents.onConstruction.fire { it() }

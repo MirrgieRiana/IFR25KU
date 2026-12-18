@@ -18,7 +18,8 @@
     {
       "Amount": 1,
       "Ingredient": {
-        "fabric:type": "miragefairy2024:water_bottle"
+        "fabric:type": "miragefairy2024:water_bottle",
+        "type": "miragefairy2024:water_bottle"
       }
     }
   ],

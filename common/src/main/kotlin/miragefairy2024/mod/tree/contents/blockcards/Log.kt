@@ -6,11 +6,16 @@ import miragefairy2024.ModEvents
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.mod.tree.createBaseWoodSetting
+import miragefairy2024.platformProxy
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.on
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerFlammable
 import miragefairy2024.util.registerShapedRecipeGeneration
-import net.fabricmc.fabric.api.registry.StrippableBlockRegistry
+import mirrg.kotlin.gson.hydrogen.jsonElement
+import mirrg.kotlin.gson.hydrogen.jsonObject
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.registries.Registries
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockBehaviour
@@ -48,7 +53,15 @@ abstract class AbstractTreeLogBlockCard(configuration: TreeBlockConfiguration) :
     context(_: ModContext)
     protected fun initStripped(input: () -> Block) {
         ModEvents.onInitialize {
-            StrippableBlockRegistry.register(input(), block())
+            platformProxy!!.registerStrippable(input(), block())
+        }
+        DataGenerationEvents.onGenerateDataMap { it, _ ->
+            it.accept(
+                Registries.BLOCK,
+                identifierOf("neoforge", "strippables"),
+                BuiltInRegistries.BLOCK.getResourceKey(input()).orElseThrow(),
+                jsonObject("stripped_block" to BuiltInRegistries.BLOCK.getKey(block()).toString().jsonElement),
+            )
         }
     }
 }

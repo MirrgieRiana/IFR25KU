@@ -1,12 +1,12 @@
 package miragefairy2024.mixins.api;
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
+import dev.architectury.event.Event;
+import dev.architectury.event.EventFactory;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 
 public interface DamageCallback {
-    Event<DamageCallback> EVENT = EventFactory.createArrayBacked(DamageCallback.class, callbacks -> (entity, source, amount) -> {
+    Event<DamageCallback> EVENT = EventFactory.of(callbacks -> (entity, source, amount) -> {
         for (DamageCallback callback : callbacks) {
             amount = callback.modifyDamageAmount(entity, source, amount);
         }

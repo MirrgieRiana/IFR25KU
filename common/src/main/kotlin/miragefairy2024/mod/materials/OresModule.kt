@@ -12,6 +12,8 @@ import miragefairy2024.mod.poem
 import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
 import miragefairy2024.util.BiomeSelectorScope
+import miragefairy2024.util.ConventionalBiomeTags
+import miragefairy2024.util.ConventionalBlockTags
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelElementData
@@ -48,9 +50,7 @@ import miragefairy2024.util.uniformOre
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.withId
 // MIGRATION2612_0 +++++ ADD END +++++ */
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags
+import net.minecraft.core.Holder
 import net.minecraft.core.registries.BuiltInRegistries
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -63,6 +63,7 @@ import net.minecraft.tags.TagKey
 import net.minecraft.util.valueproviders.UniformInt
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
+import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.biome.Biomes
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
@@ -343,7 +344,7 @@ fun initOresModule() {
         card: OreCard,
         step: GenerationStep.Decoration,
         suffix: String? = null,
-        biomePredicate: BiomeSelectorScope.() -> Predicate<BiomeSelectionContext> = { overworld },
+        biomePredicate: BiomeSelectorScope.() -> Predicate<Holder<Biome>> = { overworld },
     ) {
         Feature.ORE.generator(card.identifier) {
             registerConfiguredFeature(suffix) {

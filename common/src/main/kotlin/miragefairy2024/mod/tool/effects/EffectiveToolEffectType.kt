@@ -9,6 +9,7 @@ import miragefairy2024.mod.tool.ToolEffectType
 import miragefairy2024.mod.tool.merge
 import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
+import miragefairy2024.util.displayName
 import miragefairy2024.util.invoke
 import miragefairy2024.util.text
 import net.minecraft.tags.TagKey
@@ -32,7 +33,7 @@ object EffectiveToolEffectType : ToolEffectType<ToolConfiguration, EffectiveTool
     override fun apply(configuration: ToolConfiguration, value: Value) {
         if (value.tags.isEmpty()) return
         value.tags.forEach {
-            configuration.descriptions += TextPoem(PoemType.DESCRIPTION, text { TRANSLATION(it.name) })
+            configuration.descriptions += TextPoem(PoemType.DESCRIPTION, text { TRANSLATION(it.displayName()) })
             configuration.effectiveBlockTags += it
         }
     }

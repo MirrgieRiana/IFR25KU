@@ -20,7 +20,6 @@ import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.screens.MenuScreens
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.renderer.BiomeColors
 import net.minecraft.client.renderer.MultiBufferSource
@@ -123,7 +122,7 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun <M, T> registerViewScreen(menuType: MenuType<M>) where M : AbstractContainerMenu, M : ViewProviderMenu<T> {
-        MenuScreens.register(menuType) { menu, playerInventory, title ->
+        clientPlatform.registerMenuScreen(menuType) { menu, playerInventory, title ->
             object : ViewContainerScreen<M>(menu, playerInventory, title) {
                 private val state = menu.createScreenState()
 
@@ -184,7 +183,7 @@ class RenderingProxyBlockEntityRenderer<T>(
                 val bakedModel = if (variant != null) {
                     Minecraft.getInstance().modelManager.getModel(ModelResourceLocation(identifier, variant))
                 } else {
-                    Minecraft.getInstance().modelManager.getModel(identifier)
+                    clientPlatform.getStandaloneModel(identifier)
                 }
                 Minecraft.getInstance().blockRenderer.modelRenderer.renderModel(matrices.last(), vertexConsumer, null, bakedModel, 1.0F, 1.0F, 1.0F, light, overlay)
             }
