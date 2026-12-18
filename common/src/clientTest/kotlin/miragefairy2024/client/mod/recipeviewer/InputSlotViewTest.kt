@@ -19,6 +19,7 @@ import miragefairy2024.client.mod.recipeviewer.rei.REI_VIEW_PLACER_REGISTRY
 import miragefairy2024.client.mod.recipeviewer.rei.ReiContainerWidget
 import miragefairy2024.client.mod.recipeviewer.rei.initReiViewPlacers
 import miragefairy2024.client.mod.recipeviewer.vanilla.GuiTestEnvironment
+import miragefairy2024.mod.common.WaterBottleIngredient
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.RenderingProxy
@@ -35,6 +36,8 @@ import net.minecraft.core.component.DataComponents
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.Items
+import net.minecraft.world.item.alchemy.PotionContents
+import net.minecraft.world.item.alchemy.Potions
 import net.minecraft.world.item.component.ItemLore
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.item.crafting.display.SlotDisplay
@@ -69,8 +72,15 @@ class InputSlotViewTest {
     }
 
     @Test
+    fun `水入り瓶の入力欄に水の成分を渡すのだ`() {
+        val ingredient: Ingredient = Mockito.mock(Ingredient::class.java)
+        Mockito.`when`(ingredient.display()).thenReturn(WaterBottleIngredient.display())
+        checkInput(ingredient.toIngredientStack(), listOf(PotionContents.createItemStack(Items.POTION, Potions.WATER)))
+    }
+
+    @Test
     fun `二択の入力欄では両方の候補に要求数を反映するのだ`() {
-        checkInput(listOf(Items.DIRT, Items.STONE).toIngredientStack(8), listOf(ItemStack(Items.DIRT, 8), ItemStack(Items.STONE, 8)))
+        checkInput(listOf(Items.DIRT, Items.AIR, Items.STONE).toIngredientStack(8), listOf(ItemStack(Items.DIRT, 8), ItemStack(Items.STONE, 8)))
     }
 
     @Test

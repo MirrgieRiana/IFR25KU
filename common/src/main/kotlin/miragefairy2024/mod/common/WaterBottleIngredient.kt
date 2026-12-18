@@ -2,6 +2,7 @@ package miragefairy2024.mod.common
 
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
+import miragefairy2024.util.WATER_BOTTLE_ITEM_STACK_TEMPLATE
 import miragefairy2024.util.isIn
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
@@ -11,9 +12,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.Items
-import net.minecraft.world.item.alchemy.PotionContents
 import net.minecraft.world.item.alchemy.Potions
 import net.minecraft.world.item.crafting.display.SlotDisplay
 import java.util.stream.Stream
@@ -39,7 +38,7 @@ object WaterBottleIngredient : CustomIngredient {
     }
 
     override fun items(): Stream<Holder<Item>> = Stream.of(Items.POTION.builtInRegistryHolder())
-    override fun display(): SlotDisplay = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(PotionContents.createItemStack(Items.POTION, Potions.WATER)))
+    override fun display(): SlotDisplay = SlotDisplay.ItemStackSlotDisplay(WATER_BOTTLE_ITEM_STACK_TEMPLATE)
 
     override fun getSerializer() = SERIALIZER
 }

@@ -33,6 +33,7 @@ import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.string
 import miragefairy2024.util.text
+import miragefairy2024.util.toTemplate
 import mirrg.kotlin.helium.unit
 import mirrg.kotlin.hydrogen.argbOf
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
@@ -55,7 +56,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.component.TooltipDisplay
 import net.minecraft.world.item.crafting.display.SlotDisplay
@@ -182,12 +182,10 @@ object FairyQuestCardIngredient : CustomIngredient {
     override fun test(stack: ItemStack) = stack isIn FairyQuestCardCard.item()
 
     override fun items(): Stream<Holder<Item>> = Stream.of(FairyQuestCardCard.item().builtInRegistryHolder())
-    override fun display(): SlotDisplay = SlotDisplay.Composite(createDisplayItemStacks().map { SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(it)) })
-
-    private fun createDisplayItemStacks() = fairyQuestRecipeRegistry.sortedEntrySet.map {
-        val itemStack = FairyQuestCardCard.item().createItemStack()
-        itemStack.setFairyQuestRecipe(it.value)
-        itemStack
+    override fun display(): SlotDisplay {
+        return SlotDisplay.Composite(fairyQuestRecipeRegistry.sortedEntrySet.map { entry ->
+            SlotDisplay.ItemStackSlotDisplay(FairyQuestCardCard.item().toTemplate { it.set(FAIRY_QUEST_RECIPE_DATA_COMPONENT_TYPE, entry.value) })
+        })
     }
 
     override fun getSerializer() = SERIALIZER
