@@ -11,11 +11,7 @@ import miragefairy2024.bootstrapMinecraftTestRegistries
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.mixins.api.SlotPositionSetter
 import miragefairy2024.client.mod.recipeviewer.RenderOverflow
-import miragefairy2024.client.mod.recipeviewer.ViewRendererRegistry
-import miragefairy2024.client.mod.recipeviewer.common.ItemViewRenderer
-import miragefairy2024.client.mod.recipeviewer.common.MultiLineTextViewRenderer
-import miragefairy2024.client.mod.recipeviewer.common.NinePatchImageViewRenderer
-import miragefairy2024.client.mod.recipeviewer.common.TooltipBackgroundViewRenderer
+import miragefairy2024.client.mod.recipeviewer.initTestViewRenderers
 import miragefairy2024.client.util.ViewToast
 import miragefairy2024.mod.TooltipViewerScreenContent
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
@@ -30,15 +26,11 @@ import miragefairy2024.mod.recipeviewer.views.Child
 import miragefairy2024.mod.recipeviewer.views.DynamicView
 import miragefairy2024.mod.recipeviewer.views.EmptyView
 import miragefairy2024.mod.recipeviewer.views.FixedWidgetView
-import miragefairy2024.mod.recipeviewer.views.ItemView
 import miragefairy2024.mod.recipeviewer.views.ListView
 import miragefairy2024.mod.recipeviewer.views.MenuSlotView
-import miragefairy2024.mod.recipeviewer.views.MultiLineTextView
-import miragefairy2024.mod.recipeviewer.views.NinePatchImageView
 import miragefairy2024.mod.recipeviewer.views.SpaceView
 import miragefairy2024.mod.recipeviewer.views.StackView
 import miragefairy2024.mod.recipeviewer.views.TextButtonView
-import miragefairy2024.mod.recipeviewer.views.TooltipBackgroundView
 import miragefairy2024.mod.recipeviewer.views.XFlatScrollbarView
 import miragefairy2024.mod.recipeviewer.views.XInventoryScrollbarView
 import miragefairy2024.mod.recipeviewer.views.XListView
@@ -165,13 +157,10 @@ class VanillaViewPlacersTest {
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         bootstrapMinecraftTestRegistries()
         // MIGRATION2612_0 +++++ ADD END +++++ */
+        initTestViewRenderers()
         with(ModContext()) {
             initVanillaViewPlacers()
         }
-        ViewRendererRegistry.register(NinePatchImageView::class.java, NinePatchImageViewRenderer)
-        ViewRendererRegistry.register(TooltipBackgroundView::class.java, TooltipBackgroundViewRenderer)
-        ViewRendererRegistry.register(ItemView::class.java, ItemViewRenderer)
-        ViewRendererRegistry.register(MultiLineTextView::class.java, MultiLineTextViewRenderer)
         VANILLA_VIEW_PLACER_REGISTRY.register { context, view: ClippedSlotView, _ ->
             val remover = context.registerMenuSlotPlacement(view.slot.index) { view.clipBounds }
             object : ViewController {
