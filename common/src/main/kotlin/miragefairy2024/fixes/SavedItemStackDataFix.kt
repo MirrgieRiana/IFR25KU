@@ -80,6 +80,10 @@ object SavedItemStackDataFix {
             References.CHUNK -> data
                 .updateList("block_entities") { it.updateBlockEntity() }
 
+            References.STRUCTURE -> data
+                .updateList("blocks") { block -> block.update("nbt") { it.updateBlockEntity() } }
+                .updateList("entities") { entity -> entity.update("nbt") { it.updateEntity() } }
+
             References.PLAYER -> data
                 .updateEntity()
                 .update("RootVehicle") { vehicle -> vehicle.update("Entity") { it.updateEntity() } }
