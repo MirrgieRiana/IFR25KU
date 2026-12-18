@@ -19,13 +19,13 @@ import miragefairy2024.client.mod.recipeviewer.rei.REI_VIEW_PLACER_REGISTRY
 import miragefairy2024.client.mod.recipeviewer.rei.ReiContainerWidget
 import miragefairy2024.client.mod.recipeviewer.rei.initReiViewPlacers
 import miragefairy2024.client.mod.recipeviewer.vanilla.GuiTestEnvironment
-import miragefairy2024.mod.common.WaterBottleIngredient
 import miragefairy2024.mod.recipeviewer.RecipeViewerCategoryCard
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.RenderingProxy
 import miragefairy2024.mod.recipeviewer.view.evaluateActualSize
 import miragefairy2024.mod.recipeviewer.views.InputSlotView
 import miragefairy2024.util.IngredientStack
+import miragefairy2024.util.WATER_BOTTLE_ITEM_STACK_TEMPLATE
 import miragefairy2024.util.hasSameItemAndComponentsAndCount
 import miragefairy2024.util.invoke
 import miragefairy2024.util.text
@@ -74,7 +74,7 @@ class InputSlotViewTest {
     @Test
     fun `水入り瓶の入力欄に水の成分を渡すのだ`() {
         val ingredient: Ingredient = Mockito.mock(Ingredient::class.java)
-        Mockito.`when`(ingredient.display()).thenReturn(WaterBottleIngredient.display())
+        Mockito.`when`(ingredient.display()).thenReturn(SlotDisplay.ItemStackSlotDisplay(WATER_BOTTLE_ITEM_STACK_TEMPLATE))
         checkInput(ingredient.toIngredientStack(), listOf(PotionContents.createItemStack(Items.POTION, Potions.WATER)))
     }
 
