@@ -19,7 +19,9 @@ import net.minecraft.world.item.Item
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.alchemy.PotionContents
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.alchemy.Potions
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.crafting.display.SlotDisplay
