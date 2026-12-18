@@ -39,7 +39,6 @@ interface ClientProxy<S : Any> {
     fun getGrassBlockColorProvider(): BlockColorProvider
     fun getFoliageBlockColorProvider(): BlockColorProvider
     fun registerItemColorProvider(item: Item, provider: ItemColorProvider)
-    fun registerCutoutModel(identifier: Identifier)
     fun <T> registerRenderingProxyBlockEntityRendererFactory(blockEntityType: BlockEntityType<T>) where T : BlockEntity, T : RenderingProxyBlockEntity
     fun <M, T> registerViewScreen(menuType: MenuType<M>) where M : AbstractContainerMenu, M : ViewProviderMenu<T>
     fun getCurrentScreen(): S?

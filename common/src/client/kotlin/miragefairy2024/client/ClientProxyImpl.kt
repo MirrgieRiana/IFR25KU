@@ -76,20 +76,10 @@ fun getItemTints(quads: QuadCollection, existingTints: List<ItemTintSource>): Li
     return existingTints + (existingTints.size until tintCount).map(::RegisteredItemTint)
 }
 
-class ClientProxyImpl : ClientProxy<Screen> {
-    private val cutoutModels = mutableMapOf<Identifier, ExtraModelKey<BlockStateModelPart>>()
+class ClientProxyImpl(private val cutoutModel: (Identifier) -> BlockStateModelPart) : ClientProxy<Screen> {
 
     init {
         ItemTintSources.ID_MAPPER.put(MirageFairy2024.identifier("registered_item_tint"), RegisteredItemTint.MAP_CODEC)
-        ModelLoadingPlugin.register { context ->
-            cutoutModels.forEach { (identifier, key) ->
-                val variant = Variant(identifier)
-                context.addModel(key, object : UnbakedExtraModel<BlockStateModelPart> {
-                    override fun resolveDependencies(resolver: ResolvableModel.Resolver) = variant.resolveDependencies(resolver)
-                    override fun bake(baker: ModelBaker) = variant.bake(baker)
-                })
-            }
-        }
     }
 
     override fun registerItemTooltipCallback(block: (stack: ItemStack, context: Item.TooltipContext, lines: MutableList<Component>) -> Unit) {
@@ -143,15 +133,9 @@ class ClientProxyImpl : ClientProxy<Screen> {
         itemColorProviders[BuiltInRegistries.ITEM.getKey(item)] = provider
     }
 
-    override fun registerCutoutModel(identifier: Identifier) {
-        cutoutModels.computeIfAbsent(identifier) { ExtraModelKey.create { identifier.toString() } }
-    }
-
     override fun <T> registerRenderingProxyBlockEntityRendererFactory(blockEntityType: BlockEntityType<T>) where T : BlockEntity, T : RenderingProxyBlockEntity {
         BlockEntityRenderers.register(blockEntityType) { context ->
-            RenderingProxyBlockEntityRenderer<T>(context) { identifier ->
-                checkNotNull(Minecraft.getInstance().modelManager.getModel(cutoutModels.getValue(identifier))) { identifier }
-            }
+            RenderingProxyBlockEntityRenderer<T>(context, cutoutModel)
         }
     }
 

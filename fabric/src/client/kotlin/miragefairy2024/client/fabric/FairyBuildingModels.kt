@@ -1,0 +1,19 @@
+package miragefairy2024.client.fabric
+
+private val modelKeys = FairyBuildingModelCard.entries.associate { card ->
+    card.identifier to ExtraModelKey.create<BlockStateModelPart> { card.identifier.toString() }
+}
+
+fun registerFairyBuildingModels() {
+    ModelLoadingPlugin.register { context ->
+        modelKeys.forEach { (identifier, key) ->
+            val variant = Variant(identifier)
+            context.addModel(key, object : UnbakedExtraModel<BlockStateModelPart> {
+                override fun resolveDependencies(resolver: ResolvableModel.Resolver) = variant.resolveDependencies(resolver)
+                override fun bake(baker: ModelBaker) = variant.bake(baker)
+            })
+        }
+    }
+}
+
+fun getFairyBuildingModel(identifier: Identifier) = checkNotNull(Minecraft.getInstance().modelManager.getModel(modelKeys.getValue(identifier))) { identifier }

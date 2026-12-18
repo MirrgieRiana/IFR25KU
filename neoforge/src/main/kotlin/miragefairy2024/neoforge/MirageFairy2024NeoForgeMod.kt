@@ -45,6 +45,7 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
                 initClientModules()
                 registerBlockRenderLayers(modEventBus)
                 registerItemModels(modEventBus)
+                registerFairyBuildingModels(modEventBus)
                 registerBlockPosesOutline()
                 modEventBus.addListener(RegisterColorHandlersEvent.BlockTintSources::class.java) { event ->
                     registerBlockTintSources { tintSources, block ->
@@ -85,7 +86,7 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             }
         }
         modEventBus.addListener(FMLClientSetupEvent::class.java) {
-            clientProxy = ClientProxyImpl()
+            clientProxy = ClientProxyImpl(::getFairyBuildingModel)
             ModEvents.onClientInit.fire { it() }
         }
     }
