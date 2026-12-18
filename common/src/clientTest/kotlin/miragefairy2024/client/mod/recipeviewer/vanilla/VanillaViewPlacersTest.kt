@@ -9,6 +9,7 @@ import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.input.KeyEvent
 import miragefairy2024.MessageViewScreenDefinition
 import miragefairy2024.ModContext
+import miragefairy2024.client.mixins.api.ContainerScreenLayout
 import miragefairy2024.client.mixins.api.SlotPositionSetter
 import miragefairy2024.client.mod.recipeviewer.RenderOverflow
 import miragefairy2024.client.mod.recipeviewer.initTestViewRenderers
@@ -89,11 +90,18 @@ private class PlacerTestView : FixedWidgetView(IntPoint(100, 100)) {
     var detaches = 0
 }
 
-private class ClippedSlotView(val slot: Slot) : FixedWidgetView(IntPoint(40, 40)) {
+private class ClippedSlotView(val slot: Slot) : FixedWidgetView(IntPoint(48, 40)) {
     var clipBounds = IntRectangle.ZERO
 }
 
-private class ClippedSlotTestScreen(menu: AbstractContainerMenu, inventory: Inventory, private val view: ClippedSlotView) : ViewContainerScreen<AbstractContainerMenu>(menu, inventory, text { empty() }) {
+private class ClippedSlotTestScreen(menu: AbstractContainerMenu, inventory: Inventory, private val view: ClippedSlotView) : ViewContainerScreen<AbstractContainerMenu>(menu, inventory, text { empty() }), ContainerScreenLayout {
+    var configuredImageSize: IntPoint? = null
+        private set
+
+    override fun `mirageFairy2024$setImageSize`(width: Int, height: Int) {
+        configuredImageSize = IntPoint(width, height)
+    }
+
     override fun createRootView(screenEventSource: ScreenEventSource) = view
 
     fun setClip(offsetX: Int, offsetY: Int) {
@@ -274,6 +282,7 @@ class VanillaViewPlacersTest {
             minecraft.screen = screen
             try {
                 screen.init(100, 100)
+                Assertions.assertEquals(IntPoint(48, 40), screen.configuredImageSize)
                 listOf(IntPoint(-17, 0), IntPoint(32, 0), IntPoint(0, -17), IntPoint(0, 32)).forEach { (x, y) ->
                     screen.setClip(x, y)
                     screen.extractRenderState(graphics, 0, 0, 0.0F)
