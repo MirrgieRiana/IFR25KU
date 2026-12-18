@@ -10,8 +10,10 @@ import miragefairy2024.ModEvents
 import miragefairy2024.Modules
 import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
+import miragefairy2024.client.neoforge.getFairyBuildingModel
 import miragefairy2024.client.neoforge.registerBlockPosesOutline
 import miragefairy2024.client.neoforge.registerBlockRenderLayers
+import miragefairy2024.client.neoforge.registerFairyBuildingModels
 import miragefairy2024.client.neoforge.registerItemModels
 import miragefairy2024.client.util.registerBlockTintSources
 import miragefairy2024.clientProxy
@@ -40,6 +42,7 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
                 initClientModules()
                 registerBlockRenderLayers(modEventBus)
                 registerItemModels(modEventBus)
+                registerFairyBuildingModels(modEventBus)
                 registerBlockPosesOutline()
                 modEventBus.addListener(RegisterColorHandlersEvent.BlockTintSources::class.java) { event ->
                     registerBlockTintSources { tintSources, block ->
@@ -79,7 +82,7 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             }
         }
         modEventBus.addListener(FMLClientSetupEvent::class.java) {
-            clientProxy = ClientProxyImpl()
+            clientProxy = ClientProxyImpl(::getFairyBuildingModel)
             ModEvents.onClientInit.fire { it() }
         }
     }

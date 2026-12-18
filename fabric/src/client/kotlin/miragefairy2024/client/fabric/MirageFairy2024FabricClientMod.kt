@@ -15,10 +15,11 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
             initClientModules()
         }
 
-        clientProxy = ClientProxyImpl()
+        clientProxy = ClientProxyImpl(::getFairyBuildingModel)
         ModEvents.onClientInit.fire { it() }
         registerBlockRenderLayers()
         registerItemModels()
+        registerFairyBuildingModels()
         registerBlockPosesOutline()
         registerBlockTintSources { tintSources, block ->
             BlockColorRegistry.register(tintSources, block)

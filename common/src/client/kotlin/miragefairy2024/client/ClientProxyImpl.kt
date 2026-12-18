@@ -21,9 +21,6 @@ import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
 import miragefairy2024.platformProxy
-import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
-import net.fabricmc.fabric.api.client.model.loading.v1.UnbakedExtraModel
 import net.minecraft.client.Minecraft
 import net.minecraft.client.color.item.ItemTintSource
 import net.minecraft.client.color.item.ItemTintSources
@@ -34,7 +31,6 @@ import net.minecraft.client.renderer.BiomeColors
 import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.block.BlockAndTintGetter
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
-import net.minecraft.client.renderer.block.dispatch.Variant
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
@@ -45,8 +41,6 @@ import net.minecraft.client.renderer.item.ItemStackRenderState
 import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.client.renderer.state.level.CameraRenderState
 import net.minecraft.client.renderer.texture.OverlayTexture
-import net.minecraft.client.resources.model.ModelBaker
-import net.minecraft.client.resources.model.ResolvableModel
 import net.minecraft.client.resources.model.geometry.QuadCollection
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
@@ -89,20 +83,10 @@ fun getItemTints(quads: QuadCollection, existingTints: List<ItemTintSource>): Li
     return existingTints + (existingTints.size until tintCount).map(::RegisteredItemTint)
 }
 
-class ClientProxyImpl : ClientProxy<Screen> {
-    private val cutoutModels = mutableMapOf<Identifier, ExtraModelKey<BlockStateModelPart>>()
+class ClientProxyImpl(private val cutoutModel: (Identifier) -> BlockStateModelPart) : ClientProxy<Screen> {
 
     init {
         ItemTintSources.ID_MAPPER.put(MirageFairy2024.identifier("registered_item_tint"), RegisteredItemTint.MAP_CODEC)
-        ModelLoadingPlugin.register { context ->
-            cutoutModels.forEach { (identifier, key) ->
-                val variant = Variant(identifier)
-                context.addModel(key, object : UnbakedExtraModel<BlockStateModelPart> {
-                    override fun resolveDependencies(resolver: ResolvableModel.Resolver) = variant.resolveDependencies(resolver)
-                    override fun bake(baker: ModelBaker) = variant.bake(baker)
-                })
-            }
-        }
     }
 
     override fun registerItemTooltipCallback(block: (stack: ItemStack, context: Item.TooltipContext, lines: MutableList<Component>) -> Unit) {
@@ -138,15 +122,9 @@ class ClientProxyImpl : ClientProxy<Screen> {
         itemColorProviders[BuiltInRegistries.ITEM.getKey(item)] = provider
     }
 
-    override fun registerCutoutModel(identifier: Identifier) {
-        cutoutModels.computeIfAbsent(identifier) { ExtraModelKey.create { identifier.toString() } }
-    }
-
     override fun <T> registerRenderingProxyBlockEntityRendererFactory(blockEntityType: BlockEntityType<T>) where T : BlockEntity, T : RenderingProxyBlockEntity {
         BlockEntityRenderers.register(blockEntityType) { context ->
-            RenderingProxyBlockEntityRenderer<T>(context) { identifier ->
-                checkNotNull(Minecraft.getInstance().modelManager.getModel(cutoutModels.getValue(identifier))) { identifier }
-            }
+            RenderingProxyBlockEntityRenderer<T>(context, cutoutModel)
         }
     }
 

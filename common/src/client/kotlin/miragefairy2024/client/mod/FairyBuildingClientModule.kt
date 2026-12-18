@@ -4,13 +4,10 @@ import java.util.Optional
 import kotlin.math.roundToInt
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-import miragefairy2024.ModEvents
 import miragefairy2024.client.lib.MachineScreen
 import miragefairy2024.client.util.registerHandledScreen
-import miragefairy2024.clientProxy
 import miragefairy2024.mod.fairybuilding.FOLIA_TRANSLATION
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
-import miragefairy2024.mod.fairybuilding.FairyBuildingModelCard
 import miragefairy2024.mod.fairybuilding.FairyBuildingScreenHandler
 import miragefairy2024.mod.fairybuilding.FairyCollectorCard
 import miragefairy2024.mod.fairybuilding.FairyCollectorScreenHandler
@@ -25,12 +22,6 @@ import net.minecraft.client.renderer.RenderPipelines
 
 context(_: ModContext)
 fun initFairyBuildingClientModule() {
-    ModEvents.onClientInit {
-        FairyBuildingModelCard.entries.forEach { card ->
-            clientProxy!!.registerCutoutModel(card.identifier)
-        }
-    }
-
     FairyHouseCard.screenHandlerType.registerHandledScreen { gui, inventory, title -> FairyHouseScreen(FairyHouseCard, MachineScreen.Arguments(gui, inventory, title)) }
     FairyCollectorCard.screenHandlerType.registerHandledScreen { gui, inventory, title -> FairyCollectorScreen(FairyCollectorCard, MachineScreen.Arguments(gui, inventory, title)) }
 }
