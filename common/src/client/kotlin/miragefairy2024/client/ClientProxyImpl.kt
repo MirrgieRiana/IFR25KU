@@ -56,14 +56,12 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 
+private val blockRenderLayers = mutableMapOf<Block, ChunkSectionLayer>()
+
 fun getBlockRenderLayer(block: Block): ChunkSectionLayer? {
     // 葉はバニラの葉の描画設定に従うのだ～🌱
     if (block is LeavesBlock) return null
-    return when (platformProxy!!.getBlockRenderLayer(block)) {
-        BlockRenderLayer.CUTOUT -> ChunkSectionLayer.CUTOUT
-        BlockRenderLayer.TRANSLUCENT -> ChunkSectionLayer.TRANSLUCENT
-        null -> null
-    }
+    return blockRenderLayers[block]
 }
 
 private val itemColorProviders = mutableMapOf<Identifier, ItemColorProvider>()
@@ -89,6 +87,14 @@ class ClientProxyImpl(private val cutoutModel: (Identifier) -> BlockStateModelPa
     }
 
     override fun getItemTooltip(itemStack: ItemStack): List<Component> = Screen.getTooltipFromItem(Minecraft.getInstance(), itemStack)
+
+    override fun registerCutoutRenderLayer(block: () -> Block) {
+        blockRenderLayers[block()] = ChunkSectionLayer.CUTOUT
+    }
+
+    override fun registerTranslucentRenderLayer(block: () -> Block) {
+        blockRenderLayers[block()] = ChunkSectionLayer.TRANSLUCENT
+    }
 
     override fun getClientPlayer(): Player? = Minecraft.getInstance().player
 
