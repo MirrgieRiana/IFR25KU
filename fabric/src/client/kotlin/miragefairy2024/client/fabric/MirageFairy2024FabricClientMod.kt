@@ -17,6 +17,9 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
 
         clientProxy = ClientProxyImpl()
         ModEvents.onClientInit.fire { it() }
+        registerBlockRenderLayers()
+        registerItemModels()
+        registerBlockPosesOutline()
         registerBlockTintSources { tintSources, block ->
             BlockColorRegistry.register(tintSources, block)
         }

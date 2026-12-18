@@ -52,7 +52,6 @@ import miragefairy2024.util.times
 import miragefairy2024.util.toTextureSource
 import miragefairy2024.util.with
 import miragefairy2024.util.withHorizontalRotation
-import miragefairy2024.util.withId
 import mirrg.kotlin.hydrogen.formatAs
 import mirrg.kotlin.java.hydrogen.floorMod
 import mirrg.kotlin.java.hydrogen.orNull

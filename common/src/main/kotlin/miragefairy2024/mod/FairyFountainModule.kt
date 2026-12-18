@@ -47,7 +47,6 @@ import miragefairy2024.util.times
 import miragefairy2024.util.translate
 import miragefairy2024.util.weightedRandom
 import miragefairy2024.util.withHorizontalRotation
-import miragefairy2024.util.withId
 import mirrg.kotlin.helium.Single
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
 import net.minecraft.core.BlockPos

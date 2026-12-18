@@ -1,6 +1,5 @@
 package miragefairy2024.mod
 
-import miragefairy2024.bootstrapMinecraftTestRegistries
 import miragefairy2024.ClientProxy
 import miragefairy2024.MessageViewScreenDefinition
 import miragefairy2024.bootstrapMinecraftTestRegistries

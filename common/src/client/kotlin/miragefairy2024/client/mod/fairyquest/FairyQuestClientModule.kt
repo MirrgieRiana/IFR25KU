@@ -7,18 +7,14 @@ import miragefairy2024.client.util.CuboidItemModelOverlay
 import miragefairy2024.client.util.stack
 import miragefairy2024.mod.fairyquest.FairyQuestCardCard
 import miragefairy2024.mod.fairyquest.getFairyQuestRecipe
-import miragefairy2024.util.createItemStack
-import miragefairy2024.util.identifierOf
 import miragefairy2024.util.isNotIn
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
-import net.minecraft.client.renderer.item.CuboidItemModelWrapper
 import net.minecraft.client.renderer.item.ItemModel
 import net.minecraft.client.renderer.item.ItemModelResolver
 import net.minecraft.client.renderer.item.ItemStackRenderState
+import net.minecraft.client.renderer.item.ModelRenderProperties
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.client.renderer.rendertype.RenderTypes
 import net.minecraft.core.Direction
@@ -28,22 +24,17 @@ import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.NetherPortalBlock
+import org.joml.Matrix4fc
 
 context(_: ModContext)
 fun initFairyQuestClientModule() {
-    ModelLoadingPlugin.register { context ->
-        context.modifyItemModelAfterBake().register { model, bakeContext ->
-            if (bakeContext.itemId() != FairyQuestCardCard.identifier) return@register model
-            val source = bakeContext.sourceModel() as? CuboidItemModelWrapper.Unbaked ?: return@register model
-            FairyQuestItemModel(model, source, bakeContext)
-        }
-    }
+    CuboidItemModelOverlay.register(FairyQuestCardCard.identifier, ::FairyQuestItemModel)
 }
 
 private class FairyQuestOverlay(val portal: List<BlockStateModelPart>, val icon: ItemStackRenderState?)
 
-private class FairyQuestItemModel(model: ItemModel, source: CuboidItemModelWrapper.Unbaked, context: ModelModifier.AfterBakeItem.Context) :
-    CuboidItemModelOverlay<FairyQuestOverlay>(model, source, context) {
+private class FairyQuestItemModel(model: ItemModel, properties: ModelRenderProperties, transformation: Matrix4fc) :
+    CuboidItemModelOverlay<FairyQuestOverlay>(model, properties, transformation) {
 
     private val portalBlockState = Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS, Direction.Axis.X)
 

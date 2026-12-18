@@ -6,8 +6,6 @@ import mirrg.kotlin.helium.unit
 import net.minecraft.core.Direction
 import net.minecraft.world.Container
 import net.minecraft.world.WorldlyContainer
-import net.minecraft.world.entity.EquipmentSlot
-import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack

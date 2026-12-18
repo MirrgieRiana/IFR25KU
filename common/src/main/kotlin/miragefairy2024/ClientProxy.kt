@@ -26,13 +26,10 @@ var clientProxy: ClientProxy<*>? = null
 interface ClientProxy<S : Any> {
     fun registerItemTooltipCallback(block: (stack: ItemStack, context: Item.TooltipContext, lines: MutableList<Component>) -> Unit)
     fun getItemTooltip(itemStack: ItemStack): List<Component>
-    fun registerCutoutRenderLayer(block: () -> Block)
-    fun registerTranslucentRenderLayer(block: () -> Block)
     fun getClientPlayer(): Player?
     fun getBlockColorProvider(block: Block): BlockColorProvider?
     fun getGrassBlockColorProvider(): BlockColorProvider
     fun getFoliageBlockColorProvider(): BlockColorProvider
-    fun getItemColorProvider(item: Item): ItemColorProvider?
     fun registerItemColorProvider(item: Item, provider: ItemColorProvider)
     fun registerCutoutModel(identifier: Identifier)
     fun <T> registerRenderingProxyBlockEntityRendererFactory(blockEntityType: BlockEntityType<T>) where T : BlockEntity, T : RenderingProxyBlockEntity

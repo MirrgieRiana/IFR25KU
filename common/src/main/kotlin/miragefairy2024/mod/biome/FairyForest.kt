@@ -25,7 +25,6 @@ import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.minecraft.core.HolderGetter
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.worldgen.BiomeDefaultFeatures
-import net.minecraft.data.worldgen.placement.VegetationPlacements
 import net.minecraft.data.worldgen.placement.AquaticPlacements
 import net.minecraft.tags.BiomeTags
 import net.minecraft.world.attribute.EnvironmentAttributes

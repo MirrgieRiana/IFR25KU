@@ -1,6 +1,5 @@
 package miragefairy2024.mod.fairy
 
-import miragefairy2024.bootstrapMinecraftTestRegistries
 import miragefairy2024.ClientProxy
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.bootstrapMinecraftTestRegistries

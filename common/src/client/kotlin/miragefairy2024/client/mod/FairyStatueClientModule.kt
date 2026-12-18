@@ -8,31 +8,25 @@ import miragefairy2024.mod.fairy.FairyStatueBlockItem
 import miragefairy2024.mod.fairy.FairyStatueCard
 import miragefairy2024.mod.fairy.createFairyItemStack
 import miragefairy2024.mod.fairy.getFairyMotif
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier
 import net.minecraft.client.renderer.SubmitNodeCollector
-import net.minecraft.client.renderer.item.CuboidItemModelWrapper
 import net.minecraft.client.renderer.item.ItemModel
 import net.minecraft.client.renderer.item.ItemModelResolver
 import net.minecraft.client.renderer.item.ItemStackRenderState
+import net.minecraft.client.renderer.item.ModelRenderProperties
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
+import org.joml.Matrix4fc
 
 context(_: ModContext)
 fun initFairyStatueClientModule() {
-    val statueIds = FairyStatueCard.entries.map { it.identifier }.toSet()
-    ModelLoadingPlugin.register { context ->
-        context.modifyItemModelAfterBake().register { model, bakeContext ->
-            if (bakeContext.itemId() !in statueIds) return@register model
-            val source = bakeContext.sourceModel() as? CuboidItemModelWrapper.Unbaked ?: return@register model
-            FairyStatueItemModel(model, source, bakeContext)
-        }
+    FairyStatueCard.entries.forEach { card ->
+        CuboidItemModelOverlay.register(card.identifier, ::FairyStatueItemModel)
     }
 }
 
-private class FairyStatueItemModel(model: ItemModel, source: CuboidItemModelWrapper.Unbaked, context: ModelModifier.AfterBakeItem.Context) :
-    CuboidItemModelOverlay<ItemStackRenderState>(model, source, context) {
+private class FairyStatueItemModel(model: ItemModel, properties: ModelRenderProperties, transformation: Matrix4fc) :
+    CuboidItemModelOverlay<ItemStackRenderState>(model, properties, transformation) {
 
     override fun extractOverlay(output: ItemStackRenderState, stack: ItemStack, resolver: ItemModelResolver): ItemStackRenderState? {
         if (stack.item !is FairyStatueBlockItem) return null

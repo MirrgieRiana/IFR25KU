@@ -54,7 +54,6 @@ import miragefairy2024.util.text
 import miragefairy2024.util.times
 import miragefairy2024.util.toIdentifier
 import miragefairy2024.util.withHorizontalRotation
-import miragefairy2024.util.withId
 import mirrg.kotlin.helium.castOrNull
 import mirrg.kotlin.java.hydrogen.toOptional
 import net.minecraft.core.BlockPos

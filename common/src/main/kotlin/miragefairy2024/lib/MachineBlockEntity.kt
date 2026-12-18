@@ -7,7 +7,6 @@ import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.ItemStacks
 import miragefairy2024.util.copyItemStacksFrom
-import miragefairy2024.util.reset
 import miragefairy2024.util.toNonNullList
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction

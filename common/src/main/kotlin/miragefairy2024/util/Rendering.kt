@@ -1,12 +1,14 @@
 package miragefairy2024.util
 
 import miragefairy2024.BlockColorProvider
+import miragefairy2024.BlockRenderLayer
 import miragefairy2024.ItemColorProvider
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.clientProxy
+import miragefairy2024.platformProxy
 import mirrg.kotlin.helium.castOrThrow
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
@@ -17,12 +19,12 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 
 context(_: ModContext)
 fun (() -> Block).registerCutoutRenderLayer() = ModEvents.onClientInit {
-    clientProxy!!.registerCutoutRenderLayer(this)
+    platformProxy!!.registerBlockRenderLayer(this(), BlockRenderLayer.CUTOUT)
 }
 
 context(_: ModContext)
 fun (() -> Block).registerTranslucentRenderLayer() = ModEvents.onClientInit {
-    clientProxy!!.registerTranslucentRenderLayer(this)
+    platformProxy!!.registerBlockRenderLayer(this(), BlockRenderLayer.TRANSLUCENT)
 }
 
 context(_: ModContext)
