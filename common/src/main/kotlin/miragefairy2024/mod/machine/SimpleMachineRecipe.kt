@@ -184,6 +184,7 @@ open class SimpleMachineRecipe(
     override fun group() = group
     // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun showNotification() = true
+
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun placementInfo(): PlacementInfo = PlacementInfo.create(inputs.map { it.ingredient })
     override fun recipeBookCategory(): RecipeBookCategory = RecipeBookCategories.CRAFTING_MISC
@@ -409,7 +410,9 @@ class SimpleMachineRecipeJsonBuilder<R : SimpleMachineRecipe>(
     override fun save(recipeOutput: RecipeOutput, recipeId: Identifier) {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun save(recipeOutput: RecipeOutput, recipeId: ResourceKey<Recipe<*>>) {
+    override fun save(output: RecipeOutput, location: ResourceKey<Recipe<*>>) {
+        val recipeOutput = output
+        val recipeId = location
     // MIGRATION2612_0 +++++ ADD END +++++ */
         check(criteria.isNotEmpty()) { "No way of obtaining recipe $recipeId" }
         val advancementBuilder = recipeOutput.advancement()

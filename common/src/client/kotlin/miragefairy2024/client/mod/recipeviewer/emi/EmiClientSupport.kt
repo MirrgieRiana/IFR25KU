@@ -67,7 +67,7 @@ fun initEmiClientSupport() {
                     listOf(informationEntry.input().toEmiIngredient()),
                     listOf(text { "== "() + informationEntry.title + " =="() }) + informationEntry.contents,
                     informationEntry.id,
-                )
+                ),
             )
         }
     }
@@ -109,7 +109,7 @@ fun initEmiClientSupport() {
                 item(),
                 Comparison.of(
                     { a, b -> dataComponentTypes().all { a[it] == b[it] } },
-                    { itemStack -> Objects.hash(*dataComponentTypes().map { itemStack[it] }.toTypedArray()) }
+                    { itemStack -> Objects.hash(*dataComponentTypes().map { itemStack[it] }.toTypedArray()) },
                 ),
             )
         }

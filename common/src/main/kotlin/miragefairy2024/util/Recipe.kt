@@ -111,9 +111,7 @@ fun <T : RecipeBuilder> T.criterion(item: Item) = this.also { it.unlockedBy("has
 fun <T : RecipeBuilder> T.criterion(tagKey: TagKey<Item>) = this.also { it.unlockedBy("has_${tagKey.location().path}", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(tagKey))) }
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-fun <T : RecipeBuilder> T.criterion(tagKey: TagKey<Item>, items: HolderGetter<Item>) = this.also {
-    it.unlockedBy("has_${tagKey.location().path}", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(items, tagKey)))
-}
+fun <T : RecipeBuilder> T.criterion(tagKey: TagKey<Item>, items: HolderGetter<Item>) = this.also { it.unlockedBy("has_${tagKey.location.path}", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(items, tagKey))) }
 // MIGRATION2612_0 +++++ ADD END +++++ */
 fun <T : RecipeBuilder> T.group(item: Item) = this.also { it.group(recipeGroupRegistry[item] ?: "${item.getIdentifier()}") }
 
@@ -325,6 +323,7 @@ fun registerSpecialRecipe(
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         override fun getRemainingItems(input: CraftingInput) = matcher(input)?.getRemainder() ?: CraftingRecipe.defaultCraftingReminder(input)
         // MIGRATION2612_0 +++++ ADD END +++++ */
+
         // MIGRATION2612_0 ----- DELETE START ----- //
         override fun canCraftInDimensions(width: Int, height: Int): Boolean {
             if (minSlots != null && width * height < minSlots) return false

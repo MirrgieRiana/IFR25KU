@@ -1,7 +1,7 @@
 package miragefairy2024.client.util
 
 
-internal abstract class CuboidItemModelOverlay<T : Any>(
+abstract class CuboidItemModelOverlay<T : Any>(
     private val baseModel: ItemModel,
     source: CuboidItemModelWrapper.Unbaked,
     context: ModelModifier.AfterBakeItem.Context,

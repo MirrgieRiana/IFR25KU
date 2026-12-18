@@ -104,8 +104,6 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         viewAdapter.tick()
     }
 
-    private var slotScissorEnabled = false
-
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
     // MIGRATION2612_0 ----- DELETE END ----- //

@@ -228,6 +228,7 @@ fun GuiGraphicsExtractor.drawNinePatchImage(bounds: IntRectangle, ninePatchTextu
     /** 9 分割画像のパッチ 1 枚を描くための 4 頂点をバッファに追加するのだ～🌱 */
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
+    /** 9 分割画像のパッチ 1 枚分の描画を追加するのだ～🌱 */
     // MIGRATION2612_0 +++++ ADD END +++++ */
     fun addQuad(x: Int, y: Int, width: Int, height: Int, u: Int, v: Int, uWidth: Int, vHeight: Int) {
         val minU = u.toFloat() / sw0

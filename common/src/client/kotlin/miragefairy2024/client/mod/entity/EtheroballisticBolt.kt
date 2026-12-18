@@ -40,6 +40,8 @@ class EtheroballisticBoltEntityRenderer(context: EntityRendererProvider.Context)
         }
     }
 
+    private val texture = "textures/entity/" * EtheroballisticBoltCard.identifier * ".png"
+
     // MIGRATION2612_0 ----- DELETE START ----- //
     private val renderState = BoltRenderState()
 
@@ -67,7 +69,7 @@ class EtheroballisticBoltEntityRenderer(context: EntityRendererProvider.Context)
     }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    private val renderType: RenderType = RenderTypes.entityCutout("textures/entity/" * EtheroballisticBoltCard.identifier * ".png")
+    private val renderType: RenderType = RenderTypes.entityCutout(texture)
     private val modelPart: ModelPart = context.bakeLayer(MAIN.entityModelLayer)
 
     override fun createRenderState() = BoltRenderState()

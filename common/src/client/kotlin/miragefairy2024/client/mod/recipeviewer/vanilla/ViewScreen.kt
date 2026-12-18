@@ -149,8 +149,7 @@ abstract class ViewScreen(title: Component) : Screen(title), ChildMouseClickList
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun keyPressed(event: KeyEvent): Boolean {
-        val keyCode = event.key()
-        when (keyCode) {
+        when (event.key()) {
             GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT -> return super.keyPressed(event)
     // MIGRATION2612_0 +++++ ADD END +++++ */
         }

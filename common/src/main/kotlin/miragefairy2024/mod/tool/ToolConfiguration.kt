@@ -90,7 +90,6 @@ abstract class ToolConfiguration {
     val effectiveBlocks = mutableListOf<Block>()
     val effectiveBlockTags = mutableListOf<TagKey<Block>>()
     var miningDamage = 1
-    var attackDurabilityCost: Int? = null
     var magicMiningDamage = 1.0
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     var itemDamagePerAttackOverride: Int? = null

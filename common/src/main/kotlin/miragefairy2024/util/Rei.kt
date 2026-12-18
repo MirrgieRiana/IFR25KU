@@ -23,9 +23,9 @@ fun Iterable<EntryStack<*>>.toEntryIngredient(): EntryIngredient = EntryIngredie
 fun Collection<ItemStack>.toEntryIngredient(): EntryIngredient = EntryIngredients.ofItemStacks(this)
 
 fun IngredientStack.toEntryIngredient(): EntryIngredient {
-    if (ingredient.isEmpty) return EntryIngredient.empty()
-    val itemStacks = this.getDisplayItemStacks()
-    if (itemStacks.size == 0) return EntryIngredient.empty()
+    if (this.ingredient.isEmpty) return EntryIngredient.empty()
+    val itemStacks = this.getDisplayItemStacks(BasicDisplay.registryAccess())
+    if (itemStacks.isEmpty()) return EntryIngredient.empty()
     if (itemStacks.size == 1) return itemStacks.single().toEntryIngredient()
     return itemStacks
         .filter { it.isNotEmpty }

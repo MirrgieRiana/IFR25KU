@@ -1082,7 +1082,7 @@ open class BlockMaterialCard(
         block.register()
         item.register()
 
-        item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         initBlockStateGeneration()
         initModelGeneration()
@@ -1159,7 +1159,7 @@ fun initBlockMaterialsModule() {
     // 耐霊石の分解レシピ
     registerSimpleMachineRecipeGeneration(
         AthanorRecipeCard,
-        inputs = listOf({ SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMICS_TAG.toIngredient(it), 4) }),
+        inputs = listOf({ items -> SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMICS_TAG.toIngredient(items), 4) }),
         outputs = listOf(
             { Items.SANDSTONE.createItemStack(4) },
             { MaterialCard.XARPITE.item().createItemStack(1) },
@@ -1168,7 +1168,7 @@ fun initBlockMaterialsModule() {
     ) on AURA_RESISTANT_CERAMICS_TAG modId MirageFairy2024.MOD_ID from AURA_RESISTANT_CERAMICS_TAG
     registerSimpleMachineRecipeGeneration(
         AthanorRecipeCard,
-        inputs = listOf({ SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMIC_SLABS_TAG.toIngredient(it), 8) }),
+        inputs = listOf({ items -> SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMIC_SLABS_TAG.toIngredient(items), 8) }),
         outputs = listOf(
             { Items.SANDSTONE_SLAB.createItemStack(8) },
             { MaterialCard.XARPITE.item().createItemStack(1) },
@@ -1177,7 +1177,7 @@ fun initBlockMaterialsModule() {
     ) on AURA_RESISTANT_CERAMIC_SLABS_TAG modId MirageFairy2024.MOD_ID from AURA_RESISTANT_CERAMIC_SLABS_TAG
     registerSimpleMachineRecipeGeneration(
         AthanorRecipeCard,
-        inputs = listOf({ SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMIC_STAIRS_TAG.toIngredient(it), 16) }),
+        inputs = listOf({ items -> SimpleMachineRecipe.Input(AURA_RESISTANT_CERAMIC_STAIRS_TAG.toIngredient(items), 16) }),
         outputs = listOf(
             { Items.SANDSTONE_STAIRS.createItemStack(16) },
             { MaterialCard.XARPITE.item().createItemStack(3) },

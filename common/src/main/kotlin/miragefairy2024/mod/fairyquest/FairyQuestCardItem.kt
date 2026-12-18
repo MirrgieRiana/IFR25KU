@@ -72,9 +72,13 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.ItemStackTemplate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
+import net.minecraft.world.item.crafting.display.SlotDisplay
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 import java.util.function.Consumer
@@ -109,7 +113,7 @@ context(_: ModContext)
 fun initFairyQuestCardItem() {
     FairyQuestCardCard.let { card ->
         card.item.register()
-        card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey) {
+        card.item.registerItemGroup(mirageFairy2024ItemGroupCard) {
             fairyQuestRecipeRegistry.sortedEntrySet.map {
                 val itemStack = card.item().createItemStack()
                 itemStack.setFairyQuestRecipe(it.value)
@@ -240,17 +244,18 @@ object FairyQuestCardIngredient : CustomIngredient {
     override fun requiresTesting() = true
     override fun test(stack: ItemStack) = stack isIn FairyQuestCardCard.item()
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    override fun getMatchingStacks() = createDisplayItemStacks()
+    // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun items(): Stream<Holder<Item>> = Stream.of(FairyQuestCardCard.item().builtInRegistryHolder())
-
+    override fun display(): SlotDisplay = SlotDisplay.Composite(createDisplayItemStacks().map { SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(it)) })
     // MIGRATION2612_0 +++++ ADD END +++++ */
-    override fun display(): SlotDisplay {
-        val displays = fairyQuestRecipeRegistry.sortedEntrySet.map {
-            val itemStack = FairyQuestCardCard.item().createItemStack()
-            itemStack.setFairyQuestRecipe(it.value)
-            SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(itemStack))
-        }
-        return SlotDisplay.Composite(displays)
+
+    private fun createDisplayItemStacks() = fairyQuestRecipeRegistry.sortedEntrySet.map {
+        val itemStack = FairyQuestCardCard.item().createItemStack()
+        itemStack.setFairyQuestRecipe(it.value)
+        itemStack
     }
 
     override fun getSerializer() = SERIALIZER
