@@ -56,33 +56,32 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 
+fun getBlockRenderLayer(block: Block): ChunkSectionLayer? {
+    // 葉はバニラの葉の描画設定に従うのだ～🌱
+    if (block is LeavesBlock) return null
+    return when (platformProxy!!.getBlockRenderLayer(block)) {
+        BlockRenderLayer.CUTOUT -> ChunkSectionLayer.CUTOUT
+        BlockRenderLayer.TRANSLUCENT -> ChunkSectionLayer.TRANSLUCENT
+        null -> null
+    }
+}
+
+private val itemColorProviders = mutableMapOf<Identifier, ItemColorProvider>()
+
+fun hasItemColorProvider(identifier: Identifier) = identifier in itemColorProviders
+
+fun getItemTints(quads: QuadCollection, existingTints: List<ItemTintSource>): List<ItemTintSource> {
+    val tintCount = (quads.getAll().maxOfOrNull { it.materialInfo().tintIndex() } ?: -1) + 1
+    if (tintCount <= existingTints.size) return existingTints
+    return existingTints + (existingTints.size until tintCount).map(::RegisteredItemTint)
+}
+
 class ClientProxyImpl : ClientProxy<Screen> {
-    private val blockRenderLayers = mutableMapOf<Block, ChunkSectionLayer>()
-    private val itemColorProviders = mutableMapOf<Identifier, ItemColorProvider>()
     private val cutoutModels = mutableMapOf<Identifier, ExtraModelKey<BlockStateModelPart>>()
 
     init {
         ItemTintSources.ID_MAPPER.put(MirageFairy2024.identifier("registered_item_tint"), RegisteredItemTint.MAP_CODEC)
         ModelLoadingPlugin.register { context ->
-            context.modifyBlockModelAfterBake().register { model, bakeContext ->
-                val block = bakeContext.state().block
-                val layer = blockRenderLayers[block]
-                // 葉はバニラの葉の描画設定に従うのだ～🌱
-                if (layer == null || block is LeavesBlock) model else BlockRenderLayerModel(model, layer)
-            }
-            context.modifyItemModelBeforeBake().register { model, bakeContext ->
-                if (bakeContext.itemId() !in itemColorProviders || model !is CuboidItemModelWrapper.Unbaked) return@register model
-
-                val baker = bakeContext.bakingContext().blockModelBaker()
-                val resolved = baker.getModel(model.model())
-                val quads = resolved.bakeTopGeometry(resolved.topTextureSlots, baker, BlockModelRotation.IDENTITY)
-                val tintCount = (quads.getAll().maxOfOrNull { it.materialInfo().tintIndex() } ?: -1) + 1
-                val existingTints = model.tints()
-                if (tintCount <= existingTints.size) return@register model
-
-                val tints = existingTints + (existingTints.size until tintCount).map(::RegisteredItemTint)
-                CuboidItemModelWrapper.Unbaked(model.model(), model.transformation(), tints)
-            }
             cutoutModels.forEach { (identifier, key) ->
                 val variant = Variant(identifier)
                 context.addModel(key, object : UnbakedExtraModel<BlockStateModelPart> {
@@ -100,14 +99,6 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun getItemTooltip(itemStack: ItemStack): List<Component> = Screen.getTooltipFromItem(Minecraft.getInstance(), itemStack)
-
-    override fun registerCutoutRenderLayer(block: () -> Block) {
-        blockRenderLayers[block()] = ChunkSectionLayer.CUTOUT
-    }
-
-    override fun registerTranslucentRenderLayer(block: () -> Block) {
-        blockRenderLayers[block()] = ChunkSectionLayer.TRANSLUCENT
-    }
 
     override fun getClientPlayer(): Player? = Minecraft.getInstance().player
 
@@ -147,8 +138,6 @@ class ClientProxyImpl : ClientProxy<Screen> {
         if (level == null || blockPos == null) FoliageColor.FOLIAGE_DEFAULT else BiomeColors.getAverageFoliageColor(level as BlockAndTintGetter, blockPos)
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
-
-    override fun getItemColorProvider(item: Item) = itemColorProviders[BuiltInRegistries.ITEM.getKey(item)]
 
     override fun registerItemColorProvider(item: Item, provider: ItemColorProvider) {
         itemColorProviders[BuiltInRegistries.ITEM.getKey(item)] = provider
@@ -204,34 +193,9 @@ private class RegisteredItemTint(private val index: Int) : ItemTintSource {
     }
 
     override fun calculate(stack: ItemStack, level: ClientLevel?, entity: LivingEntity?) =
-        clientProxy?.getItemColorProvider(stack.item)?.invoke(stack, index) ?: -1
+        itemColorProviders[BuiltInRegistries.ITEM.getKey(stack.item)]?.invoke(stack, index) ?: -1
 
     override fun type() = MAP_CODEC
-}
-
-private class BlockRenderLayerModel(model: BlockStateModel, private val layer: ChunkSectionLayer) : WrapperBlockStateModel(model) {
-    override fun emitQuads(emitter: QuadEmitter, level: BlockAndTintGetter, pos: BlockPos, state: BlockState, random: RandomSource, cullTest: Predicate<Direction?>) {
-        emitter.pushTransform { quad ->
-            quad.chunkLayer(layer)
-            true
-        }
-        try {
-            super.emitQuads(emitter, level, pos, state, random, cullTest)
-        } finally {
-            emitter.popTransform()
-        }
-    }
-
-    override fun materialFlags() = applyLayer(super.materialFlags())
-
-    override fun materialFlags(level: BlockAndTintGetter, pos: BlockPos, state: BlockState, random: RandomSource) =
-        applyLayer(super.materialFlags(level, pos, state, random))
-
-    override fun hasMaterialFlag(level: BlockAndTintGetter, pos: BlockPos, state: BlockState, random: RandomSource, flag: Int) =
-        materialFlags(level, pos, state, random) and flag != 0
-
-    private fun applyLayer(flags: Int): Int =
-        if (layer == ChunkSectionLayer.TRANSLUCENT) flags or BakedQuad.FLAG_TRANSLUCENT else flags and BakedQuad.FLAG_TRANSLUCENT.inv()
 }
 
 private class RenderingProxyBlockEntityRenderState : BlockEntityRenderState() {

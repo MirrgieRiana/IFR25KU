@@ -18,7 +18,7 @@ public class AbstractContainerScreenMixin implements SlotHovering, ContainerScre
         return mirageFairy2024$isHovering(slot, mouseX, mouseY, hovering);
     }
 
-    @ModifyExpressionValue(method = {"init()V", "hasClickedOutside", "extractSlot", "getImageWidth()I"},
+    @ModifyExpressionValue(method = {"init()V", "hasClickedOutside", "extractSlot", "renderSlotContents", "getImageWidth()I"},
             at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;imageWidth:I"))
     private int getLayoutWidth(int vanillaWidth) {
         return mirageFairy2024$getImageWidth(vanillaWidth);

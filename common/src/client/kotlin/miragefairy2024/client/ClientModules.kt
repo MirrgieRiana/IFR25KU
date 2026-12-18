@@ -20,7 +20,6 @@ import miragefairy2024.client.mod.recipeviewer.initRecipeViewerClientModule
 
 context(_: ModContext)
 fun initClientModules() {
-    initCommonClientModule()
     initFairyQuestClientModule()
     initFairyClientModule()
     initFairyBuildingClientModule()

@@ -17,12 +17,12 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 
 context(_: ModContext)
 fun (() -> Block).registerCutoutRenderLayer() = ModEvents.onClientInit {
-    clientProxy!!.registerCutoutRenderLayer(this)
+    platformProxy!!.registerBlockRenderLayer(this(), BlockRenderLayer.CUTOUT)
 }
 
 context(_: ModContext)
 fun (() -> Block).registerTranslucentRenderLayer() = ModEvents.onClientInit {
-    clientProxy!!.registerTranslucentRenderLayer(this)
+    platformProxy!!.registerBlockRenderLayer(this(), BlockRenderLayer.TRANSLUCENT)
 }
 
 context(_: ModContext)

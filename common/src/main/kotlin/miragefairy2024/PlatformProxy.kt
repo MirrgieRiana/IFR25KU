@@ -17,6 +17,13 @@ var platformProxy: PlatformProxy? = null
 interface PlatformProxy {
     fun registerModifyItemEnchantmentsHandler(handler: ModifyItemEnchantmentsHandler)
     fun registerComposterInput(item: Item, chance: Float)
+    fun registerBlockRenderLayer(block: Block, layer: BlockRenderLayer)
+    fun getBlockRenderLayer(block: Block): BlockRenderLayer?
+}
+
+enum class BlockRenderLayer {
+    CUTOUT,
+    TRANSLUCENT,
 }
 
 fun interface ModifyItemEnchantmentsHandler {

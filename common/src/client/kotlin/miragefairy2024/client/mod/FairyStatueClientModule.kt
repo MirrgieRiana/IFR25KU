@@ -11,18 +11,13 @@ import net.minecraft.world.item.ItemDisplayContext
 
 context(_: ModContext)
 fun initFairyStatueClientModule() {
-    val statueIds = FairyStatueCard.entries.map { it.identifier }.toSet()
-    ModelLoadingPlugin.register { context ->
-        context.modifyItemModelAfterBake().register { model, bakeContext ->
-            if (bakeContext.itemId() !in statueIds) return@register model
-            val source = bakeContext.sourceModel() as? CuboidItemModelWrapper.Unbaked ?: return@register model
-            FairyStatueItemModel(model, source, bakeContext)
-        }
+    FairyStatueCard.entries.forEach { card ->
+        CuboidItemModelOverlay.register(card.identifier, ::FairyStatueItemModel)
     }
 }
 
-private class FairyStatueItemModel(model: ItemModel, source: CuboidItemModelWrapper.Unbaked, context: ModelModifier.AfterBakeItem.Context) :
-    CuboidItemModelOverlay<ItemStackRenderState>(model, source, context) {
+private class FairyStatueItemModel(model: ItemModel, properties: ModelRenderProperties, transformation: Matrix4fc) :
+    CuboidItemModelOverlay<ItemStackRenderState>(model, properties, transformation) {
 
     override fun extractOverlay(output: ItemStackRenderState, stack: ItemStack, resolver: ItemModelResolver): ItemStackRenderState? {
         if (stack.item !is FairyStatueBlockItem) return null

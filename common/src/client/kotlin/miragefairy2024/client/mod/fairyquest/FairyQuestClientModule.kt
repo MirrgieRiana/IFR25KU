@@ -17,19 +17,13 @@ import net.minecraft.world.item.Items
 
 context(_: ModContext)
 fun initFairyQuestClientModule() {
-    ModelLoadingPlugin.register { context ->
-        context.modifyItemModelAfterBake().register { model, bakeContext ->
-            if (bakeContext.itemId() != FairyQuestCardCard.identifier) return@register model
-            val source = bakeContext.sourceModel() as? CuboidItemModelWrapper.Unbaked ?: return@register model
-            FairyQuestItemModel(model, source, bakeContext)
-        }
-    }
+    CuboidItemModelOverlay.register(FairyQuestCardCard.identifier, ::FairyQuestItemModel)
 }
 
 private class FairyQuestOverlay(val portal: List<BlockStateModelPart>, val icon: ItemStackRenderState?)
 
-private class FairyQuestItemModel(model: ItemModel, source: CuboidItemModelWrapper.Unbaked, context: ModelModifier.AfterBakeItem.Context) :
-    CuboidItemModelOverlay<FairyQuestOverlay>(model, source, context) {
+private class FairyQuestItemModel(model: ItemModel, properties: ModelRenderProperties, transformation: Matrix4fc) :
+    CuboidItemModelOverlay<FairyQuestOverlay>(model, properties, transformation) {
 
     private val portalBlockState = Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS, Direction.Axis.X)
 
