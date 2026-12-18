@@ -61,9 +61,7 @@ fun TagKey<*>.tagTranslationKey(): String {
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     val registryIdentifier: Identifier = this.registry().identifier()
     // MIGRATION2612_0 +++++ ADD END +++++ */
-    val tagIdentifier: Identifier = this.location()
-    val registryNamespace = if (registryIdentifier.namespace == Identifier.DEFAULT_NAMESPACE) "" else "${registryIdentifier.namespace}."
-    return "tag.$registryNamespace${registryIdentifier.path.replace('/', '.')}.${tagIdentifier.namespace}.${tagIdentifier.path.replace('/', '.').replace(':', '.')}"
+    return this.location().toLanguageKey("tag.${registryIdentifier.toShortLanguageKey()}").replace('/', '.')
 }
 
 fun TagKey<*>.displayName(): Component = text { translate(this@displayName.tagTranslationKey()) }
