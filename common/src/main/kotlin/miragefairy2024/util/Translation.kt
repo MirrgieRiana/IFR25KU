@@ -66,7 +66,7 @@ fun TagKey<*>.tagTranslationKey(): String {
     return "tag.$registryNamespace${registryIdentifier.path.replace('/', '.')}.${tagIdentifier.namespace}.${tagIdentifier.path.replace('/', '.').replace(':', '.')}"
 }
 
-fun TagKey<*>.displayName(): Component = text { translateWithFallback(this@displayName.tagTranslationKey(), "#${this@displayName.location()}") }
+fun TagKey<*>.displayName(): Component = text { translate(this@displayName.tagTranslationKey()) }
 
 
 class EnJa(val en: String, val ja: String)
