@@ -110,14 +110,14 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
     }
 
     override fun extractSlot(graphics: GuiGraphicsExtractor, slot: Slot, mouseX: Int, mouseY: Int) {
-        `mirageFairy2024$withSlotScissor`(graphics, slot) slotScissor@{
-            val clipBounds = getSlotClipBounds(slot)
-            if (clipBounds != null && !isQuickCrafting) {
-                // スロットから大きくはみ出すアイテムの描画も許容するため、上下左右にアイテム 1 個分の 16 px を足すのだ～🌱
-                val itemBounds = IntRectangle(leftPos + slot.x, topPos + slot.y, 16, 16)
-                val visibleBounds = itemBounds.grow(16).intersect(clipBounds)
-                if (visibleBounds.sizeX == 0 || visibleBounds.sizeY == 0) return@slotScissor
-            }
+        val clipBounds = getSlotClipBounds(slot)
+        if (clipBounds != null && !isQuickCrafting) {
+            // スロットから大きくはみ出すアイテムの描画も許容するため、上下左右にアイテム 1 個分の 16 px を足すのだ～🌱
+            val itemBounds = IntRectangle(leftPos + slot.x, topPos + slot.y, 16, 16)
+            val visibleBounds = itemBounds.grow(16).intersect(clipBounds)
+            if (visibleBounds.sizeX == 0 || visibleBounds.sizeY == 0) return
+        }
+        withSlotClipBounds(graphics, clipBounds) {
             super.extractSlot(graphics, slot, mouseX, mouseY)
         }
     }
@@ -126,9 +126,15 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
     override fun `mirageFairy2024$getImageHeight`(vanillaHeight: Int) = viewSize.y
 
     override fun `mirageFairy2024$withSlotScissor`(graphics: GuiGraphicsExtractor, slot: Slot?, draw: Runnable) {
-        val clipBounds = slot?.let { getSlotClipBounds(it) }
-        if (clipBounds == null) {
+        val clipBounds = if (slot != null) getSlotClipBounds(slot) else null
+        withSlotClipBounds(graphics, clipBounds) {
             draw.run()
+        }
+    }
+
+    private inline fun withSlotClipBounds(graphics: GuiGraphicsExtractor, clipBounds: IntRectangle?, draw: () -> Unit) {
+        if (clipBounds == null) {
+            draw()
             return
         }
         // 描画原点は画面の左上からメニューの左上に移っているのだ～🌱
@@ -136,7 +142,7 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         val y = clipBounds.y - topPos
         graphics.enableScissor(x, y, x + clipBounds.sizeX, y + clipBounds.sizeY)
         try {
-            draw.run()
+            draw()
         } finally {
             graphics.disableScissor()
         }

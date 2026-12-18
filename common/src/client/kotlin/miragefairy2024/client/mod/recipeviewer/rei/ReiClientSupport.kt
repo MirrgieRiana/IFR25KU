@@ -110,7 +110,7 @@ class ReiClientSupport<R> private constructor(val card: RecipeViewerCategoryCard
         override fun getDisplayWidth(display: SupportedDisplay<R>) = 5 + getSize(display.recipeEntry).x + 5
         override fun getDisplayHeight() = synchronized(cacheLock) { 5 + (heightCache ?: 0) + 5 }
         override fun setupDisplay(display: SupportedDisplay<R>, bounds: Rectangle): List<Widget> {
-            val containerWidget = ReiContainerWidget()
+            val containerWidget = ReiContainerWidget(display.recipeEntry.registryAccess)
             val level = Minecraft.getInstance().level
             val view = if (level != null) card.createView(display.recipeEntry, level) else EmptyView()
             view.initSizeCalculation(renderingProxy, { MAX_SIZE.x - 5 - 5 }, { MAX_SIZE.y - 5 - 5 })

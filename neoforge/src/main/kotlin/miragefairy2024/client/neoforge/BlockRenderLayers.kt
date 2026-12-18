@@ -52,7 +52,9 @@ private class BlockRenderLayerModel(model: BlockStateModel, private val layer: C
 
 private class BlockRenderLayerModelPart(private val part: BlockStateModelPart, private val layer: ChunkSectionLayer) : BlockStateModelPart by part {
     override fun getQuads(direction: Direction?): List<BakedQuad> {
-        return part.getQuads(direction).map { quad ->
+        val quads: List<BakedQuad> = part.getQuads(direction)
+        if (quads.all { it.materialInfo().layer() == layer }) return quads
+        return quads.map { quad ->
             val material: BakedQuad.MaterialInfo = quad.materialInfo()
             if (material.layer() == layer) {
                 quad

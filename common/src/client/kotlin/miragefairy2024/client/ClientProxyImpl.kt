@@ -5,7 +5,6 @@ import com.mojang.math.Axis
 import com.mojang.serialization.Codec
 import dev.architectury.event.events.client.ClientTooltipEvent
 import miragefairy2024.BlockColorProvider
-import miragefairy2024.BlockRenderLayer
 import miragefairy2024.ClientProxy
 import miragefairy2024.ItemColorProvider
 import miragefairy2024.MessageViewScreenDefinition
@@ -20,7 +19,6 @@ import miragefairy2024.client.util.stack
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
-import miragefairy2024.platformProxy
 import net.minecraft.client.Minecraft
 import net.minecraft.client.color.item.ItemTintSource
 import net.minecraft.client.color.item.ItemTintSources
@@ -63,14 +61,12 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.phys.Vec3
 import org.joml.Matrix4f
 
+private val blockRenderLayers = mutableMapOf<Block, ChunkSectionLayer>()
+
 fun getBlockRenderLayer(block: Block): ChunkSectionLayer? {
     // 葉はバニラの葉の描画設定に従うのだ～🌱
     if (block is LeavesBlock) return null
-    return when (platformProxy!!.getBlockRenderLayer(block)) {
-        BlockRenderLayer.CUTOUT -> ChunkSectionLayer.CUTOUT
-        BlockRenderLayer.TRANSLUCENT -> ChunkSectionLayer.TRANSLUCENT
-        null -> null
-    }
+    return blockRenderLayers[block]
 }
 
 private val itemColorProviders = mutableMapOf<Identifier, ItemColorProvider>()
@@ -96,6 +92,14 @@ class ClientProxyImpl(private val cutoutModel: (Identifier) -> BlockStateModelPa
     }
 
     override fun getItemTooltip(itemStack: ItemStack): List<Component> = Screen.getTooltipFromItem(Minecraft.getInstance(), itemStack)
+
+    override fun registerCutoutRenderLayer(block: () -> Block) {
+        blockRenderLayers[block()] = ChunkSectionLayer.CUTOUT
+    }
+
+    override fun registerTranslucentRenderLayer(block: () -> Block) {
+        blockRenderLayers[block()] = ChunkSectionLayer.TRANSLUCENT
+    }
 
     override fun getClientPlayer(): Player? = Minecraft.getInstance().player
 
