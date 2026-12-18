@@ -142,8 +142,7 @@ modrinth {
     versionType = if ("alpha" in project.version.toString()) "alpha" else if ("beta" in project.version.toString()) "beta" else "release"
     uploadFile = tasks["remapJar"]
     additionalFiles.add(tasks["sourcesJar"])
-    //gameVersions = ["1.20.2"]
-    //loaders = ["neoforge"]
+    gameVersions = listOf(libs.versions.minecraft.get())
     changelog.set("This project maintains a comprehensive [CHANGELOG](https://ifr25ku.mirrgieriana.net/CHANGELOG.html) in Japanese.")
     dependencies {
         required.project("forgified-fabric-api")
