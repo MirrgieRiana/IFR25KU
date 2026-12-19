@@ -1,5 +1,9 @@
 package miragefairy2024.neoforge
 
+// MIGRATION2612_0 ----- DELETE START ----- //
+import dev.architectury.registry.client.particle.ParticleProviderRegistry
+import dev.architectury.registry.client.particle.forge.ParticleProviderRegistryImpl
+// MIGRATION2612_0 ----- DELETE END ----- //
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -10,6 +14,10 @@ import miragefairy2024.ModEvents
 import miragefairy2024.Modules
 import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.client.mod.particle.ParticleProviderRegistrar
+import miragefairy2024.client.mod.particle.registerParticleProviders
+// MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.client.util.registerBlockTintSources
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -17,7 +25,15 @@ import miragefairy2024.clientProxy
 import miragefairy2024.platformProxy
 import miragefairy2024.util.Registration
 import miragefairy2024.util.RegistryEvents
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.particle.ParticleProvider
+import net.minecraft.client.particle.SpriteSet
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.Registry
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.core.particles.ParticleOptions
+import net.minecraft.core.particles.ParticleType
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.neoforged.api.distmarker.Dist
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.fml.ModContainer
@@ -38,7 +54,15 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             Modules.init()
             initNeoForgeModule()
             // MIGRATION2612_0 ----- DELETE START ----- //
-            if (FMLEnvironment.dist == Dist.CLIENT) initClientModules()
+            if (FMLEnvironment.dist == Dist.CLIENT) {
+                initClientModules()
+                registerParticleProviders(object : ParticleProviderRegistrar {
+                    override fun <T : ParticleOptions> register(particleType: ParticleType<T>, factory: (SpriteSet) -> ParticleProvider<T>) {
+                        // Architectury 13.0.8 の共通の register は空実装なので、NeoForge 側の実装を直接呼ぶのだ～🌱
+                        ParticleProviderRegistryImpl.register(particleType) { factory(it) }
+                    }
+                }) { (it as ParticleProviderRegistry.ExtendedSpriteSet).sprites }
+            }
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
