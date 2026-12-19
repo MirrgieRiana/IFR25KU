@@ -27,6 +27,9 @@ import miragefairy2024.mod.recipeviewer.view.RenderingProxy
 import miragefairy2024.mod.recipeviewer.view.evaluateActualSize
 import miragefairy2024.mod.recipeviewer.views.InputSlotView
 import miragefairy2024.util.IngredientStack
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.WATER_BOTTLE_ITEM_STACK_TEMPLATE
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.hasSameItemAndComponentsAndCount
 import miragefairy2024.util.invoke
 import miragefairy2024.util.text
@@ -42,6 +45,10 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemStackTemplate
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Items
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.item.alchemy.PotionContents
+import net.minecraft.world.item.alchemy.Potions
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.component.ItemLore
 import net.minecraft.world.item.crafting.Ingredient
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -87,6 +94,15 @@ class InputSlotViewTest {
         checkInput(ingredient.toIngredientStack(2), listOf(sample.copyWithCount(2)))
     }
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    @Test
+    fun `水入り瓶の入力欄に水の成分を渡すのだ`() {
+        val ingredient: Ingredient = Mockito.mock(Ingredient::class.java)
+        Mockito.`when`(ingredient.display()).thenReturn(SlotDisplay.ItemStackSlotDisplay(WATER_BOTTLE_ITEM_STACK_TEMPLATE))
+        checkInput(ingredient.toIngredientStack(), listOf(PotionContents.createItemStack(Items.POTION, Potions.WATER)))
+    }
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     @Test
     fun `二択の入力欄では両方の候補に要求数を反映するのだ`() {
         checkInput(listOf(Items.DIRT, Items.STONE).toIngredientStack(8), listOf(ItemStack(Items.DIRT, 8), ItemStack(Items.STONE, 8)))
