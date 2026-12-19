@@ -202,8 +202,6 @@ tasks.named<Jar>("jar") { archiveClassifier.set("dev") }
 
 tasks.named<ShadowJar>("shadowJar") {
     configurations = listOf(project.configurations.getByName("shadowBundle"))
-    from(commonSourceSets["client"].output)
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     archiveClassifier.set("")
     archiveBaseName = "ifr25ku" // Modrinth・CurseForgeのプロジェクト名に準拠
     version = rootProject.version.toString() + "+neoforge"
