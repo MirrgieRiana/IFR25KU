@@ -4,7 +4,7 @@ description: 春日部つむぎが磁鉄鉱のツルハシを気に入る話
 layout: theater
 header:
   teaser: ./magnetite-pickaxe.teaser.webp
-tags: [ IFR劇場, 磁鉄鉱のツルハシ, 磁鉄鉱, 採掘, ツルハシ, 鉄鉱石, ダイヤモンド鉱石 ]
+tags: [ IFR劇場, 磁鉄鉱のツルハシ, 磁鉄鉱, 採掘, ツルハシ, 鉄鉱石, ダイヤモンド鉱石, 世界観表現 ]
 ---
 
 {% image "./magnetite-pickaxe.teaser.webp" alt="薄暗い洞窟の行き止まりに積もった砂利の奥の壁面に、鉄鉱石が1個だけ露出している様子" %}

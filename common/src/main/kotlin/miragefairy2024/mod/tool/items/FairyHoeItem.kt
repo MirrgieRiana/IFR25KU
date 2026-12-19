@@ -115,7 +115,7 @@ class FairyHoeItem(override val configuration: FairyHoeConfiguration, settings: 
 
 interface TillingRecipe {
     fun test(context: UseOnContext, blockState: BlockState): Consumer<UseOnContext>?
-    fun useOnEntity(stack: ItemStack, player: Player, interactionTarget: LivingEntity, usedHand: InteractionHand) = InteractionResult.PASS
+    fun useOnEntity(stack: ItemStack, player: Player, interactionTarget: LivingEntity, usedHand: InteractionHand): InteractionResult = InteractionResult.PASS
 }
 
 class MapTillingRecipe(private val map: Map<Block, com.mojang.datafixers.util.Pair<Predicate<UseOnContext>, Consumer<UseOnContext>>>) : TillingRecipe {

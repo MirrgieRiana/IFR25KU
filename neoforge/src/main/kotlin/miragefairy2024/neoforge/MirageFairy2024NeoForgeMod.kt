@@ -11,7 +11,6 @@ import miragefairy2024.Modules
 import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.client.neoforge.registerBlockRenderLayers
 import miragefairy2024.client.util.registerBlockTintSources
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.clientProxy
@@ -44,7 +43,6 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 initClientModules()
-                registerBlockRenderLayers(modEventBus)
                 modEventBus.addListener(RegisterColorHandlersEvent.BlockTintSources::class.java) { event ->
                     registerBlockTintSources { tintSources, block ->
                         event.register(tintSources, block)
