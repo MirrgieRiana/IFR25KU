@@ -5,14 +5,11 @@
   "inputs": [
     {
       "Amount": 9,
-      "Ingredient": {
-        "item": "miragefairy2024:miragidian_shard"
-      }
+      "Ingredient": "miragefairy2024:miragidian_shard"
     }
   ],
   "outputs": [
     {
-      "count": 1,
       "id": "miragefairy2024:miragidian"
     }
   ]

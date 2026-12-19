@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:copal",
   "ingredients": [
-    {
-      "tag": "c:storage_blocks/copal"
-    }
+    "#c:storage_blocks/copal"
   ],
   "result": {
     "count": 9,

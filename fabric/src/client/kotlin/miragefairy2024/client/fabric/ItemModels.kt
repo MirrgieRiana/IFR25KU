@@ -1,5 +1,17 @@
 package miragefairy2024.client.fabric
 
+import com.mojang.math.Transformation
+import miragefairy2024.client.getItemTints
+import miragefairy2024.client.hasItemColorProvider
+import miragefairy2024.client.util.CuboidItemModelOverlay
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation
+import net.minecraft.client.renderer.item.CuboidItemModelWrapper
+import net.minecraft.client.renderer.item.ModelRenderProperties
+import net.minecraft.client.resources.model.ModelBaker
+import net.minecraft.client.resources.model.ResolvedModel
+import net.minecraft.client.resources.model.geometry.QuadCollection
+
 fun registerItemModels() {
     ModelLoadingPlugin.register { context ->
         context.modifyItemModelBeforeBake().register { model, bakeContext ->

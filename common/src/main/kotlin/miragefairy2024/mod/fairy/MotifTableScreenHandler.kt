@@ -37,12 +37,7 @@ import miragefairy2024.util.string
 import miragefairy2024.util.text
 import miragefairy2024.util.toIdentifier
 import mirrg.kotlin.hydrogen.formatAs
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType as ExtendedMenuType
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.chat.Component
@@ -70,12 +65,7 @@ val MOTIF_TABLE_STREAM_CODEC = object : StreamCodec<RegistryFriendlyByteBuf, Lis
             val motifId = `object`.readUtf()
             val rate = `object`.readDouble()
             val count = `object`.readDouble()
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            chanceTable += CondensedMotifChance(showingItemStack, Chance(rate, CondensedItem(count, motifRegistry.get(motifId.toIdentifier())!!)))
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             chanceTable += CondensedMotifChance(showingItemStack, Chance(rate, CondensedItem(count, motifRegistry.getValue(motifId.toIdentifier())!!)))
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         return chanceTable
     }

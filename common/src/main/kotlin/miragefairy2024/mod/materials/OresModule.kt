@@ -1,5 +1,6 @@
 package miragefairy2024.mod.materials
 
+import java.util.function.Predicate
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.OreBlock
@@ -20,12 +21,10 @@ import miragefairy2024.util.ModelFaceData
 import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
-import miragefairy2024.util.identifierOf
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.blockItemPropertiesOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.nether
 import miragefairy2024.util.overworld
 import miragefairy2024.util.plus
@@ -45,19 +44,12 @@ import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
 import miragefairy2024.util.uniformOre
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.withId
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags
 import net.minecraft.core.registries.BuiltInRegistries
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.TagKey
 import net.minecraft.util.valueproviders.UniformInt
@@ -76,7 +68,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTes
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest
 import net.minecraft.world.level.material.MapColor
-import java.util.function.Predicate
 
 enum class BaseStoneType(val target: () -> RuleTest, val baseStoneTexture: Identifier, val mineableTag: TagKey<Block>, val needsToolTag: TagKey<Block>?, val oresInGroundTag: TagKey<Block>?) {
     STONE({ TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES) }, identifierOf("minecraft", "block/stone"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, ConventionalBlockTags.ORES_IN_GROUND_STONE),
@@ -256,19 +247,9 @@ enum class OreCard(
                 .requiresCorrectToolForDrops()
                 .strength(3.0F, 3.0F)
         }
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        OreBlock(UniformInt.of(experience.first, experience.second), settings)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         OreBlock(UniformInt.of(experience.first, experience.second), settings.withId(identifier))
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), blockItemPropertiesOf(identifier)) }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     val ore = Ore(Shape.ORE, material)
     val oreTexture = "block/" * MirageFairy2024.identifier(texturePath)
 }

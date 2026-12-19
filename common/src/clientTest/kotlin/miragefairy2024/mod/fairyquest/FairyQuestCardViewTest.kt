@@ -1,9 +1,8 @@
 package miragefairy2024.mod.fairyquest
 
+import net.minecraft.world.entity.EntityEquipment
 import kotlinx.coroutines.runBlocking
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.bootstrapMinecraftTestRegistries
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
@@ -29,25 +28,15 @@ import net.minecraft.core.RegistryAccess
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.server.Bootstrap
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.util.FormattedCharSequence
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.world.entity.EntityEquipment
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.ItemStack
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.ItemStackTemplate
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.Ingredient
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.crafting.display.SlotDisplay
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.Level
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
@@ -61,12 +50,7 @@ class FairyQuestCardViewTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Bootstrap.bootStrap()
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         bootstrapMinecraftTestRegistries()
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         val menuType = runBlocking { fairyQuestCardScreenHandlerType.creator() }
         fairyQuestCardScreenHandlerType.complete(menuType, Holder.direct(menuType))
     }
@@ -77,12 +61,7 @@ class FairyQuestCardViewTest {
         val sample = ItemStack(Items.NAME_TAG)
         sample.set(DataComponents.CUSTOM_NAME, name)
         val ingredient = Mockito.mock(Ingredient::class.java)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Mockito.`when`(ingredient.items).thenReturn(arrayOf(sample))
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         Mockito.`when`(ingredient.display()).thenReturn(SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(sample)))
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         val ingredientStack = ingredient.toIngredientStack(2)
 
         val display = ingredientStack.getDisplayItemStacks(RegistryAccess.EMPTY).single()
@@ -113,12 +92,7 @@ class FairyQuestCardViewTest {
         val level: Level = Mockito.mock(Level::class.java)
         Mockito.`when`(player.level()).thenReturn(level)
         Mockito.`when`(level.registryAccess()).thenReturn(RegistryAccess.EMPTY)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        val inventory = Inventory(player)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         val inventory = Inventory(player, EntityEquipment())
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         val menu = FairyQuestCardScreenHandler(0, inventory, recipe, ContainerLevelAccess.NULL)
         val slots = menu.slots
         val screenEventSource = ScreenEventSource()

@@ -3,15 +3,10 @@
   "category": "misc",
   "group": "miragefairy2024:mina_100",
   "ingredients": [
-    {
-      "item": "miragefairy2024:mina_50"
-    },
-    {
-      "item": "miragefairy2024:mina_50"
-    }
+    "miragefairy2024:mina_50",
+    "miragefairy2024:mina_50"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:mina_100"
   }
 }

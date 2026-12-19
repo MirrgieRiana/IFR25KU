@@ -33,12 +33,7 @@ fun <T> CompoundTag.read(codec: MapCodec<T>, registries: HolderLookup.Provider):
 
 fun <T> CompoundTag.store(codec: MapCodec<T>, value: T, registries: HolderLookup.Provider) {
     val encoded = codec.codec().encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), value).getOrThrow() as CompoundTag
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    encoded.allKeys.forEach { key ->
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     encoded.keySet().forEach { key ->
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         this.put(key, encoded.get(key)!!)
     }
 }

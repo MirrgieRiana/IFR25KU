@@ -28,12 +28,7 @@ object EntityAttributePassiveSkillEffect : AbstractPassiveSkillEffect<EntityAttr
 
     override fun getText(value: Value) = getTexts(value).join(text { ","() })
     override fun getTexts(value: Value): List<Component> {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        return value.map.entries.sortedBy { (it.key as? Holder.Reference<*>)?.key()?.location() }.map { (attribute, value) ->
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         return value.map.entries.sortedBy { (it.key as? Holder.Reference<*>)?.key()?.identifier() }.map { (attribute, value) ->
-        // MIGRATION2612_0 +++++ ADD END +++++ */
             text { Emoji.HUMAN() + " "() + translate(attribute.value().descriptionId) + " ${FORMATTERS.getOrElse(attribute) { defaultFormatter }(value)}"() }
         }
     }
@@ -83,12 +78,7 @@ object EntityAttributePassiveSkillEffect : AbstractPassiveSkillEffect<EntityAttr
             .map { attribute ->
                 PassiveSkillEffectFilter(
                     this,
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    identifier * "/" * attribute.key().location().pathString,
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     identifier * "/" * attribute.key().identifier().pathString,
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     text { Emoji.HUMAN() + " "() + translate(attribute.value().descriptionId) },
                 ) { value -> attribute in value.map.keys.map { it as? Holder.Reference } }
             }

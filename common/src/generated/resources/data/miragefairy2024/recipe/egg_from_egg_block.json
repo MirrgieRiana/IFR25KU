@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "minecraft:egg",
   "ingredients": [
-    {
-      "item": "miragefairy2024:egg_block"
-    }
+    "miragefairy2024:egg_block"
   ],
   "result": {
     "count": 4,

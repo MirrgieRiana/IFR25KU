@@ -1,5 +1,19 @@
 package miragefairy2024.client.fabric
 
+import miragefairy2024.client.getBlockRenderLayer
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
+import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter
+import net.minecraft.client.renderer.block.BlockAndTintGetter
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer
+import net.minecraft.client.resources.model.geometry.BakedQuad
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.util.RandomSource
+import net.minecraft.world.level.block.state.BlockState
+import java.util.function.Predicate
+
 fun registerBlockRenderLayers() {
     ModelLoadingPlugin.register { context ->
         context.modifyBlockModelAfterBake().register { model, bakeContext ->

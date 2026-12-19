@@ -1,13 +1,9 @@
 package miragefairy2024
 
 import com.google.gson.JsonElement
+import java.util.function.Consumer
 import miragefairy2024.util.identifierOf
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider as FabricBlockLootSubProvider
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider
 import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.core.HolderLookup
@@ -15,27 +11,19 @@ import net.minecraft.core.Registry
 import net.minecraft.core.RegistrySetBuilder
 import net.minecraft.data.BlockFamily
 import net.minecraft.data.recipes.RecipeOutput
-import net.minecraft.resources.ResourceKey
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.flag.FeatureFlagSet
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.storage.loot.LootTable
-import java.util.function.Consumer
 
 object ModEvents {
     val onConstruction = InitializationEventRegistry<() -> Unit>()
     val onInitialize = InitializationEventRegistry<() -> Unit>()
     val onClientInit = InitializationEventRegistry<() -> Unit>()
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val onRegisterBlockColorProvider = InitializationEventRegistry<() -> Pair<Block, BlockColorProvider>>()
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     val onTerraBlenderInitialized = InitializationEventRegistry<() -> Unit>()
 }
 

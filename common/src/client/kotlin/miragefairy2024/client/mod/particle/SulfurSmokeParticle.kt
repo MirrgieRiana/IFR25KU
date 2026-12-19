@@ -15,12 +15,7 @@ private const val WIND_CYCLE_TICKS = 20F * 60F
 private const val WIND_HORIZONTAL_ACCELERATION = 0.002
 
 fun createSulfurSmokeParticleFactory() = { spriteProvider: SpriteSet ->
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    ParticleProvider<SimpleParticleType> { _, level, x, y, z, xSpeed, ySpeed, zSpeed ->
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     ParticleProvider<SimpleParticleType> { _, level, x, y, z, xSpeed, ySpeed, zSpeed, _ ->
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         /**
          * バニラの白い煙が、灰色の煙の色だけを差し替えたものなので、それに倣ったのだぁ✨
          *
@@ -47,14 +42,8 @@ fun createSulfurSmokeParticleFactory() = { spriteProvider: SpriteSet ->
                 super.tick()
                 // 火山の噴煙は真上には昇らず、風を受けて横へたなびくのだ～🌱 風向きはワールド全体で共通で、ゆっくりとひとまわりするのだぁ✨
                 val windAngle = level.gameTime / WIND_CYCLE_TICKS * Mth.TWO_PI
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                xd += Mth.cos(windAngle) * WIND_HORIZONTAL_ACCELERATION
-                zd += Mth.sin(windAngle) * WIND_HORIZONTAL_ACCELERATION
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 xd += Mth.cos(windAngle.toDouble()) * WIND_HORIZONTAL_ACCELERATION
                 zd += Mth.sin(windAngle.toDouble()) * WIND_HORIZONTAL_ACCELERATION
-                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
     }

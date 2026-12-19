@@ -4,9 +4,7 @@
   "cookingtime": 200,
   "experience": 0.0,
   "group": "miragefairy2024:bismuth_ingot",
-  "ingredient": {
-    "item": "miragefairy2024:bismuth_dust"
-  },
+  "ingredient": "miragefairy2024:bismuth_dust",
   "result": {
     "id": "miragefairy2024:bismuth_ingot"
   }

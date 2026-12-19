@@ -1,8 +1,11 @@
 package miragefairy2024.client.mod
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.blaze3d.vertex.VertexFormat
-import miragefairy2024.ModContext
+import com.mojang.blaze3d.pipeline.BlendFunction
+import com.mojang.blaze3d.pipeline.ColorTargetState
+import com.mojang.blaze3d.pipeline.RenderPipeline
+import com.mojang.blaze3d.vertex.VertexConsumer
+import miragefairy2024.MirageFairy2024
+import miragefairy2024.client.mixins.mixin.GameRendererAccessor
 import miragefairy2024.client.mod.fairy.soulStreamKeyMappingCard
 import miragefairy2024.client.mod.fairy.toggleCollectionEnabledKeyMappingCard
 import miragefairy2024.mod.common.CommonRenderingEvents
@@ -10,25 +13,21 @@ import miragefairy2024.mod.common.KeyMappingType
 import miragefairy2024.mod.common.RenderBlockPosesOutlineContext
 import miragefairy2024.util.isValid
 import mirrg.kotlin.helium.max
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents as LevelRenderEvents
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
+import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.renderer.LevelRenderer
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.client.renderer.LightTexture
-// MIGRATION2612_0 ----- DELETE END ----- //
-import net.minecraft.client.renderer.RenderStateShard
-import net.minecraft.client.renderer.RenderType
+import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.renderer.rendertype.LayeringTransform
+import net.minecraft.client.renderer.rendertype.RenderSetup
+import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.core.BlockPos
-/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.util.ARGB
 import net.minecraft.util.LightCoordsUtil
-// MIGRATION2612_0 +++++ ADD END +++++ */
-import java.util.OptionalDouble
+import net.minecraft.world.phys.Vec3
+import org.joml.Matrix4f
+import java.util.Optional
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -93,16 +92,9 @@ fun extractBlockPosesOutline(level: ClientLevel): OutlineDrawState? {
         val blockPosesOutline = listener.getBlockPoses(outlineContext) ?: return@mapNotNull null
         if (blockPosesOutline.blockPoses.isEmpty()) return@mapNotNull null
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        val packedLight = LevelRenderer.getLightColor(level, blockPosesOutline.baseBlockPos)
-        val skyLightLevel = LightTexture.sky(packedLight)
-        val blockLightLevel = LightTexture.block(packedLight)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         val packedLight = LevelRenderer.getLightCoords(level, blockPosesOutline.baseBlockPos)
         val skyLightLevel = LightCoordsUtil.sky(packedLight)
         val blockLightLevel = LightCoordsUtil.block(packedLight)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         val skyFactor = 0.15 + 0.85 * (skyLightLevel.toDouble() / 15.0)
         val blockFactor = 0.15 + 0.85 * (blockLightLevel.toDouble() / 15.0)
         val lightFactor = skyFactor max blockFactor

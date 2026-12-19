@@ -39,12 +39,7 @@ abstract class FairyLogisticsCard<B : FairyLogisticsBlock, E : FairyLogisticsBlo
 
     // Block
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun createBlockSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().noCollission().strength(1.0F).pushReaction(PushReaction.DESTROY)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun createBlockSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().noCollision().strength(1.0F).pushReaction(PushReaction.DESTROY)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     context(_: ModContext)
     override fun init() {

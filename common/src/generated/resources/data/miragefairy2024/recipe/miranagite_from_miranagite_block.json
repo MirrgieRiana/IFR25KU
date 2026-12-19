@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:miranagite",
   "ingredients": [
-    {
-      "tag": "c:storage_blocks/miranagite"
-    }
+    "#c:storage_blocks/miranagite"
   ],
   "result": {
     "count": 9,

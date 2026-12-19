@@ -1,13 +1,22 @@
 package miragefairy2024.client.mod
 
+import com.mojang.blaze3d.vertex.PoseStack
 import miragefairy2024.ModContext
+import miragefairy2024.client.util.CuboidItemModelOverlay
 import miragefairy2024.client.util.stack
-import miragefairy2024.mixin.client.api.RenderItemHandler
 import miragefairy2024.mod.fairy.FairyStatueBlockItem
+import miragefairy2024.mod.fairy.FairyStatueCard
 import miragefairy2024.mod.fairy.createFairyItemStack
 import miragefairy2024.mod.fairy.getFairyMotif
-import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.SubmitNodeCollector
+import net.minecraft.client.renderer.item.ItemModel
+import net.minecraft.client.renderer.item.ItemModelResolver
+import net.minecraft.client.renderer.item.ItemStackRenderState
+import net.minecraft.client.renderer.item.ModelRenderProperties
+import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.world.item.ItemDisplayContext
+import net.minecraft.world.item.ItemStack
+import org.joml.Matrix4fc
 
 context(_: ModContext)
 fun initFairyStatueClientModule() {

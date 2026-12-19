@@ -9,10 +9,10 @@ import miragefairy2024.mod.materials.Shape
 import miragefairy2024.mod.materials.tag
 import miragefairy2024.mod.materials.tagOf
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.identifierOf
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.lookupOrThrow2
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerClientDebugItem
@@ -23,12 +23,7 @@ import miragefairy2024.util.toTag
 import miragefairy2024.util.toTextureSource
 import miragefairy2024.util.writeAction
 import net.minecraft.core.registries.Registries
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes
@@ -128,14 +123,8 @@ fun initVanillaModule() {
         tags.sortedBy { it.location() }.forEach { tag ->
             sb.append("${tag.location()}\n")
             val biomes = level.registryAccess().lookupOrThrow2(Registries.BIOME).getTagOrEmpty(tag).toList()
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            biomes.sortedBy { it.unwrapKey().get().location() }.forEach { biome ->
-                sb.append("  ${biome.unwrapKey().get().location().string}\n")
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             biomes.sortedBy { it.unwrapKey().get().identifier() }.forEach { biome ->
                 sb.append("  ${biome.unwrapKey().get().identifier().string}\n")
-            // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
         writeAction(player, "dump_biome_tags.txt", sb.toString())

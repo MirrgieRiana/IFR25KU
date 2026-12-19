@@ -6,8 +6,8 @@ import miragefairy2024.util.ModelElementsData
 import miragefairy2024.util.ModelFaceData
 import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.identifierOf
 import miragefairy2024.util.getIdentifier
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import net.minecraft.world.level.block.Block

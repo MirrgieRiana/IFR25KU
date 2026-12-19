@@ -118,32 +118,17 @@ fun initBiomeModule() {
             val standardDeviation = sqrt(squaredSum / count.toDouble())
             run {
                 val body = listOf(
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    "noise=${noiseKey.location()}",
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     "noise=${noiseKey.identifier()}",
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     "standardDeviation=${standardDeviation formatAs "%.6f"}",
                     "count=$count",
                     "constant=$constantStandardDeviation",
                     "ratio=${(standardDeviation / constantStandardDeviation) formatAs "%.4f"}",
                 ).join(", ")
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                player.displayClientMessage(text { body() }, false)
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 player.sendSystemMessage(text { body() })
-                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
             run {
                 val body = listOf(
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    "noise=${noiseKey.location()}",
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     "noise=${noiseKey.identifier()}",
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     "standardDeviation=$standardDeviation",
                     "count=$count",
                     "constant=$constantStandardDeviation",

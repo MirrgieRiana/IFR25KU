@@ -10,25 +10,17 @@ import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.util.BlockEntityType
 import miragefairy2024.util.EMPTY_ITEM_STACK
 import miragefairy2024.util.Registration
-import miragefairy2024.util.identifierOf
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.blockPropertiesOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.createEmptyModel
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.generator
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.isNotIn
-import miragefairy2024.util.read
-// MIGRATION2612_0 ----- DELETE END ----- //
+import miragefairy2024.util.get
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerRenderingProxyBlockEntityRendererFactory
 import miragefairy2024.util.registerSingletonBlockStateGeneration
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.store
-// MIGRATION2612_0 ----- DELETE END ----- //
 import mirrg.kotlin.helium.atLeast
 import mirrg.kotlin.helium.atMost
 import mirrg.kotlin.helium.castOrNull
@@ -53,27 +45,17 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.entity.BlockEntity
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.level.block.state.BlockBehaviour
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.material.PushReaction
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.level.storage.ValueInput
 import net.minecraft.world.level.storage.ValueOutput
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
 
 object PlacedItemCard {
     val identifier = MirageFairy2024.identifier("placed_item")
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(BlockBehaviour.Properties.of().noCollission().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { PlacedItemBlock(blockPropertiesOf(identifier).noCollision().strength(0.2F).pushReaction(PushReaction.DESTROY)) }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, identifier) { BlockEntityType(::PlacedItemBlockEntity, setOf(block.await())) }
 }
 
@@ -111,35 +93,13 @@ class PlacedItemBlock(settings: Properties) : Block(settings), EntityBlock {
     }
 
     // レンダリング
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun getRenderShape(state: BlockState) = RenderShape.ENTITYBLOCK_ANIMATED
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun getRenderShape(state: BlockState) = RenderShape.INVISIBLE
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
         val blockEntity = level.getBlockEntity(pos) as? PlacedItemBlockEntity ?: return Shapes.block()
         return blockEntity.shapeCache ?: Shapes.block()
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    // 格納されているアイテムをドロップする
-    override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack ?: EMPTY_ITEM_STACK
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState, includeData: Boolean) = level.getBlockEntity(pos).castOrNull<PlacedItemBlockEntity>()?.itemStack?.copy() ?: EMPTY_ITEM_STACK
-    // MIGRATION2612_0 +++++ ADD END +++++ */
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState, moved: Boolean) {
-        if (state isNotIn newState.block) run {
-            val blockEntity = level.getBlockEntity(pos) as? PlacedItemBlockEntity ?: return@run
-            popResource(level, pos, blockEntity.itemStack)
-        }
-        @Suppress("DEPRECATION")
-        super.onRemove(state, level, pos, newState, moved)
-    }
-
-    // MIGRATION2612_0 ----- DELETE END ----- //
 }
 
 private val placedItemBlockEntityLogger = getLogger(PlacedItemBlockEntity::class.java)
@@ -160,14 +120,12 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
     var shapeCache: VoxelShape? = null
 
 
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
         super.preRemoveSideEffects(pos, state)
         val level = level ?: return
         Block.popResource(level, pos, itemStack)
     }
 
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     private class Data {
         var itemStack = EMPTY_ITEM_STACK
         var itemX = 0.0
@@ -201,14 +159,8 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
         }
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(nbt, registries)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun saveAdditional(output: ValueOutput) {
         super.saveAdditional(output)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         val data = Data()
         data.itemStack = itemStack
         data.itemX = itemX
@@ -216,24 +168,12 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
         data.itemZ = itemZ
         data.itemRotateX = itemRotateX
         data.itemRotateY = itemRotateY
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        nbt.store(Data.CODEC, data, registries)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         output.store(Data.CODEC, data)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        val data = nbt.read(Data.CODEC, registries)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
         val data: Data = input.read(Data.CODEC).orElseThrow()
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         itemStack = data.itemStack
         itemX = data.itemX
         itemY = data.itemY
@@ -259,27 +199,15 @@ class PlacedItemBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(Plac
                 var z2 = z
 
                 run {
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    val y3 = Mth.sin(-itemRotateX.toFloat()).toDouble() * z2 + Mth.cos(-itemRotateX.toFloat()).toDouble() * y2
-                    val z3 = Mth.cos(-itemRotateX.toFloat()).toDouble() * z2 - Mth.sin(-itemRotateX.toFloat()).toDouble() * y2
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     val y3 = Mth.sin(-itemRotateX).toDouble() * z2 + Mth.cos(-itemRotateX).toDouble() * y2
                     val z3 = Mth.cos(-itemRotateX).toDouble() * z2 - Mth.sin(-itemRotateX).toDouble() * y2
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     y2 = y3
                     z2 = z3
                 }
 
                 run {
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    val x3 = Mth.sin(itemRotateY.toFloat()).toDouble() * z2 + Mth.cos(itemRotateY.toFloat()).toDouble() * x2
-                    val z3 = Mth.cos(itemRotateY.toFloat()).toDouble() * z2 - Mth.sin(itemRotateY.toFloat()).toDouble() * x2
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     val x3 = Mth.sin(itemRotateY).toDouble() * z2 + Mth.cos(itemRotateY).toDouble() * x2
                     val z3 = Mth.cos(itemRotateY).toDouble() * z2 - Mth.sin(itemRotateY).toDouble() * x2
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     x2 = x3
                     z2 = z3
                 }

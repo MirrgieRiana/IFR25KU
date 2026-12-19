@@ -1,10 +1,7 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "miragefairy2024:resin_cement"
-  },
+  "ingredient": "miragefairy2024:resin_cement",
   "result": {
-    "count": 1,
     "id": "miragefairy2024:resin_cement_bricks_stairs"
   }
 }

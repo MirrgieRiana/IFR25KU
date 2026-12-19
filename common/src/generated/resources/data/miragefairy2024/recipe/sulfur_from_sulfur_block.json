@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:sulfur",
   "ingredients": [
-    {
-      "tag": "c:storage_blocks/sulfur"
-    }
+    "#c:storage_blocks/sulfur"
   ],
   "result": {
     "count": 9,

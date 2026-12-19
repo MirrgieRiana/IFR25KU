@@ -28,12 +28,7 @@ import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.minecraft.tags.BlockTags
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.block.Blocks
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.level.block.FarmBlock as FarmlandBlock
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.level.block.FarmlandBlock
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 enum class TraitConditionCard(
     path: String,

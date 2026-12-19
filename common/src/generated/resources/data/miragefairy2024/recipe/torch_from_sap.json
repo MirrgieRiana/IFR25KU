@@ -3,19 +3,14 @@
   "category": "misc",
   "group": "minecraft:torch",
   "key": {
-    "#": {
-      "tag": "miragefairy2024:sap"
-    },
-    "S": {
-      "tag": "c:rods/wooden"
-    }
+    "#": "#miragefairy2024:sap",
+    "S": "#c:rods/wooden"
   },
   "pattern": [
     "#",
     "S"
   ],
   "result": {
-    "count": 1,
     "id": "minecraft:torch"
   }
 }

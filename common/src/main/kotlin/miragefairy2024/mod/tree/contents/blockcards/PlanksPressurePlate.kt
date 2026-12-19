@@ -12,12 +12,7 @@ import net.minecraft.world.level.material.PushReaction
 class TreePlanksPressurePlateBlockCard(configuration: TreeBlockConfiguration, private val parent: () -> Block) : TreeBlockCard(configuration) {
     override fun createSettings(): BlockBehaviour.Properties = createPlankSettings(sound = false)
         .forceSolidOn()
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        .noCollission()
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         .noCollision()
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         .strength(0.5F)
         .pushReaction(PushReaction.DESTROY)
 

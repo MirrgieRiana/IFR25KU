@@ -1,5 +1,6 @@
 package miragefairy2024.mod.tree
 
+import java.util.Optional
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.PoemList
@@ -43,29 +44,20 @@ import miragefairy2024.mod.tree.contents.plastictree.PlasticTreeLogBlock
 import miragefairy2024.mod.tree.contents.plastictreefamily.PlasticTreeFamilySaplingBlock
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.Registration
-import miragefairy2024.util.identifierOf
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.blockItemPropertiesOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.register
 import miragefairy2024.util.registerBlockAndItemTagGeneration
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.string
 import miragefairy2024.util.toBlockTag
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.withId
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.resources.ResourceKey
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.resources.ResourceKey
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.TagKey
 import net.minecraft.world.item.BlockItem
@@ -88,7 +80,6 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument
 import net.minecraft.world.level.block.state.properties.WoodType
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature
 import net.minecraft.world.level.material.MapColor
-import java.util.Optional
 
 interface TreeCard {
     fun getWoodMapColor(): MapColor
@@ -283,21 +274,11 @@ abstract class TreeBlockCard(val configuration: TreeBlockConfiguration) {
     open fun createSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of()
     val block = Registration(BuiltInRegistries.BLOCK, identifier) {
         val initial: suspend (BlockBehaviour.Properties) -> Block = { it: BlockBehaviour.Properties -> Block(it) }
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        configuration.blockCreatorConverters.fold(initial) { a, b -> b(a) }(createSettings())
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         configuration.blockCreatorConverters.fold(initial) { a, b -> b(a) }(createSettings().withId(identifier))
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     open suspend fun createItem(block: Block, properties: Item.Properties) = BlockItem(block, properties)
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { createItem(block.await(), Item.Properties()) }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { createItem(block.await(), blockItemPropertiesOf(identifier)) }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     context(_: ModContext)
     open fun init() {

@@ -7,12 +7,7 @@ import miragefairy2024.mod.recipeviewer.view.View
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -35,9 +30,6 @@ interface ClientProxy<S : Any> {
     fun registerTranslucentRenderLayer(block: () -> Block)
     fun getClientPlayer(): Player?
     fun getBlockColorProvider(block: Block): BlockColorProvider?
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    fun registerBlockColorProvider(block: () -> Block, provider: BlockColorProvider)
-    // MIGRATION2612_0 ----- DELETE END ----- //
     fun getGrassBlockColorProvider(): BlockColorProvider
     fun getFoliageBlockColorProvider(): BlockColorProvider
     fun registerItemColorProvider(item: Item, provider: ItemColorProvider)

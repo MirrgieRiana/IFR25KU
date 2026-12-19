@@ -1,5 +1,19 @@
 package miragefairy2024.client.neoforge
 
+import miragefairy2024.client.getBlockRenderLayer
+import net.minecraft.client.renderer.block.BlockAndTintGetter
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer
+import net.minecraft.client.resources.model.geometry.BakedQuad
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.util.RandomSource
+import net.minecraft.world.level.block.state.BlockState
+import net.neoforged.bus.api.IEventBus
+import net.neoforged.neoforge.client.event.ModelEvent
+import net.neoforged.neoforge.client.model.DelegateBlockStateModel
+
 fun registerBlockRenderLayers(modEventBus: IEventBus) {
     modEventBus.addListener(ModelEvent.ModifyBakingResult::class.java) { event ->
         event.bakingResult.blockStateModels().replaceAll { blockState, model ->

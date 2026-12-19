@@ -5,8 +5,7 @@
       "y": 90
     },
     "facing=north": {
-      "model": "miragefairy2024:block/fairy_house",
-      "y": 0
+      "model": "miragefairy2024:block/fairy_house"
     },
     "facing=south": {
       "model": "miragefairy2024:block/fairy_house",

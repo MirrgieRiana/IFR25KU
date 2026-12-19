@@ -50,12 +50,7 @@ fun placePlacedItem(level: WorldGenLevel, blockPos: BlockPos, itemStack: ItemSta
 
     // 生成環境判定
     if (!level.getBlockState(actualBlockPos).canBeReplaced()) return false // 配置先が埋まっている
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    if (!level.getBlockState(actualBlockPos.below()).isSolidRender(level, actualBlockPos.below())) return false // 配置先が地面でない
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     if (!level.getBlockState(actualBlockPos.below()).isSolidRender()) return false // 配置先が地面でない
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     // 成功
 

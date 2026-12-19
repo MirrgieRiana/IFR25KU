@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:fairy_crystal",
   "ingredients": [
-    {
-      "tag": "c:storage_blocks/fairy_crystal"
-    }
+    "#c:storage_blocks/fairy_crystal"
   ],
   "result": {
     "count": 9,

@@ -1,5 +1,16 @@
 package miragefairy2024.client.fabric
 
+import miragefairy2024.mod.fairybuilding.FairyBuildingModelCard
+import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
+import net.fabricmc.fabric.api.client.model.loading.v1.UnbakedExtraModel
+import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
+import net.minecraft.client.renderer.block.dispatch.Variant
+import net.minecraft.client.resources.model.ModelBaker
+import net.minecraft.client.resources.model.ResolvableModel
+import net.minecraft.resources.Identifier
+
 private val modelKeys = FairyBuildingModelCard.entries.associate { card ->
     card.identifier to ExtraModelKey.create<BlockStateModelPart> { card.identifier.toString() }
 }

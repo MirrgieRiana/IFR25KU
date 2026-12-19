@@ -15,20 +15,15 @@ import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.mergeInventory
 import miragefairy2024.util.normal
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.read
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerVariantsBlockStateGeneration
-import miragefairy2024.util.store
 import miragefairy2024.util.times
 import miragefairy2024.util.toInventoryDelegate
 import miragefairy2024.util.withHorizontalRotation
+import mirrg.kotlin.java.hydrogen.orNull
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
-import net.minecraft.core.HolderLookup
-import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.Containers
 import net.minecraft.world.item.ItemStack
@@ -36,10 +31,8 @@ import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.state.BlockState
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.level.storage.ValueInput
-// MIGRATION2612_0 +++++ ADD END +++++ */
-import kotlin.jvm.optionals.getOrNull
+import net.minecraft.world.level.storage.ValueOutput
 
 abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockEntity<E>, H : SimpleMachineScreenHandler, R : SimpleMachineRecipe> : MachineCard<B, E, H>() {
     companion object {
@@ -69,12 +62,7 @@ abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockE
 
     abstract val recipeType: RecipeType<R>
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    fun match(level: ServerLevel, inventory: SimpleMachineRecipeInput) = level.recipeManager.getRecipeFor(recipeType, inventory, level).getOrNull()
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     fun match(level: ServerLevel, inventory: SimpleMachineRecipeInput) = level.recipeAccess().getRecipeFor(recipeType, inventory, level).orNull
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     context(_: ModContext)
     override fun init() {
@@ -132,16 +120,9 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
         }
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun loadAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(nbt, registries)
-        val data = nbt.read(Data.CODEC, registries)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun loadAdditional(input: ValueInput) {
         super.loadAdditional(input)
         val data: Data = input.read(Data.CODEC).orElseGet(::Data)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         craftingInventory.clear()
         craftingInventory += data.craftingInventory.itemStacks
         waitingInventory.clear()

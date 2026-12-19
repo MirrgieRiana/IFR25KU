@@ -1,7 +1,6 @@
 package miragefairy2024.client.mod.recipeviewer.emi
 
 import dev.emi.emi.api.render.EmiTexture
-import dev.emi.emi.api.stack.EmiStack
 import dev.emi.emi.api.widget.FillingArrowWidget
 import dev.emi.emi.api.widget.SlotWidget
 import dev.emi.emi.api.widget.TextureWidget
