@@ -40,6 +40,9 @@ import net.neoforged.fml.ModContainer
 import net.neoforged.fml.common.Mod
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.neoforged.fml.event.lifecycle.FMLConstructModEvent
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.neoforged.fml.loading.FMLEnvironment
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent
@@ -56,12 +59,17 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             // MIGRATION2612_0 ----- DELETE START ----- //
             if (FMLEnvironment.dist == Dist.CLIENT) {
                 initClientModules()
-                registerParticleProviders(object : ParticleProviderRegistrar {
-                    override fun <T : ParticleOptions> register(particleType: ParticleType<T>, factory: (SpriteSet) -> ParticleProvider<T>) {
-                        // Architectury 13.0.8 の共通の register は空実装なので、NeoForge 側の実装を直接呼ぶのだ～🌱
-                        ParticleProviderRegistryImpl.register(particleType) { factory(it) }
+                modEventBus.addListener(FMLConstructModEvent::class.java) { event ->
+                    // Architectury の登録待ちリストに他の MOD と並列に追加しないように、全 MOD の構築後に登録するのだ～🌱
+                    event.enqueueWork {
+                        registerParticleProviders(object : ParticleProviderRegistrar {
+                            override fun <T : ParticleOptions> register(particleType: ParticleType<T>, factory: (SpriteSet) -> ParticleProvider<T>) {
+                                // Architectury 13.0.8 の共通の register は空実装なので、NeoForge 側の実装を直接呼ぶのだ～🌱
+                                ParticleProviderRegistryImpl.register(particleType) { factory(it) }
+                            }
+                        }) { (it as ParticleProviderRegistry.ExtendedSpriteSet).sprites }
                     }
-                }) { (it as ParticleProviderRegistry.ExtendedSpriteSet).sprites }
+                }
             }
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
