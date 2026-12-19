@@ -48,7 +48,7 @@ abstract class SimpleMachineRecipeViewerCategoryCard<R : SimpleMachineRecipe> : 
                 val inputItemStack = input.ingredient.items.firstOrNull() ?: return@forEach // TODO 複数マッチする場合の表示方法
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                val inputItemStack = input.ingredientStack.getDisplayItemStacks(recipeEntry.registryAccess).firstOrNull()?.copyWithCount(1) ?: return@forEach // TODO 複数マッチする場合の表示方法
+                val inputItemStack = input.ingredientStack.getDisplayItemStacks(recipeEntry.registryAccess).firstOrNull() ?: return@forEach // TODO 複数マッチする場合の表示方法
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 val remainingItemStackSample = recipeEntry.recipe.getCustomizedRemainder(inputItemStack)
                 if (remainingItemStackSample.isNotEmpty) {
