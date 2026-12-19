@@ -1,38 +1,41 @@
 package miragefairy2024.util
 
+import dev.architectury.event.events.common.PlayerEvent
 import miragefairy2024.ModContext
-import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 // MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents as ServerEntityLevelChangeEvents
+import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents
+import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
+import net.minecraft.world.entity.Entity
 
-operator fun <T : Any> AttachmentTarget.get(type: AttachmentType<T>) = AttachmentDelegate(this, type)
+interface EntityAttachmentType<T : Any> {
+    val identifier: Identifier
+    fun createDefault(): T
+    fun get(entity: Entity): T?
+    fun getOrCreate(entity: Entity): T
+    fun set(entity: Entity, data: T?)
+}
 
-class AttachmentDelegate<T : Any>(val value: AttachmentTarget, val type: AttachmentType<T>)
+operator fun <T : Any> Entity.get(type: EntityAttachmentType<T>) = AttachmentDelegate(this, type)
+
+class AttachmentDelegate<T : Any>(val entity: Entity, val type: EntityAttachmentType<T>)
 
 fun <T : Any> AttachmentDelegate<T>.get(): T? {
-    return this.value.getAttached(this.type)
+    return this.type.get(this.entity)
 }
 
 fun <T : Any> AttachmentDelegate<T>.getOrDefault(): T {
-    return this.value.getAttached(this.type) ?: this.type.initializer()!!.get()
+    return this.get() ?: this.type.createDefault()
 }
 
 fun <T : Any> AttachmentDelegate<T>.getOrCreate(): T {
-    return this.value.getAttachedOrCreate(this.type)
+    return this.type.getOrCreate(this.entity)
 }
 
 fun <T : Any> AttachmentDelegate<T>.set(data: T?) {
-    if (data != null) {
-        this.value.setAttached(this.type, data) // ドキュメントに反して data == null で呼び出すと爆死する
-    } else {
-        this.value.removeAttached(this.type)
-    }
+    this.type.set(this.entity, data)
 }
 
 fun <T : Any> AttachmentDelegate<T>.modify(block: (T?) -> T?) {
@@ -42,7 +45,7 @@ fun <T : Any> AttachmentDelegate<T>.modify(block: (T?) -> T?) {
 }
 
 fun <T : Any> AttachmentDelegate<T>.mutate(block: (T) -> Unit) {
-    val data = this.get() ?: this.type.initializer()!!.get()
+    val data = this.get() ?: this.type.createDefault()
     block(data)
     this.set(data)
 }
@@ -53,17 +56,18 @@ fun <T : Any> AttachmentDelegate<T>.sync() {
 
 
 context(_: ModContext)
-fun AttachmentType<*>.register() {
-    // AttachmentTypeはインスタンス化した時点で登録成立
-
-    if (this.isSynced) {
-        ServerPlayConnectionEvents.JOIN.register { handler, _, server ->
-            server.execute {
-                AttachmentDelegate(handler.player, this).sync()
-            }
+fun EntityAttachmentType<*>.register() {
+    PlayerEvent.PLAYER_JOIN.register { player ->
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        player.server.execute {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        player.level().server.execute {
+        // MIGRATION2612_0 +++++ ADD END +++++ */
+            player[this].sync()
         }
-        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register { player, _, _ ->
-            AttachmentDelegate(player, this).sync()
-        }
+    }
+    PlayerEvent.CHANGE_DIMENSION.register { player, _, _ ->
+        player[this].sync()
     }
 }
