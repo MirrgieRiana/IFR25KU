@@ -6,15 +6,14 @@ import com.mojang.serialization.JsonOps
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import miragefairy2024.DataGenerationEvents
+import miragefairy2024.DataMapConsumer
+import miragefairy2024.MirageFairy2024
+import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.client.util.CuboidItemModelOverlay
 import miragefairy2024.mod.fairy.FairyStatueBlockItem
 import miragefairy2024.mod.fairyquest.FairyQuestCardCard
-import net.minecraft.world.item.Item
 // MIGRATION2612_0 +++++ ADD END +++++ */
-import miragefairy2024.DataMapConsumer
-import miragefairy2024.MirageFairy2024
-import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.string
@@ -94,6 +93,7 @@ import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
+import net.minecraft.world.item.Item
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.biome.FeatureSorter
 import net.minecraft.world.level.storage.loot.LootTable
