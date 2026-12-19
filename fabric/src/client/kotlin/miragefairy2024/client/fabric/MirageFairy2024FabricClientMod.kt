@@ -22,6 +22,7 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
         clientProxy = ClientProxyImpl()
         ModEvents.onClientInit.fire { it() }
         /* MIGRATION2612_0 +++++ ADD START +++++ //
+        registerBlockPosesOutline()
         registerBlockTintSources { tintSources, block ->
             BlockColorRegistry.register(tintSources, block)
         }
