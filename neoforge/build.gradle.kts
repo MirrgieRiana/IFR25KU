@@ -74,16 +74,6 @@ repositories {
             includeModule("com.github.glitchfiend", "TerraBlender-neoforge")
         }
     }
-    maven("https://maven.blamejared.com") { // JEI
-        content {
-            includeGroup("mezz.jei")
-        }
-    }
-    maven("https://modmaven.dev") { // JEI（非常用）
-        content {
-            includeGroup("mezz.jei")
-        }
-    }
     maven("https://raw.githubusercontent.com/MirrgieRiana/mirrg.kotlin/refs/heads/maven/maven/") { // mirrg.kotlin.helium
         content {
             includeGroup("mirrg.kotlin")
@@ -116,8 +106,8 @@ dependencies {
     compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:${libs.versions.rei.get()}")
     compileOnly("me.shedaniel.cloth:basic-math:${libs.versions.clothBasicMath.get()}")
 
-    runtimeOnly("maven.modrinth:jei:dptdI3yM")
-    runtimeOnly("maven.modrinth:mezzconfig:5mEMrzgT")
+    runtimeOnly("maven.modrinth:jei:${libs.versions.jei.get()}")
+    runtimeOnly("maven.modrinth:mezzconfig:${libs.versions.mezzConfig.get()}")
 
     compileOnly("maven.modrinth:pf-emi:${libs.versions.emi.get()}+neoforge")
     runtimeOnly("maven.modrinth:pf-emi:${libs.versions.emi.get()}+neoforge")

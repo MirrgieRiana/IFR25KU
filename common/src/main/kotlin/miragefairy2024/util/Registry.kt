@@ -60,8 +60,6 @@ fun <T : Any> Registry<T>.isIn(value: T, tag: TagKey<T>) = this.getHolderOfOrNul
 
 fun <T : Any> RegistryAccess.lookupOrThrow2(registry: ResourceKey<Registry<T>>): Registry<T> = this.lookupOrThrow(registry)
 
-operator fun <T : Any> HolderLookup.Provider.get(registry: ResourceKey<Registry<T>>): HolderLookup.RegistryLookup<T> = this.lookupOrThrow(registry)
-
 operator fun <T : Any> HolderLookup.Provider.get(registry: ResourceKey<Registry<T>>, key: ResourceKey<T>): Holder.Reference<T> = this.lookupOrThrow(registry).getOrThrow(key)
 
 
