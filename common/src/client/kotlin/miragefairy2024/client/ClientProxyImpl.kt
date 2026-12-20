@@ -175,12 +175,12 @@ class RenderingProxyBlockEntityRenderer<T>(
             override fun rotateY(rad: Float) = matrices.mulPose(Axis.YP.rotation(rad))
             override fun rotateZ(rad: Float) = matrices.mulPose(Axis.ZP.rotation(rad))
 
-            override fun renderItemStack(itemStack: ItemStack) {
-                Minecraft.getInstance().itemRenderer.renderStatic(itemStack, ItemDisplayContext.GROUND, light, overlay, matrices, vertexConsumers, blockEntity.level, 0)
-            }
+            override fun renderItemStack(itemStack: ItemStack) = renderItemStack(itemStack, ItemDisplayContext.GROUND)
 
-            override fun renderFixedItemStack(itemStack: ItemStack) {
-                Minecraft.getInstance().itemRenderer.renderStatic(itemStack, ItemDisplayContext.FIXED, light, overlay, matrices, vertexConsumers, blockEntity.level, 0)
+            override fun renderFixedItemStack(itemStack: ItemStack) = renderItemStack(itemStack, ItemDisplayContext.FIXED)
+
+            private fun renderItemStack(itemStack: ItemStack, displayContext: ItemDisplayContext) {
+                Minecraft.getInstance().itemRenderer.renderStatic(itemStack, displayContext, light, overlay, matrices, vertexConsumers, blockEntity.level, 0)
             }
 
             override fun renderCutoutBlock(identifier: Identifier, light: Int, overlay: Int) {
