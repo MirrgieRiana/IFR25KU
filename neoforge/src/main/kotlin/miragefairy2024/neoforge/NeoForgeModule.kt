@@ -18,10 +18,10 @@ import net.neoforged.neoforge.common.NeoForge
 
 context(_: ModContext)
 fun initNeoForgeModule() {
-
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     ModEvents.onClientInit {
         val outlineDrawStateKey = ContextKey<OutlineDrawState>(MirageFairy2024.identifier("block_poses_outline"))
+
         NeoForge.EVENT_BUS.addListener(ExtractLevelRenderStateEvent::class.java) { event ->
             event.renderState.setRenderData(outlineDrawStateKey, extractBlockPosesOutline(event.level))
         }

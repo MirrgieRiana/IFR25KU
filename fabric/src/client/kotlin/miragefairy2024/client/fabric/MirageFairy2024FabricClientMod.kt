@@ -24,8 +24,10 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
         with(ModContext()) {
             initClientModules()
             /* MIGRATION2612_0 +++++ ADD START +++++ //
+
             ModEvents.onClientInit {
                 val outlineDrawStateKey: RenderStateDataKey<OutlineDrawState> = RenderStateDataKey.create()
+
                 LevelRenderEvents.END_EXTRACTION.register { context ->
                     (context.levelState() as FabricRenderState).setData(outlineDrawStateKey, extractBlockPosesOutline(context.level()))
                 }
