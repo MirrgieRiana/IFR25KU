@@ -9,6 +9,10 @@ import miragefairy2024.DataGenerationEvents
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.mod.ItemOverlay
+import miragefairy2024.client.util.OverlayItemModel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.string
@@ -88,6 +92,7 @@ import net.minecraft.resources.ResourceLocation as Identifier
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
+import net.minecraft.world.item.Item
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.level.biome.FeatureSorter
 import net.minecraft.world.level.storage.loot.LootTable
@@ -281,6 +286,17 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 }
 
                 override fun generateItemModels(itemModelGenerator: ItemModelGenerators) {
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    fun submitItemModel(item: Item, modelIdentifier: Identifier) {
+                        val model = ItemModelUtils.plainModel(modelIdentifier)
+                        if (ItemOverlay.of(item) != null) {
+                            itemModelGenerator.itemModelOutput.accept(item, ItemModelUtils.composite(model, OverlayItemModel.Unbaked(modelIdentifier)))
+                        } else {
+                            itemModelGenerator.itemModelOutput.accept(item, model)
+                        }
+                    }
+
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     DataGenerationEvents.onGenerateItemModel.fire {
                         val (item, creator) = it()
                         val modelIdentifier = "item/" * item.getIdentifier()
@@ -289,7 +305,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         // MIGRATION2612_0 ----- DELETE END ----- //
                         /* MIGRATION2612_0 +++++ ADD START +++++ //
                         itemModelGenerator.modelOutput.accept(modelIdentifier) { creator() }
-                        itemModelGenerator.itemModelOutput.accept(item, ItemModelUtils.plainModel(modelIdentifier))
+                        submitItemModel(item, modelIdentifier)
                         // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
                     DataGenerationEvents.onGenerateFlatItemModel.fire {
@@ -300,7 +316,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                         // MIGRATION2612_0 ----- DELETE END ----- //
                         /* MIGRATION2612_0 +++++ ADD START +++++ //
                         ModelTemplates.FLAT_ITEM.create(modelIdentifier, TextureMapping().put(TextureSlot.LAYER0, Material(texture)), itemModelGenerator.modelOutput)
-                        itemModelGenerator.itemModelOutput.accept(item, ItemModelUtils.plainModel(modelIdentifier))
+                        submitItemModel(item, modelIdentifier)
                         // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
                 }

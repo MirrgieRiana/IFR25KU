@@ -1,4 +1,5 @@
 package miragefairy2024.mixin.client.api
+// MIGRATION2612_0 ----- DELETE START ----- //
 
 import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.renderer.MultiBufferSource
@@ -18,3 +19,4 @@ fun interface RenderItemHandler {
 
     fun renderItem(stack: ItemStack, renderMode: ItemDisplayContext, leftHanded: Boolean, matrices: PoseStack, vertexConsumers: MultiBufferSource, light: Int, overlay: Int, model: BakedModel)
 }
+// MIGRATION2612_0 ----- DELETE END ----- //
