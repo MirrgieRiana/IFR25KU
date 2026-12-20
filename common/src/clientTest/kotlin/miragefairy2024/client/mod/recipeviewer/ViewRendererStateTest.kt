@@ -2,9 +2,6 @@ package miragefairy2024.client.mod.recipeviewer
 
 import me.shedaniel.rei.api.client.gui.compat.GuiGraphics
 import miragefairy2024.bootstrapMinecraftTestRegistries
-import net.minecraft.client.input.MouseButtonInfo
-import net.minecraft.client.input.MouseButtonEvent
-import net.minecraft.client.input.KeyEvent
 import miragefairy2024.client.mod.recipeviewer.emi.EmiViewRendererWidget
 import miragefairy2024.client.mod.recipeviewer.rei.ReiViewRendererWidget
 import miragefairy2024.client.mod.recipeviewer.vanilla.GuiTestEnvironment
@@ -16,6 +13,9 @@ import mirrg.kotlin.helium.Slot
 import net.minecraft.SharedConstants
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.MouseButtonInfo
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test

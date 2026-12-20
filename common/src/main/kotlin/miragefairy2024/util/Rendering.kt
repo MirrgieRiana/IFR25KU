@@ -16,16 +16,6 @@ import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 
 context(_: ModContext)
-fun (() -> Block).registerCutoutRenderLayer() = ModEvents.onClientInit {
-    clientProxy!!.registerCutoutRenderLayer(this)
-}
-
-context(_: ModContext)
-fun (() -> Block).registerTranslucentRenderLayer() = ModEvents.onClientInit {
-    clientProxy!!.registerTranslucentRenderLayer(this)
-}
-
-context(_: ModContext)
 fun (() -> Block).registerColorProvider(provider: BlockColorProvider) = ModEvents.onRegisterBlockColorProvider {
     Pair(this(), provider)
 }

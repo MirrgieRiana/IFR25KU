@@ -9,6 +9,7 @@ import miragefairy2024.mod.magicplant.contents.TraitEffectKeyCard
 import miragefairy2024.mod.materials.MaterialCard
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
+import miragefairy2024.util.ConventionalBiomeTags
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.center
 import miragefairy2024.util.createItemStack
@@ -25,7 +26,6 @@ import miragefairy2024.util.scatter
 import miragefairy2024.util.surface
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.minecraft.resources.Identifier
 import net.minecraft.util.RandomSource
 import net.minecraft.world.level.biome.Biomes

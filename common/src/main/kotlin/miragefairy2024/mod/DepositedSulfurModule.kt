@@ -34,7 +34,6 @@ import miragefairy2024.util.registerBlockStateGeneration
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerColorProvider
 import miragefairy2024.util.registerConfiguredFeature
-import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
@@ -195,7 +194,6 @@ fun initDepositedSulfurModule() {
             )
         }
         card.item.registerBlockGeneratedModelGeneration(card.block)
-        card.block.registerCutoutRenderLayer()
 
         card.block.enJa(EnJa("Deposited Sulfur", "析出した硫黄"))
 

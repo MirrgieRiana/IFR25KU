@@ -1,6 +1,5 @@
 package miragefairy2024.mod.materials
 
-import java.util.function.Predicate
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.lib.OreBlock
@@ -13,6 +12,8 @@ import miragefairy2024.mod.poem
 import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
 import miragefairy2024.util.BiomeSelectorScope
+import miragefairy2024.util.ConventionalBiomeTags
+import miragefairy2024.util.ConventionalBlockTags
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelElementData
@@ -21,10 +22,10 @@ import miragefairy2024.util.ModelFaceData
 import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.blockItemPropertiesOf
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
-import miragefairy2024.util.identifierOf
 import miragefairy2024.util.nether
 import miragefairy2024.util.overworld
 import miragefairy2024.util.plus
@@ -33,7 +34,6 @@ import miragefairy2024.util.register
 import miragefairy2024.util.registerBlockAndItemTagGeneration
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerConfiguredFeature
-import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerFeature
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerModelGeneration
@@ -46,8 +46,6 @@ import miragefairy2024.util.unaryPlus
 import miragefairy2024.util.uniformOre
 import miragefairy2024.util.withId
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.Identifier
 import net.minecraft.tags.BlockTags
@@ -68,6 +66,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTes
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest
 import net.minecraft.world.level.material.MapColor
+import java.util.function.Predicate
 
 enum class BaseStoneType(val target: () -> RuleTest, val baseStoneTexture: Identifier, val mineableTag: TagKey<Block>, val needsToolTag: TagKey<Block>?, val oresInGroundTag: TagKey<Block>?) {
     STONE({ TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES) }, identifierOf("minecraft", "block/stone"), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, ConventionalBlockTags.ORES_IN_GROUND_STONE),
@@ -282,7 +281,6 @@ fun initOresModule() {
                 ),
             )
         }
-        card.block.registerCutoutRenderLayer()
 
         card.block.enJa(EnJa(card.enName, card.jaName))
         if (card.poemList != null) {

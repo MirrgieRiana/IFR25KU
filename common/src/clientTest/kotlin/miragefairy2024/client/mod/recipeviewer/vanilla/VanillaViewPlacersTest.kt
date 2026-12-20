@@ -1,14 +1,9 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
-import miragefairy2024.bootstrapMinecraftTestRegistries
-import net.minecraft.client.gui.Font
-import net.minecraft.world.entity.EntityEquipment
-import org.joml.Matrix3x2fStack
-import net.minecraft.client.input.MouseButtonInfo
-import net.minecraft.client.input.MouseButtonEvent
-import net.minecraft.client.input.KeyEvent
+import kotlin.math.roundToInt
 import miragefairy2024.MessageViewScreenDefinition
 import miragefairy2024.ModContext
+import miragefairy2024.bootstrapMinecraftTestRegistries
 import miragefairy2024.client.mixins.api.ContainerScreenLayout
 import miragefairy2024.client.mixins.api.SlotPositionSetter
 import miragefairy2024.client.mod.recipeviewer.RenderOverflow
@@ -54,6 +49,7 @@ import net.minecraft.client.DeltaTracker
 import net.minecraft.client.GameNarrator
 import net.minecraft.client.InputType
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Button
@@ -61,6 +57,9 @@ import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.components.toasts.Toast
 import net.minecraft.client.gui.components.toasts.ToastManager
 import net.minecraft.client.gui.narration.NarrationElementOutput
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.MouseButtonInfo
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
@@ -68,12 +67,14 @@ import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.Util
 import net.minecraft.world.Container
 import net.minecraft.world.SimpleContainer
+import net.minecraft.world.entity.EntityEquipment
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import org.joml.Matrix3x2fStack
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -82,7 +83,6 @@ import org.lwjgl.glfw.GLFW
 import org.mockito.ArgumentCaptor
 import org.mockito.InOrder
 import org.mockito.Mockito
-import kotlin.math.roundToInt
 
 private class PlacerTestView : FixedWidgetView(IntPoint(100, 100)) {
     var renders = 0
@@ -90,7 +90,7 @@ private class PlacerTestView : FixedWidgetView(IntPoint(100, 100)) {
     var detaches = 0
 }
 
-private class ClippedSlotView(val slot: Slot) : FixedWidgetView(IntPoint(48, 40)) {
+private class ClippedSlotView(val slot: Slot) : FixedWidgetView(IntPoint(40, 40)) {
     var clipBounds = IntRectangle.ZERO
 }
 
@@ -282,7 +282,7 @@ class VanillaViewPlacersTest {
             minecraft.screen = screen
             try {
                 screen.init(100, 100)
-                Assertions.assertEquals(IntPoint(48, 40), screen.configuredImageSize)
+                Assertions.assertEquals(IntPoint(40, 40), screen.configuredImageSize)
                 listOf(IntPoint(-17, 0), IntPoint(32, 0), IntPoint(0, -17), IntPoint(0, 32)).forEach { (x, y) ->
                     screen.setClip(x, y)
                     screen.extractRenderState(graphics, 0, 0, 0.0F)

@@ -80,7 +80,7 @@ class InputSlotViewTest {
 
     @Test
     fun `二択の入力欄では両方の候補に要求数を反映するのだ`() {
-        checkInput(listOf(Items.DIRT, Items.AIR, Items.STONE).toIngredientStack(8), listOf(ItemStack(Items.DIRT, 8), ItemStack(Items.STONE, 8)))
+        checkInput(listOf(Items.DIRT, Items.STONE).toIngredientStack(8), listOf(ItemStack(Items.DIRT, 8), ItemStack(Items.STONE, 8)))
     }
 
     @Test

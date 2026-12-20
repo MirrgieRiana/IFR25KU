@@ -32,7 +32,6 @@ import miragefairy2024.util.normal
 import miragefairy2024.util.on
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
-import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerLootTableGeneration
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapedRecipeGeneration
@@ -141,8 +140,6 @@ object AthanorCard : SimpleMachineCard<AthanorBlock, AthanorBlockEntity, Athanor
         }
         registerModelGeneration({ "block/" * identifier * "_top" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
         registerModelGeneration({ "block/" * identifier * "_top_lit" }) { createEmptyModel("block/" * BlockMaterialCard.FAIRY_CERAMIC_BRICKS.identifier) }
-
-        block.registerCutoutRenderLayer()
 
         BlockTags.MINEABLE_WITH_PICKAXE.generator.registerChild(block)
         BlockTags.NEEDS_STONE_TOOL.generator.registerChild(block)

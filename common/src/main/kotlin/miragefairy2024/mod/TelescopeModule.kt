@@ -40,7 +40,6 @@ import miragefairy2024.util.optional
 import miragefairy2024.util.plus
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
-import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerServerDebugItem
@@ -130,7 +129,6 @@ fun initTelescopeModule() {
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         card.block.registerVariantsBlockStateGeneration { normal("block/" * card.block().getIdentifier()).withHorizontalRotation(HorizontalDirectionalBlock.FACING) }
-        card.block.registerCutoutRenderLayer()
 
         card.block.enJa(EnJa("Minia's Telescope", "ミーニャの望遠鏡"))
         val poemList = PoemList(2)

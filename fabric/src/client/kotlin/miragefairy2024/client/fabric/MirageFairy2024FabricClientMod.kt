@@ -17,7 +17,6 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
 
         clientProxy = ClientProxyImpl(::getFairyBuildingModel)
         ModEvents.onClientInit.fire { it() }
-        registerBlockRenderLayers()
         registerItemModels()
         registerFairyBuildingModels()
         registerBlockPosesOutline()

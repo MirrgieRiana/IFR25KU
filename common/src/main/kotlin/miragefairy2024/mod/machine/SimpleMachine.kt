@@ -21,7 +21,6 @@ import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.times
 import miragefairy2024.util.toInventoryDelegate
 import miragefairy2024.util.withHorizontalRotation
-import mirrg.kotlin.java.hydrogen.orNull
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
@@ -33,6 +32,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.storage.ValueInput
 import net.minecraft.world.level.storage.ValueOutput
+import kotlin.jvm.optionals.getOrNull
 
 abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockEntity<E>, H : SimpleMachineScreenHandler, R : SimpleMachineRecipe> : MachineCard<B, E, H>() {
     companion object {
@@ -62,7 +62,7 @@ abstract class SimpleMachineCard<B : SimpleMachineBlock, E : SimpleMachineBlockE
 
     abstract val recipeType: RecipeType<R>
 
-    fun match(level: ServerLevel, inventory: SimpleMachineRecipeInput) = level.recipeAccess().getRecipeFor(recipeType, inventory, level).orNull
+    fun match(level: ServerLevel, inventory: SimpleMachineRecipeInput) = level.recipeAccess().getRecipeFor(recipeType, inventory, level).getOrNull()
 
     context(_: ModContext)
     override fun init() {

@@ -43,14 +43,15 @@ import miragefairy2024.mod.tool.items.FairyToolProperties
 import miragefairy2024.mod.tool.items.FairyUncreationRodConfiguration
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
+import miragefairy2024.util.ConventionalItemTags
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemGroupCard
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
-import miragefairy2024.util.identifierOf
 import miragefairy2024.util.on
 import miragefairy2024.util.register
 import miragefairy2024.util.registerItemGroup
@@ -59,10 +60,8 @@ import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.toBlockTag
-import miragefairy2024.util.with
 import miragefairy2024.util.withId
 import mirrg.kotlin.helium.toUpperCamelCase
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.HolderSet
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.Identifier

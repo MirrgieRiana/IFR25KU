@@ -1,8 +1,6 @@
 package miragefairy2024.mod.fairyquest
 
 import com.mojang.serialization.MapCodec
-import java.util.function.Consumer
-import java.util.stream.Stream
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
@@ -15,11 +13,11 @@ import miragefairy2024.util.EnJa
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.Translation
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.from
-import miragefairy2024.util.identifierOf
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
 import miragefairy2024.util.itemPropertiesOf
@@ -36,9 +34,9 @@ import miragefairy2024.util.text
 import miragefairy2024.util.toTemplate
 import mirrg.kotlin.helium.unit
 import mirrg.kotlin.hydrogen.argbOf
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
 import net.minecraft.core.Holder
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.registries.BuiltInRegistries
@@ -60,6 +58,8 @@ import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.component.TooltipDisplay
 import net.minecraft.world.item.crafting.display.SlotDisplay
 import net.minecraft.world.level.Level
+import java.util.function.Consumer
+import java.util.stream.Stream
 
 object FairyQuestCardCard {
     val enName = "Broken Fairy Quest Card"

@@ -17,4 +17,4 @@ private val testViewRenderers by lazy {
     ViewRendererRegistry.register(MultiLineTextView::class.java, MultiLineTextViewRenderer)
 }
 
-fun initTestViewRenderers() = testViewRenderers
+internal fun initTestViewRenderers() = testViewRenderers

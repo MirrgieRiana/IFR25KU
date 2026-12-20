@@ -9,7 +9,6 @@ import net.minecraft.network.codec.StreamCodec
 import net.minecraft.util.context.ContextMap
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.item.crafting.display.SlotDisplayContext
 
@@ -47,4 +46,4 @@ fun Ingredient.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount
 fun Item.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
 @JvmName("toIngredientStackFromItems")
-fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.filter { it != Items.AIR }.toIngredient().toIngredientStack(amount)
+fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)

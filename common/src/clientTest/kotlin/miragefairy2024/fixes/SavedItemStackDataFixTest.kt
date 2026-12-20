@@ -1,8 +1,10 @@
 package miragefairy2024.fixes
 
 import com.mojang.serialization.Dynamic
+import com.mojang.serialization.OptionalDynamic
 import miragefairy2024.bootstrapMinecraftTestRegistries
 import net.minecraft.SharedConstants
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
 import net.minecraft.nbt.Tag
 import net.minecraft.nbt.TagParser
@@ -25,7 +27,7 @@ class SavedItemStackDataFixTest {
     fun `構造物内の機械と設置アイテムのエンチャントを移行するのだ`() {
         val stack = """{id:"minecraft:diamond_pickaxe",count:1,components:{"minecraft:enchantments":{levels:{"minecraft:efficiency":3}}}}"""
         val inventory = """{Items:[$stack]}"""
-        val source = TagParser.parseCompoundFully(
+        val source: CompoundTag = TagParser.parseCompoundFully(
             """{blocks:[
                 {nbt:{id:"miragefairy2024:athanor",Items:[$stack],CraftingInventory:$inventory,WaitingInventory:$inventory}},
                 {nbt:{id:"miragefairy2024:placed_item",ItemStack:$stack}},
@@ -35,9 +37,9 @@ class SavedItemStackDataFixTest {
         )
         val input = Dynamic<Tag>(NbtOps.INSTANCE, source)
         val result = SavedItemStackDataFix.update(DataFixers.getDataFixer(), References.STRUCTURE, input, 3955, SharedConstants.getCurrentVersion().dataVersion().version())
-        val blocks = result.get("blocks").asStream().toList()
-        val machine = blocks[0].get("nbt")
-        val placedItem = blocks[1].get("nbt")
+        val blocks: List<Dynamic<Tag>> = result.get("blocks").asStream().toList()
+        val machine: OptionalDynamic<Tag> = blocks[0].get("nbt")
+        val placedItem: OptionalDynamic<Tag> = blocks[1].get("nbt")
         listOf(
             machine.get("Items").asStream().findFirst().orElseThrow(),
             machine.get("CraftingInventory").get("Items").asStream().findFirst().orElseThrow(),

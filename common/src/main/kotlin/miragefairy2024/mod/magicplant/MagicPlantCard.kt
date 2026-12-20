@@ -26,7 +26,6 @@ import miragefairy2024.util.itemPropertiesOf
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerComposterInput
-import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import net.minecraft.core.BlockPos
@@ -86,7 +85,6 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
         item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         // 見た目
-        block.registerCutoutRenderLayer()
         item.registerGeneratedModelGeneration()
 
         // 翻訳

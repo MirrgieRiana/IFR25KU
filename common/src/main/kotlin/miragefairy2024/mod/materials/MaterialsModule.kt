@@ -1,7 +1,5 @@
 package miragefairy2024.mod.materials
 
-import java.math.BigInteger
-import kotlin.math.pow
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
@@ -54,11 +52,13 @@ import miragefairy2024.mod.translation
 import miragefairy2024.mod.tree.contents.haimeviska.haimeviskaAdvancement
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
+import miragefairy2024.util.ConventionalItemTags
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.RecipeGenerationSettings
 import miragefairy2024.util.Registration
 import miragefairy2024.util.SpecialRecipeResult
 import miragefairy2024.util.Translation
+import miragefairy2024.util.WATER_BOTTLE_ITEM_STACK_TEMPLATE
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.from
@@ -89,7 +89,6 @@ import miragefairy2024.util.registerSpecialRecipe
 import miragefairy2024.util.toIngredient
 import miragefairy2024.util.toItemTag
 import miragefairy2024.util.using
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.tags.ItemTags
 import net.minecraft.tags.TagKey
@@ -99,13 +98,13 @@ import net.minecraft.world.entity.EntityType
 import net.minecraft.world.food.FoodProperties
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
-import net.minecraft.world.item.alchemy.PotionContents
-import net.minecraft.world.item.alchemy.Potions
 import net.minecraft.world.item.component.Consumables
 import net.minecraft.world.item.crafting.CookingBookCategory
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.storage.loot.BuiltInLootTables
+import java.math.BigInteger
+import kotlin.math.pow
 
 class MaterialCard(
     path: String,
@@ -1653,7 +1652,7 @@ fun initMaterialsModule() {
         ),
         outputs = listOf(
             { Items.SUGAR.createItemStack(2) },
-            { PotionContents.createItemStack(Items.POTION, Potions.WATER) },
+            { WATER_BOTTLE_ITEM_STACK_TEMPLATE.create() },
         ),
         duration = 20 * 2,
     ) on ItemTagCard.SAP.tag modId MirageFairy2024.MOD_ID from ItemTagCard.SAP.tag

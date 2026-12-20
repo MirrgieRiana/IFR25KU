@@ -8,7 +8,6 @@ import miragefairy2024.util.LootPool
 import miragefairy2024.util.apply2
 import miragefairy2024.util.get
 import miragefairy2024.util.registerComposterInput
-import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerFlammable
 import miragefairy2024.util.registerLootTableGeneration
 import net.minecraft.core.registries.Registries
@@ -40,9 +39,6 @@ abstract class AbstractTreeLeavesBlockCard(configuration: TreeBlockConfiguration
     context(_: ModContext)
     override fun init() {
         super.init()
-
-        // レンダリング
-        block.registerCutoutRenderLayer()
 
         // レシピ
         block.registerLootTableGeneration { it, registries ->

@@ -4,7 +4,6 @@ import miragefairy2024.ModContext
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.util.registerBlockFamily
-import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockBehaviour
@@ -21,9 +20,5 @@ class TreeTrapdoorBlockCard(configuration: TreeBlockConfiguration, private val p
 
         registerBlockFamily(parent, false) { it.trapdoor(block()) }
         block.registerDefaultLootTableGeneration()
-
-        // レンダリング
-        block.registerCutoutRenderLayer()
-
     }
 }

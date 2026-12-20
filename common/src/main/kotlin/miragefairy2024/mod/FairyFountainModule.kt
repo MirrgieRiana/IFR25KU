@@ -37,7 +37,6 @@ import miragefairy2024.util.obtain
 import miragefairy2024.util.on
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
-import miragefairy2024.util.registerCutoutRenderLayer
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerShapedRecipeGeneration
@@ -101,7 +100,6 @@ fun initFairyFountainModule() {
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         card.block.registerVariantsBlockStateGeneration { normal("block/" * card.block().getIdentifier()).withHorizontalRotation(HorizontalDirectionalBlock.FACING) }
-        card.block.registerCutoutRenderLayer()
 
         card.block.enJa(EnJa("Fairy Statue Fountain", "妖精の像の泉"))
         val poemList = PoemList(1)
