@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 @Pseudo
-@Mixin(targets = "net.minecraft.client.renderer.entity.ItemRenderer")
+@Mixin(targets = "miragefairy2024.dummy.RemovedItemRenderer")
 // MIGRATION2612_0 +++++ ADD END +++++ */
 public abstract class ItemRendererMixin {
     // MIGRATION2612_0 ----- DELETE START ----- //
