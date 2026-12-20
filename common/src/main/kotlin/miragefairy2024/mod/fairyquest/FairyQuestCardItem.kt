@@ -37,6 +37,9 @@ import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.sortedEntrySet
 import miragefairy2024.util.string
 import miragefairy2024.util.text
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.toTemplate
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.helium.unit
 import mirrg.kotlin.hydrogen.argbOf
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -68,9 +71,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.world.item.ItemStackTemplate
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.TooltipFlag
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.TooltipDisplay
@@ -234,17 +234,21 @@ object FairyQuestCardIngredient : CustomIngredient {
 
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getMatchingStacks() = createDisplayItemStacks()
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    override fun items(): Stream<Holder<Item>> = Stream.of(FairyQuestCardCard.item().builtInRegistryHolder())
-    override fun display(): SlotDisplay = SlotDisplay.Composite(createDisplayItemStacks().map { SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(it)) })
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     private fun createDisplayItemStacks() = fairyQuestRecipeRegistry.sortedEntrySet.map {
         val itemStack = FairyQuestCardCard.item().createItemStack()
         itemStack.setFairyQuestRecipe(it.value)
         itemStack
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun items(): Stream<Holder<Item>> = Stream.of(FairyQuestCardCard.item().builtInRegistryHolder())
+    override fun display(): SlotDisplay {
+        return SlotDisplay.Composite(fairyQuestRecipeRegistry.sortedEntrySet.map { entry ->
+            SlotDisplay.ItemStackSlotDisplay(FairyQuestCardCard.item().toTemplate { it.set(FAIRY_QUEST_RECIPE_DATA_COMPONENT_TYPE, entry.value) })
+        })
+    }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     fun toVanilla() = TYPE.toVanilla(this)
 }

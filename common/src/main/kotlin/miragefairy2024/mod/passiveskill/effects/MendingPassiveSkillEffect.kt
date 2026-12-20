@@ -9,6 +9,7 @@ import miragefairy2024.mod.passiveskill.PassiveSkillEffectFilter
 import miragefairy2024.util.PLAYER_ARMOR_SLOTS
 import miragefairy2024.util.Translation
 import miragefairy2024.util.darkGray
+import miragefairy2024.util.displayName
 import miragefairy2024.util.enJa
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
@@ -16,7 +17,6 @@ import miragefairy2024.util.join
 import miragefairy2024.util.plus
 import miragefairy2024.util.randomInt
 import miragefairy2024.util.repair
-import miragefairy2024.util.displayName
 import miragefairy2024.util.text
 import mirrg.kotlin.hydrogen.formatAs
 import net.minecraft.network.chat.Component
@@ -48,7 +48,7 @@ object MendingPassiveSkillEffect : AbstractPassiveSkillEffect<MendingPassiveSkil
             } else {
                 true
             }
-            text { (translation() + ": "() + PER_SECOND_TRANSLATION(value formatAs "%+.3f") + " ("() + tag.displayName() + ")"()).let { if (ok) it else it.darkGray } }
+            text { (translation() + ": "() + PER_SECOND_TRANSLATION(value formatAs "%+.3f") + " ("() + tag.displayName + ")"()).let { if (ok) it else it.darkGray } }
         }
     }
 

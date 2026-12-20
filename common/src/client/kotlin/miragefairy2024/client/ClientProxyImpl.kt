@@ -4,7 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import dev.architectury.event.events.client.ClientTooltipEvent
 import dev.architectury.registry.client.rendering.ColorHandlerRegistry
+// MIGRATION2612_0 ----- DELETE START ----- //
 import dev.architectury.registry.client.rendering.RenderTypeRegistry
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.BlockColorProvider
 import miragefairy2024.ClientProxy
 import miragefairy2024.ItemColorProvider
@@ -64,6 +66,7 @@ class ClientProxyImpl : ClientProxy<Screen> {
 
     override fun getItemTooltip(itemStack: ItemStack): List<Component> = Screen.getTooltipFromItem(Minecraft.getInstance(), itemStack)
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun registerCutoutRenderLayer(block: () -> Block) {
         RenderTypeRegistry.register(RenderType.cutout(), block())
     }
@@ -72,6 +75,7 @@ class ClientProxyImpl : ClientProxy<Screen> {
         RenderTypeRegistry.register(RenderType.translucent(), block())
     }
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun getClientPlayer(): Player? = Minecraft.getInstance().player
 
     override fun getBlockColorProvider(block: Block): BlockColorProvider {

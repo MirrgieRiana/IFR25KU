@@ -1,6 +1,7 @@
 package miragefairy2024.client.mod.recipeviewer
 
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import me.shedaniel.rei.api.client.gui.compat.GuiGraphics
 import miragefairy2024.bootstrapMinecraftTestRegistries
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.mod.recipeviewer.emi.EmiViewRendererWidget
@@ -33,6 +34,9 @@ import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import org.mockito.Mockito
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 private class StateTestView(val initialValue: Int) : FixedWidgetView(IntPoint(100, 100))
 
@@ -137,21 +141,22 @@ class ViewRendererStateTest {
 
     @Test
     fun `REIの描画と入力で状態を共有し配置と再生成ごとに分離するのだ`() {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         checkState { renderer, view, bounds, graphics ->
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        val graphics: GuiGraphics = Mockito.mock(GuiGraphics::class.java)
+        checkState { renderer, view, bounds, _ ->
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             val widget = ReiViewRendererWidget(renderer, view, bounds)
             RendererWidgetOperations(
-                // MIGRATION2612_0 ----- DELETE START ----- //
                 { widget.render(graphics, 30, 40, 0.0F) },
-                { widget.mouseClicked(30.0, 40.0, 0) },
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
-                { widget.extractRenderState(graphics, 30, 40, 0.0F) },
-                { widget.mouseClicked(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(0, 0)), false) },
-                // MIGRATION2612_0 +++++ ADD END +++++ */
                 // MIGRATION2612_0 ----- DELETE START ----- //
+                { widget.mouseClicked(30.0, 40.0, 0) },
                 { widget.keyPressed(32, 0, 0) },
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
+                { widget.mouseClicked(MouseButtonEvent(30.0, 40.0, MouseButtonInfo(0, 0)), false) },
                 { widget.keyPressed(KeyEvent(32, 0, 0)) },
                 // MIGRATION2612_0 +++++ ADD END +++++ */
             )

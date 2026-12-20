@@ -23,7 +23,7 @@ object EnchantableToolEffectType : ToolEffectType<ToolConfiguration, Enchantable
         configuration.descriptions += DynamicPoem(PoemType.DESCRIPTION) { itemStack, _ ->
             val enchantments = itemStack[DataComponents.ENCHANTMENTS] ?: return@DynamicPoem emptyList()
             if (!enchantments.isEmpty) return@DynamicPoem emptyList()
-            value.tags.map { it.displayName() }
+            value.tags.map { it.displayName }
         }
     }
 }

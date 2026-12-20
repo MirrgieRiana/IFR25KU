@@ -4,6 +4,9 @@ import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.util.CustomIngredient
 import miragefairy2024.util.CustomIngredientType
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.WATER_BOTTLE_ITEM_STACK_TEMPLATE
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.isIn
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.core.Holder
@@ -14,11 +17,10 @@ import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.Item
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemStack
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.world.item.ItemStackTemplate
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Items
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.alchemy.PotionContents
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.alchemy.Potions
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.crafting.display.SlotDisplay
@@ -48,7 +50,7 @@ object WaterBottleIngredient : CustomIngredient {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun items(): Stream<Holder<Item>> = Stream.of(Items.POTION.builtInRegistryHolder())
-    override fun display(): SlotDisplay = SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(PotionContents.createItemStack(Items.POTION, Potions.WATER)))
+    override fun display(): SlotDisplay = SlotDisplay.ItemStackSlotDisplay(WATER_BOTTLE_ITEM_STACK_TEMPLATE)
 
     // MIGRATION2612_0 +++++ ADD END +++++ */
     fun toVanilla() = TYPE.toVanilla(this)

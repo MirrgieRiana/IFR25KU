@@ -23,7 +23,6 @@ import net.minecraft.world.item.crafting.display.SlotDisplay
 import java.util.stream.Stream
 
 fun Item.toIngredient(): Ingredient = Ingredient.of(this)
-fun ItemStack.toIngredient(): Ingredient = Ingredient.of(this)
 // MIGRATION2612_0 ----- DELETE START ----- //
 fun TagKey<Item>.toIngredient(): Ingredient = Ingredient.of(this)
 fun TagKey<Item>.toIngredient(items: HolderGetter<Item>): Ingredient = Ingredient.of(this)
@@ -34,9 +33,6 @@ fun TagKey<Item>.toIngredient(items: HolderGetter<Item>): Ingredient = Ingredien
 
 @JvmName("toIngredientFromItems")
 fun Iterable<Item>.toIngredient(): Ingredient = Ingredient.of(*this.toList().toTypedArray())
-
-@JvmName("toIngredientFromItemStacks")
-fun Iterable<ItemStack>.toIngredient(): Ingredient = Ingredient.of(*this.toList().toTypedArray())
 
 interface CustomIngredient {
     fun test(stack: ItemStack): Boolean

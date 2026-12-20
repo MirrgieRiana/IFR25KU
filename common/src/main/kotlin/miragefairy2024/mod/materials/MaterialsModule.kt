@@ -63,6 +63,9 @@ import miragefairy2024.util.RecipeGenerationSettings
 import miragefairy2024.util.Registration
 import miragefairy2024.util.SpecialRecipeResult
 import miragefairy2024.util.Translation
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.util.WATER_BOTTLE_ITEM_STACK_TEMPLATE
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.enJa
 import miragefairy2024.util.from
@@ -104,8 +107,10 @@ import net.minecraft.world.entity.EntityType
 import net.minecraft.world.food.FoodProperties
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.item.alchemy.PotionContents
 import net.minecraft.world.item.alchemy.Potions
+// MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.component.Consumables
 import net.minecraft.world.item.crafting.CookingBookCategory
@@ -1769,7 +1774,12 @@ fun initMaterialsModule() {
         ),
         outputs = listOf(
             { Items.SUGAR.createItemStack(2) },
+            // MIGRATION2612_0 ----- DELETE START ----- //
             { PotionContents.createItemStack(Items.POTION, Potions.WATER) },
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            { WATER_BOTTLE_ITEM_STACK_TEMPLATE.create() },
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         ),
         duration = 20 * 2,
     ) on ItemTagCard.SAP.tag modId MirageFairy2024.MOD_ID from ItemTagCard.SAP.tag

@@ -135,8 +135,7 @@ modrinth {
     versionType = if ("alpha" in project.version.toString()) "alpha" else if ("beta" in project.version.toString()) "beta" else "release"
     uploadFile = tasks["remapJar"]
     additionalFiles.add(tasks["sourcesJar"])
-    //gameVersions = ["1.20.2"]
-    //loaders = ["neoforge"]
+    gameVersions = listOf(libs.versions.minecraft.get())
     changelog.set("This project maintains a comprehensive [CHANGELOG](https://ifr25ku.mirrgieriana.net/CHANGELOG.html) in Japanese.")
     dependencies {
         required.project("kotlin-for-forge")
@@ -153,7 +152,7 @@ curseforge {
     publications.create("neoforge") {
         projectId = "1346991"
         val client by lazy { CurseforgeClient(curseforge.apiToken.get()) }
-        gameVersions.add(provider { client.createMinecraftGameVersion(loom.minecraftVersion.get()).let { GameVersion(it.first, it.second) } })
+        gameVersions.add(provider { client.createMinecraftGameVersion(libs.versions.minecraft.get()).let { GameVersion(it.first, it.second) } })
         gameVersions.add(provider { client.createGameVersion("environment", "server").let { GameVersion(it.first, it.second) } })
         gameVersions.add(provider { client.createGameVersion("environment", "client").let { GameVersion(it.first, it.second) } })
         gameVersions.add(provider { client.createGameVersion("modloader", "neoforge").let { GameVersion(it.first, it.second) } })

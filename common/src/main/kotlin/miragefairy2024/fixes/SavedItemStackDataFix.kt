@@ -80,6 +80,12 @@ object SavedItemStackDataFix {
             References.CHUNK -> data
                 .updateList("block_entities") { it.updateBlockEntity() }
 
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            References.STRUCTURE -> data
+                .updateList("blocks") { block -> block.update("nbt") { it.updateBlockEntity() } }
+                .updateList("entities") { entity -> entity.update("nbt") { it.updateEntity() } }
+
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             References.PLAYER -> data
                 .updateEntity()
                 .update("RootVehicle") { vehicle -> vehicle.update("Entity") { it.updateEntity() } }
