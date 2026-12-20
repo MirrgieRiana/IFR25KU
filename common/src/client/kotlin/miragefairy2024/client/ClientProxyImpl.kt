@@ -33,7 +33,7 @@ import net.minecraft.client.renderer.block.BlockAndTintGetter
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
-import net.minecraft.client.resources.model.ModelResourceLocation
+import net.minecraft.client.resources.model.BakedModel
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -183,13 +183,9 @@ class RenderingProxyBlockEntityRenderer<T>(
                 Minecraft.getInstance().itemRenderer.renderStatic(itemStack, ItemDisplayContext.FIXED, light, overlay, matrices, vertexConsumers, blockEntity.level, 0)
             }
 
-            override fun renderCutoutBlock(identifier: Identifier, variant: String?, light: Int, overlay: Int) {
+            override fun renderCutoutBlock(identifier: Identifier, light: Int, overlay: Int) {
                 val vertexConsumer = vertexConsumers.getBuffer(RenderType.cutout())
-                val bakedModel = if (variant != null) {
-                    Minecraft.getInstance().modelManager.getModel(ModelResourceLocation(identifier, variant))
-                } else {
-                    Minecraft.getInstance().modelManager.getModel(identifier)
-                }
+                val bakedModel: BakedModel = Minecraft.getInstance().modelManager.getModel(identifier)
                 Minecraft.getInstance().blockRenderer.modelRenderer.renderModel(matrices.last(), vertexConsumer, null, bakedModel, 1.0F, 1.0F, 1.0F, light, overlay)
             }
         }
