@@ -77,7 +77,7 @@ interface RenderingProxy {
 
     fun renderItemStack(itemStack: ItemStack)
     fun renderFixedItemStack(itemStack: ItemStack)
-    fun renderCutoutBlock(identifier: Identifier, variant: String?, light: Int, overlay: Int)
+    fun renderCutoutBlock(identifier: Identifier, light: Int, overlay: Int)
 }
 
 interface RenderingProxyBlockEntity {
