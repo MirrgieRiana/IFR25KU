@@ -11,9 +11,6 @@ import mirrg.kotlin.helium.max
 import mirrg.kotlin.hydrogen.blueOfRgb
 import mirrg.kotlin.hydrogen.greenOfRgb
 import mirrg.kotlin.hydrogen.redOfRgb
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteProvider as FabricSpriteSet
-// MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteSet
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -61,15 +58,16 @@ fun initMagicSquareParticle() {
     }
 }
 
-fun createMagicSquareParticleFactory() = { spriteProvider: SpriteSet ->
-    // MIGRATION2612_0 ----- DELETE START ----- //
+// MIGRATION2612_0 ----- DELETE START ----- //
+fun createMagicSquareParticleFactory(getSprites: (SpriteSet) -> List<TextureAtlasSprite>) = { spriteProvider: SpriteSet ->
     ParticleProvider<MagicSquareParticleEffect> { parameters, level, x, y, z, _, _, _ ->
-        MagicSquareParticle(level, x, y, z, parameters.targetPosition, (spriteProvider as FabricSpriteSet).sprites)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
+        MagicSquareParticle(level, x, y, z, parameters.targetPosition, getSprites(spriteProvider))
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+fun createMagicSquareParticleFactory() = { spriteProvider: SpriteSet ->
     ParticleProvider<MagicSquareParticleEffect> { parameters, level, x, y, z, _, _, _, _ ->
         MagicSquareParticle(level, x, y, z, parameters.targetPosition, spriteProvider)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
 
