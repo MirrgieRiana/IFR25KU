@@ -17,8 +17,7 @@ import net.minecraft.client.particle.SuspendedTownParticle
 private const val PLASTIC_TREE_SAP_RGB = 0xFF9F32
 private const val HAIMEVISKA_SAP_RGB = 0x80C8EE
 
-context(_: ModContext)
-fun initParticleClientModule() {
+private fun registerParticleProviders() {
     ParticleProviderRegistry.getInstance().register(ParticleTypeCard.MISSION.particleType, SuspendedTownParticle::HappyVillagerProvider)
     ParticleProviderRegistry.getInstance().register(ParticleTypeCard.COLLECTING_MAGIC.particleType, FlyTowardsPositionParticle::EnchantProvider)
     ParticleProviderRegistry.getInstance().register(ParticleTypeCard.DESCENDING_MAGIC.particleType, EndRodParticle::Provider)
@@ -59,6 +58,10 @@ fun initParticleClientModule() {
     ParticleProviderRegistry.getInstance().register(ParticleTypeCard.MAGIC_SQUARE.particleType, createMagicSquareParticleFactory())
     ParticleProviderRegistry.getInstance().register(ParticleTypeCard.SULFUR_SMOKE.particleType, createSulfurSmokeParticleFactory())
     ParticleProviderRegistry.getInstance().register(ParticleTypeCard.SPARKLE.particleType, createSparkleParticleFactory())
+}
 
+context(_: ModContext)
+fun initParticleClientModule() {
+    registerParticleProviders()
     initMagicSquareParticle()
 }
