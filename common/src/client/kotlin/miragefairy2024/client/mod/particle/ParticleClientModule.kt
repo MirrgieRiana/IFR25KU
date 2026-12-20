@@ -18,7 +18,7 @@ private const val PLASTIC_TREE_SAP_RGB = 0xFF9F32
 private const val HAIMEVISKA_SAP_RGB = 0x80C8EE
 
 private fun registerParticleProviders() {
-    val registry = ParticleProviderRegistry.getInstance()
+    val registry: ParticleProviderRegistry = ParticleProviderRegistry.getInstance()
     registry.register(ParticleTypeCard.MISSION.particleType, SuspendedTownParticle::HappyVillagerProvider)
     registry.register(ParticleTypeCard.COLLECTING_MAGIC.particleType, FlyTowardsPositionParticle::EnchantProvider)
     registry.register(ParticleTypeCard.DESCENDING_MAGIC.particleType, EndRodParticle::Provider)
