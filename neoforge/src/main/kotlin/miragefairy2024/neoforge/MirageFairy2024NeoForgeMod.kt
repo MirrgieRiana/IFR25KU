@@ -11,7 +11,6 @@ import miragefairy2024.Modules
 import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.client.neoforge.registerBlockPosesOutline
 import miragefairy2024.client.util.registerBlockTintSources
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.clientProxy
@@ -85,9 +84,6 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
         modEventBus.addListener(FMLClientSetupEvent::class.java) {
             clientProxy = ClientProxyImpl()
             ModEvents.onClientInit.fire { it() }
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            registerBlockPosesOutline()
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 }
