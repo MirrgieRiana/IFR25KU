@@ -83,8 +83,8 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     private val sprites = (spriteProvider as FabricSpriteSet).sprites
     private var layerLightCoords = 0
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     var color1 = 0xFFF4D3
     var color2 = 0xFFB82C
     var color3 = 0x341B0E
