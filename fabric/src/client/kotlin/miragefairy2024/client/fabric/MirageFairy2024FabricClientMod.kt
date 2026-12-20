@@ -19,9 +19,15 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
             initClientModules()
         }
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         clientProxy = ClientProxyImpl()
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        clientProxy = ClientProxyImpl(::getFairyBuildingModel)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         ModEvents.onClientInit.fire { it() }
         /* MIGRATION2612_0 +++++ ADD START +++++ //
+        registerFairyBuildingModels()
         registerBlockTintSources { tintSources, block ->
             BlockColorRegistry.register(tintSources, block)
         }

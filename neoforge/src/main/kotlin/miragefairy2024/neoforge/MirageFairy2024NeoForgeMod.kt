@@ -11,6 +11,8 @@ import miragefairy2024.Modules
 import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.neoforge.getFairyBuildingModel
+import miragefairy2024.client.neoforge.registerFairyBuildingModels
 import miragefairy2024.client.util.registerBlockTintSources
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.clientProxy
@@ -43,6 +45,7 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 initClientModules()
+                registerFairyBuildingModels(modEventBus)
                 modEventBus.addListener(RegisterColorHandlersEvent.BlockTintSources::class.java) { event ->
                     registerBlockTintSources { tintSources, block ->
                         event.register(tintSources, block)
@@ -82,7 +85,12 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             }
         }
         modEventBus.addListener(FMLClientSetupEvent::class.java) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             clientProxy = ClientProxyImpl()
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            clientProxy = ClientProxyImpl(::getFairyBuildingModel)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             ModEvents.onClientInit.fire { it() }
         }
     }
