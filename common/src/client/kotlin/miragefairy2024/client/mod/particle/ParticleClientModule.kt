@@ -23,11 +23,11 @@ private const val PLASTIC_TREE_SAP_RGB = 0xFF9F32
 private const val HAIMEVISKA_SAP_RGB = 0x80C8EE
 
 // MIGRATION2612_0 ----- DELETE START ----- //
-interface ParticleProviderRegistrar {
+interface ParticleProviderRegistry {
     fun <T : ParticleOptions> register(particleType: ParticleType<T>, factory: (SpriteSet) -> ParticleProvider<T>)
 }
 
-fun registerParticleProviders(registry: ParticleProviderRegistrar, getSprites: (SpriteSet) -> List<TextureAtlasSprite>) {
+fun registerParticleProviders(registry: ParticleProviderRegistry, getSprites: (SpriteSet) -> List<TextureAtlasSprite>) {
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 private fun registerParticleProviders() {

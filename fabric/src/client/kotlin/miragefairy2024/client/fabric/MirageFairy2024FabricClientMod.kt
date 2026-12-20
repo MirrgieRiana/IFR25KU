@@ -5,7 +5,7 @@ import miragefairy2024.ModEvents
 import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
 // MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.client.mod.particle.ParticleProviderRegistrar
+import miragefairy2024.client.mod.particle.ParticleProviderRegistry
 import miragefairy2024.client.mod.particle.registerParticleProviders
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -30,7 +30,7 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
         with(ModContext()) {
             initClientModules()
             // MIGRATION2612_0 ----- DELETE START ----- //
-            registerParticleProviders(object : ParticleProviderRegistrar {
+            registerParticleProviders(object : ParticleProviderRegistry {
                 override fun <T : ParticleOptions> register(particleType: ParticleType<T>, factory: (SpriteSet) -> ParticleProvider<T>) {
                     ParticleFactoryRegistry.getInstance().register(particleType) { factory(it) }
                 }
