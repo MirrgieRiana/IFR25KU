@@ -22,7 +22,7 @@ fun registerFairyBuildingModels() {
             val variant = Variant(identifier)
             context.addModel(key, object : UnbakedExtraModel<BlockStateModelPart> {
                 override fun resolveDependencies(resolver: ResolvableModel.Resolver) = variant.resolveDependencies(resolver)
-                override fun bake(baker: ModelBaker) = variant.bake(baker)
+                override fun bake(baker: ModelBaker): BlockStateModelPart = variant.bake(baker)
             })
         }
     }
