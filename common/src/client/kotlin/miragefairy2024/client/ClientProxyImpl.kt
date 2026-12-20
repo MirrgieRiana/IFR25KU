@@ -4,7 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import dev.architectury.event.events.client.ClientTooltipEvent
 import dev.architectury.registry.client.rendering.ColorHandlerRegistry
+// MIGRATION2612_0 ----- DELETE START ----- //
 import dev.architectury.registry.client.rendering.RenderTypeRegistry
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.BlockColorProvider
 import miragefairy2024.ClientProxy
 import miragefairy2024.ItemColorProvider
@@ -56,14 +58,6 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 
-private val blockRenderLayers = mutableMapOf<Block, ChunkSectionLayer>()
-
-fun getBlockRenderLayer(block: Block): ChunkSectionLayer? {
-    // 葉はバニラの葉の描画設定に従うのだ～🌱
-    if (block is LeavesBlock) return null
-    return blockRenderLayers[block]
-}
-
 private val itemColorProviders = mutableMapOf<Identifier, ItemColorProvider>()
 
 fun hasItemColorProvider(identifier: Identifier) = identifier in itemColorProviders
@@ -88,14 +82,16 @@ class ClientProxyImpl(private val cutoutModel: (Identifier) -> BlockStateModelPa
 
     override fun getItemTooltip(itemStack: ItemStack): List<Component> = Screen.getTooltipFromItem(Minecraft.getInstance(), itemStack)
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun registerCutoutRenderLayer(block: () -> Block) {
-        blockRenderLayers[block()] = ChunkSectionLayer.CUTOUT
+        RenderTypeRegistry.register(RenderType.cutout(), block())
     }
 
     override fun registerTranslucentRenderLayer(block: () -> Block) {
-        blockRenderLayers[block()] = ChunkSectionLayer.TRANSLUCENT
+        RenderTypeRegistry.register(RenderType.translucent(), block())
     }
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun getClientPlayer(): Player? = Minecraft.getInstance().player
 
     override fun getBlockColorProvider(block: Block): BlockColorProvider {

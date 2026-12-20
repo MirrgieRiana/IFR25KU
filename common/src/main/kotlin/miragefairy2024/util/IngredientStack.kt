@@ -57,4 +57,4 @@ fun Ingredient.toIngredientStack(amount: Int = 1) = IngredientStack(this, amount
 fun Item.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)
 
 @JvmName("toIngredientStackFromItems")
-fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.filter { it != Items.AIR }.toIngredient().toIngredientStack(amount)
+fun Iterable<Item>.toIngredientStack(amount: Int = 1) = this.toIngredient().toIngredientStack(amount)

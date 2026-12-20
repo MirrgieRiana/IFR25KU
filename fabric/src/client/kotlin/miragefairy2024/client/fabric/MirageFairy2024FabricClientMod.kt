@@ -22,7 +22,6 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
         clientProxy = ClientProxyImpl(::getFairyBuildingModel)
         ModEvents.onClientInit.fire { it() }
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        registerBlockRenderLayers()
         registerItemModels()
         registerFairyBuildingModels()
         registerBlockPosesOutline()

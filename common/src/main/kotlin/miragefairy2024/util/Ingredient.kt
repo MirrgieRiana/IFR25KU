@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
 import net.minecraft.core.HolderGetter
 import net.minecraft.tags.TagKey
 import net.minecraft.world.item.Item
-import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
 
 fun Item.toIngredient(): Ingredient = Ingredient.of(this)

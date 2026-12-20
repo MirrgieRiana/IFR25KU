@@ -2,6 +2,9 @@ package miragefairy2024.client.mod.recipeviewer.vanilla
 
 import com.mojang.blaze3d.platform.Window
 import miragefairy2024.client.mixins.api.ChildMouseClickListener
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.mixins.api.ContainerScreenLayout
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.mixins.api.SlotHovering
 import miragefairy2024.client.mod.recipeviewer.renderingProxy
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
@@ -58,7 +61,13 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
 
         override fun getUiOffset() = IntPoint(this@ViewContainerScreen.leftPos, this@ViewContainerScreen.topPos)
         override fun setUiSize(uiSize: IntPoint) {
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            this@ViewContainerScreen.imageWidth = uiSize.x
+            this@ViewContainerScreen.imageHeight = uiSize.y
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             (this@ViewContainerScreen as ContainerScreenLayout).`mirageFairy2024$setImageSize`(uiSize.x, uiSize.y)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
         override fun init() {

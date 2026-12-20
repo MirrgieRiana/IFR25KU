@@ -43,7 +43,6 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 initClientModules()
-                registerBlockRenderLayers(modEventBus)
                 registerItemModels(modEventBus)
                 registerFairyBuildingModels(modEventBus)
                 registerBlockPosesOutline()
