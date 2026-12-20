@@ -31,7 +31,7 @@ fun registerParticleProviders(registry: ParticleProviderRegistrar, getSprites: (
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 private fun registerParticleProviders() {
-    val registry = ParticleProviderRegistry.getInstance()
+    val registry: ParticleProviderRegistry = ParticleProviderRegistry.getInstance()
 // MIGRATION2612_0 +++++ ADD END +++++ */
     registry.register(ParticleTypeCard.MISSION.particleType, SuspendedTownParticle::HappyVillagerProvider)
     registry.register(ParticleTypeCard.COLLECTING_MAGIC.particleType, FlyTowardsPositionParticle::EnchantProvider)
