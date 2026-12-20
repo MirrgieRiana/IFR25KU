@@ -12,6 +12,8 @@ import miragefairy2024.mod.poem
 import miragefairy2024.mod.registerPoem
 import miragefairy2024.mod.registerPoemGeneration
 import miragefairy2024.util.BiomeSelectorScope
+import miragefairy2024.util.ConventionalBiomeTags
+import miragefairy2024.util.ConventionalBlockTags
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelElementData
@@ -34,7 +36,9 @@ import miragefairy2024.util.register
 import miragefairy2024.util.registerBlockAndItemTagGeneration
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerConfiguredFeature
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.registerCutoutRenderLayer
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerFeature
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerModelGeneration
@@ -49,8 +53,6 @@ import miragefairy2024.util.uniformOre
 import miragefairy2024.util.withId
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags
 import net.minecraft.core.registries.BuiltInRegistries
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.resources.ResourceLocation as Identifier
@@ -289,7 +291,7 @@ fun initOresModule() {
         card.block.register()
         card.item.register()
 
-        card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        card.item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         card.block.registerSingletonBlockStateGeneration()
         card.block.registerModelGeneration {
@@ -301,7 +303,9 @@ fun initOresModule() {
                 ),
             )
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         card.block.registerCutoutRenderLayer()
+        // MIGRATION2612_0 ----- DELETE END ----- //
 
         card.block.enJa(EnJa(card.enName, card.jaName))
         if (card.poemList != null) {

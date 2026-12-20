@@ -36,7 +36,9 @@ import miragefairy2024.util.registerBlockStateGeneration
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerColorProvider
 import miragefairy2024.util.registerConfiguredFeature
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.registerCutoutRenderLayer
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
@@ -172,7 +174,7 @@ fun initDepositedSulfurModule() {
         card.block.register()
         card.item.register()
 
-        card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        card.item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         card.block.registerBlockStateGeneration {
             fun createParts(direction: String, x: Int?, y: Int?): List<JsonElement> {
@@ -235,7 +237,9 @@ fun initDepositedSulfurModule() {
             )
         }
         card.item.registerBlockGeneratedModelGeneration(card.block)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         card.block.registerCutoutRenderLayer()
+        // MIGRATION2612_0 ----- DELETE END ----- //
 
         card.block.enJa(EnJa("Deposited Sulfur", "析出した硫黄"))
 
@@ -251,7 +255,7 @@ fun initDepositedSulfurModule() {
         card.item.register()
         card.blockEntityType.register()
 
-        card.item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        card.item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         card.block.registerSingletonBlockStateGeneration()
         card.block.registerModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }

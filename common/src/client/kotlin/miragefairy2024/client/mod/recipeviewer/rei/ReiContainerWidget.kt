@@ -1,6 +1,9 @@
 package miragefairy2024.client.mod.recipeviewer.rei
 
 import me.shedaniel.math.Point
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import me.shedaniel.rei.api.client.gui.compat.GuiGraphics
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import me.shedaniel.rei.api.client.gui.widgets.Widget
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.ViewController
@@ -12,14 +15,14 @@ import miragefairy2024.util.removeOn
 import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 // MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.core.RegistryAccess
 
 // me.shedaniel.rei.impl.client.gui.widget.MergedWidget
-class ReiContainerWidget : Widget() {
+class ReiContainerWidget(val registryAccess: RegistryAccess) : Widget() {
 
     private class WidgetSlot(val widget: Widget)
 
@@ -174,9 +177,19 @@ class ReiContainerWidget : Widget() {
     }
 
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         widgets.forEach {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             it.render(graphics, mouseX, mouseY, partialTick)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            it.extractRenderState(graphics, mouseX, mouseY, delta)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

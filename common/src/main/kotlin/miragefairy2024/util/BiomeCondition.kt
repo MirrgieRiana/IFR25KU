@@ -29,7 +29,7 @@ sealed class BiomeCondition {
                     "tag" -> BiomeTag.CODEC
                     else -> throw IllegalArgumentException("Unknown BiomeCondition type: $type")
                 }
-            }
+            },
         )
     }
 
@@ -70,6 +70,6 @@ sealed class BiomeCondition {
         }
 
         override fun test(biome: Holder<Biome>) = biome isIn biomeTag
-        override fun getDisplayName(): Component = biomeTag.name
+        override fun getDisplayName(): Component = biomeTag.displayName
     }
 }

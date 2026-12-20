@@ -5,12 +5,12 @@ import miragefairy2024.mod.entity.ChaosCubeCard
 import miragefairy2024.mod.materials.BlockMaterialCard
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
+import miragefairy2024.util.ConventionalBiomeTags
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.createItemStack
 import miragefairy2024.util.getSurfaceNoiseThreshold
 import miragefairy2024.util.isIn
 import miragefairy2024.util.isNotIn
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderGetter
@@ -72,7 +72,7 @@ object RetrospectiveCityBiomeCard : BiomeCard(
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     .grassColorOverride(0xCCA672)
                     .foliageColorOverride(0x9E6045)
-                    .build()
+                    .build(),
             )
             .mobSpawnSettings(MobSpawnSettings.Builder().also { spawnSettings ->
                 BiomeDefaultFeatures.plainsSpawns(spawnSettings)
@@ -133,11 +133,11 @@ object RetrospectiveCityBiomeCard : BiomeCard(
                             SurfaceRules.sequence(
                                 SurfaceRules.ifTrue(
                                     SurfaceRules.noiseCondition(Noises.SURFACE, getSurfaceNoiseThreshold(Noises.SURFACE, 0.22), Double.MAX_VALUE),
-                                    SurfaceRules.state(BlockMaterialCard.AURA_RESISTANT_CERAMIC_TILES.block().defaultBlockState())
+                                    SurfaceRules.state(BlockMaterialCard.AURA_RESISTANT_CERAMIC_TILES.block().defaultBlockState()),
                                 ),
                                 SurfaceRules.ifTrue(
                                     SurfaceRules.noiseCondition(Noises.SURFACE, getSurfaceNoiseThreshold(Noises.SURFACE, 0.24), Double.MAX_VALUE),
-                                    SurfaceRules.state(BlockMaterialCard.COBBLED_AURA_RESISTANT_CERAMIC.block().defaultBlockState())
+                                    SurfaceRules.state(BlockMaterialCard.COBBLED_AURA_RESISTANT_CERAMIC.block().defaultBlockState()),
                                 ),
                             ),
                         ),

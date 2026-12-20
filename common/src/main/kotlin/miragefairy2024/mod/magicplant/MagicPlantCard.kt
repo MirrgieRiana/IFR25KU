@@ -30,7 +30,9 @@ import miragefairy2024.util.itemPropertiesOf
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerComposterInput
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.registerCutoutRenderLayer
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import net.minecraft.core.BlockPos
@@ -107,10 +109,12 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
         item.register()
 
         // 分類
-        item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         // 見た目
+        // MIGRATION2612_0 ----- DELETE START ----- //
         block.registerCutoutRenderLayer()
+        // MIGRATION2612_0 ----- DELETE END ----- //
         item.registerGeneratedModelGeneration()
 
         // 翻訳

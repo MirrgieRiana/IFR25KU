@@ -5,14 +5,14 @@ import dev.architectury.registry.client.particle.ParticleProviderRegistry
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.ModContext
 import miragefairy2024.mod.particle.ParticleTypeCard
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.particle.EndRodParticle
 import net.minecraft.client.particle.FlyTowardsPositionParticle
 import net.minecraft.client.particle.ParticleProvider
 import net.minecraft.client.particle.SpriteSet
 import net.minecraft.client.particle.SuspendedTownParticle
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.renderer.texture.TextureAtlasSprite
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.core.particles.ParticleType
 
@@ -20,11 +20,19 @@ import net.minecraft.core.particles.ParticleType
 private const val PLASTIC_TREE_SAP_RGB = 0xFF9F32
 private const val HAIMEVISKA_SAP_RGB = 0x80C8EE
 
-context(_: ModContext)
-fun initParticleClientModule() {
+// MIGRATION2612_0 ----- DELETE START ----- //
+interface ParticleProviderRegistry {
+    fun <T : ParticleOptions> register(particleType: ParticleType<T>, factory: (SpriteSet) -> ParticleProvider<T>)
+}
+
+fun registerParticleProviders(registry: ParticleProviderRegistry, getSprites: (SpriteSet) -> List<TextureAtlasSprite>) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+private fun registerParticleProviders() {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     fun <T : ParticleOptions> registerParticleProvider(particleType: ParticleType<T>, factory: (SpriteSet) -> ParticleProvider<T>) {
         // MIGRATION2612_0 ----- DELETE START ----- //
-        ParticleFactoryRegistry.getInstance().register(particleType) { factory(it) }
+        registry.register(particleType, factory)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         ParticleProviderRegistry.register(particleType) { factory(it) }
@@ -68,9 +76,20 @@ fun initParticleClientModule() {
     registerParticleProvider(ParticleTypeCard.FALLING_PLASTIC_TREE_SAP.particleType) { spriteProvider -> ParticleProvider { _, level, x, y, z, _, _, _, _ -> SapParticle.Falling(level, x, y, z, spriteProvider, PLASTIC_TREE_SAP_RGB, ParticleTypeCard.LANDING_PLASTIC_TREE_SAP.particleType) } }
     registerParticleProvider(ParticleTypeCard.LANDING_PLASTIC_TREE_SAP.particleType) { spriteProvider -> ParticleProvider { _, level, x, y, z, _, _, _, _ -> SapParticle.Landing(level, x, y, z, spriteProvider, PLASTIC_TREE_SAP_RGB) } }
     // MIGRATION2612_0 +++++ ADD END +++++ */
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    registerParticleProvider(ParticleTypeCard.MAGIC_SQUARE.particleType, createMagicSquareParticleFactory(getSprites))
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     registerParticleProvider(ParticleTypeCard.MAGIC_SQUARE.particleType, createMagicSquareParticleFactory())
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     registerParticleProvider(ParticleTypeCard.SULFUR_SMOKE.particleType, createSulfurSmokeParticleFactory())
     registerParticleProvider(ParticleTypeCard.SPARKLE.particleType, createSparkleParticleFactory())
+}
 
+context(_: ModContext)
+fun initParticleClientModule() {
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    registerParticleProviders()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     initMagicSquareParticle()
 }

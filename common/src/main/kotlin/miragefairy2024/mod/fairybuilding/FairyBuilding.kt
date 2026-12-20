@@ -13,7 +13,9 @@ import miragefairy2024.util.getOrNull
 import miragefairy2024.util.isNotIn
 import miragefairy2024.util.normal
 import miragefairy2024.util.registerChild
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.registerCutoutRenderLayer
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerRenderingProxyBlockEntityRendererFactory
@@ -106,10 +108,12 @@ abstract class FairyBuildingCard<B : FairyBuildingBlock, E : FairyBuildingBlockE
     override fun init() {
         super.init()
 
-        item.registerItemGroup(mirageFairy2024ItemGroupCard.itemGroupKey)
+        item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         block.registerVariantsBlockStateGeneration { normal("block/" * block().getIdentifier()).withHorizontalRotation(HorizontalDirectionalBlock.FACING) }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         block.registerCutoutRenderLayer()
+        // MIGRATION2612_0 ----- DELETE END ----- //
         blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
 
         BlockTags.MINEABLE_WITH_AXE.generator.registerChild(block)

@@ -8,6 +8,7 @@ import miragefairy2024.mod.tree.contents.plastictree.GIANT_PLASTIC_TREE_CONFIGUR
 import miragefairy2024.mod.tree.contents.plastictree.SMALL_PLASTIC_TREE_CONFIGURED_FEATURE_KEY
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
+import miragefairy2024.util.ConventionalBiomeTags
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.count
 import miragefairy2024.util.createItemStack
@@ -20,7 +21,6 @@ import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.tree
 import miragefairy2024.util.with
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderGetter
@@ -118,7 +118,7 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
                     // MIGRATION2612_0 ----- DELETE END ----- //
                     .grassColorOverride(0x53B213)
                     .foliageColorOverride(0x368E25)
-                    .build()
+                    .build(),
             )
             .mobSpawnSettings(MobSpawnSettings.Builder().also { spawnSettings ->
 
@@ -278,7 +278,7 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
                                 SurfaceRules.stoneDepthCheck(0, true, 20, CaveSurface.FLOOR),
                                 SurfaceRules.ifTrue(
                                     SurfaceRules.noiseCondition(Noises.SURFACE_SECONDARY, getSurfaceNoiseThreshold(Noises.SURFACE_SECONDARY, 0.50), Double.MAX_VALUE),
-                                    SurfaceRules.state(BlockMaterialCard.RESIN_CEMENT.block().defaultBlockState())
+                                    SurfaceRules.state(BlockMaterialCard.RESIN_CEMENT.block().defaultBlockState()),
                                 ),
                             ),
                             SurfaceRules.ifTrue(
@@ -286,11 +286,11 @@ object OldGrowthAmberForestBiomeCard : BiomeCard(
                                 SurfaceRules.sequence(
                                     SurfaceRules.ifTrue(
                                         SurfaceRules.noiseCondition(Noises.SURFACE, getSurfaceNoiseThreshold(Noises.SURFACE, 0.30), Double.MAX_VALUE),
-                                        SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState())
+                                        SurfaceRules.state(Blocks.COARSE_DIRT.defaultBlockState()),
                                     ),
                                     SurfaceRules.ifTrue(
                                         SurfaceRules.noiseCondition(Noises.SURFACE, getSurfaceNoiseThreshold(Noises.SURFACE, 0.40), Double.MAX_VALUE),
-                                        SurfaceRules.state(Blocks.PODZOL.defaultBlockState())
+                                        SurfaceRules.state(Blocks.PODZOL.defaultBlockState()),
                                     ),
                                 ),
                             ),

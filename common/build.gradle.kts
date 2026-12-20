@@ -39,6 +39,8 @@ sourceSets {
     }
 }
 
+loom.createRemapConfigurations(sourceSets["clientTest"])
+
 configurations.named("clientTestImplementation") {
     extendsFrom(configurations.named("testImplementation").get())
 }
@@ -123,6 +125,7 @@ dependencies {
     modCompileOnly("dev.emi:emi-fabric:${libs.versions.emi.get()}:api")
 
     // テスト専用なのだ～🌱
+    "modClientTestRuntimeOnly"("dev.emi:emi-fabric:${libs.versions.emi.get()}")
     "clientTestImplementation"("org.mockito:mockito-core:${libs.versions.mockito.get()}")
 
 }
