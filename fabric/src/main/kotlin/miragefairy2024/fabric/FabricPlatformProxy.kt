@@ -7,6 +7,7 @@ import miragefairy2024.fabric.mixins.api.ItemEnchantmentsCallback
 import miragefairy2024.util.EntityAttachmentType
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
@@ -23,7 +24,7 @@ import java.util.function.Supplier
 
 class FabricPlatformProxy : PlatformProxy {
     override fun <T : Any> createEntityAttachment(identifier: Identifier, codec: Codec<T>, streamCodec: StreamCodec<in RegistryFriendlyByteBuf, T>, copyOnDeath: Boolean, initializer: () -> T): EntityAttachmentType<T> {
-        val attachmentType = AttachmentRegistry.create(identifier) {
+        val attachmentType: AttachmentType<T> = AttachmentRegistry.create(identifier) {
             it.persistent(codec)
             it.initializer(Supplier(initializer))
             it.syncWith(streamCodec, AttachmentSyncPredicate.targetOnly())
@@ -32,7 +33,7 @@ class FabricPlatformProxy : PlatformProxy {
         return object : EntityAttachmentType<T> {
             override val identifier = identifier
             override fun createDefault() = initializer()
-            override fun get(entity: Entity): T? = entity.getAttached(attachmentType)
+            override fun get(entity: Entity) = entity.getAttached(attachmentType)
             override fun getOrCreate(entity: Entity): T = entity.getAttachedOrCreate(attachmentType)
             override fun set(entity: Entity, data: T?) {
                 if (data != null) entity.setAttached(attachmentType, data) else entity.removeAttached(attachmentType)

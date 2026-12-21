@@ -7,7 +7,6 @@ import miragefairy2024.ModEvents
 import miragefairy2024.mod.sendAttachmentChangedEvent
 import miragefairy2024.platformProxy
 import miragefairy2024.util.Channel
-import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
 import miragefairy2024.util.get
@@ -23,7 +22,7 @@ import net.minecraft.world.entity.Entity
 val COLLECTION_ENABLED_TRANSLATION = Translation({ "${MirageFairy2024.identifier("collection_enabled").toLanguageKey()}" }, "Collection Enabled", "収集効果が有効")
 val COLLECTION_DISABLED_TRANSLATION = Translation({ "${MirageFairy2024.identifier("collection_disabled").toLanguageKey()}" }, "Collection Disabled", "収集効果が無効")
 
-val COLLECTION_ENABLED_ATTACHMENT_TYPE: EntityAttachmentType<Boolean> = platformProxy!!.createEntityAttachment(MirageFairy2024.identifier("collection_enabled"), Codec.BOOL, ByteBufCodecs.BOOL, true) { true }
+val COLLECTION_ENABLED_ATTACHMENT_TYPE = platformProxy!!.createEntityAttachment(MirageFairy2024.identifier("collection_enabled"), Codec.BOOL, ByteBufCodecs.BOOL, true) { true }
 
 val Entity.collectionEnabled get() = this[COLLECTION_ENABLED_ATTACHMENT_TYPE]
 

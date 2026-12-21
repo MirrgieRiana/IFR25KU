@@ -18,7 +18,6 @@ import miragefairy2024.platformProxy
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.INSTANT_CODEC
 import miragefairy2024.util.INSTANT_STREAM_CODEC
 import miragefairy2024.util.Registration
@@ -388,7 +387,7 @@ class TelescopeBlockItem(telescope: TelescopeBlock, settings: Properties) : Bloc
 }
 
 
-val TELESCOPE_MISSION_ATTACHMENT_TYPE: EntityAttachmentType<TelescopeMission> = platformProxy!!.createEntityAttachment(MirageFairy2024.identifier("telescope_mission"), TelescopeMission.CODEC, TelescopeMission.STREAM_CODEC, true, ::TelescopeMission)
+val TELESCOPE_MISSION_ATTACHMENT_TYPE = platformProxy!!.createEntityAttachment(MirageFairy2024.identifier("telescope_mission"), TelescopeMission.CODEC, TelescopeMission.STREAM_CODEC, true, ::TelescopeMission)
 
 val Entity.telescopeMission get() = this[TELESCOPE_MISSION_ATTACHMENT_TYPE]
 

@@ -39,7 +39,7 @@ class NeoForgePlatformProxy(private val modEventBus: IEventBus) : PlatformProxy 
         return object : EntityAttachmentType<T> {
             override val identifier = identifier
             override fun createDefault() = initializer()
-            override fun get(entity: Entity): T? = entity.getExistingDataOrNull(attachmentType)
+            override fun get(entity: Entity) = entity.getExistingDataOrNull(attachmentType)
             override fun getOrCreate(entity: Entity): T = entity.getData(attachmentType)
             override fun set(entity: Entity, data: T?) {
                 if (data != null) entity.setData(attachmentType, data) else entity.removeData(attachmentType)

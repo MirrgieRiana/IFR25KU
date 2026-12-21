@@ -9,7 +9,6 @@ import miragefairy2024.mod.fairy.contains
 import miragefairy2024.mod.fairy.soulStream
 import miragefairy2024.mod.passiveskill.effects.ManaBoostPassiveSkillEffect
 import miragefairy2024.platformProxy
-import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.PLAYER_ARMOR_SLOTS
 import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
@@ -209,7 +208,7 @@ fun PassiveSkillResult.update(player: Player) {
 
 // PassiveSkillResult
 
-val PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE: EntityAttachmentType<PassiveSkillResult> = platformProxy!!.createEntityAttachment(MirageFairy2024.identifier("passive_skill_result"), PassiveSkillResult.CODEC, PassiveSkillResult.STREAM_CODEC, true, ::PassiveSkillResult)
+val PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE = platformProxy!!.createEntityAttachment(MirageFairy2024.identifier("passive_skill_result"), PassiveSkillResult.CODEC, PassiveSkillResult.STREAM_CODEC, true, ::PassiveSkillResult)
 
 val Entity.passiveSkillResult get() = this[PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE]
 

@@ -6,7 +6,6 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mixins.api.EatFoodCallback
 import miragefairy2024.platformProxy
-import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.INSTANT_CODEC
 import miragefairy2024.util.INSTANT_STREAM_CODEC
 import miragefairy2024.util.get
@@ -35,7 +34,7 @@ fun initLastFoodModule() {
     }
 }
 
-val LAST_FOOD_ATTACHMENT_TYPE: EntityAttachmentType<LastFood> = platformProxy!!.createEntityAttachment(MirageFairy2024.identifier("last_food"), LastFood.CODEC, LastFood.STREAM_CODEC, false, ::LastFood)
+val LAST_FOOD_ATTACHMENT_TYPE = platformProxy!!.createEntityAttachment(MirageFairy2024.identifier("last_food"), LastFood.CODEC, LastFood.STREAM_CODEC, false, ::LastFood)
 
 val Entity.lastFood get() = this[LAST_FOOD_ATTACHMENT_TYPE]
 
