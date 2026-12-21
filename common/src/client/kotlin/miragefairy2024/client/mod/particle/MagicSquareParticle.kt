@@ -3,7 +3,9 @@ package miragefairy2024.client.mod.particle
 // MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.blaze3d.vertex.VertexConsumer
 // MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import dev.architectury.registry.client.particle.ParticleProviderRegistry
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.ModContext
 import miragefairy2024.mod.particle.MagicSquareParticleChannel
 import miragefairy2024.mod.particle.MagicSquareParticleEffect
@@ -26,6 +28,7 @@ import net.minecraft.client.particle.SpriteSet
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.particle.TextureSheetParticle
 import net.minecraft.client.renderer.LightTexture
+import net.minecraft.client.renderer.texture.TextureAtlasSprite
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState
@@ -55,29 +58,31 @@ fun initMagicSquareParticle() {
     }
 }
 
-fun createMagicSquareParticleFactory() = { spriteProvider: SpriteSet ->
-    // MIGRATION2612_0 ----- DELETE START ----- //
+// MIGRATION2612_0 ----- DELETE START ----- //
+fun createMagicSquareParticleFactory(getSprites: (SpriteSet) -> List<TextureAtlasSprite>) = { spriteProvider: SpriteSet ->
     ParticleProvider<MagicSquareParticleEffect> { parameters, level, x, y, z, _, _, _ ->
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
+        MagicSquareParticle(level, x, y, z, parameters.targetPosition, getSprites(spriteProvider))
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+fun createMagicSquareParticleFactory() = { spriteProvider: SpriteSet ->
     ParticleProvider<MagicSquareParticleEffect> { parameters, level, x, y, z, _, _, _, _ ->
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         MagicSquareParticle(level, x, y, z, parameters.targetPosition, spriteProvider)
+// MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
 
 // MIGRATION2612_0 ----- DELETE START ----- //
-class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, private val targetPosition: Vec3, spriteProvider: SpriteSet) : TextureSheetParticle(level, x, y, z) {
+class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, private val targetPosition: Vec3, private val sprites: List<TextureAtlasSprite>) : TextureSheetParticle(level, x, y, z) {
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, private val targetPosition: Vec3, spriteProvider: SpriteSet) : SingleQuadParticle(level, x, y, z, spriteProvider.first()) {
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
-    private val sprites = (spriteProvider as ParticleProviderRegistry.ExtendedSpriteSet).sprites
     /* MIGRATION2612_0 +++++ ADD START +++++ //
+    private val sprites = (spriteProvider as ParticleProviderRegistry.ExtendedSpriteSet).sprites
     private var layerLightCoords = 0
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     var color1 = 0xFFF4D3
     var color2 = 0xFFB82C
     var color3 = 0x341B0E

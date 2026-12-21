@@ -19,6 +19,7 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
         with(ModContext()) {
             clientPlatform = FabricClientPlatform()
             initClientModules()
+            initFabricClientModules()
         }
 
         clientProxy = ClientProxyImpl()
