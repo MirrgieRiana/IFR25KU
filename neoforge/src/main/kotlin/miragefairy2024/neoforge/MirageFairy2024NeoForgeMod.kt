@@ -11,6 +11,7 @@ import miragefairy2024.Modules
 import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
 import miragefairy2024.client.neoforge.getFairyBuildingModel
+import miragefairy2024.client.neoforge.initNeoForgeClientModules
 import miragefairy2024.client.neoforge.registerBlockPosesOutline
 import miragefairy2024.client.neoforge.registerFairyBuildingModels
 import miragefairy2024.client.neoforge.registerItemModels
@@ -39,6 +40,7 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             initNeoForgeModule()
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 initClientModules()
+                initNeoForgeClientModules()
                 registerItemModels(modEventBus)
                 registerFairyBuildingModels(modEventBus)
                 registerBlockPosesOutline()
