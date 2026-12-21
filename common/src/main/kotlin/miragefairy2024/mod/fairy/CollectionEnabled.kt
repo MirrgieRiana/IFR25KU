@@ -5,7 +5,9 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import miragefairy2024.mod.sendAttachmentChangedEvent
+import miragefairy2024.platformProxy
 import miragefairy2024.util.Channel
+import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
 import miragefairy2024.util.get
@@ -14,9 +16,6 @@ import miragefairy2024.util.register
 import miragefairy2024.util.registerServerPacketReceiver
 import miragefairy2024.util.set
 import miragefairy2024.util.text
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.world.entity.Entity
@@ -24,12 +23,7 @@ import net.minecraft.world.entity.Entity
 val COLLECTION_ENABLED_TRANSLATION = Translation({ "${MirageFairy2024.identifier("collection_enabled").toLanguageKey()}" }, "Collection Enabled", "収集効果が有効")
 val COLLECTION_DISABLED_TRANSLATION = Translation({ "${MirageFairy2024.identifier("collection_disabled").toLanguageKey()}" }, "Collection Disabled", "収集効果が無効")
 
-val COLLECTION_ENABLED_ATTACHMENT_TYPE: AttachmentType<Boolean> = AttachmentRegistry.create(MirageFairy2024.identifier("collection_enabled")) {
-    it.persistent(Codec.BOOL)
-    it.initializer { true }
-    it.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
+val COLLECTION_ENABLED_ATTACHMENT_TYPE: EntityAttachmentType<Boolean> = platformProxy!!.createEntityAttachment(MirageFairy2024.identifier("collection_enabled"), Codec.BOOL, ByteBufCodecs.BOOL, true,  { true })
 
 val Entity.collectionEnabled get() = this[COLLECTION_ENABLED_ATTACHMENT_TYPE]
 

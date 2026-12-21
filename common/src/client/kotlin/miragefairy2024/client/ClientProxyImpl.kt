@@ -22,7 +22,6 @@ import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.screens.MenuScreens
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.renderer.BiomeColors
 import net.minecraft.client.renderer.MultiBufferSource
@@ -33,7 +32,6 @@ import net.minecraft.client.renderer.block.BlockAndTintGetter
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
-import net.minecraft.client.resources.model.BakedModel
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -127,7 +125,7 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun <M, T> registerViewScreen(menuType: MenuType<M>) where M : AbstractContainerMenu, M : ViewProviderMenu<T> {
-        MenuScreens.register(menuType) { menu, playerInventory, title ->
+        clientPlatform.registerMenuScreen(menuType) { menu, playerInventory, title ->
             object : ViewContainerScreen<M>(menu, playerInventory, title) {
                 private val state = menu.createScreenState()
 
@@ -185,7 +183,7 @@ class RenderingProxyBlockEntityRenderer<T>(
 
             override fun renderCutoutBlock(identifier: Identifier, light: Int, overlay: Int) {
                 val vertexConsumer = vertexConsumers.getBuffer(RenderType.cutout())
-                val bakedModel: BakedModel = Minecraft.getInstance().modelManager.getModel(identifier)
+                val bakedModel = clientPlatform.getStandaloneModel(identifier)
                 Minecraft.getInstance().blockRenderer.modelRenderer.renderModel(matrices.last(), vertexConsumer, null, bakedModel, 1.0F, 1.0F, 1.0F, light, overlay)
             }
         }

@@ -16,22 +16,16 @@ import miragefairy2024.mod.passiveskill.effects.MendingPassiveSkillEffect
 import miragefairy2024.mod.passiveskill.effects.MiningSpeedPassiveSkillEffect
 import miragefairy2024.mod.passiveskill.effects.RegenerationPassiveSkillEffect
 import miragefairy2024.mod.passiveskill.effects.StatusEffectPassiveSkillEffect
+import miragefairy2024.platformProxy
 import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
 import mirrg.kotlin.hydrogen.formatAs
-import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder
-import net.fabricmc.fabric.api.event.registry.RegistryAttribute
 import net.minecraft.core.Registry
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.ai.attributes.Attributes
 
 val passiveSkillEffectRegistryKey: ResourceKey<Registry<PassiveSkillEffect<*>>> = ResourceKey.createRegistryKey(MirageFairy2024.identifier("passive_skill_effect"))
-// MIGRATION2612_0 ----- DELETE START ----- //
-val passiveSkillEffectRegistry: Registry<PassiveSkillEffect<*>> = FabricRegistryBuilder.createSimple(passiveSkillEffectRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-val passiveSkillEffectRegistry: Registry<PassiveSkillEffect<*>> = FabricRegistryBuilder.create(passiveSkillEffectRegistryKey).attribute(RegistryAttribute.SYNCED).buildAndRegister()
-// MIGRATION2612_0 +++++ ADD END +++++ */
+val passiveSkillEffectRegistry: Registry<PassiveSkillEffect<*>> = platformProxy!!.createSyncedRegistry(passiveSkillEffectRegistryKey)
 
 val PER_SECOND_TRANSLATION = Translation({ "${MirageFairy2024.MOD_ID}.passive_skill.per_second" }, "%s/s", "%s/秒")
 

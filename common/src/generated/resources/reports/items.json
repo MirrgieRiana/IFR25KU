@@ -231,7 +231,7 @@
     }
   },
   "miragefairy2024:apostle_wand": {
-    "class": "miragefairy2024.mod.materials.contents.ApostleWandItem",
+    "class": "miragefairy2024.fabric.FabricPlatformProxy$createApostleWandItem$1",
     "components": {
       "minecraft:attribute_modifiers": {
         "modifiers": []

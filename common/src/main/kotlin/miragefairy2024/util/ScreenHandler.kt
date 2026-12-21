@@ -1,6 +1,14 @@
 package miragefairy2024.util
 
+import dev.architectury.registry.menu.MenuRegistry
+import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.network.codec.StreamCodec
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.MenuProvider
+import net.minecraft.world.entity.player.Inventory
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
+import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.item.ItemStack
 
 fun AbstractContainerMenu.quickMove(slotIndex: Int, destinationIndices: Iterable<Int>): ItemStack {
@@ -21,4 +29,23 @@ fun AbstractContainerMenu.quickMove(slotIndex: Int, destinationIndices: Iterable
     }
 
     return originalItemStack
+}
+
+
+interface MenuOpeningDataProvider<T> : MenuProvider {
+    fun getScreenOpeningData(player: ServerPlayer): T
+}
+
+fun <M : AbstractContainerMenu, T> extendedMenuType(factory: (Int, Inventory, T) -> M, streamCodec: StreamCodec<in RegistryFriendlyByteBuf, T>): MenuType<M> {
+    return MenuRegistry.ofExtended { containerId, inventory, buf ->
+        val data = streamCodec.decode(RegistryFriendlyByteBuf(buf, inventory.player.registryAccess()))
+        factory(containerId, inventory, data)
+    }
+}
+
+fun <T> Player.openExtendedMenu(streamCodec: StreamCodec<in RegistryFriendlyByteBuf, T>, provider: MenuOpeningDataProvider<T>) {
+    if (this !is ServerPlayer) return
+    MenuRegistry.openExtendedMenu(this, provider) { buf ->
+        streamCodec.encode(RegistryFriendlyByteBuf(buf, this.registryAccess()), provider.getScreenOpeningData(this))
+    }
 }

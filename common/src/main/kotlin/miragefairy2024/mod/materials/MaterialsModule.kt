@@ -38,7 +38,12 @@ import miragefairy2024.mod.magicplant.contents.magicplants.MirageFlowerCard
 import miragefairy2024.mod.magicplant.contents.magicplants.PhantomFlowerCard
 import miragefairy2024.mod.magicplant.contents.magicplants.ProminariaCard
 import miragefairy2024.mod.magicplant.contents.magicplants.XarpaLuminariaCard
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.platformProxy
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.mod.materials.contents.ApostleWandItem
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.materials.contents.DrinkItem
 import miragefairy2024.mod.materials.contents.FoodItem
 import miragefairy2024.mod.materials.contents.MinaItem
@@ -1135,7 +1140,12 @@ class MaterialCard(
         val APOSTLE_WAND: MaterialCard = !MaterialCard(
             "apostle_wand", "Apostle's Wand", "使徒のステッキ",
             PoemList(2).poem("The key to the fairy world", "妖精界への鍵。"),
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            creator = { platformProxy!!.createApostleWandItem(it.stacksTo(1)) },
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
             creator = { ApostleWandItem(it.stacksTo(1)) },
+            // MIGRATION2612_0 +++++ ADD END +++++ */
         ) {
             registerShapedRecipeGeneration(item) {
                 pattern(" G")

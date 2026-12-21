@@ -5,6 +5,7 @@ import miragefairy2024.ModContext
 import miragefairy2024.mod.materials.APPEARANCE_RATE_BONUS_TRANSLATION
 import miragefairy2024.util.Chance
 import miragefairy2024.util.CondensedItem
+import miragefairy2024.util.MenuOpeningDataProvider
 import miragefairy2024.util.Translation
 import miragefairy2024.util.blue
 import miragefairy2024.util.compressWeight
@@ -14,6 +15,7 @@ import miragefairy2024.util.getOrCreate
 import miragefairy2024.util.invoke
 import miragefairy2024.util.mutate
 import miragefairy2024.util.obtain
+import miragefairy2024.util.openExtendedMenu
 import miragefairy2024.util.plus
 import miragefairy2024.util.randomInt
 import miragefairy2024.util.register
@@ -24,12 +26,6 @@ import miragefairy2024.util.yellow
 import mirrg.kotlin.helium.Single
 import mirrg.kotlin.helium.cmp
 import mirrg.kotlin.hydrogen.formatAs
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
@@ -122,7 +118,7 @@ class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Proper
                 .map { CondensedMotifChance(it.item.item.createFairyItemStack(), it) }
                 .sortedWith(CondensedMotifChanceComparator.reversed())
 
-            user.openMenu(object : ExtendedMenuProvider<List<CondensedMotifChance>> {
+            user.openExtendedMenu(MOTIF_TABLE_STREAM_CODEC, object : MenuOpeningDataProvider<List<CondensedMotifChance>> {
                 override fun createMenu(syncId: Int, playerInventory: Inventory, player: Player) = MotifTableScreenHandler(syncId, chanceTable)
                 override fun getDisplayName() = itemStack.hoverName
                 override fun getScreenOpeningData(player: ServerPlayer) = chanceTable

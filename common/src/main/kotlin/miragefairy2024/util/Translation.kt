@@ -10,13 +10,13 @@ import net.minecraft.world.level.block.Block
 context(_: ModContext)
 fun en(getter: () -> Pair<String, String>) = DataGenerationEvents.onGenerateEnglishTranslation {
     val pair = getter()
-    it.add(pair.first, pair.second)
+    it(pair.first, pair.second)
 }
 
 context(_: ModContext)
 fun ja(getter: () -> Pair<String, String>) = DataGenerationEvents.onGenerateJapaneseTranslation {
     val pair = getter()
-    it.add(pair.first, pair.second)
+    it(pair.first, pair.second)
 }
 
 context(_: ModContext)

@@ -1,7 +1,7 @@
 package miragefairy2024.mod.magicplant
 
+import miragefairy2024.mockMenuRegistration
 import com.mojang.serialization.Lifecycle
-import kotlinx.coroutines.runBlocking
 import miragefairy2024.MirageFairy2024
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.bootstrapMinecraftTestRegistries
@@ -27,25 +27,14 @@ import miragefairy2024.util.register
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.Slot
 import mirrg.kotlin.helium.atLeast
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.mixin.registry.sync.RegistriesAccessor
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.mixin.registry.sync.BuiltInRegistriesAccessor
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.SharedConstants
 import net.minecraft.client.Minecraft
 import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.client.sounds.SoundManager
 import net.minecraft.core.BlockPos
-import net.minecraft.core.Holder
-import net.minecraft.core.MappedRegistry
 import net.minecraft.core.Registry
-import net.minecraft.core.WritableRegistry
-import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.Style
-import net.minecraft.resources.ResourceKey
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.server.Bootstrap
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -77,18 +66,8 @@ class TraitListViewTest {
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         bootstrapMinecraftTestRegistries()
         // MIGRATION2612_0 +++++ ADD END +++++ */
-        val rootRegistry: MappedRegistry<WritableRegistry<*>> = MappedRegistry(ResourceKey.createRegistryKey(Registries.ROOT_REGISTRY_NAME), Lifecycle.stable(), false)
-        // テスト JVM では Fabric の Mixin が適用されないので、アクセサーがテスト用のルートレジストリを返すようにするのだ～🌱
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Mockito.mockStatic(RegistriesAccessor::class.java).use { registries ->
-            registries.`when`<WritableRegistry<WritableRegistry<*>>> { RegistriesAccessor.getROOT() }.thenReturn(rootRegistry)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        Mockito.mockStatic(BuiltInRegistriesAccessor::class.java).use { registries ->
-            registries.`when`<WritableRegistry<WritableRegistry<*>>> { BuiltInRegistriesAccessor.getWRITABLE_REGISTRY() }.thenReturn(rootRegistry)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
-            val menuType = runBlocking { traitListScreenHandlerType.creator() }
-            traitListScreenHandlerType.complete(menuType, Holder.direct(menuType))
+        withTestSyncedRegistries {
+            mockMenuRegistration(traitListScreenHandlerType)
             traitStacks = TraitStacks.of((1..8).map { index ->
                 val trait = object : Trait(Style.EMPTY, text { "message ".repeat(60)() }) {
                     override val conditions = emptyList<TraitCondition>()

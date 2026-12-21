@@ -12,7 +12,6 @@ import miragefairy2024.mod.recipeGroupRegistry
 import miragefairy2024.platformProxy
 import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.advancements.critereon.EnchantmentPredicate
 import net.minecraft.advancements.critereon.InventoryChangeTrigger
@@ -411,15 +410,8 @@ fun registerCompressionRecipeGeneration(
 }
 
 context(_: ModContext)
-fun (() -> Item).registerLootTableModification(lootTableIdGetter: () -> ResourceKey<LootTable>, block: (LootTable.Builder, HolderLookup.Provider) -> Unit) = ModEvents.onInitialize {
-    val lootTableId = lootTableIdGetter()
-    LootTableEvents.MODIFY.register { id, tableBuilder, source, registries ->
-        if (source.isBuiltin) {
-            if (id == lootTableId) {
-                block(tableBuilder, registries)
-            }
-        }
-    }
+fun (() -> Item).registerLootTableModification(lootTableIdGetter: () -> ResourceKey<LootTable>, block: (LootTableModification, HolderLookup.Provider) -> Unit) = ModEvents.onInitialize {
+    platformProxy!!.modifyBuiltInLootTable(lootTableIdGetter(), block)
 }
 
 context(_: ModContext)
@@ -518,15 +510,11 @@ fun (() -> Item).registerSinglePoolChestLoot(
     count: IntRange? = null,
     block: LootPoolSingletonContainer.Builder<*>.() -> Unit = {},
 ) = this.registerLootTableModification(lootTableIdGetter) { tableBuilder, registries ->
-    tableBuilder.modifyPools { lootPool ->
-        lootPool.apply2 {
-            add(ItemLootPoolEntry(this@registerSinglePoolChestLoot()) {
-                setWeight(weight)
-                if (count != null) apply(SetItemCountFunction.setCount(UniformGenerator.between(count.first.toFloat(), count.last.toFloat())))
-                block(this)
-            })
-        }
-    }
+    tableBuilder.addToPools(ItemLootPoolEntry(this@registerSinglePoolChestLoot()) {
+        setWeight(weight)
+        if (count != null) apply(SetItemCountFunction.setCount(UniformGenerator.between(count.first.toFloat(), count.last.toFloat())))
+        block(this)
+    })
 }
 
 context(_: ModContext)

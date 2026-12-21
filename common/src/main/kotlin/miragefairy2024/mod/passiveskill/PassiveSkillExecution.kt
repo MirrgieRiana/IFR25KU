@@ -8,6 +8,8 @@ import miragefairy2024.mod.fairy.SoulStream
 import miragefairy2024.mod.fairy.contains
 import miragefairy2024.mod.fairy.soulStream
 import miragefairy2024.mod.passiveskill.effects.ManaBoostPassiveSkillEffect
+import miragefairy2024.platformProxy
+import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.PLAYER_ARMOR_SLOTS
 import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
@@ -20,9 +22,6 @@ import miragefairy2024.util.register
 import miragefairy2024.util.set
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.Slot
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -210,12 +209,7 @@ fun PassiveSkillResult.update(player: Player) {
 
 // PassiveSkillResult
 
-val PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE: AttachmentType<PassiveSkillResult> = AttachmentRegistry.create(MirageFairy2024.identifier("passive_skill_result")) {
-    it.persistent(PassiveSkillResult.CODEC)
-    it.initializer(::PassiveSkillResult)
-    it.syncWith(PassiveSkillResult.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
+val PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE: EntityAttachmentType<PassiveSkillResult> = platformProxy!!.createEntityAttachment(MirageFairy2024.identifier("passive_skill_result"), PassiveSkillResult.CODEC, PassiveSkillResult.STREAM_CODEC, true, ::PassiveSkillResult)
 
 val Entity.passiveSkillResult get() = this[PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE]
 
