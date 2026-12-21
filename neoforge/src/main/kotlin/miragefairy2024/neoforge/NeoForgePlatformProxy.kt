@@ -29,7 +29,7 @@ class NeoForgePlatformProxy(private val modEventBus: IEventBus) : PlatformProxy 
         builder.serialize(codec)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        builder.serialize(codec.fieldOf("data"))
+        builder.serialize(codec.fieldOf(identifier.path))
         // MIGRATION2612_0 +++++ ADD END +++++ */
         if (copyOnDeath) builder.copyOnDeath()
         val attachmentType: AttachmentType<T> = builder.sync({ holder, player -> holder === player }, streamCodec).build()
