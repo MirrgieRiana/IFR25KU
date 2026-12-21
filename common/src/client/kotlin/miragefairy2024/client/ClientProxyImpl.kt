@@ -33,7 +33,7 @@ import net.minecraft.client.renderer.block.BlockAndTintGetter
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
-import net.minecraft.client.resources.model.ModelResourceLocation
+import net.minecraft.client.resources.model.BakedModel
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 // MIGRATION2612_0 ----- DELETE START ----- //
