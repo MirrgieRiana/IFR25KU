@@ -6,7 +6,7 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.common.CommandEvents
 import miragefairy2024.mod.common.deadPlayerCommandExceptionType
-import miragefairy2024.platformProxy
+import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.executesThrowable
 import miragefairy2024.util.failure
 import miragefairy2024.util.get
@@ -17,7 +17,6 @@ import miragefairy2024.util.list
 import miragefairy2024.util.mutate
 import miragefairy2024.util.obtain
 import miragefairy2024.util.opposite
-import miragefairy2024.util.register
 import miragefairy2024.util.registerServerDebugItem
 import miragefairy2024.util.sendToClient
 import miragefairy2024.util.string
@@ -45,7 +44,7 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.Items
 
-val FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE = platformProxy!!.createEntityAttachment(MirageFairy2024.identifier("fairy_dream"), FairyDreamContainer.CODEC, FairyDreamContainer.STREAM_CODEC, true, ::FairyDreamContainer)
+val FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("fairy_dream"), { FairyDreamContainer.CODEC }, { FairyDreamContainer.STREAM_CODEC }, true, ::FairyDreamContainer)
 
 val Entity.fairyDreamContainer get() = this[FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE]
 

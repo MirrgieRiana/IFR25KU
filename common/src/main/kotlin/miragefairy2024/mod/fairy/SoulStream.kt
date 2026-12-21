@@ -5,9 +5,9 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import miragefairy2024.clientProxy
-import miragefairy2024.platformProxy
 import miragefairy2024.util.Channel
 import miragefairy2024.util.EnJa
+import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.ItemStacks
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
@@ -92,7 +92,7 @@ fun initSoulStream() {
 
 // 拡張プレイヤーデータ
 
-val SOUL_STREAM_ATTACHMENT_TYPE = platformProxy!!.createEntityAttachment(MirageFairy2024.identifier("soul_stream"), SoulStream.CODEC, SoulStream.STREAM_CODEC, true, ::SoulStream)
+val SOUL_STREAM_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("soul_stream"), { SoulStream.CODEC }, { SoulStream.STREAM_CODEC }, true, ::SoulStream)
 
 val Entity.soulStream get() = this[SOUL_STREAM_ATTACHMENT_TYPE]
 
