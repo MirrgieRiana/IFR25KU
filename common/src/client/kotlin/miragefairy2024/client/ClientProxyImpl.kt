@@ -2,15 +2,22 @@ package miragefairy2024.client
 
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import dev.architectury.event.events.client.ClientTooltipEvent
-import dev.architectury.registry.client.rendering.ColorHandlerRegistry
 // MIGRATION2612_0 ----- DELETE START ----- //
+import dev.architectury.registry.client.rendering.ColorHandlerRegistry
 import dev.architectury.registry.client.rendering.RenderTypeRegistry
 // MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.BlockColorProvider
 import miragefairy2024.ClientProxy
 import miragefairy2024.ItemColorProvider
 import miragefairy2024.MessageViewScreenDefinition
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.MirageFairy2024
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.client.mod.recipeviewer.vanilla.MessageViewScreen
@@ -22,8 +29,15 @@ import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
 import net.minecraft.client.Minecraft
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.color.item.ItemTintSource
+import net.minecraft.client.color.item.ItemTintSources
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.screens.MenuScreens
 import net.minecraft.client.gui.screens.Screen
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.multiplayer.ClientLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.renderer.BiomeColors
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
@@ -34,6 +48,10 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
 import net.minecraft.client.resources.model.BakedModel
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.resources.model.geometry.QuadCollection
+import net.minecraft.core.registries.BuiltInRegistries
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -43,6 +61,9 @@ import net.minecraft.resources.ResourceLocation as Identifier
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.FormattedCharSequence
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.world.entity.LivingEntity
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.MenuType
@@ -58,7 +79,26 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+private val itemColorProviders = mutableMapOf<Identifier, ItemColorProvider>()
+
+fun hasItemColorProvider(identifier: Identifier) = identifier in itemColorProviders
+
+fun getItemTints(quads: QuadCollection, existingTints: List<ItemTintSource>): List<ItemTintSource> {
+    val tintCount = (quads.getAll().maxOfOrNull { it.materialInfo().tintIndex() } ?: -1) + 1
+    if (tintCount <= existingTints.size) return existingTints
+    return existingTints + (existingTints.size until tintCount).map(::RegisteredItemTint)
+}
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
 class ClientProxyImpl : ClientProxy<Screen> {
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+
+    init {
+        ItemTintSources.ID_MAPPER.put(MirageFairy2024.identifier("registered_item_tint"), RegisteredItemTint.MAP_CODEC)
+    }
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun registerItemTooltipCallback(block: (stack: ItemStack, context: Item.TooltipContext, lines: MutableList<Component>) -> Unit) {
         ClientTooltipEvent.ITEM.register { stack, lines, context, _ ->
             block(stack, context, lines)
@@ -117,9 +157,14 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun registerItemColorProvider(item: Item, provider: ItemColorProvider) {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         ColorHandlerRegistry.registerItemColors({ itemStack, tintIndex ->
             provider(itemStack, tintIndex)
         }, item)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        itemColorProviders[BuiltInRegistries.ITEM.getKey(item)] = provider
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun <T> registerRenderingProxyBlockEntityRendererFactory(blockEntityType: BlockEntityType<T>) where T : BlockEntity, T : RenderingProxyBlockEntity {
@@ -158,6 +203,19 @@ class ClientProxyImpl : ClientProxy<Screen> {
     override fun ellipsizeText(text: FormattedText, maxWidth: Int, ellipsis: FormattedText): FormattedCharSequence = Minecraft.getInstance().font.ellipsize(text, maxWidth, ellipsis)
 }
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+private class RegisteredItemTint(private val index: Int) : ItemTintSource {
+    companion object {
+        val MAP_CODEC: MapCodec<RegisteredItemTint> = Codec.INT.fieldOf("index").xmap(::RegisteredItemTint, RegisteredItemTint::index)
+    }
+
+    override fun calculate(stack: ItemStack, level: ClientLevel?, entity: LivingEntity?) =
+        itemColorProviders[BuiltInRegistries.ITEM.getKey(stack.item)]?.invoke(stack, index) ?: -1
+
+    override fun type() = MAP_CODEC
+}
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
 class RenderingProxyBlockEntityRenderer<T>(
     @Suppress("UNUSED_PARAMETER") ctx: BlockEntityRendererProvider.Context,
 ) : BlockEntityRenderer<T> where T : BlockEntity, T : RenderingProxyBlockEntity {
