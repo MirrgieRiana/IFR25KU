@@ -28,7 +28,7 @@ interface ParticleProviderRegistry {
 fun registerParticleProviders(registry: ParticleProviderRegistry, getSprites: (SpriteSet) -> List<TextureAtlasSprite>) {
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-private fun registerParticleProviders() {
+fun registerParticleProviders() {
 // MIGRATION2612_0 +++++ ADD END +++++ */
     fun <T : ParticleOptions> registerParticleProvider(particleType: ParticleType<T>, factory: (SpriteSet) -> ParticleProvider<T>) {
         // MIGRATION2612_0 ----- DELETE START ----- //
@@ -88,8 +88,5 @@ private fun registerParticleProviders() {
 
 context(_: ModContext)
 fun initParticleClientModule() {
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    registerParticleProviders()
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     initMagicSquareParticle()
 }

@@ -45,11 +45,8 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
             // MIGRATION2612_0 +++++ ADD END +++++ */
                 initClientModules()
-                // MIGRATION2612_0 ----- DELETE START ----- //
                 initNeoForgeClientModules(modEventBus)
-                // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                initNeoForgeClientModules()
                 modEventBus.addListener(RegisterColorHandlersEvent.BlockTintSources::class.java) { event ->
                     registerBlockTintSources { tintSources, block ->
                         event.register(tintSources, block)
