@@ -209,8 +209,7 @@ private class RegisteredItemTint(private val index: Int) : ItemTintSource {
         val MAP_CODEC: MapCodec<RegisteredItemTint> = Codec.INT.fieldOf("index").xmap(::RegisteredItemTint, RegisteredItemTint::index)
     }
 
-    override fun calculate(stack: ItemStack, level: ClientLevel?, entity: LivingEntity?) =
-        itemColorProviders[BuiltInRegistries.ITEM.getKey(stack.item)]?.invoke(stack, index) ?: -1
+    override fun calculate(stack: ItemStack, level: ClientLevel?, entity: LivingEntity?) = itemColorProviders[BuiltInRegistries.ITEM.getKey(stack.item)]?.invoke(stack, index) ?: -1
 
     override fun type() = MAP_CODEC
 }
