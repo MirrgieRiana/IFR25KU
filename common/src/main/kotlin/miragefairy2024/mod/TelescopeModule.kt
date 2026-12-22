@@ -136,8 +136,12 @@ object TelescopeCard {
 
 context(_: ModContext)
 fun initTelescopeModule() {
-
-    TELESCOPE_MISSION_ATTACHMENT_TYPE.register()
+    TELESCOPE_MISSION_ATTACHMENT_TYPE = AttachmentRegistry.create(MirageFairy2024.identifier("telescope_mission")) {
+        it.persistent(TelescopeMission.CODEC)
+        it.initializer(::TelescopeMission)
+        it.syncWith(TelescopeMission.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+        it.copyOnDeath()
+    }
 
     Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("telescope")) { TelescopeBlock.CODEC }.register()
 
@@ -336,7 +340,7 @@ class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(setting
 
         level.playSound(null, player.x, player.y, player.z, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.0F)
 
-        player.telescopeMission.mutate { it.lastUsedTime = now }
+        player.telescopeMission.set(TelescopeMission(now))
 
         return InteractionResult.CONSUME
     }
@@ -389,16 +393,12 @@ class TelescopeBlockItem(telescope: TelescopeBlock, settings: Properties) : Bloc
 }
 
 
-val TELESCOPE_MISSION_ATTACHMENT_TYPE: AttachmentType<TelescopeMission> = AttachmentRegistry.create(MirageFairy2024.identifier("telescope_mission")) {
-    it.persistent(TelescopeMission.CODEC)
-    it.initializer(::TelescopeMission)
-    it.syncWith(TelescopeMission.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
+lateinit var TELESCOPE_MISSION_ATTACHMENT_TYPE: AttachmentType<TelescopeMission>
+    private set
 
 val Entity.telescopeMission get() = this[TELESCOPE_MISSION_ATTACHMENT_TYPE]
 
-class TelescopeMission(var lastUsedTime: Instant? = null) {
+class TelescopeMission(val lastUsedTime: Instant? = null) {
     companion object {
         val CODEC: Codec<TelescopeMission> = RecordCodecBuilder.create { instance ->
             instance.group(

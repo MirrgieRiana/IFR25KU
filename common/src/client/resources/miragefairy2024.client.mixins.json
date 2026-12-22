@@ -8,7 +8,6 @@
     "ContainerEventHandlerMixin",
     "GameRendererAccessor",
     "GuiGraphicsMixin",
-    "ItemRendererMixin",
     "MinecraftClientMixin",
     "MultiPlayerGameModeMixin",
     "SlotMixin"

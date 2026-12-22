@@ -11,17 +11,16 @@ import org.joml.Matrix4f
 
 class OverlayRenderState(
     private val matrices: PoseStack,
-    private val vertexConsumers: MultiBufferSource,
+    private val collector: SubmitNodeCollector,
     private val light: Int,
     private val overlay: Int,
+    private val outlineColor: Int,
 ) {
-    fun addItem(stack: ItemStack, vararg transformations: Matrix4f) {
-        val itemRenderer: ItemRenderer = Minecraft.getInstance().itemRenderer
-        val model: BakedModel = itemRenderer.getModel(stack, null, null, 0)
+    fun addItem(state: ItemStackRenderState, vararg transformations: Matrix4f) {
         transformations.forEach { transformation ->
             matrices.stack {
                 matrices.mulPose(transformation)
-                itemRenderer.render(stack, ItemDisplayContext.GUI, false, matrices, vertexConsumers, light, overlay, model)
+                state.submit(matrices, collector, light, overlay, outlineColor)
             }
         }
     }

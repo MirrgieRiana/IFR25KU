@@ -7,4 +7,8 @@ public interface SlotHovering {
     default boolean mirageFairy2024$isHovering(Slot slot, double mouseX, double mouseY, boolean hovering) {
         return hovering;
     }
+
+    default void mirageFairy2024$withSlotScissor(GuiGraphicsExtractor graphics, @Nullable Slot slot, Runnable draw) {
+        draw.run();
+    }
 }

@@ -47,22 +47,22 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.Items
 
-val FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE: AttachmentType<FairyDreamContainer> = AttachmentRegistry.create(MirageFairy2024.identifier("fairy_dream")) {
-    it.persistent(FairyDreamContainer.CODEC)
-    it.initializer(::FairyDreamContainer)
-    it.syncWith(FairyDreamContainer.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
+lateinit var FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE: AttachmentType<FairyDreamContainer>
+    private set
 
 val Entity.fairyDreamContainer get() = this[FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE]
 
 context(_: ModContext)
 fun initFairyDreamContainer() {
-
-    FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE.register()
+    FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE = AttachmentRegistry.create(MirageFairy2024.identifier("fairy_dream")) {
+        it.persistent(FairyDreamContainer.CODEC)
+        it.initializer(::FairyDreamContainer)
+        it.syncWith(FairyDreamContainer.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+        it.copyOnDeath()
+    }
 
     registerServerDebugItem("debug_clear_fairy_dream", Items.STRING.toTextureSource(), 0xFF0000DD.toInt()) { level, player, _, _ ->
-        player.fairyDreamContainer.mutate { it.clear() }
+        player.fairyDreamContainer.set(FairyDreamContainer())
         // MIGRATION2612_0 ----- DELETE START ----- //
         player.displayClientMessage(text { "Cleared fairy dream"() }, true)
         // MIGRATION2612_0 ----- DELETE END ----- //
@@ -76,10 +76,14 @@ fun initFairyDreamContainer() {
         val motif = fairyItemStack.getFairyMotif() ?: return@registerServerDebugItem
 
         if (!player.isShiftKeyDown) {
-            player.fairyDreamContainer.mutate { it[motif] = true }
+            player.fairyDreamContainer.mutate(FairyDreamContainer::copy) {
+                it[motif] = true
+            }
             GainFairyDreamChannel.sendToClient(player, motif)
         } else {
-            player.fairyDreamContainer.mutate { it[motif] = false }
+            player.fairyDreamContainer.mutate(FairyDreamContainer::copy) {
+                it[motif] = false
+            }
         }
     }
 
@@ -100,7 +104,7 @@ fun initFairyDreamContainer() {
                                     .executesThrowable { context ->
                                         val player = context.source.playerOrException
                                         if (!player.isAlive) throw deadPlayerCommandExceptionType.create(player.displayName)
-                                        val count = player.fairyDreamContainer.getOrCreate().gain(player, motifRegistry.toSet())
+                                        val count = player.gainFairyDream(motifRegistry.toSet())
                                         context.source.sendSuccess({ text { GIVE_ALL_SUCCESS_TRANSLATION("$count") } }, true)
                                         success()
                                     },
@@ -123,7 +127,7 @@ fun initFairyDreamContainer() {
                                         /* MIGRATION2612_0 +++++ ADD START +++++ //
                                         val motif = motifRegistry.getValue(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
                                         // MIGRATION2612_0 +++++ ADD END +++++ */
-                                        val count = player.fairyDreamContainer.getOrCreate().gain(player, setOf(motif))
+                                        val count = player.gainFairyDream(setOf(motif))
                                         if (count == 1) {
                                             context.source.sendSuccess({ text { GIVE_ONE_SUCCESS_TRANSLATION(motif.displayName) } }, true)
                                         } else {
@@ -141,7 +145,7 @@ fun initFairyDreamContainer() {
                                         val player = context.source.playerOrException
                                         if (!player.isAlive) throw deadPlayerCommandExceptionType.create(player.displayName)
                                         val count = player.fairyDreamContainer.getOrCreate().entries.size
-                                        player.fairyDreamContainer.mutate { it.clear() }
+                                        player.fairyDreamContainer.set(FairyDreamContainer())
                                         context.source.sendSuccess({ text { REMOVE_ALL_SUCCESS_TRANSLATION("$count") } }, true)
                                         success()
                                     },
@@ -166,7 +170,9 @@ fun initFairyDreamContainer() {
                                         // MIGRATION2612_0 +++++ ADD END +++++ */
                                         val have = player.fairyDreamContainer.getOrCreate()[motif]
                                         if (have) {
-                                            player.fairyDreamContainer.mutate { it[motif] = false }
+                                            player.fairyDreamContainer.mutate(FairyDreamContainer::copy) {
+                                                it[motif] = false
+                                            }
                                             context.source.sendSuccess({ text { REMOVE_ONE_SUCCESS_TRANSLATION(motif.displayName) } }, true)
                                         } else {
                                             failure(text { DO_NOT_HAVE_DREAM_TRANSLATION(motif.displayName) })
@@ -231,25 +237,36 @@ class FairyDreamContainer {
         }
     }
 
-    fun gain(player: ServerPlayer, motifs: Set<Motif>): Int {
-        val actualAdditionalMotifs = motifs - map
-        actualAdditionalMotifs.forEach { motif ->
-            set(motif, true)
-            if (motif.rare <= 9) {
-                player.obtain(motif.createFairyItemStack())
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                player.displayClientMessage(text { GAIN_FAIRY_TRANSLATION(motif.displayName) }, true)
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
-                player.sendOverlayMessage(text { GAIN_FAIRY_TRANSLATION(motif.displayName) })
-                // MIGRATION2612_0 +++++ ADD END +++++ */
-            }
-            GainFairyDreamChannel.sendToClient(player, motif)
-        }
-        if (actualAdditionalMotifs.isNotEmpty()) player.fairyDreamContainer.sync()
-        return actualAdditionalMotifs.size
+    fun copy(): FairyDreamContainer {
+        val copy = FairyDreamContainer()
+        copy.map.addAll(map)
+        return copy
     }
 
-    fun clear() = map.clear()
+}
 
+fun ServerPlayer.gainFairyDream(motifs: Set<Motif>): Int {
+    val fairyDreamContainer = this.fairyDreamContainer.getOrCreate()
+    val actualAdditionalMotifs = motifs - fairyDreamContainer.entries
+    if (actualAdditionalMotifs.isEmpty()) return 0
+    val updatedFairyDreamContainer = fairyDreamContainer.copy()
+    actualAdditionalMotifs.forEach { motif ->
+        updatedFairyDreamContainer[motif] = true
+    }
+    // 報酬の出現中に別の夢を獲得しても上書きしないよう、先に獲得状態を確定するのだ～🌱
+    this.fairyDreamContainer.set(updatedFairyDreamContainer)
+
+    actualAdditionalMotifs.forEach { motif ->
+        if (motif.rare <= 9) {
+            this.obtain(motif.createFairyItemStack())
+            // MIGRATION2612_0 ----- DELETE START ----- //
+            this.displayClientMessage(text { GAIN_FAIRY_TRANSLATION(motif.displayName) }, true)
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            this.sendOverlayMessage(text { GAIN_FAIRY_TRANSLATION(motif.displayName) })
+            // MIGRATION2612_0 +++++ ADD END +++++ */
+        }
+        GainFairyDreamChannel.sendToClient(this, motif)
+    }
+    return actualAdditionalMotifs.size
 }

@@ -33,6 +33,10 @@ public class AbstractContainerScreenMixin implements ContainerScreenLayout, Slot
     @Mutable
     protected int imageHeight;
 
+    @Shadow
+    @Nullable
+    protected Slot hoveredSlot;
+
 // MIGRATION2612_0 +++++ ADD END +++++ */
     @ModifyReturnValue(method = "isHovering(Lnet/minecraft/world/inventory/Slot;DD)Z", at = @At("RETURN"))
     private boolean isHovering(boolean hovering, Slot slot, double mouseX, double mouseY) {
@@ -44,6 +48,14 @@ public class AbstractContainerScreenMixin implements ContainerScreenLayout, Slot
     public void mirageFairy2024$setImageSize(int width, int height) {
         imageWidth = width;
         imageHeight = height;
+    }
+
+    @WrapOperation(method = "extractContents", at = {
+            @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractSlotHighlightBack(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"),
+            @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractSlotHighlightFront(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V")
+    })
+    private void extractClippedSlotHighlight(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, Operation<Void> original) {
+        mirageFairy2024$withSlotScissor(graphics, hoveredSlot, () -> original.call(screen, graphics));
     }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }

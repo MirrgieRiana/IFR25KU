@@ -47,6 +47,14 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
                 initClientModules()
                 initNeoForgeClientModules(modEventBus)
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
+                registerItemModels(modEventBus)
+                registerCutoutBlockModels(modEventBus)
+                registerBlockPosesOutline()
+                modEventBus.addListener(RegisterColorHandlersEvent.ItemTintSources::class.java) { event ->
+                    registerItemTintSources { identifier, codec ->
+                        event.register(identifier, codec)
+                    }
+                }
                 modEventBus.addListener(RegisterColorHandlersEvent.BlockTintSources::class.java) { event ->
                     registerBlockTintSources { tintSources, block ->
                         event.register(tintSources, block)
@@ -86,8 +94,9 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             }
         }
         modEventBus.addListener(FMLClientSetupEvent::class.java) {
-            clientProxy = ClientProxyImpl()
+            clientProxy = ClientProxyImpl(::getCutoutBlockModel)
             ModEvents.onClientInit.fire { it() }
+            collectCutoutBlockModels()
         }
     }
 }

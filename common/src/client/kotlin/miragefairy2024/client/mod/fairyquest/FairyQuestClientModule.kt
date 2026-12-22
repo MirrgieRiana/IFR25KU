@@ -22,22 +22,44 @@ private val BACK_ICON_TRANSFORMATION: Matrix4f = Matrix4f().translation(0F, 1F /
 
 context(_: ModContext)
 fun initFairyQuestClientModule() {
-    RenderItemHandler.listeners += RenderItemHandler { stack, renderMode, leftHanded, matrices, vertexConsumers, light, overlay, model ->
-        if (stack isNotIn FairyQuestCardCard.item()) return@RenderItemHandler
-        matrices.stack {
-            model.transforms.getTransform(renderMode).apply(leftHanded, matrices)
+    CuboidItemModelOverlay.register(FairyQuestCardCard.identifier, ::FairyQuestItemModel)
+}
 
-            // TODO モデルに
-            matrices.stack {
-                matrices.translate(0F, 1F / 16F, 0F)
-                matrices.scale(0.5F, 0.5F, 0.01F)
-                val resultModel = Minecraft.getInstance().modelManager.getModel(ModelResourceLocation(identifierOf("minecraft", "nether_portal"), "axis=x"))
-                Minecraft.getInstance().itemRenderer.render(Items.DIRT.createItemStack(), ItemDisplayContext.GUI, false, matrices, vertexConsumers, light, overlay, resultModel)
+private class FairyQuestOverlay(val portal: List<BlockStateModelPart>, val icon: ItemStackRenderState?)
+
+private class FairyQuestItemModel(model: ItemModel, properties: ModelRenderProperties, transformation: Matrix4fc) :
+    CuboidItemModelOverlay<FairyQuestOverlay>(model, properties, transformation) {
+
+    private val portalBlockState: BlockState = Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS, Direction.Axis.X)
+
+    override fun extractOverlay(output: ItemStackRenderState, stack: ItemStack, resolver: ItemModelResolver): FairyQuestOverlay? {
+        if (stack isNotIn FairyQuestCardCard.item()) return null
+        val portalModel: BlockStateModel = Minecraft.getInstance().modelManager.blockStateModelSet.get(portalBlockState)
+        val portalParts = buildList { portalModel.collectParts(RandomSource.create(0), this) }
+        val iconStack = stack.getFairyQuestRecipe()?.icon()
+        val icon = if (iconStack != null) {
+            TrackingItemStackRenderState().also { state ->
+                resolver.updateForTopItem(state, iconStack, ItemDisplayContext.GUI, null, null, 0)
+                output.appendModelIdentityElement(state.modelIdentity)
             }
-
-            val icon = stack.getFairyQuestRecipe()?.icon() ?: return@RenderItemHandler
-            val layers = OverlayRenderState(matrices, vertexConsumers, light, overlay)
-            layers.addItem(icon, FRONT_ICON_TRANSFORMATION, BACK_ICON_TRANSFORMATION)
+        } else {
+            null
         }
+        output.setAnimated() // ポータルのテクスチャはアニメーションするのだ～🌱
+        return FairyQuestOverlay(portalParts, icon)
+    }
+
+    override fun submit(argument: FairyQuestOverlay?, matrices: PoseStack, collector: SubmitNodeCollector, light: Int, overlay: Int, hasFoil: Boolean, outlineColor: Int) {
+        if (argument == null) return
+        matrices.stack {
+            matrices.translate(0F, 1F / 16F, 0F)
+            matrices.scale(0.5F, 0.5F, 0.01F)
+            matrices.translate(-0.5F, -0.5F, -0.5F)
+            collector.submitBlockModel(matrices, RenderTypes.cutoutMovingBlock(), argument.portal, intArrayOf(), light, overlay, outlineColor)
+        }
+
+        val icon = argument.icon ?: return
+        val layers = OverlayRenderState(matrices, collector, light, overlay, outlineColor)
+        layers.addItem(icon, FRONT_ICON_TRANSFORMATION, BACK_ICON_TRANSFORMATION)
     }
 }

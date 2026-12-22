@@ -20,9 +20,15 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
             initFabricClientModules()
         }
 
-        clientProxy = ClientProxyImpl()
+        clientProxy = ClientProxyImpl(::getCutoutBlockModel)
         ModEvents.onClientInit.fire { it() }
         /* MIGRATION2612_0 +++++ ADD START +++++ //
+        registerItemTintSources { identifier, codec ->
+            ItemTintSources.ID_MAPPER.put(identifier, codec)
+        }
+        registerItemModels()
+        registerCutoutBlockModels()
+        registerBlockPosesOutline()
         registerBlockTintSources { tintSources, block ->
             BlockColorRegistry.register(tintSources, block)
         }

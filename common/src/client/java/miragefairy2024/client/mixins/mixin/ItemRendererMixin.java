@@ -1,5 +1,3 @@
-package miragefairy2024.client.mixins.mixin;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 import miragefairy2024.mixin.client.api.RenderItemHandler;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -11,11 +9,3 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-@Mixin(ItemRenderer.class)
-public abstract class ItemRendererMixin {
-    @Inject(method = "render", at = @At(value = "HEAD"))
-    private void renderItem(ItemStack stack, ItemDisplayContext renderMode, boolean leftHanded, PoseStack matrices, MultiBufferSource vertexConsumers, int light, int overlay, BakedModel model, CallbackInfo ci) {
-        RenderItemHandler.Companion.getINSTANCE().renderItem(stack, renderMode, leftHanded, matrices, vertexConsumers, light, overlay, model);
-    }
-}

@@ -98,34 +98,11 @@ private val LINES_NO_DEPTH by lazy {
     )
 }
 
-context(_: ModContext)
-fun initCommonClientModule() {
-    CommonRenderingEvents.onRenderBlockPosesOutline.subscribe { listener ->
-        LevelRenderEvents.LAST.register { context ->
-            val minecraft = Minecraft.getInstance() ?: return@register
-            val level = minecraft.level ?: return@register
-            val player = minecraft.player ?: return@register
-            if (!player.isValid) return@register
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            if (!context.blockOutlines()) return@register
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            if (!(minecraft.gameRenderer as GameRendererAccessor).`mirageFairy2024$shouldRenderBlockOutline`()) return@register
-            // MIGRATION2612_0 +++++ ADD END +++++ */
+class OutlineDrawState(val outlines: List<Outline>, val lineWidth: Float) {
 
-            val outlineContext: RenderBlockPosesOutlineContext = object : RenderBlockPosesOutlineContext {
-                override val level get() = level
-                override val player get() = player
-                override val hitResult get() = minecraft.hitResult
-            }
-            val outline = extractBlockPosesOutline(listener, outlineContext) ?: return@register
-
-            val poseStack = context.matrixStack()!!
-            val cameraPosition = context.camera().position
-
-            val vertexConsumer = context.consumers()!!.getBuffer(LINES_NO_DEPTH)
-            val pose = poseStack.last().pose()
-
+    fun render(bufferSource: MultiBufferSource.BufferSource, pose: Matrix4f, cameraPosition: Vec3) {
+        val vertexConsumer: VertexConsumer = bufferSource.getBuffer(LINES_NO_DEPTH)
+        outlines.forEach { outline ->
             collectEdges(outline.blockPoses) { x0, y0, z0, x1, y1, z1 ->
                 // ワールド座標のままFloatにすると、原点から遠い場所では刻みが粗くなって線が震えてしまうから、Doubleでカメラからの相対位置にしてからFloatにするのだ～🌱
                 val relativeX0 = (x0 - cameraPosition.x).toFloat()
@@ -138,16 +115,38 @@ fun initCommonClientModule() {
                     .addVertex(pose, relativeX0, relativeY0, relativeZ0)
                     .setColor(outline.color)
                     .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                    .setLineWidth(lineWidth)
                 vertexConsumer
                     .addVertex(pose, relativeX1, relativeY1, relativeZ1)
                     .setColor(outline.color)
                     .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                    .setLineWidth(lineWidth)
             }
         }
+        bufferSource.endBatch(LINES_NO_DEPTH)
     }
 }
 
-private class Outline(val blockPoses: Set<BlockPos>, val color: Int)
+fun extractBlockPosesOutline(level: ClientLevel): OutlineDrawState? {
+    val minecraft: Minecraft = Minecraft.getInstance()
+    val player = minecraft.player ?: return null
+    if (!player.isValid) return null
+    if (!(minecraft.gameRenderer as GameRendererAccessor).`mirageFairy2024$shouldRenderBlockOutline`()) return null
+
+    val outlineContext: RenderBlockPosesOutlineContext = object : RenderBlockPosesOutlineContext {
+        override val level get() = level
+        override val player get() = player
+        override val hitResult get() = minecraft.hitResult
+    }
+    val outlines = CommonRenderingEvents.onRenderBlockPosesOutline.getAllImmediately().mapNotNull { listener ->
+        extractBlockPosesOutline(listener, outlineContext)
+    }
+    if (outlines.isEmpty()) return null
+
+    return OutlineDrawState(outlines, minecraft.window.appropriateLineWidth)
+}
+
+class Outline(val blockPoses: Set<BlockPos>, val color: Int)
 
 private fun extractBlockPosesOutline(listener: RenderBlockPosesOutlineListener, context: RenderBlockPosesOutlineContext): Outline? {
     val blockPosesOutline = listener.getBlockPoses(context) ?: return null
@@ -172,10 +171,10 @@ private fun extractBlockPosesOutline(listener: RenderBlockPosesOutlineListener, 
     val theta = (System.nanoTime() % 2_000_000_000L).toDouble() / 1_000_000_000.0 * 2.0 * Math.PI
     val alpha = (255.0 * (0.5 + 0.25 * sin(theta))).roundToInt()
     // MIGRATION2612_0 ----- DELETE START ----- //
-    return Outline(blockPosesOutline.blockPoses, FastColor.ARGB32.color(alpha, red, green, blue))
+    return Outline(blockPosesOutline.blockPoses.toSet(), FastColor.ARGB32.color(alpha, red, green, blue))
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    return Outline(blockPosesOutline.blockPoses, ARGB.color(alpha, red, green, blue))
+    return Outline(blockPosesOutline.blockPoses.toSet(), ARGB.color(alpha, red, green, blue))
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 

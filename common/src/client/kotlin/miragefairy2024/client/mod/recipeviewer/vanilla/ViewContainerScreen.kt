@@ -112,8 +112,6 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         viewAdapter.tick()
     }
 
-    private var slotScissorEnabled = false
-
     // MIGRATION2612_0 ----- DELETE START ----- //
     override fun render(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
     // MIGRATION2612_0 ----- DELETE END ----- //
@@ -141,30 +139,41 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
         return placement.clipBounds()
     }
 
-    override fun renderSlot(graphics: GuiGraphicsExtractor, slot: Slot) {
-        // 前のスロットの描画の終了処理なのだ～🌱
-        disableSlotScissor(graphics)
+    override fun extractSlot(graphics: GuiGraphicsExtractor, slot: Slot, mouseX: Int, mouseY: Int) {
         val clipBounds = getSlotClipBounds(slot)
-        if (clipBounds != null) {
-            val (x, y, sizeX, sizeY) = clipBounds
-            graphics.enableScissor(x, y, x + sizeX, y + sizeY)
-            slotScissorEnabled = true
-            // ドラッグ配布中は、親の描画処理が配布先と残数も更新するのだ～🌱
-            if (!isQuickCrafting) {
-                // スロットから大きくはみ出すアイテムの描画も許容するため、上下左右にアイテム 1 個分の 16 px を足すのだ～🌱
-                val itemBounds = IntRectangle(leftPos + slot.x, topPos + slot.y, 16, 16)
-                val visibleBounds = itemBounds.grow(16).intersect(clipBounds)
-                if (visibleBounds.sizeX == 0 || visibleBounds.sizeY == 0) return
-            }
+        // ドラッグ配布中は、親の描画処理が配布先と残数も更新するのだ～🌱
+        if (clipBounds != null && !isQuickCrafting) {
+            // スロットから大きくはみ出すアイテムの描画も許容するため、上下左右にアイテム 1 個分の 16 px を足すのだ～🌱
+            val itemBounds = IntRectangle(leftPos + slot.x, topPos + slot.y, 16, 16)
+            val visibleBounds = itemBounds.grow(16).intersect(clipBounds)
+            if (visibleBounds.sizeX == 0 || visibleBounds.sizeY == 0) return
         }
-        // 親クラスが直後に描くハイライトにもこのスロットのクリップを適用するために、クリップの着脱を変なタイミングにしているのだ～🌱
-        super.renderSlot(graphics, slot)
+        withSlotClipBounds(graphics, clipBounds) {
+            super.extractSlot(graphics, slot, mouseX, mouseY)
+        }
     }
 
-    private fun disableSlotScissor(graphics: GuiGraphicsExtractor) {
-        if (!slotScissorEnabled) return
-        slotScissorEnabled = false
-        graphics.disableScissor()
+    override fun `mirageFairy2024$withSlotScissor`(graphics: GuiGraphicsExtractor, slot: Slot?, draw: Runnable) {
+        val clipBounds = if (slot != null) getSlotClipBounds(slot) else null
+        withSlotClipBounds(graphics, clipBounds) {
+            draw.run()
+        }
+    }
+
+    private inline fun withSlotClipBounds(graphics: GuiGraphicsExtractor, clipBounds: IntRectangle?, draw: () -> Unit) {
+        if (clipBounds == null) {
+            draw()
+            return
+        }
+        // 描画原点は画面の左上からメニューの左上に移っているのだ～🌱
+        val x = clipBounds.x - leftPos
+        val y = clipBounds.y - topPos
+        graphics.enableScissor(x, y, x + clipBounds.sizeX, y + clipBounds.sizeY)
+        try {
+            draw()
+        } finally {
+            graphics.disableScissor()
+        }
     }
 
     override fun removeWidget(listener: GuiEventListener) {

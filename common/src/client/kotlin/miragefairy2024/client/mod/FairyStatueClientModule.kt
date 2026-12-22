@@ -13,14 +13,27 @@ private val FAIRY_TRANSFORMATION: Matrix4f = Matrix4f().scaling(0.5F)
 
 context(_: ModContext)
 fun initFairyStatueClientModule() {
-    RenderItemHandler.listeners += RenderItemHandler { stack, renderMode, leftHanded, matrices, vertexConsumers, light, overlay, model ->
-        if (stack.item !is FairyStatueBlockItem) return@RenderItemHandler
-        val motif = stack.getFairyMotif()
-        val itemStack = motif?.createFairyItemStack() ?: return@RenderItemHandler
-        matrices.stack {
-            model.transforms.getTransform(renderMode).apply(leftHanded, matrices)
-            val layers = OverlayRenderState(matrices, vertexConsumers, light, overlay)
-            layers.addItem(itemStack, FAIRY_TRANSFORMATION)
-        }
+    FairyStatueCard.entries.forEach { card ->
+        CuboidItemModelOverlay.register(card.identifier, ::FairyStatueItemModel)
+    }
+}
+
+private class FairyStatueItemModel(model: ItemModel, properties: ModelRenderProperties, transformation: Matrix4fc) :
+    CuboidItemModelOverlay<ItemStackRenderState>(model, properties, transformation) {
+
+    override fun extractOverlay(output: ItemStackRenderState, stack: ItemStack, resolver: ItemModelResolver): ItemStackRenderState? {
+        if (stack.item !is FairyStatueBlockItem) return null
+        val fairy = stack.getFairyMotif()?.createFairyItemStack() ?: return null
+        val fairyState = TrackingItemStackRenderState()
+        resolver.updateForTopItem(fairyState, fairy, ItemDisplayContext.GUI, null, null, 0)
+        if (fairyState.isAnimated) output.setAnimated()
+        output.appendModelIdentityElement(fairyState.modelIdentity)
+        return fairyState
+    }
+
+    override fun submit(argument: ItemStackRenderState?, matrices: PoseStack, collector: SubmitNodeCollector, light: Int, overlay: Int, hasFoil: Boolean, outlineColor: Int) {
+        if (argument == null) return
+        val layers = OverlayRenderState(matrices, collector, light, overlay, outlineColor)
+        layers.addItem(argument, FAIRY_TRANSFORMATION)
     }
 }

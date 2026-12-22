@@ -134,7 +134,7 @@ fun initFairyDreamGain() {
                     motifs += FairyDreamRecipes.ENTITY_TYPE.test(it)
                 }
 
-                player.fairyDreamContainer.getOrCreate().gain(player, motifs)
+                player.gainFairyDream(motifs)
 
             }
         }
