@@ -1,5 +1,6 @@
 package miragefairy2024
 
+import miragefairy2024.util.EntityAttachmentType
 import net.minecraft.core.HolderLookup
 import net.minecraft.world.item.Item
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -15,6 +16,7 @@ var platformProxy: PlatformProxy? = null
 
 
 interface PlatformProxy {
+    fun <T : Any> registerEntityAttachment(type: EntityAttachmentType<T>): EntityAttachmentType.Access<T>
     fun registerModifyItemEnchantmentsHandler(handler: ModifyItemEnchantmentsHandler)
     fun registerComposterInput(item: Item, chance: Float)
 }

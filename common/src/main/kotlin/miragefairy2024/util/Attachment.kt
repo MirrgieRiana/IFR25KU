@@ -1,17 +1,9 @@
 package miragefairy2024.util
 
 import com.mojang.serialization.Codec
+import dev.architectury.event.events.common.PlayerEvent
 import miragefairy2024.ModContext
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents as ServerEntityLevelChangeEvents
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents
-// MIGRATION2612_0 +++++ ADD END +++++ */
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
+import miragefairy2024.platformProxy
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -21,36 +13,32 @@ import net.minecraft.resources.ResourceLocation as Identifier
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.Entity
-import java.util.function.Supplier
 
 class EntityAttachmentType<T : Any>(
     val identifier: Identifier,
-    codec: Codec<T>,
-    streamCodec: StreamCodec<in RegistryFriendlyByteBuf, T>,
-    copyOnDeath: Boolean,
+    val codec: () -> Codec<T>,
+    val streamCodec: () -> StreamCodec<in RegistryFriendlyByteBuf, T>,
+    val copyOnDeath: Boolean,
     val initializer: () -> T,
 ) {
-    private val attachmentType: AttachmentType<T> = AttachmentRegistry.create(identifier) {
-        it.persistent(codec)
-        it.initializer(Supplier(initializer))
-        it.syncWith(streamCodec, AttachmentSyncPredicate.targetOnly())
-        if (copyOnDeath) it.copyOnDeath()
+    interface Access<T : Any> {
+        fun get(entity: Entity): T?
+        fun getOrCreate(entity: Entity): T
+        fun set(entity: Entity, data: T?)
     }
 
-    fun get(entity: Entity) = entity.getAttached(attachmentType)
-    fun getOrCreate(entity: Entity): T = entity.getAttachedOrCreate(attachmentType)
-    fun set(entity: Entity, data: T?) {
-        if (data != null) entity.setAttached(attachmentType, data) else entity.removeAttached(attachmentType)
-    }
+    lateinit var access: Access<T>
+        private set
 
     context(_: ModContext)
     fun register() {
-        ServerPlayConnectionEvents.JOIN.register { handler, _, server ->
-            server.execute {
-                handler.player[this].sync()
+        access = platformProxy!!.registerEntityAttachment(this)
+        PlayerEvent.PLAYER_JOIN.register { player ->
+            player.server.execute {
+                player[this].sync()
             }
         }
-        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register { player, _, _ ->
+        PlayerEvent.CHANGE_DIMENSION.register { player, _, _ ->
             player[this].sync()
         }
     }
@@ -61,7 +49,7 @@ operator fun <T : Any> Entity.get(type: EntityAttachmentType<T>) = AttachmentDel
 class AttachmentDelegate<T : Any>(val entity: Entity, val type: EntityAttachmentType<T>)
 
 fun <T : Any> AttachmentDelegate<T>.get(): T? {
-    return this.type.get(this.entity)
+    return this.type.access.get(this.entity)
 }
 
 fun <T : Any> AttachmentDelegate<T>.getOrDefault(): T {
@@ -69,11 +57,11 @@ fun <T : Any> AttachmentDelegate<T>.getOrDefault(): T {
 }
 
 fun <T : Any> AttachmentDelegate<T>.getOrCreate(): T {
-    return this.type.getOrCreate(this.entity)
+    return this.type.access.getOrCreate(this.entity)
 }
 
 fun <T : Any> AttachmentDelegate<T>.set(data: T?) {
-    this.type.set(this.entity, data)
+    this.type.access.set(this.entity, data)
 }
 
 fun <T : Any> AttachmentDelegate<T>.modify(block: (T?) -> T?) {

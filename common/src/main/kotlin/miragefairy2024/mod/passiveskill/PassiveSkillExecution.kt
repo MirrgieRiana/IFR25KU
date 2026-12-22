@@ -207,7 +207,7 @@ fun PassiveSkillResult.update(player: Player) {
 
 // PassiveSkillResult
 
-val PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("passive_skill_result"), PassiveSkillResult.CODEC, PassiveSkillResult.STREAM_CODEC, true, ::PassiveSkillResult)
+val PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("passive_skill_result"), { PassiveSkillResult.CODEC }, { PassiveSkillResult.STREAM_CODEC }, true, ::PassiveSkillResult)
 
 val Entity.passiveSkillResult get() = this[PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE]
 

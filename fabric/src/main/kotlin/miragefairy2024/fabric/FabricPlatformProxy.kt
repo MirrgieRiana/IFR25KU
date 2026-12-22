@@ -3,11 +3,33 @@ package miragefairy2024.fabric
 import miragefairy2024.ModifyItemEnchantmentsHandler
 import miragefairy2024.PlatformProxy
 import miragefairy2024.fabric.mixins.api.ItemEnchantmentsCallback
+import miragefairy2024.util.EntityAttachmentType
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.minecraft.core.registries.Registries
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.ComposterBlock
+import java.util.function.Supplier
 
 class FabricPlatformProxy : PlatformProxy {
+    override fun <T : Any> registerEntityAttachment(type: EntityAttachmentType<T>): EntityAttachmentType.Access<T> {
+        val attachmentType: AttachmentType<T> = AttachmentRegistry.create(type.identifier) {
+            it.persistent(type.codec())
+            it.initializer(Supplier(type.initializer))
+            it.syncWith(type.streamCodec(), AttachmentSyncPredicate.targetOnly())
+            if (type.copyOnDeath) it.copyOnDeath()
+        }
+        return object : EntityAttachmentType.Access<T> {
+            override fun get(entity: Entity) = entity.getAttached(attachmentType)
+            override fun getOrCreate(entity: Entity): T = entity.getAttachedOrCreate(attachmentType)
+            override fun set(entity: Entity, data: T?) {
+                if (data != null) entity.setAttached(attachmentType, data) else entity.removeAttached(attachmentType)
+            }
+        }
+    }
+
     override fun registerModifyItemEnchantmentsHandler(handler: ModifyItemEnchantmentsHandler) {
         // MIGRATION2612_0 ----- DELETE START ----- //
         ItemEnchantmentsCallback.EVENT.register { itemStack, mutableItemEnchantments ->
