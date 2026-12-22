@@ -17,6 +17,7 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
     override fun onInitializeClient() {
         with(ModContext()) {
             initClientModules()
+            initFabricClientModules()
         }
 
         // MIGRATION2612_0 ----- DELETE START ----- //

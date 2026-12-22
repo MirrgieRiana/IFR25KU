@@ -10,6 +10,7 @@ import miragefairy2024.ModEvents
 import miragefairy2024.Modules
 import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
+import miragefairy2024.client.neoforge.initNeoForgeClientModules
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.client.neoforge.getCutoutBlockModel
 import miragefairy2024.client.neoforge.registerCutoutBlockModels
@@ -40,19 +41,22 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             Modules.init()
             initNeoForgeModule()
             // MIGRATION2612_0 ----- DELETE START ----- //
-            if (FMLEnvironment.dist == Dist.CLIENT) initClientModules()
+            if (FMLEnvironment.dist == Dist.CLIENT) {
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 initClientModules()
+                initNeoForgeClientModules(modEventBus)
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 registerCutoutBlockModels(modEventBus)
                 modEventBus.addListener(RegisterColorHandlersEvent.BlockTintSources::class.java) { event ->
                     registerBlockTintSources { tintSources, block ->
                         event.register(tintSources, block)
                     }
                 }
+                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
 
         ModEvents.onConstruction.fire { it() }
