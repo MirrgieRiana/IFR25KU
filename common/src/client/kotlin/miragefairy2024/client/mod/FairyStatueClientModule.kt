@@ -4,7 +4,7 @@ package miragefairy2024.client.mod
 import miragefairy2024.ModContext
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.client.util.CuboidItemModelOverlay
+import miragefairy2024.client.util.OverlayRenderState
 // MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.client.util.stack
@@ -45,7 +45,7 @@ fun initFairyStatueClientModule() {
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 private val FAIRY_TRANSFORMATION: Matrix4fc = Matrix4f().scaling(0.5F)
 
-fun addFairyStatueOverlay(stack: ItemStack, layers: CuboidItemModelOverlay.Layers) {
+fun addFairyStatueOverlay(stack: ItemStack, layers: OverlayRenderState) {
     if (stack.item !is FairyStatueBlockItem) return
     val fairy = stack.getFairyMotif()?.createFairyItemStack() ?: return
     layers.addItem(fairy, FAIRY_TRANSFORMATION)

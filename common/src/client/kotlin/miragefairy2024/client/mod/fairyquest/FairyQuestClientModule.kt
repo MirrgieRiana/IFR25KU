@@ -5,7 +5,7 @@ import com.mojang.math.Axis
 import miragefairy2024.ModContext
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.client.util.CuboidItemModelOverlay
+import miragefairy2024.client.util.OverlayRenderState
 // MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.client.util.stack
@@ -86,7 +86,7 @@ private val PORTAL_TRANSFORMATION: Matrix4fc = Matrix4f().translation(0F, 1F / 1
 private val FRONT_ICON_TRANSFORMATION: Matrix4fc = Matrix4f().translation(0F, 1F / 16F, 0.02F).scale(0.45F, 0.45F, 0.01F)
 private val BACK_ICON_TRANSFORMATION: Matrix4fc = Matrix4f().translation(0F, 1F / 16F, -0.02F).scale(0.45F, 0.45F, 0.01F).rotate(Axis.YP.rotation(Mth.TWO_PI * 0.5F))
 
-fun addFairyQuestOverlay(stack: ItemStack, layers: CuboidItemModelOverlay.Layers) {
+fun addFairyQuestOverlay(stack: ItemStack, layers: OverlayRenderState) {
     if (stack isNotIn FairyQuestCardCard.item()) return
     layers.addBlock(PORTAL_BLOCK_STATE, PORTAL_TRANSFORMATION, true)
     val icon = stack.getFairyQuestRecipe()?.icon() ?: return
