@@ -31,7 +31,6 @@ import miragefairy2024.mod.recipeviewer.view.View
 import net.minecraft.client.Minecraft
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.color.item.ItemTintSource
-import net.minecraft.client.color.item.ItemTintSources
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.gui.screens.MenuScreens
 import net.minecraft.client.gui.screens.Screen
@@ -82,6 +81,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 private val itemColorProviders = mutableMapOf<Identifier, ItemColorProvider>()
 
+fun registerItemTintSources(register: (Identifier, MapCodec<out ItemTintSource>) -> Unit) {
+    register(MirageFairy2024.identifier("registered_item_tint"), RegisteredItemTint.MAP_CODEC)
+}
+
 fun hasItemColorProvider(identifier: Identifier) = identifier in itemColorProviders
 
 fun getItemTints(quads: QuadCollection, existingTints: List<ItemTintSource>): List<ItemTintSource> {
@@ -92,13 +95,6 @@ fun getItemTints(quads: QuadCollection, existingTints: List<ItemTintSource>): Li
 
 // MIGRATION2612_0 +++++ ADD END +++++ */
 class ClientProxyImpl : ClientProxy<Screen> {
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-
-    init {
-        ItemTintSources.ID_MAPPER.put(MirageFairy2024.identifier("registered_item_tint"), RegisteredItemTint.MAP_CODEC)
-    }
-
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun registerItemTooltipCallback(block: (stack: ItemStack, context: Item.TooltipContext, lines: MutableList<Component>) -> Unit) {
         ClientTooltipEvent.ITEM.register { stack, lines, context, _ ->
             block(stack, context, lines)
@@ -209,7 +205,7 @@ private class RegisteredItemTint(private val index: Int) : ItemTintSource {
         val MAP_CODEC: MapCodec<RegisteredItemTint> = Codec.INT.fieldOf("index").xmap(::RegisteredItemTint, RegisteredItemTint::index)
     }
 
-    override fun calculate(stack: ItemStack, level: ClientLevel?, entity: LivingEntity?) = itemColorProviders[BuiltInRegistries.ITEM.getKey(stack.item)]?.invoke(stack, index) ?: -1
+    override fun calculate(itemStack: ItemStack, level: ClientLevel?, owner: LivingEntity?) = itemColorProviders[BuiltInRegistries.ITEM.getKey(itemStack.item)]?.invoke(itemStack, index) ?: -1
 
     override fun type() = MAP_CODEC
 }
