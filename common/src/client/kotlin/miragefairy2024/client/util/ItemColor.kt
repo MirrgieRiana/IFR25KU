@@ -11,17 +11,12 @@ import net.minecraft.client.resources.model.geometry.QuadCollection
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 
-private val itemColorProviders = mutableMapOf<Identifier, ItemColorProvider>()
+val itemColorProviders = mutableMapOf<Identifier, ItemColorProvider>()
 
 fun registerItemTintSources(register: (Identifier, MapCodec<out ItemTintSource>) -> Unit) {
     register(MirageFairy2024.identifier("registered_item_tint"), RegisteredItemTint.MAP_CODEC)
-}
-
-fun registerItemTintProvider(item: Item, provider: ItemColorProvider) {
-    itemColorProviders[BuiltInRegistries.ITEM.getKey(item)] = provider
 }
 
 fun hasItemColorProvider(identifier: Identifier) = identifier in itemColorProviders
