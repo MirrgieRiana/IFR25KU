@@ -1,6 +1,7 @@
 package miragefairy2024.client
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 
+import miragefairy2024.client.util.getItemTints
 import net.minecraft.client.color.item.ItemTintSource
 import net.minecraft.client.resources.model.geometry.BakedQuad
 import net.minecraft.client.resources.model.geometry.QuadCollection

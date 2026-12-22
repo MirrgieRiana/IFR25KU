@@ -1,8 +1,8 @@
 package miragefairy2024.client.neoforge
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 
-import miragefairy2024.client.getItemTints
-import miragefairy2024.client.hasItemColorProvider
+import miragefairy2024.client.util.getItemTints
+import miragefairy2024.client.util.hasItemColorProvider
 import net.minecraft.client.renderer.item.CuboidItemModelWrapper
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.neoforge.client.event.ModelEvent
