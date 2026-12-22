@@ -5,8 +5,8 @@ import miragefairy2024.ModEvents
 import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.client.registerItemTintSources
 import miragefairy2024.client.util.registerBlockTintSources
+import miragefairy2024.client.util.registerItemTintSources
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.clientProxy
 import net.fabricmc.api.ClientModInitializer
