@@ -2,6 +2,9 @@ package miragefairy2024.client.mod
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.ModEvents
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.lib.MachineScreen
 import miragefairy2024.client.util.registerHandledScreen
 import miragefairy2024.mod.fairybuilding.FOLIA_TRANSLATION
@@ -16,8 +19,8 @@ import miragefairy2024.mod.fairybuilding.FairyHouseCard
 import miragefairy2024.mod.fairybuilding.FairyHouseScreenHandler
 import miragefairy2024.util.invoke
 import miragefairy2024.util.text
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
 // MIGRATION2612_0 ----- DELETE START ----- //
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
 import net.minecraft.client.gui.GuiGraphics as GuiGraphicsExtractor
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -29,10 +32,16 @@ import kotlin.math.roundToInt
 
 context(_: ModContext)
 fun initFairyBuildingClientModule() {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     ModelLoadingPlugin.register {
         FairyBuildingModelCard.entries.forEach { card ->
             it.addModels(card.identifier)
         }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    FairyBuildingModelCard.entries.forEach { card ->
+        ModEvents.onRegisterCutoutBlockModel { card.identifier }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     FairyHouseCard.screenHandlerType.registerHandledScreen { gui, inventory, title -> FairyHouseScreen(FairyHouseCard, MachineScreen.Arguments(gui, inventory, title)) }

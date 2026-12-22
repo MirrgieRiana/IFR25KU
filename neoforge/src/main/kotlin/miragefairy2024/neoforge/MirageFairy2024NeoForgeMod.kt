@@ -12,6 +12,7 @@ import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
 import miragefairy2024.client.neoforge.initNeoForgeClientModules
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.neoforge.registerCutoutBlockModels
 import miragefairy2024.client.util.registerBlockTintSources
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.clientProxy
@@ -47,6 +48,7 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
                 initClientModules()
                 initNeoForgeClientModules(modEventBus)
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
+                registerCutoutBlockModels(modEventBus)
                 modEventBus.addListener(RegisterColorHandlersEvent.BlockTintSources::class.java) { event ->
                     registerBlockTintSources { tintSources, block ->
                         event.register(tintSources, block)
