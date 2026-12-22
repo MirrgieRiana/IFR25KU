@@ -13,6 +13,9 @@ import com.mojang.blaze3d.vertex.VertexFormat
 import miragefairy2024.MirageFairy2024
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.ModContext
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.mixins.mixin.GameRendererAccessor
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.mod.fairy.soulStreamKeyMappingCard
 import miragefairy2024.client.mod.fairy.toggleCollectionEnabledKeyMappingCard
 import miragefairy2024.mod.common.CommonRenderingEvents
@@ -103,7 +106,12 @@ fun initCommonClientModule() {
             val level = minecraft.level ?: return@register
             val player = minecraft.player ?: return@register
             if (!player.isValid) return@register
+            // MIGRATION2612_0 ----- DELETE START ----- //
             if (!context.blockOutlines()) return@register
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            if (!(minecraft.gameRenderer as GameRendererAccessor).`mirageFairy2024$shouldRenderBlockOutline`()) return@register
+            // MIGRATION2612_0 +++++ ADD END +++++ */
 
             val outlineContext: RenderBlockPosesOutlineContext = object : RenderBlockPosesOutlineContext {
                 override val level get() = level
