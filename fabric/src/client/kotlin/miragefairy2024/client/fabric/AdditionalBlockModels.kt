@@ -1,7 +1,7 @@
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 package miragefairy2024.client.fabric
 
-import miragefairy2024.ModEvents
+import miragefairy2024.client.registerAdditionalBlockModels
 import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
 import net.fabricmc.fabric.api.client.model.loading.v1.UnbakedExtraModel
@@ -14,9 +14,8 @@ import net.minecraft.resources.Identifier
 
 private val modelKeys = mutableMapOf<Identifier, ExtraModelKey<BlockStateModelPart>>()
 
-fun registerCutoutBlockModels() {
-    ModEvents.onRegisterCutoutBlockModel.fire {
-        val identifier = it()
+fun registerStandaloneBlockModels() {
+    registerAdditionalBlockModels { identifier ->
         modelKeys[identifier] = ExtraModelKey.create<BlockStateModelPart> { identifier.toString() }
     }
     ModelLoadingPlugin.register { context ->
@@ -30,5 +29,5 @@ fun registerCutoutBlockModels() {
     }
 }
 
-fun getCutoutBlockModel(identifier: Identifier) = checkNotNull(Minecraft.getInstance().modelManager.getModel(modelKeys.getValue(identifier))) { "Failed to load cutout block model: $identifier" }
+fun getAdditionalBlockModel(identifier: Identifier) = checkNotNull(Minecraft.getInstance().modelManager.getModel(modelKeys.getValue(identifier))) { "Failed to load additional block model: $identifier" }
 // MIGRATION2612_0 +++++ ADD END +++++ */

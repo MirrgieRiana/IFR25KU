@@ -1,7 +1,7 @@
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 package miragefairy2024.client.neoforge
 
-import miragefairy2024.ModEvents
+import miragefairy2024.client.registerAdditionalBlockModels
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
 import net.minecraft.resources.Identifier
@@ -12,9 +12,8 @@ import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey
 
 private val modelKeys = mutableMapOf<Identifier, StandaloneModelKey<BlockStateModelPart>>()
 
-fun registerCutoutBlockModels(modEventBus: IEventBus) {
-    ModEvents.onRegisterCutoutBlockModel.fire {
-        val identifier = it()
+fun registerStandaloneBlockModels(modEventBus: IEventBus) {
+    registerAdditionalBlockModels { identifier ->
         modelKeys[identifier] = StandaloneModelKey<BlockStateModelPart> { identifier.toString() }
     }
     modEventBus.addListener(ModelEvent.RegisterStandalone::class.java) { event ->
@@ -24,5 +23,5 @@ fun registerCutoutBlockModels(modEventBus: IEventBus) {
     }
 }
 
-fun getCutoutBlockModel(identifier: Identifier) = checkNotNull(Minecraft.getInstance().modelManager.getStandaloneModel(modelKeys.getValue(identifier))) { "Failed to load cutout block model: $identifier" }
+fun getAdditionalBlockModel(identifier: Identifier) = checkNotNull(Minecraft.getInstance().modelManager.getStandaloneModel(modelKeys.getValue(identifier))) { "Failed to load additional block model: $identifier" }
 // MIGRATION2612_0 +++++ ADD END +++++ */
