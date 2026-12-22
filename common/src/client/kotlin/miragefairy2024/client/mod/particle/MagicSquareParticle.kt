@@ -3,6 +3,9 @@ package miragefairy2024.client.mod.particle
 // MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.blaze3d.vertex.VertexConsumer
 // MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import dev.architectury.registry.client.particle.ParticleProviderRegistry
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.ModContext
 import miragefairy2024.mod.particle.MagicSquareParticleChannel
 import miragefairy2024.mod.particle.MagicSquareParticleEffect
@@ -11,9 +14,6 @@ import mirrg.kotlin.helium.max
 import mirrg.kotlin.hydrogen.blueOfRgb
 import mirrg.kotlin.hydrogen.greenOfRgb
 import mirrg.kotlin.hydrogen.redOfRgb
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteSet
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
@@ -79,7 +79,7 @@ class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, p
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    private val sprites = (spriteProvider as FabricSpriteSet).sprites
+    private val sprites = (spriteProvider as ParticleProviderRegistry.ExtendedSpriteSet).sprites
     private var layerLightCoords = 0
 
     // MIGRATION2612_0 +++++ ADD END +++++ */
