@@ -30,5 +30,5 @@ fun registerCutoutBlockModels() {
     }
 }
 
-fun getCutoutBlockModel(identifier: Identifier) = checkNotNull(Minecraft.getInstance().modelManager.getModel(modelKeys.getValue(identifier))) { identifier }
+fun getCutoutBlockModel(identifier: Identifier) = checkNotNull(Minecraft.getInstance().modelManager.getModel(modelKeys.getValue(identifier))) { "Failed to load cutout block model: $identifier" }
 // MIGRATION2612_0 +++++ ADD END +++++ */
