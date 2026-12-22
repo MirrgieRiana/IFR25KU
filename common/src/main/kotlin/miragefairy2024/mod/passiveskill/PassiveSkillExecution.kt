@@ -46,9 +46,6 @@ val PASSIVE_SKILL_EFFECTIVE_TRANSLATION = Translation({ "gui.${identifier.toLang
 context(_: ModContext)
 fun initPassiveSkillExecution() {
 
-    // プレイヤー追加データ登録
-    PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE.register()
-
     // イベント処理
     TickEvent.SERVER_POST.register { server ->
         if (server.tickCount % 20 == 0) {

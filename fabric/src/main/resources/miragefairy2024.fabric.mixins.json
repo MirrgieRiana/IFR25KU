@@ -6,7 +6,6 @@
     "EnchantmentHelperMixin",
     "ItemPredicateMixin"
   ],
-  "client": [],
   "injectors": {
     "defaultRequire": 1
   }

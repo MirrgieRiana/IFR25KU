@@ -46,8 +46,6 @@ fun initCollectionEnabled() {
     COLLECTION_ENABLED_TRANSLATION.enJa()
     COLLECTION_DISABLED_TRANSLATION.enJa()
 
-    COLLECTION_ENABLED_ATTACHMENT_TYPE.register()
-
     ModEvents.onInitialize {
         SetCollectionEnabledChannel.registerServerPacketReceiver { player, value ->
             player.collectionEnabled.set(value)

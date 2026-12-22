@@ -17,7 +17,7 @@ abstract class CuboidItemModelOverlay<T : Any>(
     }
 
     // ItemTransform が原点を立方体の隅に移すので、追加描画の原点を中心へ戻すのだ～🌱
-    private val transform = Matrix4f(transformation).translate(0.5F, 0.5F, 0.5F)
+    private val transform: Matrix4f = Matrix4f(transformation).translate(0.5F, 0.5F, 0.5F)
 
     final override fun update(output: ItemStackRenderState, stack: ItemStack, resolver: ItemModelResolver, displayContext: ItemDisplayContext, level: ClientLevel?, owner: ItemOwner?, seed: Int) {
         baseModel.update(output, stack, resolver, displayContext, level, owner, seed)

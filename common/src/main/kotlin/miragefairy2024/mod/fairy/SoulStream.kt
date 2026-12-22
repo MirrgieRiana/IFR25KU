@@ -59,9 +59,6 @@ val SOUL_STREAM_CONTAINABLE_TAG = MirageFairy2024.identifier("soul_stream_contai
 context(_: ModContext)
 fun initSoulStream() {
 
-    // プレイヤー追加データ
-    SOUL_STREAM_ATTACHMENT_TYPE.register()
-
     // ソウルストリームを開く要求パケット
     ModEvents.onInitialize {
         OpenSoulStreamChannel.registerServerPacketReceiver { player, _ ->

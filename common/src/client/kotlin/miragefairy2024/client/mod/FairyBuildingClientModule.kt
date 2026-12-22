@@ -29,6 +29,10 @@ import kotlin.math.roundToInt
 
 context(_: ModContext)
 fun initFairyBuildingClientModule() {
+    FairyBuildingModelCard.entries.forEach { card ->
+        ModEvents.onRegisterCutoutBlockModel { card.identifier }
+    }
+
     FairyHouseCard.screenHandlerType.registerHandledScreen { gui, inventory, title -> FairyHouseScreen(FairyHouseCard, MachineScreen.Arguments(gui, inventory, title)) }
     FairyCollectorCard.screenHandlerType.registerHandledScreen { gui, inventory, title -> FairyCollectorScreen(FairyCollectorCard, MachineScreen.Arguments(gui, inventory, title)) }
 }

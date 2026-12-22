@@ -1,6 +1,6 @@
 package miragefairy2024.client.fabric
 
-private val OUTLINE_DRAW_STATE = RenderStateDataKey.create<OutlineDrawState>()
+private val OUTLINE_DRAW_STATE: RenderStateDataKey<OutlineDrawState> = RenderStateDataKey.create()
 
 fun registerBlockPosesOutline() {
     LevelRenderEvents.END_EXTRACTION.register { context ->

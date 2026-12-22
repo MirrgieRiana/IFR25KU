@@ -25,17 +25,20 @@ private class FairyQuestOverlay(val portal: List<BlockStateModelPart>, val icon:
 private class FairyQuestItemModel(model: ItemModel, properties: ModelRenderProperties, transformation: Matrix4fc) :
     CuboidItemModelOverlay<FairyQuestOverlay>(model, properties, transformation) {
 
-    private val portalBlockState = Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS, Direction.Axis.X)
+    private val portalBlockState: BlockState = Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS, Direction.Axis.X)
 
     override fun extractOverlay(output: ItemStackRenderState, stack: ItemStack, resolver: ItemModelResolver): FairyQuestOverlay? {
         if (stack isNotIn FairyQuestCardCard.item()) return null
-        val portalModel = Minecraft.getInstance().modelManager.blockStateModelSet.get(portalBlockState)
+        val portalModel: BlockStateModel = Minecraft.getInstance().modelManager.blockStateModelSet.get(portalBlockState)
         val portalParts = buildList { portalModel.collectParts(RandomSource.create(0), this) }
-        val icon = stack.getFairyQuestRecipe()?.icon()?.let { stack ->
+        val iconStack = stack.getFairyQuestRecipe()?.icon()
+        val icon = if (iconStack != null) {
             TrackingItemStackRenderState().also { state ->
-                resolver.updateForTopItem(state, stack, ItemDisplayContext.GUI, null, null, 0)
+                resolver.updateForTopItem(state, iconStack, ItemDisplayContext.GUI, null, null, 0)
                 output.appendModelIdentityElement(state.modelIdentity)
             }
+        } else {
+            null
         }
         output.setAnimated() // ポータルのテクスチャはアニメーションするのだ～🌱
         return FairyQuestOverlay(portalParts, icon)

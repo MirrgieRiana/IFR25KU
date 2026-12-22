@@ -21,13 +21,6 @@ import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.Entity
 import java.math.BigInteger
 
-val FAIRY_HISTORY_CONTAINER_ATTACHMENT_TYPE: AttachmentType<FairyHistoryContainer> = AttachmentRegistry.create(MirageFairy2024.identifier("fairy_history_container")) {
-    it.persistent(FairyHistoryContainer.CODEC)
-    it.initializer(::FairyHistoryContainer)
-    it.syncWith(FairyHistoryContainer.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
-
 val Entity.fairyHistoryContainer get() = this[FAIRY_HISTORY_CONTAINER_ATTACHMENT_TYPE]
 
 class FairyHistoryContainer {
@@ -85,4 +78,6 @@ class FairyHistoryContainer {
             map.remove(motif)
         }
     }
+
+    fun copy() = FairyHistoryContainer().also { it.map.putAll(map) }
 }

@@ -137,8 +137,6 @@ object TelescopeCard {
 context(_: ModContext)
 fun initTelescopeModule() {
 
-    TELESCOPE_MISSION_ATTACHMENT_TYPE.register()
-
     Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("telescope")) { TelescopeBlock.CODEC }.register()
 
     TelescopeCard.let { card ->
@@ -336,7 +334,7 @@ class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(setting
 
         level.playSound(null, player.x, player.y, player.z, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.0F)
 
-        player.telescopeMission.mutate { it.lastUsedTime = now }
+        player.telescopeMission.set(TelescopeMission(now))
 
         return InteractionResult.CONSUME
     }
@@ -398,7 +396,7 @@ val TELESCOPE_MISSION_ATTACHMENT_TYPE: AttachmentType<TelescopeMission> = Attach
 
 val Entity.telescopeMission get() = this[TELESCOPE_MISSION_ATTACHMENT_TYPE]
 
-class TelescopeMission(var lastUsedTime: Instant? = null) {
+class TelescopeMission(val lastUsedTime: Instant? = null) {
     companion object {
         val CODEC: Codec<TelescopeMission> = RecordCodecBuilder.create { instance ->
             instance.group(

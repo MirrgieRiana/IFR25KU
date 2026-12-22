@@ -27,7 +27,6 @@ import java.util.Optional
 
 context(_: ModContext)
 fun initLastFoodModule() {
-    LAST_FOOD_ATTACHMENT_TYPE.register()
     EatFoodCallback.EVENT.register { entity, level, stack, foodProperties ->
         if (level.isClientSide()) return@register
         if (entity !is Player) return@register

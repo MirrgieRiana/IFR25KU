@@ -62,17 +62,21 @@ private val itemColorProviders = mutableMapOf<Identifier, ItemColorProvider>()
 
 fun hasItemColorProvider(identifier: Identifier) = identifier in itemColorProviders
 
+fun registerItemTintSources(register: (Identifier, MapCodec<out ItemTintSource>) -> Unit) {
+    register(MirageFairy2024.identifier("registered_item_tint"), RegisteredItemTint.MAP_CODEC)
+}
+
 fun getItemTints(quads: QuadCollection, existingTints: List<ItemTintSource>): List<ItemTintSource> {
-    val tintCount = (quads.getAll().maxOfOrNull { it.materialInfo().tintIndex() } ?: -1) + 1
+    // リソースパックの極端な着色番号で巨大なリストを確保しないよう、自動補完だけを先頭 256 色に限るのだ～🌱
+    val tintCount = (quads.getAll().maxOfOrNull { quad ->
+        val index = quad.materialInfo().tintIndex()
+        if (index in 0..255) index else -1
+    } ?: -1) + 1
     if (tintCount <= existingTints.size) return existingTints
     return existingTints + (existingTints.size until tintCount).map(::RegisteredItemTint)
 }
 
 class ClientProxyImpl(private val cutoutModel: (Identifier) -> BlockStateModelPart) : ClientProxy<Screen> {
-
-    init {
-        ItemTintSources.ID_MAPPER.put(MirageFairy2024.identifier("registered_item_tint"), RegisteredItemTint.MAP_CODEC)
-    }
 
     override fun registerItemTooltipCallback(block: (stack: ItemStack, context: Item.TooltipContext, lines: MutableList<Component>) -> Unit) {
         ClientTooltipEvent.ITEM.register { stack, lines, context, _ ->
@@ -175,11 +179,11 @@ class ClientProxyImpl(private val cutoutModel: (Identifier) -> BlockStateModelPa
 
 private class RegisteredItemTint(private val index: Int) : ItemTintSource {
     companion object {
-        val MAP_CODEC = Codec.INT.fieldOf("index").xmap(::RegisteredItemTint, RegisteredItemTint::index)
+        val MAP_CODEC: MapCodec<RegisteredItemTint> = Codec.intRange(0, Int.MAX_VALUE).fieldOf("index").xmap(::RegisteredItemTint, RegisteredItemTint::index)
     }
 
-    override fun calculate(stack: ItemStack, level: ClientLevel?, entity: LivingEntity?) =
-        itemColorProviders[BuiltInRegistries.ITEM.getKey(stack.item)]?.invoke(stack, index) ?: -1
+    override fun calculate(itemStack: ItemStack, level: ClientLevel?, owner: LivingEntity?) =
+        itemColorProviders[BuiltInRegistries.ITEM.getKey(itemStack.item)]?.invoke(itemStack, index) ?: -1
 
     override fun type() = MAP_CODEC
 }
@@ -219,14 +223,19 @@ private class RenderingProxyBlockEntityRenderer<T>(
             override fun renderFixedItemStack(itemStack: ItemStack) = renderItemStack(itemStack, ItemDisplayContext.FIXED)
 
             private fun renderItemStack(itemStack: ItemStack, displayContext: ItemDisplayContext) {
+                if (itemStack.isEmpty) return
                 val item = ItemStackRenderState()
                 context.itemModelResolver().updateForTopItem(item, itemStack, displayContext, blockEntity.level, null, 0)
-                record { pose, collector -> item.submit(pose, collector, light, overlay, 0) }
+                record { pose, collector ->
+                    item.submit(pose, collector, light, overlay, 0)
+                }
             }
 
             override fun renderCutoutBlock(identifier: Identifier, light: Int, overlay: Int) {
                 val parts = listOf(cutoutModel(identifier))
-                record { pose, collector -> collector.submitBlockModel(pose, RenderTypes.cutoutMovingBlock(), parts, intArrayOf(), light, overlay, 0) }
+                record { pose, collector ->
+                    collector.submitBlockModel(pose, RenderTypes.cutoutMovingBlock(), parts, intArrayOf(), light, overlay, 0)
+                }
             }
 
             private fun record(submit: (PoseStack, SubmitNodeCollector) -> Unit) {
@@ -243,6 +252,8 @@ private class RenderingProxyBlockEntityRenderer<T>(
     }
 
     override fun submit(state: RenderingProxyBlockEntityRenderState, matrices: PoseStack, collector: SubmitNodeCollector, camera: CameraRenderState) {
-        state.submissions.forEach { it(matrices, collector) }
+        state.submissions.forEach {
+            it(matrices, collector)
+        }
     }
 }
