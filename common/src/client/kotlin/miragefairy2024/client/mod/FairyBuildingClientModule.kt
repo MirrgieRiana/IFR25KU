@@ -37,15 +37,13 @@ fun initFairyBuildingClientModule() {
         FairyBuildingModelCard.entries.forEach { card ->
             it.addModels(card.identifier)
         }
-    }
-
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     FairyBuildingModelCard.entries.forEach { card ->
         ModEvents.onRegisterCutoutBlockModel { card.identifier }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     FairyHouseCard.screenHandlerType.registerHandledScreen { gui, inventory, title -> FairyHouseScreen(FairyHouseCard, MachineScreen.Arguments(gui, inventory, title)) }
     FairyCollectorCard.screenHandlerType.registerHandledScreen { gui, inventory, title -> FairyCollectorScreen(FairyCollectorCard, MachineScreen.Arguments(gui, inventory, title)) }
 }

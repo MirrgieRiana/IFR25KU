@@ -10,9 +10,11 @@ import miragefairy2024.ModEvents
 import miragefairy2024.Modules
 import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
-import miragefairy2024.client.neoforge.initNeoForgeClientModules
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.client.neoforge.getCutoutBlockModel
+// MIGRATION2612_0 +++++ ADD END +++++ */
+import miragefairy2024.client.neoforge.initNeoForgeClientModules
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.client.neoforge.registerCutoutBlockModels
 import miragefairy2024.client.util.registerBlockTintSources
 // MIGRATION2612_0 +++++ ADD END +++++ */
