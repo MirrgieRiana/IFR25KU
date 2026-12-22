@@ -17,9 +17,16 @@ import miragefairy2024.client.mod.initTooltipViewerClientModule
 import miragefairy2024.client.mod.magicplant.initMagicPlantClientModule
 import miragefairy2024.client.mod.particle.initParticleClientModule
 import miragefairy2024.client.mod.recipeviewer.initRecipeViewerClientModule
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
 
 context(_: ModContext)
 fun initClientModules() {
+    ModelLoadingPlugin.register { context ->
+        registerAdditionalBlockModels {
+            context.addModels(it)
+        }
+    }
+
     initCommonClientModule()
     initFairyQuestClientModule()
     initFairyClientModule()
