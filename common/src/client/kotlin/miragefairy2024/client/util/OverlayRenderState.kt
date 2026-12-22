@@ -1,8 +1,13 @@
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 package miragefairy2024.client.util
 
 import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.Minecraft
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.client.renderer.entity.ItemRenderer
+import net.minecraft.client.resources.model.BakedModel
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.block.BlockModelRenderState
 import net.minecraft.client.renderer.block.BlockModelResolver
@@ -12,17 +17,44 @@ import net.minecraft.client.renderer.item.ItemModelResolver
 import net.minecraft.client.renderer.item.ItemStackRenderState
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.client.renderer.special.SpecialModelRenderer
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
+// MIGRATION2612_0 ----- DELETE START ----- //
+import org.joml.Matrix4f
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.level.block.state.BlockState
 import org.joml.Matrix4fc
 import org.joml.Vector3fc
 import java.util.function.Consumer
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 class OverlayRenderState(
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    private val matrices: PoseStack,
+    private val vertexConsumers: MultiBufferSource,
+    private val light: Int,
+    private val overlay: Int,
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     private val output: ItemStackRenderState,
     private val resolver: ItemModelResolver,
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 ) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
+    fun addItem(stack: ItemStack, vararg transformations: Matrix4f) {
+        val itemRenderer: ItemRenderer = Minecraft.getInstance().itemRenderer
+        val model: BakedModel = itemRenderer.getModel(stack, null, null, 0)
+        transformations.forEach { transformation ->
+            matrices.stack {
+                matrices.mulPose(transformation)
+                itemRenderer.render(stack, ItemDisplayContext.GUI, false, matrices, vertexConsumers, light, overlay, model)
+            }
+        }
+    }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     private class Layer(
         val transformations: List<Matrix4fc>,
         val submit: (PoseStack, SubmitNodeCollector, Int, Int, Int) -> Unit,
@@ -81,5 +113,5 @@ class OverlayRenderState(
     companion object {
         private val BLOCK_DISPLAY_CONTEXT: BlockDisplayContext = BlockDisplayContext.create()
     }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
-// MIGRATION2612_0 +++++ ADD END +++++ */
