@@ -139,26 +139,6 @@ fun initCommonClientModule() {
             val theta = (System.nanoTime() % 2_000_000_000L).toDouble() / 1_000_000_000.0 * 2.0 * Math.PI
             val alpha = (255.0 * (0.5 + 0.25 * sin(theta))).roundToInt()
             collectEdges(blockPosesOutline.blockPoses) { x0, y0, z0, x1, y1, z1 ->
-                // ワールド座標のままFloatにすると、原点から遠い場所では刻みが粗くなって線が震えてしまうから、Doubleでカメラからの相対位置にしてからFloatにするのだ～🌱
-                val relativeX0 = (x0 - cameraPosition.x).toFloat()
-                val relativeY0 = (y0 - cameraPosition.y).toFloat()
-                val relativeZ0 = (z0 - cameraPosition.z).toFloat()
-                val relativeX1 = (x1 - cameraPosition.x).toFloat()
-                val relativeY1 = (y1 - cameraPosition.y).toFloat()
-                val relativeZ1 = (z1 - cameraPosition.z).toFloat()
-                vertexConsumer
-                    .addVertex(pose, relativeX0, relativeY0, relativeZ0)
-                    .setColor(red, green, blue, alpha)
-                    .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
-                vertexConsumer
-                    .addVertex(pose, relativeX1, relativeY1, relativeZ1)
-                    .setColor(red, green, blue, alpha)
-                    .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
-            }
-        }
-    }
-}
-
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 class OutlineDrawState(val outlines: List<Outline>, val lineWidth: Float) {
@@ -168,6 +148,7 @@ class OutlineDrawState(val outlines: List<Outline>, val lineWidth: Float) {
         val vertexConsumer: VertexConsumer = bufferSource.getBuffer(LINES_NO_DEPTH)
         outlines.forEach { outline ->
             collectEdges(outline.blockPoses) { x0, y0, z0, x1, y1, z1 ->
+// MIGRATION2612_0 +++++ ADD END +++++ */
                 // ワールド座標のままFloatにすると、原点から遠い場所では刻みが粗くなって線が震えてしまうから、Doubleでカメラからの相対位置にしてからFloatにするのだ～🌱
                 val relativeX0 = (x0 - cameraPosition.x).toFloat()
                 val relativeY0 = (y0 - cameraPosition.y).toFloat()
@@ -177,20 +158,37 @@ class OutlineDrawState(val outlines: List<Outline>, val lineWidth: Float) {
                 val relativeZ1 = (z1 - cameraPosition.z).toFloat()
                 vertexConsumer
                     .addVertex(pose, relativeX0, relativeY0, relativeZ0)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    .setColor(red, green, blue, alpha)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     .setColor(outline.color)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     .setLineWidth(lineWidth)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                 vertexConsumer
                     .addVertex(pose, relativeX1, relativeY1, relativeZ1)
+                    // MIGRATION2612_0 ----- DELETE START ----- //
+                    .setColor(red, green, blue, alpha)
+                    // MIGRATION2612_0 ----- DELETE END ----- //
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     .setColor(outline.color)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     .setLineWidth(lineWidth)
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         bufferSource.endBatch(LINES_NO_DEPTH)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 fun extractBlockPosesOutline(level: ClientLevel): OutlineDrawState? {
     val minecraft: Minecraft = Minecraft.getInstance()
     val player = minecraft.player ?: return null
