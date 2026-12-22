@@ -24,12 +24,8 @@ import net.minecraft.world.entity.Entity
 val COLLECTION_ENABLED_TRANSLATION = Translation({ "${MirageFairy2024.identifier("collection_enabled").toLanguageKey()}" }, "Collection Enabled", "収集効果が有効")
 val COLLECTION_DISABLED_TRANSLATION = Translation({ "${MirageFairy2024.identifier("collection_disabled").toLanguageKey()}" }, "Collection Disabled", "収集効果が無効")
 
-val COLLECTION_ENABLED_ATTACHMENT_TYPE: AttachmentType<Boolean> = AttachmentRegistry.create(MirageFairy2024.identifier("collection_enabled")) {
-    it.persistent(Codec.BOOL)
-    it.initializer { true }
-    it.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
+lateinit var COLLECTION_ENABLED_ATTACHMENT_TYPE: AttachmentType<Boolean>
+    private set
 
 val Entity.collectionEnabled get() = this[COLLECTION_ENABLED_ATTACHMENT_TYPE]
 
@@ -42,6 +38,12 @@ val TOGGLE_COLLECTION_ENABLED_KEY_TRANSLATION = Translation({ "key.${MirageFairy
 
 context(_: ModContext)
 fun initCollectionEnabled() {
+    COLLECTION_ENABLED_ATTACHMENT_TYPE = AttachmentRegistry.create(MirageFairy2024.identifier("collection_enabled")) {
+        it.persistent(Codec.BOOL)
+        it.initializer { true }
+        it.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly())
+        it.copyOnDeath()
+    }
 
     COLLECTION_ENABLED_TRANSLATION.enJa()
     COLLECTION_DISABLED_TRANSLATION.enJa()

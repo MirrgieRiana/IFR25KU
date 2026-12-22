@@ -65,15 +65,18 @@ private val identifier = MirageFairy2024.identifier("mirage_flour")
 val MIRAGE_FLOUR_DESCRIPTION_USE_TRANSLATION = Translation({ "item.${identifier.toLanguageKey()}.description.use" }, "Use and hold to summon fairies", "使用時、長押しで妖精を連続召喚")
 val MIRAGE_FLOUR_DESCRIPTION_SNEAKING_USE_TRANSLATION = Translation({ "item.${identifier.toLanguageKey()}.description.sneaking_use" }, "Use while sneaking to show loot table", "スニーク中に使用時、提供割合を表示")
 
-val FAIRY_HISTORY_CONTAINER_ATTACHMENT_TYPE: AttachmentType<FairyHistoryContainer> = AttachmentRegistry.create(MirageFairy2024.identifier("fairy_history_container")) {
-    it.persistent(FairyHistoryContainer.CODEC)
-    it.initializer(::FairyHistoryContainer)
-    it.syncWith(FairyHistoryContainer.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
+lateinit var FAIRY_HISTORY_CONTAINER_ATTACHMENT_TYPE: AttachmentType<FairyHistoryContainer>
+    private set
 
 context(_: ModContext)
 fun initRandomFairySummoning() {
+    FAIRY_HISTORY_CONTAINER_ATTACHMENT_TYPE = AttachmentRegistry.create(MirageFairy2024.identifier("fairy_history_container")) {
+        it.persistent(FairyHistoryContainer.CODEC)
+        it.initializer(::FairyHistoryContainer)
+        it.syncWith(FairyHistoryContainer.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+        it.copyOnDeath()
+    }
+
     MIRAGE_FLOUR_DESCRIPTION_USE_TRANSLATION.enJa()
     MIRAGE_FLOUR_DESCRIPTION_SNEAKING_USE_TRANSLATION.enJa()
 }
@@ -202,7 +205,9 @@ class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Proper
         player.obtain(result.motif.createFairyItemStack(condensation = result.condensation, count = result.count))
 
         // 妖精召喚履歴に追加
-        player.fairyHistoryContainer.mutate(FairyHistoryContainer::copy) { it[result.motif] += result.condensation * result.count.toBigInteger() }
+        player.fairyHistoryContainer.mutate(FairyHistoryContainer::copy) {
+            it[result.motif] += result.condensation * result.count.toBigInteger()
+        }
 
         // エフェクト
         level.playSound(null, player.x, player.y, player.z, SoundEvents.DEEPSLATE_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F)

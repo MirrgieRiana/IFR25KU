@@ -45,6 +45,12 @@ val PASSIVE_SKILL_EFFECTIVE_TRANSLATION = Translation({ "gui.${identifier.toLang
 
 context(_: ModContext)
 fun initPassiveSkillExecution() {
+    PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE = AttachmentRegistry.create(MirageFairy2024.identifier("passive_skill_result")) {
+        it.persistent(PassiveSkillResult.CODEC)
+        it.initializer(::PassiveSkillResult)
+        it.syncWith(PassiveSkillResult.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+        it.copyOnDeath()
+    }
 
     // イベント処理
     TickEvent.SERVER_POST.register { server ->
@@ -207,12 +213,8 @@ fun PassiveSkillResult.update(player: Player) {
 
 // PassiveSkillResult
 
-val PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE: AttachmentType<PassiveSkillResult> = AttachmentRegistry.create(MirageFairy2024.identifier("passive_skill_result")) {
-    it.persistent(PassiveSkillResult.CODEC)
-    it.initializer(::PassiveSkillResult)
-    it.syncWith(PassiveSkillResult.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
+lateinit var PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE: AttachmentType<PassiveSkillResult>
+    private set
 
 val Entity.passiveSkillResult get() = this[PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE]
 

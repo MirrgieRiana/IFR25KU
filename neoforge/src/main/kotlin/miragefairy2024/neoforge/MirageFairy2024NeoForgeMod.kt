@@ -96,6 +96,7 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
         modEventBus.addListener(FMLClientSetupEvent::class.java) {
             clientProxy = ClientProxyImpl(::getCutoutBlockModel)
             ModEvents.onClientInit.fire { it() }
+            collectCutoutBlockModels()
         }
     }
 }
