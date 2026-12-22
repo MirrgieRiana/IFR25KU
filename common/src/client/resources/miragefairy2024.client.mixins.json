@@ -5,8 +5,8 @@
   "client": [
     "AbstractContainerScreenMixin",
     "ClientLevelMixin",
-    "GameRendererAccessor",
     "ContainerEventHandlerMixin",
+    "GameRendererAccessor",
     "GuiGraphicsMixin",
     "MinecraftClientMixin",
     "MultiPlayerGameModeMixin",

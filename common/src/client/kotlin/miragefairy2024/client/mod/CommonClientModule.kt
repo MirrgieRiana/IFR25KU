@@ -1,8 +1,21 @@
 package miragefairy2024.client.mod
 
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import com.mojang.blaze3d.pipeline.BlendFunction
+import com.mojang.blaze3d.pipeline.ColorTargetState
+import com.mojang.blaze3d.pipeline.RenderPipeline
+// MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.VertexFormat
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.MirageFairy2024
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.ModContext
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.mixins.mixin.GameRendererAccessor
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.mod.fairy.soulStreamKeyMappingCard
 import miragefairy2024.client.mod.fairy.toggleCollectionEnabledKeyMappingCard
 import miragefairy2024.mod.common.CommonRenderingEvents
@@ -23,8 +36,18 @@ import net.minecraft.client.renderer.LevelRenderer
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.LightTexture
 // MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.RenderPipelines
+// MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.RenderStateShard
 import net.minecraft.client.renderer.RenderType
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.rendertype.LayeringTransform
+import net.minecraft.client.renderer.rendertype.RenderSetup
+import net.minecraft.client.renderer.rendertype.RenderType
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.BlockPos
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.util.FastColor
@@ -32,24 +55,46 @@ import net.minecraft.util.FastColor
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.util.ARGB
 import net.minecraft.util.LightCoordsUtil
+import java.util.Optional
 // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import java.util.OptionalDouble
+// MIGRATION2612_0 ----- DELETE END ----- //
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private val LINES_NO_DEPTH by lazy {
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val pipeline: RenderPipeline = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
         .withLocation(MirageFairy2024.identifier("pipeline/lines_no_depth"))
         .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
         .withDepthStencilState(Optional.empty())
         .withCull(false)
         .build()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     RenderType.create(
         "miragefairy2024:lines_no_depth",
+        // MIGRATION2612_0 ----- DELETE START ----- //
+        DefaultVertexFormat.POSITION_COLOR_NORMAL,
+        VertexFormat.Mode.LINES,
+        1536,
+        RenderType.CompositeState.builder()
+            .setShaderState(RenderType.RENDERTYPE_LINES_SHADER)
+            .setLineState(RenderStateShard.LineStateShard(OptionalDouble.empty()))
+            .setLayeringState(RenderType.VIEW_OFFSET_Z_LAYERING)
+            .setTransparencyState(RenderType.TRANSLUCENT_TRANSPARENCY)
+            .setOutputState(RenderType.MAIN_TARGET)
+            .setDepthTestState(RenderType.NO_DEPTH_TEST)
+            .setWriteMaskState(RenderType.COLOR_WRITE)
+            .setCullState(RenderType.NO_CULL)
+            .createCompositeState(false),
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
         RenderSetup.builder(pipeline)
             .bufferSize(1536)
             .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
             .createRenderSetup(),
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     )
 }
 

@@ -1,13 +1,15 @@
 package miragefairy2024.client.mod
 
 import miragefairy2024.ModContext
+import miragefairy2024.client.util.OverlayRenderState
 import miragefairy2024.client.util.stack
 import miragefairy2024.mixin.client.api.RenderItemHandler
 import miragefairy2024.mod.fairy.FairyStatueBlockItem
 import miragefairy2024.mod.fairy.createFairyItemStack
 import miragefairy2024.mod.fairy.getFairyMotif
-import net.minecraft.client.Minecraft
-import net.minecraft.world.item.ItemDisplayContext
+import org.joml.Matrix4f
+
+private val FAIRY_TRANSFORMATION: Matrix4f = Matrix4f().scaling(0.5F)
 
 context(_: ModContext)
 fun initFairyStatueClientModule() {
@@ -31,9 +33,7 @@ private class FairyStatueItemModel(model: ItemModel, properties: ModelRenderProp
 
     override fun submit(argument: ItemStackRenderState?, matrices: PoseStack, collector: SubmitNodeCollector, light: Int, overlay: Int, hasFoil: Boolean, outlineColor: Int) {
         if (argument == null) return
-        matrices.stack {
-            matrices.scale(0.5F, 0.5F, 0.5F)
-            argument.submit(matrices, collector, light, overlay, outlineColor)
-        }
+        val layers = OverlayRenderState(matrices, collector, light, overlay, outlineColor)
+        layers.addItem(argument, FAIRY_TRANSFORMATION)
     }
 }
