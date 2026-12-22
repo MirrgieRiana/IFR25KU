@@ -80,7 +80,7 @@ import org.joml.Matrix4f
 class ClientProxyImpl : ClientProxy<Screen> {
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-class ClientProxyImpl(private val getCutoutBlockModel: (Identifier) -> BlockStateModelPart) : ClientProxy<Screen> {
+class ClientProxyImpl(private val getAdditionalBlockModel: (Identifier) -> BlockStateModelPart) : ClientProxy<Screen> {
 // MIGRATION2612_0 +++++ ADD END +++++ */
     override fun registerItemTooltipCallback(block: (stack: ItemStack, context: Item.TooltipContext, lines: MutableList<Component>) -> Unit) {
         ClientTooltipEvent.ITEM.register { stack, lines, context, _ ->
@@ -151,7 +151,7 @@ class ClientProxyImpl(private val getCutoutBlockModel: (Identifier) -> BlockStat
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         BlockEntityRenderers.register(blockEntityType) { context ->
-            RenderingProxyBlockEntityRenderer<T>(context, getCutoutBlockModel)
+            RenderingProxyBlockEntityRenderer<T>(context, getAdditionalBlockModel)
         }
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
@@ -201,7 +201,7 @@ private class RenderingProxyBlockEntityRenderState : BlockEntityRenderState() {
 
 private class RenderingProxyBlockEntityRenderer<T>(
     private val context: BlockEntityRendererProvider.Context,
-    private val getCutoutBlockModel: (Identifier) -> BlockStateModelPart,
+    private val getAdditionalBlockModel: (Identifier) -> BlockStateModelPart,
 ) : BlockEntityRenderer<T, RenderingProxyBlockEntityRenderState> where T : BlockEntity, T : RenderingProxyBlockEntity {
     override fun createRenderState() = RenderingProxyBlockEntityRenderState()
 
@@ -250,7 +250,7 @@ private class RenderingProxyBlockEntityRenderer<T>(
                 Minecraft.getInstance().blockRenderer.modelRenderer.renderModel(matrices.last(), vertexConsumer, null, bakedModel, 1.0F, 1.0F, 1.0F, light, overlay)
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                val parts = listOf(getCutoutBlockModel(identifier))
+                val parts = listOf(getAdditionalBlockModel(identifier))
                 record { pose, collector ->
                     collector.submitBlockModel(pose, RenderTypes.cutoutMovingBlock(), parts, intArrayOf(), light, overlay, 0)
                 }

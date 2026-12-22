@@ -24,11 +24,11 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
         clientProxy = ClientProxyImpl()
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        clientProxy = ClientProxyImpl(::getCutoutBlockModel)
+        clientProxy = ClientProxyImpl(::getAdditionalBlockModel)
         // MIGRATION2612_0 +++++ ADD END +++++ */
         ModEvents.onClientInit.fire { it() }
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        registerCutoutBlockModels()
+        registerStandaloneBlockModels()
         registerBlockTintSources { tintSources, block ->
             BlockColorRegistry.register(tintSources, block)
         }

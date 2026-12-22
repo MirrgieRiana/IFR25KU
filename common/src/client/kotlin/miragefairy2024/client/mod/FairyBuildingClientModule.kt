@@ -2,14 +2,13 @@ package miragefairy2024.client.mod
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.ModEvents
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.lib.MachineScreen
 import miragefairy2024.client.util.registerHandledScreen
 import miragefairy2024.mod.fairybuilding.FOLIA_TRANSLATION
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.mod.fairybuilding.FairyBuildingModelCard
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.fairybuilding.FairyBuildingScreenHandler
 import miragefairy2024.mod.fairybuilding.FairyCollectorCard
 import miragefairy2024.mod.fairybuilding.FairyCollectorScreenHandler
@@ -37,13 +36,9 @@ fun initFairyBuildingClientModule() {
         FairyBuildingModelCard.entries.forEach { card ->
             it.addModels(card.identifier)
         }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
-    FairyBuildingModelCard.entries.forEach { card ->
-        ModEvents.onRegisterCutoutBlockModel { card.identifier }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     FairyHouseCard.screenHandlerType.registerHandledScreen { gui, inventory, title -> FairyHouseScreen(FairyHouseCard, MachineScreen.Arguments(gui, inventory, title)) }
     FairyCollectorCard.screenHandlerType.registerHandledScreen { gui, inventory, title -> FairyCollectorScreen(FairyCollectorCard, MachineScreen.Arguments(gui, inventory, title)) }
 }
