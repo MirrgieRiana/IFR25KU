@@ -23,6 +23,7 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
         // MIGRATION2612_0 +++++ ADD END +++++ */
         with(ModContext()) {
             initClientModules()
+            initFabricClientModules()
         }
 
         clientProxy = ClientProxyImpl()

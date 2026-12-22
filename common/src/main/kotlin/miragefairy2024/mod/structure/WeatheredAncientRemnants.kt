@@ -8,6 +8,7 @@ import miragefairy2024.mod.placeditem.PlacedItemCard
 import miragefairy2024.mod.tool.ToolCard
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
+import miragefairy2024.util.ConventionalBiomeTags
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemLootPoolEntry
 import miragefairy2024.util.LootPool
@@ -27,7 +28,6 @@ import miragefairy2024.util.text
 import miragefairy2024.util.times
 import miragefairy2024.util.toStructureTag
 import miragefairy2024.util.with
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.worldgen.Pools
 import net.minecraft.world.item.Items

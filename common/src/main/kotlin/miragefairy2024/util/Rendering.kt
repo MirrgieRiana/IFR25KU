@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 context(_: ModContext)
 fun (() -> Block).registerCutoutRenderLayer() = ModEvents.onClientInit {
     clientProxy!!.registerCutoutRenderLayer(this)
@@ -25,6 +26,7 @@ fun (() -> Block).registerTranslucentRenderLayer() = ModEvents.onClientInit {
     clientProxy!!.registerTranslucentRenderLayer(this)
 }
 
+// MIGRATION2612_0 ----- DELETE END ----- //
 context(_: ModContext)
 // MIGRATION2612_0 ----- DELETE START ----- //
 fun (() -> Block).registerColorProvider(provider: BlockColorProvider) = ModEvents.onClientInit {
