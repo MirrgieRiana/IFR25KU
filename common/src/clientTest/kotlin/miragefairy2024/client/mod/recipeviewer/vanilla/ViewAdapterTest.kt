@@ -1,11 +1,5 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
-import net.minecraft.client.Minecraft
-import net.minecraft.resources.Identifier
-import net.minecraft.client.gui.components.AbstractScrollArea
-import net.minecraft.client.input.MouseButtonInfo
-import net.minecraft.client.input.MouseButtonEvent
-import net.minecraft.client.input.KeyEvent
 import miragefairy2024.client.mod.recipeviewer.RenderOverflow
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.view.IntPoint
@@ -22,28 +16,34 @@ import miragefairy2024.util.Remover
 import miragefairy2024.util.empty
 import miragefairy2024.util.register
 import miragefairy2024.util.text
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractContainerWidget
+import net.minecraft.client.gui.components.AbstractScrollArea
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.components.MultiLineEditBox
 import net.minecraft.client.gui.components.events.GuiEventListener
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.MouseButtonInfo
 import net.minecraft.network.chat.FormattedText
+import net.minecraft.resources.Identifier
 import net.minecraft.util.FormattedCharSequence
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.BeforeEach
-import org.mockito.MockedStatic
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.lwjgl.glfw.GLFW
+import org.mockito.MockedStatic
 import org.mockito.Mockito
 
 private fun ViewAdapter.pressKey(keyCode: Int) =
@@ -177,12 +177,17 @@ private class AdapterFixture(vararg views: TestView) {
     fun init() = adapter.init()
 }
 
-private fun scrollbarSettings() = AbstractScrollArea.ScrollbarSettings(
-    Identifier.withDefaultNamespace("widget/scroller"),
-    Identifier.withDefaultNamespace("widget/scroller"),
-    Identifier.withDefaultNamespace("widget/scroller_background"),
-    6, 4, 0, false,
-)
+private fun scrollbarSettings(): AbstractScrollArea.ScrollbarSettings {
+    return AbstractScrollArea.ScrollbarSettings(
+        Identifier.withDefaultNamespace("widget/scroller"),
+        Identifier.withDefaultNamespace("widget/scroller"),
+        Identifier.withDefaultNamespace("widget/scroller_background"),
+        6,
+        4,
+        0,
+        false,
+    )
+}
 
 class ViewAdapterTest {
 
@@ -190,7 +195,7 @@ class ViewAdapterTest {
 
     @BeforeEach
     fun mockMinecraft() {
-        val minecraft = Mockito.mock(Minecraft::class.java)
+        val minecraft: Minecraft = Mockito.mock(Minecraft::class.java)
         minecraftMock = Mockito.mockStatic(Minecraft::class.java)
         minecraftMock.`when`<Minecraft> { Minecraft.getInstance() }.thenReturn(minecraft)
     }
@@ -241,7 +246,7 @@ class ViewAdapterTest {
         val fixture = AdapterFixture()
         val keys = mutableListOf<Int>()
         var consumeKeys = false
-        val editBox = Mockito.mock(MultiLineEditBox::class.java)
+        val editBox: MultiLineEditBox = Mockito.mock(MultiLineEditBox::class.java)
         Mockito.doAnswer { invocation ->
             keys += invocation.getArgument<KeyEvent>(0).key()
             consumeKeys
@@ -551,8 +556,6 @@ class ViewAdapterTest {
         val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 10, 20, text { empty() }) {
             override fun keyPressed(event: KeyEvent): Boolean {
                 val keyCode = event.key()
-                val scanCode = event.scancode()
-                val modifiers = event.modifiers()
                 keyPresses += 1
                 return consumeEscape && keyCode == GLFW.GLFW_KEY_ESCAPE
             }
@@ -592,8 +595,6 @@ class ViewAdapterTest {
         val editBox: EditBox = object : EditBox(Mockito.mock(Font::class.java), 10, 20, text { empty() }) {
             override fun keyPressed(event: KeyEvent): Boolean {
                 val keyCode = event.key()
-                val scanCode = event.scancode()
-                val modifiers = event.modifiers()
                 keys += keyCode
                 return true
             }

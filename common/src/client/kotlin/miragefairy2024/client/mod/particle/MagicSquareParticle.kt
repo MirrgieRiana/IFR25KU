@@ -1,5 +1,6 @@
 package miragefairy2024.client.mod.particle
 
+import dev.architectury.registry.client.particle.ParticleProviderRegistry
 import miragefairy2024.ModContext
 import miragefairy2024.mod.particle.MagicSquareParticleChannel
 import miragefairy2024.mod.particle.MagicSquareParticleEffect
@@ -8,7 +9,6 @@ import mirrg.kotlin.helium.max
 import mirrg.kotlin.hydrogen.blueOfRgb
 import mirrg.kotlin.hydrogen.greenOfRgb
 import mirrg.kotlin.hydrogen.redOfRgb
-import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteSet
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
@@ -46,7 +46,7 @@ fun createMagicSquareParticleFactory() = { spriteProvider: SpriteSet ->
 
 class MagicSquareParticle(level: ClientLevel, x: Double, y: Double, z: Double, private val targetPosition: Vec3, spriteProvider: SpriteSet) : SingleQuadParticle(level, x, y, z, spriteProvider.first()) {
 
-    private val sprites = (spriteProvider as FabricSpriteSet).sprites
+    private val sprites = (spriteProvider as ParticleProviderRegistry.ExtendedSpriteSet).sprites
     private var layerLightCoords = 0
 
     var color1 = 0xFFF4D3

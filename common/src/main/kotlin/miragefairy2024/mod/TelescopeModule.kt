@@ -32,7 +32,6 @@ import miragefairy2024.util.getOrDefault
 import miragefairy2024.util.gray
 import miragefairy2024.util.green
 import miragefairy2024.util.invoke
-import miragefairy2024.util.mutate
 import miragefairy2024.util.normal
 import miragefairy2024.util.obtain
 import miragefairy2024.util.on
@@ -97,7 +96,6 @@ import java.time.ZoneOffset
 import java.util.Optional
 import java.util.function.Consumer
 
-
 object TelescopeCard {
     val identifier = MirageFairy2024.identifier("telescope")
     val block = Registration(BuiltInRegistries.BLOCK, identifier) { TelescopeBlock(blockPropertiesOf(identifier).mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(0.5F).noOcclusion()) }
@@ -116,8 +114,6 @@ object TelescopeCard {
 
 context(_: ModContext)
 fun initTelescopeModule() {
-
-    TELESCOPE_MISSION_ATTACHMENT_TYPE.register()
 
     Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("telescope")) { TelescopeBlock.CODEC }.register()
 
@@ -308,7 +304,7 @@ class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(setting
 
         level.playSound(null, player.x, player.y, player.z, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.0F)
 
-        player.telescopeMission.mutate { it.lastUsedTime = now }
+        player.telescopeMission.set(TelescopeMission(now))
 
         return InteractionResult.CONSUME
     }
@@ -363,7 +359,7 @@ val TELESCOPE_MISSION_ATTACHMENT_TYPE: AttachmentType<TelescopeMission> = Attach
 
 val Entity.telescopeMission get() = this[TELESCOPE_MISSION_ATTACHMENT_TYPE]
 
-class TelescopeMission(var lastUsedTime: Instant? = null) {
+class TelescopeMission(val lastUsedTime: Instant? = null) {
     companion object {
         val CODEC: Codec<TelescopeMission> = RecordCodecBuilder.create { instance ->
             instance.group(

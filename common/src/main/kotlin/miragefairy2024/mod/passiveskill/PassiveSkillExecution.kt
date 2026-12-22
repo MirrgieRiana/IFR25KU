@@ -16,7 +16,6 @@ import miragefairy2024.util.get
 import miragefairy2024.util.getOrCreate
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isValid
-import miragefairy2024.util.register
 import miragefairy2024.util.set
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.Slot
@@ -40,9 +39,6 @@ val PASSIVE_SKILL_EFFECTIVE_TRANSLATION = Translation({ "gui.${identifier.toLang
 
 context(_: ModContext)
 fun initPassiveSkillExecution() {
-
-    // プレイヤー追加データ登録
-    PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE.register()
 
     // イベント処理
     TickEvent.SERVER_POST.register { server ->

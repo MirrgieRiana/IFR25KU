@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
 import net.minecraft.client.renderer.MultiBufferSource
 
-private val OUTLINE_DRAW_STATE = RenderStateDataKey.create<OutlineDrawState>()
+private val OUTLINE_DRAW_STATE: RenderStateDataKey<OutlineDrawState> = RenderStateDataKey.create()
 
 fun registerBlockPosesOutline() {
     LevelRenderEvents.END_EXTRACTION.register { context ->

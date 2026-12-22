@@ -110,6 +110,7 @@ abstract class ViewContainerScreen<T : AbstractContainerMenu>(menu: T, playerInv
 
     override fun extractSlot(graphics: GuiGraphicsExtractor, slot: Slot, mouseX: Int, mouseY: Int) {
         val clipBounds = getSlotClipBounds(slot)
+        // ドラッグ配布中は、親の描画処理が配布先と残数も更新するのだ～🌱
         if (clipBounds != null && !isQuickCrafting) {
             // スロットから大きくはみ出すアイテムの描画も許容するため、上下左右にアイテム 1 個分の 16 px を足すのだ～🌱
             val itemBounds = IntRectangle(leftPos + slot.x, topPos + slot.y, 16, 16)

@@ -1,3 +1,5 @@
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
@@ -25,8 +27,8 @@ base {
     archivesName = "mc26experiment-neoforge"
 }
 
-// NeoForge(ModDevGradle)には、Fabric Loomのsplit EnvironmentSourceSets()のような
-// 既製の仕組みが無いので、「Isolated Source Sets」の手順で手動でclientソースセットを作るのだ～🌱
+// NeoForge(ModDevGradle)には、Fabric Loom の splitEnvironmentSourceSets()のような
+// 既製の仕組みが無いので、「Isolated Source Sets」の手順で手動で client ソースセットを作るのだ～🌱
 sourceSets {
     create("client")
 }
@@ -44,9 +46,9 @@ neoForge {
 
     mods {
         register("mc26experiment") {
-            // commonはfabricとneoforgeの2つから参照される独立したプロジェクトなので、
-            // resources(mixins.jsonなど)も含めて、ここで明示的にグループ化する必要があるのだ～🌱
-            // (そうしないと、FMLがmixins.jsonをneoforge側のクラスパスの中にしか探さず、見つからないのだ～🌱)
+            // common は fabric と neoforge の 2 つから参照される独立したプロジェクトなので、
+            // resources(mixins.json など)も含めて、ここで明示的にグループ化する必要があるのだ～🌱
+            // (そうしないと、FML が mixins.json を neoforge 側のクラスパスの中にしか探さず、見つからないのだ～🌱)
             sourceSet(commonMainSourceSet)
             sourceSet(commonSourceSets.getByName("client"))
             sourceSet(sourceSets.main.get())
@@ -84,33 +86,37 @@ tasks.named<ShadowJar>("shadowJar") {
     from(sourceSets.getByName("client").output)
     configurations = listOf(shadowBundle)
     archiveClassifier.set("all")
-    // mirrgは他のMODも同梱しうるため、名前を衝突させないように移すのだ～🌱
+    // mirrg は他の MOD も同梱しうるため、名前を衝突させないように移すのだ～🌱
     relocate("mirrg", "mc26experiment.shadow.mirrg")
 
     relocate("kotlin", "mc26experiment.shadow.kotlin") {
-        // kotlin.Metadataは全バージョンでメンバー構成が同じだから、relocateせずに素のままにしておくのだ～🌱
+        // 読み手が元の名前で認識できるように、kotlin.Metadata を移動対象から外すのだ～🌱
         exclude("kotlin.Metadata")
     }
-    // kotlin-stdlibが引き込むIDE用のアノテーションは、実行時には要らないのだ～🌱
+    // kotlin-stdlib が引き込む IDE 用のアノテーションは、実行時には要らないのだ～🌱
     exclude("org/jetbrains/annotations/**")
     exclude("org/intellij/**")
     exclude("META-INF/maven/**")
 
-    // relocateがリソースのファイル名の中の「kotlin」まで置換してしまうので、.kotlin_moduleの名前を戻すのだ～🌱
+    // relocate がリソースのファイル名の中の「kotlin」まで置換してしまうので、.kotlin_module の名前を戻すのだ～🌱
     doLast {
         val jarFile = archiveFile.get().asFile
         val tempFile = File(jarFile.parentFile, jarFile.name + ".tmp")
-        ZipFile(jarFile).use { zipFile ->
-            ZipOutputStream(tempFile.outputStream().buffered()).use { zipOutputStream ->
-                zipFile.entries().asSequence().forEach { zipEntry ->
-                    val name = zipEntry.name.replace(".shadow.kotlin_module", ".kotlin_module")
-                    zipOutputStream.putNextEntry(ZipEntry(name))
-                    if (!zipEntry.isDirectory) zipFile.getInputStream(zipEntry).use { it.copyTo(zipOutputStream) }
-                    zipOutputStream.closeEntry()
+        try {
+            ZipFile(jarFile).use { zipFile ->
+                ZipOutputStream(tempFile.outputStream().buffered()).use { zipOutputStream ->
+                    zipFile.entries().asSequence().forEach { zipEntry ->
+                        val name = zipEntry.name.replace(".shadow.kotlin_module", ".kotlin_module")
+                        zipOutputStream.putNextEntry(ZipEntry(name))
+                        if (!zipEntry.isDirectory) zipFile.getInputStream(zipEntry).use { it.copyTo(zipOutputStream) }
+                        zipOutputStream.closeEntry()
+                    }
                 }
             }
+            Files.move(tempFile.toPath(), jarFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            Files.deleteIfExists(tempFile.toPath())
         }
-        tempFile.renameTo(jarFile)
     }
 }
 

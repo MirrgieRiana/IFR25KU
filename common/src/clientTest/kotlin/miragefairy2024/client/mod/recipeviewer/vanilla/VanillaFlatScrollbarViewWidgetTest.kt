@@ -1,8 +1,5 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
-import net.minecraft.client.input.MouseButtonInfo
-import net.minecraft.client.input.MouseButtonEvent
-import net.minecraft.client.input.KeyEvent
 import miragefairy2024.mod.recipeviewer.view.IntPoint
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.views.XFlatScrollbarView
@@ -10,6 +7,9 @@ import miragefairy2024.mod.recipeviewer.views.YFlatScrollbarView
 import miragefairy2024.util.register
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.navigation.FocusNavigationEvent
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.MouseButtonInfo
 import net.minecraft.util.Util
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test

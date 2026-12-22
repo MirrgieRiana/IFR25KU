@@ -1,3 +1,5 @@
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
@@ -13,7 +15,7 @@ plugins {
     id("com.gradleup.shadow")
 }
 
-// 配布するjarへ同梱するものを集める構成なのだ～🌱
+// 配布する jar へ同梱するものを集める構成なのだ～🌱
 val shadowBundle = configurations.create("shadowBundle") {
     isCanBeResolved = true
     isCanBeConsumed = false
@@ -41,7 +43,7 @@ loom {
     runs {
         register("datagen") {
             inherit(runs["server"])
-            // 非推奨のname/vmArg/runDirの代わりに、RunConfigurationのプロパティへ設定するのだ～🌱
+            // 非推奨の name/vmArg/runDir の代わりに、RunConfiguration のプロパティへ設定するのだ～🌱
             getDisplayName().set("Data Generation")
             getJvmArguments().add("-Dfabric-api.datagen")
             getJvmArguments().add("-Dfabric-api.datagen.output-dir=" + rootProject.file("common/src/generated/resources"))
@@ -69,9 +71,9 @@ dependencies {
 
     implementation(kotlin("stdlib"))
 
-    // 26.1.2は難読化が無いので、非リマップ版Loom(net.fabricmc.fabric-loom)には
+    // 26.1.2 は難読化が無いので、非リマップ版 Loom(net.fabricmc.fabric-loom)には
     // 旧来の「namedElements」のような特別な configuration が存在しないのだ～🌱
-    // (:common:outgoingVariantsで確認した結果、java/kotlinプラグイン標準のapiElements/runtimeElementsしか無いのだ～🌱)
+    // (:common:outgoingVariants で確認した結果、java/kotlin プラグイン標準の apiElements/runtimeElements しか無いのだ～🌱)
     // だから、ただのプロジェクト依存をそのまま使えばいいのだ～🌱
     implementation(project(":common"))
     "clientImplementation"(commonClientSourceSetOutput)
@@ -82,38 +84,42 @@ dependencies {
 }
 
 tasks.named<ShadowJar>("shadowJar") {
-    // commonのclientソースセットは、プロジェクト依存には乗らないから、直接足すのだ～🌱
+    // common の client ソースセットは、プロジェクト依存には乗らないから、直接足すのだ～🌱
     from(commonClientSourceSetOutput)
     from(sourceSets.getByName("client").output)
     configurations = listOf(shadowBundle)
     archiveClassifier.set("all")
-    // mirrgは他のMODも同梱しうるため、名前を衝突させないように移すのだ～🌱
+    // mirrg は他の MOD も同梱しうるため、名前を衝突させないように移すのだ～🌱
     relocate("mirrg", "mc26experiment.shadow.mirrg")
 
     relocate("kotlin", "mc26experiment.shadow.kotlin") {
-        // kotlin.Metadataは全バージョンでメンバー構成が同じだから、relocateせずに素のままにしておくのだ～🌱
+        // 読み手が元の名前で認識できるように、kotlin.Metadata を移動対象から外すのだ～🌱
         exclude("kotlin.Metadata")
     }
-    // kotlin-stdlibが引き込むIDE用のアノテーションは、実行時には要らないのだ～🌱
+    // kotlin-stdlib が引き込む IDE 用のアノテーションは、実行時には要らないのだ～🌱
     exclude("org/jetbrains/annotations/**")
     exclude("org/intellij/**")
     exclude("META-INF/maven/**")
 
-    // relocateがリソースのファイル名の中の「kotlin」まで置換してしまうので、.kotlin_moduleの名前を戻すのだ～🌱
+    // relocate がリソースのファイル名の中の「kotlin」まで置換してしまうので、.kotlin_module の名前を戻すのだ～🌱
     doLast {
         val jarFile = archiveFile.get().asFile
         val tempFile = File(jarFile.parentFile, jarFile.name + ".tmp")
-        ZipFile(jarFile).use { zipFile ->
-            ZipOutputStream(tempFile.outputStream().buffered()).use { zipOutputStream ->
-                zipFile.entries().asSequence().forEach { zipEntry ->
-                    val name = zipEntry.name.replace(".shadow.kotlin_module", ".kotlin_module")
-                    zipOutputStream.putNextEntry(ZipEntry(name))
-                    if (!zipEntry.isDirectory) zipFile.getInputStream(zipEntry).use { it.copyTo(zipOutputStream) }
-                    zipOutputStream.closeEntry()
+        try {
+            ZipFile(jarFile).use { zipFile ->
+                ZipOutputStream(tempFile.outputStream().buffered()).use { zipOutputStream ->
+                    zipFile.entries().asSequence().forEach { zipEntry ->
+                        val name = zipEntry.name.replace(".shadow.kotlin_module", ".kotlin_module")
+                        zipOutputStream.putNextEntry(ZipEntry(name))
+                        if (!zipEntry.isDirectory) zipFile.getInputStream(zipEntry).use { it.copyTo(zipOutputStream) }
+                        zipOutputStream.closeEntry()
+                    }
                 }
             }
+            Files.move(tempFile.toPath(), jarFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            Files.deleteIfExists(tempFile.toPath())
         }
-        tempFile.renameTo(jarFile)
     }
 }
 

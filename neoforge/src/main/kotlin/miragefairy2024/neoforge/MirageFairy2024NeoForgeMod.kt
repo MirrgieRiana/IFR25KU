@@ -10,11 +10,12 @@ import miragefairy2024.ModEvents
 import miragefairy2024.Modules
 import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
-import miragefairy2024.client.neoforge.getFairyBuildingModel
+import miragefairy2024.client.neoforge.getCutoutBlockModel
 import miragefairy2024.client.neoforge.initNeoForgeClientModules
 import miragefairy2024.client.neoforge.registerBlockPosesOutline
-import miragefairy2024.client.neoforge.registerFairyBuildingModels
+import miragefairy2024.client.neoforge.registerCutoutBlockModels
 import miragefairy2024.client.neoforge.registerItemModels
+import miragefairy2024.client.registerItemTintSources
 import miragefairy2024.client.util.registerBlockTintSources
 import miragefairy2024.clientProxy
 import miragefairy2024.platformProxy
@@ -40,10 +41,15 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             initNeoForgeModule()
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
                 initClientModules()
-                initNeoForgeClientModules()
+                initNeoForgeClientModules(modEventBus)
                 registerItemModels(modEventBus)
-                registerFairyBuildingModels(modEventBus)
+                registerCutoutBlockModels(modEventBus)
                 registerBlockPosesOutline()
+                modEventBus.addListener(RegisterColorHandlersEvent.ItemTintSources::class.java) { event ->
+                    registerItemTintSources { identifier, codec ->
+                        event.register(identifier, codec)
+                    }
+                }
                 modEventBus.addListener(RegisterColorHandlersEvent.BlockTintSources::class.java) { event ->
                     registerBlockTintSources { tintSources, block ->
                         event.register(tintSources, block)
@@ -82,7 +88,7 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             }
         }
         modEventBus.addListener(FMLClientSetupEvent::class.java) {
-            clientProxy = ClientProxyImpl(::getFairyBuildingModel)
+            clientProxy = ClientProxyImpl(::getCutoutBlockModel)
             ModEvents.onClientInit.fire { it() }
         }
     }

@@ -1,10 +1,7 @@
 package miragefairy2024.util
 
-import miragefairy2024.ModContext
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 
 operator fun <T : Any> AttachmentTarget.get(type: AttachmentType<T>) = AttachmentDelegate(this, type)
 
@@ -36,29 +33,10 @@ fun <T : Any> AttachmentDelegate<T>.modify(block: (T?) -> T?) {
     this.set(data2)
 }
 
-fun <T : Any> AttachmentDelegate<T>.mutate(block: (T) -> Unit) {
-    val data = this.get() ?: this.type.initializer()!!.get()
+fun <T : Any> AttachmentDelegate<T>.mutate(copy: (T) -> T, block: (T) -> Unit) {
+    // 新しい値をセットして Attachment の同期を発生させるのだ～🌱
+    val oldData = this.get()
+    val data = if (oldData != null) copy(oldData) else this.type.initializer()!!.get()
     block(data)
     this.set(data)
-}
-
-fun <T : Any> AttachmentDelegate<T>.sync() {
-    this.set(this.get())
-}
-
-
-context(_: ModContext)
-fun AttachmentType<*>.register() {
-    // AttachmentTypeはインスタンス化した時点で登録成立
-
-    if (this.isSynced) {
-        ServerPlayConnectionEvents.JOIN.register { handler, _, server ->
-            server.execute {
-                AttachmentDelegate(handler.player, this).sync()
-            }
-        }
-        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register { player, _, _ ->
-            AttachmentDelegate(player, this).sync()
-        }
-    }
 }

@@ -1,6 +1,5 @@
 package miragefairy2024.client.mod.recipeviewer.vanilla
 
-import kotlin.math.roundToInt
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.mod.recipeviewer.view.IntRectangle
 import miragefairy2024.mod.recipeviewer.view.x2
@@ -17,6 +16,7 @@ import org.joml.Matrix3x2fStack
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.lwjgl.glfw.GLFW
+import kotlin.math.roundToInt
 
 private val BACKGROUND_TEXTURE = MirageFairy2024.identifier("textures/gui/inventory_scrollbar_background.png")
 private val THUMB_TEXTURE = MirageFairy2024.identifier("textures/gui/inventory_scrollbar_scroller.png")
@@ -26,7 +26,7 @@ private class ScrollbarGraphics(val graphics: GuiGraphicsExtractor, val outlines
     fun assertBackgroundOnly(background: IntRectangle) {
         Assertions.assertEquals(listOf(BACKGROUND_TEXTURE), draws.map { it.texture })
         assertPaintedBounds(background, draws[0])
-        Assertions.assertEquals(Matrix3x2fStack(1), graphics.pose())
+        assertPoseStackRestored()
     }
 
     fun assertBackgroundAndThumb(background: IntRectangle, thumb: IntRectangle, thumbTexture: Identifier) {

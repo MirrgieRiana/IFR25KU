@@ -1,6 +1,5 @@
 package miragefairy2024.client.util
 
-import java.util.function.Consumer
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.renderer.item.ItemModel
 import net.minecraft.client.renderer.item.ItemModelResolver
@@ -14,6 +13,7 @@ import net.minecraft.world.item.ItemStack
 import org.joml.Matrix4f
 import org.joml.Matrix4fc
 import org.joml.Vector3fc
+import java.util.function.Consumer
 
 abstract class CuboidItemModelOverlay<T : Any>(
     private val baseModel: ItemModel,
@@ -31,7 +31,7 @@ abstract class CuboidItemModelOverlay<T : Any>(
     }
 
     // ItemTransform が原点を立方体の隅に移すので、追加描画の原点を中心へ戻すのだ～🌱
-    private val transform = Matrix4f(transformation).translate(0.5F, 0.5F, 0.5F)
+    private val transform: Matrix4f = Matrix4f(transformation).translate(0.5F, 0.5F, 0.5F)
 
     final override fun update(output: ItemStackRenderState, stack: ItemStack, resolver: ItemModelResolver, displayContext: ItemDisplayContext, level: ClientLevel?, owner: ItemOwner?, seed: Int) {
         baseModel.update(output, stack, resolver, displayContext, level, owner, seed)

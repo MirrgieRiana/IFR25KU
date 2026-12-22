@@ -50,7 +50,7 @@
 
 ## Minecraft が提供するライブラリの版なのだ～🌱
 
-`mirrg.kotlin` のサブプロジェクトが gson と slf4j を使っているから、その版が移行の前後で変わるのだ～🌱
+`mirrg.kotlin` のサブプロジェクトは、Minecraft が提供する gson と slf4j の版に合わせて参照先を切り替えるのだ～🌱
 
 | Minecraft | gson | slf4j-api |
 | --- | --- | --- |
@@ -61,7 +61,7 @@
 
 ## `mirrg` に相当する共用サブプロジェクトなのだ～🌱
 
-`mirrg.kotlin` は Minecraft のクラスを 1 個も使わないから、プラットフォームのプラグインを 1 個も要らないのだ～🌱
+`mirrg.kotlin` は Minecraft のクラスを 1 個も使わないから、プラットフォーム固有のプラグインは要らないのだ～🌱
 `kotlin("jvm")` だけのサブプロジェクトとして置いて、`common` から `api` で参照する形で組めるのだ～🌱
 
 | 項目 | 結果 |
@@ -92,10 +92,12 @@ NeoForge 側では、common のソースセットを `mods { }` へ登録しな�
 
 `ifr-common` は、リポジトリ内の `common/src/main` と `mirrg.kotlin/src/main/kotlin` を参照する独立した Gradle ビルドなのだ～🌱 Minecraft 26.1.2 の非リマップ版 Loom を使うのだ～🌱
 
+現行の共通コードは EMI の API を参照するため、`-PmigrationEmiFork` で PF-EMI をクラスパスに加えるのだ～🌱 依存ライブラリの版はリポジトリの `gradle/libs.versions.toml` を参照するのだ～🌱
+
 JDK 25 を `JAVA_HOME` に設定して、リポジトリのルートから次を実行するのだ～🌱 PowerShell では `./gradlew` を `.\gradlew.bat` に置き換えるのだ～🌱
 
 ```sh
-./gradlew -Dorg.gradle.jvmargs=-Xmx4G -Pkotlin.compiler.execution.strategy=in-process -p docs/mc26-migration/ifr-common :compileKotlin
+./gradlew "-Dorg.gradle.jvmargs=-Xmx4G" "-Pkotlin.compiler.execution.strategy=in-process" -PmigrationEmiFork -p docs/mc26-migration/ifr-common :compileKotlin
 ```
 
 Fabric API、Architectury API、TerraBlender Fabric、REI 26.1.819 を解決し、Gson と SLF4J を `compileOnly` で参照する `mirrg` のコンパイルを通したのだ～🌱 REI 26.1.819 は 26.1.2 向けの Fabric と NeoForge で配布されているのだ～🌱 [REI の配布一覧](https://modrinth.com/mod/rei/versions)
@@ -114,7 +116,7 @@ IFR 本体のソースを一部ずつコンパイラーに渡し、`ResourceLoca
 `preparePortedSources` は `common`、 `fabric`、 `neoforge` の Java・Kotlin ソースと一部の Mixin 設定を `ifr-common/build/portedSources` にコピーし、 `git apply` で `sources-26.1.2.patch` を適用するのだ～🌱 `-PutilitiesOnly` を付けると、生成したコピーの `util` 51 ファイルをコンパイルするのだ～🌱 `mirrg` は依存するサブプロジェクトとして扱い、実行には JDK 25 と Git が必要なのだ～🌱
 
 ```sh
-./gradlew -Dorg.gradle.jvmargs=-Xmx2G -Pkotlin.compiler.execution.strategy=in-process -PutilitiesOnly -p docs/mc26-migration/ifr-common :compileKotlin
+./gradlew "-Dorg.gradle.jvmargs=-Xmx2G" "-Pkotlin.compiler.execution.strategy=in-process" -PutilitiesOnly -p docs/mc26-migration/ifr-common :compileKotlin
 ```
 
 | 実行条件 | 結果 |
@@ -187,7 +189,7 @@ ModDevGradle の `createMinecraftArtifacts` で NeoForge 26.1.2.117 のパッチ
 
 REI 26.1.819 の表示シリアライザーは、永続化用の `MapCodec` と通信の `StreamCodec` を登録するのだ～🌱 永続化時の `RecipeEntry` フィールドと、合成したレシピをロケーションから除外する条件を引き継いだのだ～🌱
 
-`common/src/main` の Kotlin 379 ファイルを一括で解析し、モジュールの依存ファイルを含めた診断を取得できたのだ～🌱 残る箇所には、廃止された `DimensionType.natural` を参照する魔法植物とパッシブスキル、旧 2 色モデルを指定するカオスキューブのスポーンエッグ、26.1.2 の対応版を確認できていない EMI があるのだぁ…🌧️
+`common/src/main` の Kotlin 379 ファイルを一括で解析し、モジュールの依存ファイルを含めた診断を取得できたのだ～🌱 残る箇所には、廃止された `DimensionType.natural` を参照する魔法植物とパッシブスキル、旧 2 色モデルを指定する混沌のキューブのスポーンエッグ、26.1.2 の対応版を確認できていない EMI があるのだぁ…🌧️
 
 ### クライアントのパーティクル描画なのだ～🌱
 
@@ -207,7 +209,7 @@ REI の Widget の選択コンパイルが通ったのだ～🌱 共通・Fabric
 | --- | --- |
 | `ReiClientSupport.kt` | クライアント側で `RecipeManager` と `RecipeHolder` を使う既存の経路がなくなったのだぁ…🌧️ REI の新しいクライアント用 Filler は `RecipeDisplay` を受け取るので、独自レシピのデータを表示とサイズ計測に渡す方法を変更する必要があるのだぁ…🌧️ |
 | `client/mod/entity/ChaosCube.kt` | `Model.renderToBuffer` は `final` になり、8 個のパーツへ個別にクォータニオンを適用する既存の描画を上書きできないのだぁ…🌧️ ダメージ時の色やアウトラインを保ちながら、パーツの描画を新しい提出 API に移す必要があるのだぁ…🌧️ |
-| `ClientProxyImpl.kt` と妖精クエスト・妖精像 | 旧アイテムモデル、色プロバイダー、ブロックエンティティの即時描画を置き換える必要があるのだぁ…🌧️ |
+| `ClientProxyImpl.kt` とフェアリークエスト・妖精の像 | 旧アイテムモデル、色プロバイダー、ブロックエンティティの即時描画を置き換える必要があるのだぁ…🌧️ |
 | ソウルストリームと EMI | ソウルストリームが使う owo-lib の 26.1.2 向け NeoForge 版と、EMI の 26.1.2 向け対応版を確認できていないのだぁ…🌧️ |
 
 ### ソウルストリーム、キーバインド、ブロックの着色なのだ～🌱
@@ -224,7 +226,7 @@ owo-lib を加えた Fabric の一括解析は Kotlin 473 ファイルを対象�
 
 3 バイオーム・9 種の魔法植物にある 18 個の配置定義では、旧 `FLOWER` と `RANDOM_PATCH` を `SIMPLE_BLOCK` と配置モディファイアに移したのだ～🌱 既存の ID と外側の配置条件を引き継ぎ、各候補位置で従来の試行数と三角分布のオフセットを適用するのだ～🌱 旧 `FLOWER` 14 定義を骨粉用の Configured Feature タグに登録し、通常生成と骨粉の両方で空気と下地の条件を評価するのだ～🌱 [Minecraft 26.1 の配置と骨粉の変更](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-1#flower-features)
 
-カオスキューブのスポーンエッグは、アイテム ID を維持して `Item.Properties.spawnEgg` で召喚対象を設定するのだ～🌱 旧 2 色（`0xB36235`・`0xFFC21D`）の外観は、廃止されたバニラの卵モデルを参照しているので、モデルと素材の移植が残るのだぁ…🌧️ 使徒のステッキは `getCraftingRemainder(ItemStack)` から新品 1 個のテンプレートを返すのだ～🌱 NeoForge では Forgified Fabric API が同じメソッドに委譲するのだ～🌱 特殊クラフト 4 レシピでは、各 matcher が必要な入力数を判定しているので、旧 `canCraftInDimensions` とその引数を外したのだ～🌱
+混沌のキューブのスポーンエッグは、アイテム ID を維持して `Item.Properties.spawnEgg` で召喚対象を設定するのだ～🌱 旧 2 色（`0xB36235`・`0xFFC21D`）の外観は、廃止されたバニラの卵モデルを参照しているので、モデルと素材の移植が残るのだぁ…🌧️ 使徒のステッキは `getCraftingRemainder(ItemStack)` から新品 1 個のテンプレートを返すのだ～🌱 NeoForge では Forgified Fabric API が同じメソッドに委譲するのだ～🌱 特殊クラフト 4 レシピでは、各 matcher が必要な入力数を判定しているので、旧 `canCraftInDimensions` とその引数を外したのだ～🌱
 
 同じ Fabric 向け Kotlin 473 ファイルの一括解析で、**280 件から 228 件**になったのだ～🌱 EMI 統合の **158 件**を除くと **122 件から 70 件**で、メインの残りは `DimensionType.natural` の **5 件**なのだ～🌱 クライアントの **65 件**は、モデルと描画、REI のレシピ同期、View の寸法とスロット描画に残っているのだぁ…🌧️ 26.1.2 の全体ビルドとデータ生成は、これらの移行後に検証するのだ～🌱
 
@@ -238,13 +240,13 @@ Fabric 向け Kotlin 473 ファイルの一括解析で、EMI 統合の診断は
 
 NeoForge 版の [PF-EMI 2.0.0+26.1.2+neoforge](https://modrinth.com/mod/pf-emi/version/N2tHzL14) を NeoForge 向け Kotlin 469 ファイルの一括解析に追加した結果、EMI 統合の診断は 0 件だったのだ～🌱 この計測時点ではソウルストリームが owo-lib に依存していたため、NeoForge では旧 UI の診断が出たのだぁ…🌧️
 
-### ブロック、カオスキューブ、View のスロット描画なのだ～🌱
+### ブロック、混沌のキューブ、View のスロット描画なのだ～🌱
 
-従来のカットアウトと半透明の指定は、モデルのベイク後にブロックの各四角形へ適用するのだ～🌱 葉はバニラの描画設定に従うのだ～🌱 ブロックエンティティが表示するアイテムと妖精の建物のランタンは、抽出時にモデルと変換を確定し、描画時に `SubmitNodeCollector` へ渡すのだ～🌱 カオスキューブは 8 部品の回転を描画状態に保存し、補間による拡縮も各モデル部品に反映するのだ～🌱
+従来のカットアウトと半透明の指定は、モデルのベイク後にブロックの各四角形へ適用するのだ～🌱 葉はバニラの描画設定に従うのだ～🌱 ブロックエンティティが表示するアイテムと妖精の建物のランタンは、抽出時にモデルと変換を確定し、描画時に `SubmitNodeCollector` へ渡すのだ～🌱 混沌のキューブは 8 部品の回転を描画状態に保存し、補間による拡縮も各モデル部品に反映するのだ～🌱
 
 View のメニュー画面では、計測した幅と高さを View 側に保持して、バニラの位置計算、クリック境界とスロット描画に渡すのだ～🌱 前後のスロットハイライトとスロット本体には、同じ画面座標のクリップ範囲を使うのだ～🌱
 
-Fabric 向け Kotlin 473 ファイルの一括解析では、診断が **70 件から 41 件**になったのだ～🌱 残りはアイテムの着色 6 件、妖精像とフェアリークエストカードの特殊描画 21 件、REI のレシピ取得 9 件、`DimensionType.natural` 5 件なのだぁ…🌧️ パッチ適用と、変更した Java Mixin のコンパイルおよび両ローダーの対象メソッドを確認したのだ～🌱 26.1.2 でのゲーム内描画は未検証なのだぁ…🌧️
+Fabric 向け Kotlin 473 ファイルの一括解析では、診断が **70 件から 41 件**になったのだ～🌱 残りはアイテムの着色 6 件、妖精の像とフェアリークエストカードの特殊描画 21 件、REI のレシピ取得 9 件、`DimensionType.natural` 5 件なのだぁ…🌧️ パッチ適用と、変更した Java Mixin のコンパイルおよび両ローダーの対象メソッドを確認したのだ～🌱 26.1.2 でのゲーム内描画は未検証なのだぁ…🌧️
 
 ### main のソウルストリームとアイテム描画なのだ～🌱
 
@@ -252,7 +254,7 @@ main の View 版ソウルストリームを取り込み、インベントリの
 
 アイテムモデルのベイク時に、四角形が参照する着色インデックスに対応する `ItemTintSource` を補うのだ～🌱 既存の色計算はそのまま使い、モデル定義に含まれる着色は優先するのだ～🌱 データ生成では、独自モデルを使うアイテムのクライアント定義も登録するのだ～🌱 [Fabric のアイテム着色資料](https://docs.fabricmc.net/develop/items/item-appearance)
 
-妖精像の中身とクエストカードのポータル、表裏のアイコンは、ベイク済みモデルにレイヤーを追加して `SubmitNodeCollector` へ渡すのだ～🌱 旧 `ItemRenderer` の Mixin は取り除いたのだ～🌱 26.1.2 でのゲーム内表示は未検証なのだぁ…🌧️
+妖精の像の中身とフェアリークエストカードのポータル、表裏のアイコンは、ベイク済みモデルにレイヤーを追加して `SubmitNodeCollector` へ渡すのだ～🌱 旧 `ItemRenderer` の Mixin は取り除いたのだ～🌱 26.1.2 でのゲーム内表示は未検証なのだぁ…🌧️
 
 PF-EMI を含み、owo-lib を含まないクラスパスで、Fabric の Kotlin 467 ファイルと NeoForge の Kotlin 463 ファイルを解析したのだ～🌱 NeoForge の計測からはゲーム用 Gson を隠していたインストール・変換ツールの fat JAR も外したのだ～🌱 両ローダーに残るコンパイラ診断は **REI のレシピ取得 9 件**と **`DimensionType.natural` 5 件**なのだぁ…🌧️ REI の新 API では、生のレシピをサーバー側で処理する経路と、同期された `RecipeDisplay` をクライアント側で扱う経路があり、接続先ごとの対応が残るのだぁ…🌧️
 

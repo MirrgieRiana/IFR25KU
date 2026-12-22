@@ -1,4 +1,3 @@
-import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
@@ -7,9 +6,6 @@ plugins {
     id("net.fabricmc.fabric-loom") version "1.18.4"
 }
 
-val experiment = Properties().apply {
-    file("../gradle.properties").inputStream().use { load(it) }
-}
 val repositoryRoot = layout.projectDirectory.dir("../../..")
 val utilitiesOnly = providers.gradleProperty("utilitiesOnly").isPresent
 
@@ -84,21 +80,21 @@ tasks.withType<KotlinJvmCompile>().configureEach {
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:${experiment.getProperty("minecraft_version")}")
-    compileOnly("net.fabricmc:fabric-loader:${experiment.getProperty("fabric_loader_version")}")
-    implementation("net.fabricmc.fabric-api:fabric-api:${experiment.getProperty("fabric_api_version")}")
+    minecraft("com.mojang:minecraft:${libs.versions.minecraft.get()}")
+    compileOnly("net.fabricmc:fabric-loader:${libs.versions.fabricLoader.get()}")
+    implementation("net.fabricmc.fabric-api:fabric-api:${libs.versions.fabricApi.get()}")
     if (providers.gradleProperty("migrationClientClasspath").isPresent) {
         compileOnly(loom.namedMinecraftJars)
     }
-    compileOnly("dev.architectury:architectury:${experiment.getProperty("architectury_version")}")
-    compileOnly("com.github.glitchfiend:TerraBlender-fabric:26.1.2-26.1.2.0.3")
-    compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:26.1.819")
-    compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:26.1.819")
-    compileOnly("me.shedaniel.cloth:basic-math:0.6.1")
+    compileOnly("dev.architectury:architectury:${libs.versions.architecturyApi.get()}")
+    compileOnly("com.github.glitchfiend:TerraBlender-fabric:${libs.versions.terraBlenderFabric.get()}")
+    compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${libs.versions.rei.get()}")
+    compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${libs.versions.rei.get()}")
+    compileOnly("me.shedaniel.cloth:basic-math:${libs.versions.clothBasicMath.get()}")
     if (providers.gradleProperty("migrationEmiFork").isPresent) {
-        compileOnly("maven.modrinth:pf-emi:2.0.0+26.1.2+fabric")
+        compileOnly("maven.modrinth:pf-emi:${libs.versions.emi.get()}+fabric")
     }
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
-    implementation("mirrg.kotlin:mirrg.kotlin.helium-kotlin-2-0:4.6.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:${libs.versions.kotlinCoroutines.get()}")
+    implementation("mirrg.kotlin:${libs.versions.mirrgKotlinHelium.get()}")
     implementation(project(":mirrg"))
 }

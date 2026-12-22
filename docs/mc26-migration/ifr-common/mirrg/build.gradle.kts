@@ -1,11 +1,5 @@
-import java.util.Properties
-
 plugins {
     kotlin("jvm")
-}
-
-val experiment = Properties().apply {
-    rootProject.file("../gradle.properties").inputStream().use { load(it) }
 }
 
 repositories {
@@ -20,6 +14,6 @@ kotlin {
 }
 
 dependencies {
-    compileOnly("com.google.code.gson:gson:${experiment.getProperty("gson_version")}")
-    compileOnly("org.slf4j:slf4j-api:${experiment.getProperty("slf4j_version")}")
+    compileOnly("com.google.code.gson:gson:${libs.versions.gson.get()}")
+    compileOnly("org.slf4j:slf4j-api:${libs.versions.slf4j.get()}")
 }

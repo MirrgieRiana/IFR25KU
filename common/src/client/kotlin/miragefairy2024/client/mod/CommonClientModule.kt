@@ -11,6 +11,7 @@ import miragefairy2024.client.mod.fairy.toggleCollectionEnabledKeyMappingCard
 import miragefairy2024.mod.common.CommonRenderingEvents
 import miragefairy2024.mod.common.KeyMappingType
 import miragefairy2024.mod.common.RenderBlockPosesOutlineContext
+import miragefairy2024.mod.common.RenderBlockPosesOutlineListener
 import miragefairy2024.util.isValid
 import mirrg.kotlin.helium.max
 import net.minecraft.client.KeyMapping
@@ -48,7 +49,6 @@ private val LINES_NO_DEPTH by lazy {
 }
 
 class OutlineDrawState(val outlines: List<Outline>, val lineWidth: Float) {
-    class Outline(val blockPoses: Set<BlockPos>, val color: Int)
 
     fun render(bufferSource: MultiBufferSource.BufferSource, pose: Matrix4f, cameraPosition: Vec3) {
         val vertexConsumer: VertexConsumer = bufferSource.getBuffer(LINES_NO_DEPTH)
@@ -89,25 +89,31 @@ fun extractBlockPosesOutline(level: ClientLevel): OutlineDrawState? {
         override val hitResult get() = minecraft.hitResult
     }
     val outlines = CommonRenderingEvents.onRenderBlockPosesOutline.getAllImmediately().mapNotNull { listener ->
-        val blockPosesOutline = listener.getBlockPoses(outlineContext) ?: return@mapNotNull null
-        if (blockPosesOutline.blockPoses.isEmpty()) return@mapNotNull null
-
-        val packedLight = LevelRenderer.getLightCoords(level, blockPosesOutline.baseBlockPos)
-        val skyLightLevel = LightCoordsUtil.sky(packedLight)
-        val blockLightLevel = LightCoordsUtil.block(packedLight)
-        val skyFactor = 0.15 + 0.85 * (skyLightLevel.toDouble() / 15.0)
-        val blockFactor = 0.15 + 0.85 * (blockLightLevel.toDouble() / 15.0)
-        val lightFactor = skyFactor max blockFactor
-        val red = (((blockPosesOutline.rgb shr 16) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
-        val green = (((blockPosesOutline.rgb shr 8) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
-        val blue = ((blockPosesOutline.rgb and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
-        val theta = (System.nanoTime() % 2_000_000_000L).toDouble() / 1_000_000_000.0 * 2.0 * Math.PI
-        val alpha = (255.0 * (0.5 + 0.25 * sin(theta))).roundToInt()
-        OutlineDrawState.Outline(blockPosesOutline.blockPoses.toSet(), ARGB.color(alpha, red, green, blue))
+        extractBlockPosesOutline(listener, outlineContext)
     }
     if (outlines.isEmpty()) return null
 
     return OutlineDrawState(outlines, minecraft.window.appropriateLineWidth)
+}
+
+class Outline(val blockPoses: Set<BlockPos>, val color: Int)
+
+private fun extractBlockPosesOutline(listener: RenderBlockPosesOutlineListener, context: RenderBlockPosesOutlineContext): Outline? {
+    val blockPosesOutline = listener.getBlockPoses(context) ?: return null
+    if (blockPosesOutline.blockPoses.isEmpty()) return null
+
+    val packedLight = LevelRenderer.getLightCoords(context.level, blockPosesOutline.baseBlockPos)
+    val skyLightLevel = LightCoordsUtil.sky(packedLight)
+    val blockLightLevel = LightCoordsUtil.block(packedLight)
+    val skyFactor = 0.15 + 0.85 * (skyLightLevel.toDouble() / 15.0)
+    val blockFactor = 0.15 + 0.85 * (blockLightLevel.toDouble() / 15.0)
+    val lightFactor = skyFactor max blockFactor
+    val red = (((blockPosesOutline.rgb shr 16) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
+    val green = (((blockPosesOutline.rgb shr 8) and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
+    val blue = ((blockPosesOutline.rgb and 0xFF) * lightFactor).roundToInt().coerceIn(0, 255)
+    val theta = (System.nanoTime() % 2_000_000_000L).toDouble() / 1_000_000_000.0 * 2.0 * Math.PI
+    val alpha = (255.0 * (0.5 + 0.25 * sin(theta))).roundToInt()
+    return Outline(blockPosesOutline.blockPoses.toSet(), ARGB.color(alpha, red, green, blue))
 }
 
 fun getKeyMapping(keyMappingType: KeyMappingType): KeyMapping {

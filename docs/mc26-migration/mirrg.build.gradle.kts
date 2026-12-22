@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
-// mirrg.kotlinはMinecraftのクラスを1個も使わないため、プラットフォームのプラグインを1個も要らないのだ～🌱
+// mirrg.kotlin は Minecraft のクラスを 1 個も使わないため、プラットフォーム固有のプラグインは要らないのだ～🌱
 plugins {
     kotlin("jvm")
 }
@@ -10,7 +10,7 @@ val gson_version = rootProject.property("gson_version") as String
 val slf4j_version = rootProject.property("slf4j_version") as String
 
 dependencies {
-    // Minecraftが同じ版を持ち込むため、実行時にはMinecraft側のものが使われるのだ～🌱
+    // Minecraft が同じ版を持ち込むため、実行時には Minecraft 側のものが使われるのだ～🌱
     compileOnly("com.google.code.gson:gson:$gson_version")
     compileOnly("org.slf4j:slf4j-api:$slf4j_version")
 }

@@ -1,7 +1,6 @@
 package miragefairy2024
 
 import com.google.gson.JsonElement
-import java.util.function.Consumer
 import miragefairy2024.util.identifierOf
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider
@@ -18,11 +17,13 @@ import net.minecraft.world.flag.FeatureFlagSet
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.storage.loot.LootTable
+import java.util.function.Consumer
 
 object ModEvents {
     val onConstruction = InitializationEventRegistry<() -> Unit>()
     val onInitialize = InitializationEventRegistry<() -> Unit>()
     val onClientInit = InitializationEventRegistry<() -> Unit>()
+    val onRegisterCutoutBlockModel = InitializationEventRegistry<() -> Identifier>()
     val onRegisterBlockColorProvider = InitializationEventRegistry<() -> Pair<Block, BlockColorProvider>>()
     val onTerraBlenderInitialized = InitializationEventRegistry<() -> Unit>()
 }
