@@ -173,7 +173,7 @@ private class RenderingProxyBlockEntityRenderer<T>(
         val matrices = PoseStack()
         val light = state.lightCoords
         val overlay = OverlayTexture.NO_OVERLAY
-        val renderingProxy = object : RenderingProxy {
+        val renderingProxy: RenderingProxy = object : RenderingProxy {
             override fun stack(block: () -> Unit) {
                 matrices.stack {
                     block()

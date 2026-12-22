@@ -114,6 +114,12 @@ object TelescopeCard {
 
 context(_: ModContext)
 fun initTelescopeModule() {
+    TELESCOPE_MISSION_ATTACHMENT_TYPE = AttachmentRegistry.create(MirageFairy2024.identifier("telescope_mission")) {
+        it.persistent(TelescopeMission.CODEC)
+        it.initializer(::TelescopeMission)
+        it.syncWith(TelescopeMission.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+        it.copyOnDeath()
+    }
 
     Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("telescope")) { TelescopeBlock.CODEC }.register()
 
@@ -350,12 +356,8 @@ class TelescopeBlockItem(telescope: TelescopeBlock, settings: Properties) : Bloc
 }
 
 
-val TELESCOPE_MISSION_ATTACHMENT_TYPE: AttachmentType<TelescopeMission> = AttachmentRegistry.create(MirageFairy2024.identifier("telescope_mission")) {
-    it.persistent(TelescopeMission.CODEC)
-    it.initializer(::TelescopeMission)
-    it.syncWith(TelescopeMission.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
+lateinit var TELESCOPE_MISSION_ATTACHMENT_TYPE: AttachmentType<TelescopeMission>
+    private set
 
 val Entity.telescopeMission get() = this[TELESCOPE_MISSION_ATTACHMENT_TYPE]
 

@@ -26,7 +26,7 @@ val fabric_loader_version = rootProject.property("fabric_loader_version") as Str
 val fabric_api_version = rootProject.property("fabric_api_version") as String
 val architectury_version = rootProject.property("architectury_version") as String
 
-evaluationDependsOn(":common") // commonのclientソースセットを直接参照するために必要なのだ～🌱
+evaluationDependsOn(":common") // common の client ソースセットを直接参照するために必要なのだ～🌱
 
 // dependencies{}ブロックの中では project(...) が ProjectDependency を返す別の関数に化けてしまうので、
 // 外側であらかじめ :common の client ソースセットの出力を取得しておくのだ～🌱

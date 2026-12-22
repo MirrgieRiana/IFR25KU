@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import miragefairy2024.ModContext
 import miragefairy2024.client.util.CuboidItemModelOverlay
+import miragefairy2024.client.util.OverlayRenderState
 import miragefairy2024.client.util.stack
 import miragefairy2024.mod.fairyquest.FairyQuestCardCard
 import miragefairy2024.mod.fairyquest.getFairyQuestRecipe
@@ -26,7 +27,11 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.NetherPortalBlock
 import net.minecraft.world.level.block.state.BlockState
+import org.joml.Matrix4f
 import org.joml.Matrix4fc
+
+private val FRONT_ICON_TRANSFORMATION: Matrix4f = Matrix4f().translation(0F, 1F / 16F, 0.02F).scale(0.45F, 0.45F, 0.01F)
+private val BACK_ICON_TRANSFORMATION: Matrix4f = Matrix4f().translation(0F, 1F / 16F, -0.02F).scale(0.45F, 0.45F, 0.01F).rotate(Axis.YP.rotation(Mth.TWO_PI * 0.5F))
 
 context(_: ModContext)
 fun initFairyQuestClientModule() {
@@ -67,16 +72,7 @@ private class FairyQuestItemModel(model: ItemModel, properties: ModelRenderPrope
         }
 
         val icon = argument.icon ?: return
-        matrices.stack {
-            matrices.translate(0F, 1F / 16F, 0.02F)
-            matrices.scale(0.45F, 0.45F, 0.01F)
-            icon.submit(matrices, collector, light, overlay, outlineColor)
-        }
-        matrices.stack {
-            matrices.translate(0F, 1F / 16F, -0.02F)
-            matrices.scale(0.45F, 0.45F, 0.01F)
-            matrices.mulPose(Axis.YP.rotation(Mth.TWO_PI * 0.5F))
-            icon.submit(matrices, collector, light, overlay, outlineColor)
-        }
+        val layers = OverlayRenderState(matrices, collector, light, overlay, outlineColor)
+        layers.addItem(icon, FRONT_ICON_TRANSFORMATION, BACK_ICON_TRANSFORMATION)
     }
 }

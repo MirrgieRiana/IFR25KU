@@ -26,6 +26,12 @@ import java.util.Optional
 
 context(_: ModContext)
 fun initLastFoodModule() {
+    LAST_FOOD_ATTACHMENT_TYPE = AttachmentRegistry.create(MirageFairy2024.identifier("last_food")) {
+        it.persistent(LastFood.CODEC)
+        it.initializer(::LastFood)
+        it.syncWith(LastFood.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+    }
+
     EatFoodCallback.EVENT.register { entity, level, stack, foodProperties ->
         if (level.isClientSide()) return@register
         if (entity !is Player) return@register
@@ -34,11 +40,8 @@ fun initLastFoodModule() {
     }
 }
 
-val LAST_FOOD_ATTACHMENT_TYPE: AttachmentType<LastFood> = AttachmentRegistry.create(MirageFairy2024.identifier("last_food")) {
-    it.persistent(LastFood.CODEC)
-    it.initializer(::LastFood)
-    it.syncWith(LastFood.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-}
+lateinit var LAST_FOOD_ATTACHMENT_TYPE: AttachmentType<LastFood>
+    private set
 
 val Entity.lastFood get() = this[LAST_FOOD_ATTACHMENT_TYPE]
 

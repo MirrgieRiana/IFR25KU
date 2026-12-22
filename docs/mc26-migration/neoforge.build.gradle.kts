@@ -73,7 +73,7 @@ dependencies {
     implementation("dev.architectury:architectury-neoforge:$architectury_version")
 
     implementation(project(":common"))
-    "clientImplementation"(sourceSets.main.get().output) // neoforgeモジュール自身のmainソースセットにも依存させるのだ～🌱
+    "clientImplementation"(sourceSets.main.get().output) // neoforge モジュール自身の main ソースセットにも依存させるのだ～🌱
     "clientImplementation"(commonClientSourceSetOutput)
 
     shadowBundle(project(":common"))

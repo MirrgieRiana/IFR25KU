@@ -52,6 +52,12 @@ val SOUL_STREAM_CONTAINABLE_TAG = MirageFairy2024.identifier("soul_stream_contai
 
 context(_: ModContext)
 fun initSoulStream() {
+    SOUL_STREAM_ATTACHMENT_TYPE = AttachmentRegistry.create(MirageFairy2024.identifier("soul_stream")) {
+        it.persistent(SoulStream.CODEC)
+        it.initializer(::SoulStream)
+        it.syncWith(SoulStream.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+        it.copyOnDeath()
+    }
 
     // ソウルストリームを開く要求パケット
     ModEvents.onInitialize {
@@ -85,12 +91,8 @@ fun initSoulStream() {
 
 // 拡張プレイヤーデータ
 
-val SOUL_STREAM_ATTACHMENT_TYPE: AttachmentType<SoulStream> = AttachmentRegistry.create(MirageFairy2024.identifier("soul_stream")) {
-    it.persistent(SoulStream.CODEC)
-    it.initializer(::SoulStream)
-    it.syncWith(SoulStream.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
+lateinit var SOUL_STREAM_ATTACHMENT_TYPE: AttachmentType<SoulStream>
+    private set
 
 val Entity.soulStream get() = this[SOUL_STREAM_ATTACHMENT_TYPE]
 

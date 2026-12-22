@@ -115,7 +115,7 @@ dependencies {
     compileOnly("maven.modrinth:jade:${libs.versions.jadeNeoForge.get()}")
     runtimeOnly("maven.modrinth:jade:${libs.versions.jadeNeoForge.get()}")
 
-    //runtimeOnly("curse.maven:journeymap-32274:${libs.versions.journeyMapCurseForgeNeoForge.get()}") // なぜか入れるとエラーになる
+    //runtimeOnly("curse.maven:journeymap-32274:${libs.versions.journeyMapCurseForgeNeoForge.get()}") // この依存を追加するとエラーになるのだぁ…🌧️
 
     implementation("com.github.glitchfiend:TerraBlender-neoforge:${libs.versions.terraBlenderNeoForge.get()}")
 }
@@ -193,7 +193,7 @@ tasks.named<Jar>("jar") { archiveClassifier.set("dev") }
 tasks.named<ShadowJar>("shadowJar") {
     configurations = listOf(project.configurations.getByName("shadowBundle"))
     archiveClassifier.set("")
-    archiveBaseName = "ifr25ku" // Modrinth・CurseForgeのプロジェクト名に準拠
+    archiveBaseName = "ifr25ku" // Modrinth・CurseForge のプロジェクト名に揃えるのだ～🌱
     version = rootProject.version.toString() + "+neoforge"
     relocate("mirrg.kotlin", "miragefairy2024.shadow.mirrg.kotlin")
     relocate("mirrg.kotlin.helium", "miragefairy2024.shadow.mirrg.kotlin.helium")
@@ -205,6 +205,6 @@ tasks.named<ShadowJar>("shadowJar") {
 
 tasks.named<Jar>("sourcesJar") {
     with(project(":common").tasks.named<Jar>("sourcesJar").get())
-    archiveBaseName = "ifr25ku" // Modrinth・CurseForgeのプロジェクト名に準拠
+    archiveBaseName = "ifr25ku" // Modrinth・CurseForge のプロジェクト名に揃えるのだ～🌱
     version = rootProject.version.toString() + "+neoforge"
 }

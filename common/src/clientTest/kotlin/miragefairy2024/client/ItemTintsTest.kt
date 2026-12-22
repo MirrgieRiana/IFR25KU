@@ -1,5 +1,8 @@
 package miragefairy2024.client
 
+import com.google.gson.JsonElement
+import com.mojang.serialization.JsonOps
+import com.mojang.serialization.MapCodec
 import net.minecraft.client.color.item.ItemTintSource
 import net.minecraft.client.resources.model.geometry.BakedQuad
 import net.minecraft.client.resources.model.geometry.QuadCollection
@@ -32,8 +35,11 @@ class ItemTintsTest {
 
         Assertions.assertEquals(5, tints.size)
         Assertions.assertSame(existing, tints.first())
-        tints.drop(1).forEach {
-            Assertions.assertNotSame(existing, it)
+        tints.drop(1).forEachIndexed { offset, tint ->
+            @Suppress("UNCHECKED_CAST")
+            val type = tint.type() as MapCodec<ItemTintSource>
+            val encoded: JsonElement = type.codec().encodeStart(JsonOps.INSTANCE, tint).getOrThrow()
+            Assertions.assertEquals(offset + 1, encoded.asJsonObject.get("index").asInt)
         }
     }
 

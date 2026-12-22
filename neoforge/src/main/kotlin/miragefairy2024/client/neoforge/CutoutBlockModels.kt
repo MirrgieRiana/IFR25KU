@@ -11,11 +11,14 @@ import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey
 
 private val modelKeys = mutableMapOf<Identifier, StandaloneModelKey<BlockStateModelPart>>()
 
-fun registerCutoutBlockModels(modEventBus: IEventBus) {
+fun collectCutoutBlockModels() {
     ModEvents.onRegisterCutoutBlockModel.fire {
         val identifier = it()
         modelKeys[identifier] = StandaloneModelKey<BlockStateModelPart> { identifier.toString() }
     }
+}
+
+fun registerCutoutBlockModels(modEventBus: IEventBus) {
     modEventBus.addListener(ModelEvent.RegisterStandalone::class.java) { event ->
         modelKeys.forEach { (identifier, key) ->
             event.register(key, SimpleUnbakedStandaloneModel.simpleModelWrapper(identifier))

@@ -70,5 +70,9 @@ class FairyHistoryContainer {
         }
     }
 
-    fun copy() = FairyHistoryContainer().also { it.map.putAll(map) }
+    fun copy(): FairyHistoryContainer {
+        val copy = FairyHistoryContainer()
+        copy.map.putAll(map)
+        return copy
+    }
 }

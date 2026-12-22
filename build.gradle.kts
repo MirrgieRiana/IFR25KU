@@ -69,7 +69,7 @@ subprojects.filter { it.name in listOf("common", "fabric", "neoforge") }.f {
                         programArgs("--username", "Player1")
                     }
                     named("server") {
-                        runDir("run_server") // ファイルロックを回避しクライアントと同時に起動可能にする
+                        runDir("run_server") // ファイルロックを避けてクライアントと同時に起動できるようにするのだ～🌱
                         vmArgs("-Xmx4G", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
                     }
                 }

@@ -247,7 +247,7 @@ tasks.named<ShadowJar>("shadowJar") {
     from(sourceSets["client"].output)
     configurations = listOf(project.configurations.getByName("shadowBundle"))
     archiveClassifier.set("")
-    archiveBaseName = "ifr25ku" // Modrinth・CurseForgeのプロジェクト名に準拠
+    archiveBaseName = "ifr25ku" // Modrinth・CurseForge のプロジェクト名に揃えるのだ～🌱
     version = rootProject.version.toString() + "+fabric"
     relocate("mirrg.kotlin", "miragefairy2024.shadow.mirrg.kotlin")
     relocate("mirrg.kotlin.helium", "miragefairy2024.shadow.mirrg.kotlin.helium")
@@ -255,6 +255,6 @@ tasks.named<ShadowJar>("shadowJar") {
 
 tasks.named<Jar>("sourcesJar") {
     with(project(":common").tasks.named<Jar>("sourcesJar").get())
-    archiveBaseName = "ifr25ku" // Modrinth・CurseForgeのプロジェクト名に準拠
+    archiveBaseName = "ifr25ku" // Modrinth・CurseForge のプロジェクト名に揃えるのだ～🌱
     version = rootProject.version.toString() + "+fabric"
 }

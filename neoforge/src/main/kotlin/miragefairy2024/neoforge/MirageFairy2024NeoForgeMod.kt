@@ -10,6 +10,7 @@ import miragefairy2024.ModEvents
 import miragefairy2024.Modules
 import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
+import miragefairy2024.client.neoforge.collectCutoutBlockModels
 import miragefairy2024.client.neoforge.getCutoutBlockModel
 import miragefairy2024.client.neoforge.initNeoForgeClientModules
 import miragefairy2024.client.neoforge.registerBlockPosesOutline
@@ -90,6 +91,7 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
         modEventBus.addListener(FMLClientSetupEvent::class.java) {
             clientProxy = ClientProxyImpl(::getCutoutBlockModel)
             ModEvents.onClientInit.fire { it() }
+            collectCutoutBlockModels()
         }
     }
 }
