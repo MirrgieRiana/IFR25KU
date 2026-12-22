@@ -16,7 +16,6 @@ import miragefairy2024.util.get
 import miragefairy2024.util.getOrCreate
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isValid
-import miragefairy2024.util.register
 import miragefairy2024.util.set
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.Slot
@@ -25,12 +24,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
@@ -226,12 +220,7 @@ class PassiveSkillResult() {
                 val value = PassiveSkillResult()
                 val size = buffer.readVarInt()
                 repeat(size) { _ ->
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    val passiveSkillEffect = passiveSkillEffectRegistry.get(Identifier.STREAM_CODEC.decode(buffer))!!
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     val passiveSkillEffect = passiveSkillEffectRegistry.getValue(Identifier.STREAM_CODEC.decode(buffer))!!
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     fun <T : Any> f(passiveSkillEffect: PassiveSkillEffect<T>) {
                         val it = passiveSkillEffect.streamCodec().decode(buffer)
                         value.map[passiveSkillEffect] = it

@@ -26,12 +26,7 @@ import miragefairy2024.util.times
 import miragefairy2024.util.toDamageTypeTag
 import mirrg.kotlin.hydrogen.formatAs
 import net.minecraft.network.chat.Component
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.DamageTypeTags
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.damagesource.DamageTypes
@@ -160,17 +155,9 @@ object ElementPassiveSkillEffect : AbstractPassiveSkillEffect<ElementPassiveSkil
             damage
         }
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.CACTUS.location())
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.SWEET_BERRY_BUSH.location())
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.STING.location())
-        SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.THORNS.location())
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.CACTUS.identifier())
         SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.SWEET_BERRY_BUSH.identifier())
         SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.STING.identifier())
         SPINE_DAMAGE_TYPE_TAG.generator.registerChild(DamageTypes.THORNS.identifier())
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 }

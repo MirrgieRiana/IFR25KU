@@ -9,9 +9,7 @@ import me.shedaniel.rei.api.client.gui.widgets.Widgets
 import me.shedaniel.rei.api.common.entry.EntryIngredient
 import me.shedaniel.rei.api.common.util.EntryIngredients
 import miragefairy2024.ModContext
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.bootstrapMinecraftTestRegistries
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.mod.recipeviewer.emi.EMI_VIEW_PLACER_REGISTRY
 import miragefairy2024.client.mod.recipeviewer.emi.EmiContainerWidget
 import miragefairy2024.client.mod.recipeviewer.emi.EmiViewPlacerContext
@@ -27,9 +25,7 @@ import miragefairy2024.mod.recipeviewer.view.RenderingProxy
 import miragefairy2024.mod.recipeviewer.view.evaluateActualSize
 import miragefairy2024.mod.recipeviewer.views.InputSlotView
 import miragefairy2024.util.IngredientStack
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.WATER_BOTTLE_ITEM_STACK_TEMPLATE
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.hasSameItemAndComponentsAndCount
 import miragefairy2024.util.invoke
 import miragefairy2024.util.text
@@ -37,23 +33,14 @@ import miragefairy2024.util.toIngredientStack
 import net.minecraft.SharedConstants
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.component.DataComponents
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.server.Bootstrap
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.ItemStack
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.ItemStackTemplate
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.Items
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.alchemy.PotionContents
 import net.minecraft.world.item.alchemy.Potions
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.component.ItemLore
 import net.minecraft.world.item.crafting.Ingredient
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.crafting.display.SlotDisplay
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -66,12 +53,7 @@ class InputSlotViewTest {
     @BeforeAll
     fun initMinecraft() {
         SharedConstants.tryDetectVersion()
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Bootstrap.bootStrap()
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         bootstrapMinecraftTestRegistries()
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         initTestViewRenderers()
         with(ModContext()) {
             initReiViewPlacers()
@@ -85,16 +67,10 @@ class InputSlotViewTest {
         sample.set(DataComponents.CUSTOM_NAME, text { "sample name"() })
         sample.set(DataComponents.LORE, ItemLore(listOf(text { "sample lore"() })))
         val ingredient: Ingredient = Mockito.mock(Ingredient::class.java)
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Mockito.`when`(ingredient.items).thenReturn(arrayOf(sample))
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         Mockito.`when`(ingredient.display()).thenReturn(SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(sample)))
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         checkInput(ingredient.toIngredientStack(2), listOf(sample.copyWithCount(2)))
     }
 
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     @Test
     fun `水入り瓶の入力欄に水の成分を渡すのだ`() {
         val ingredient: Ingredient = Mockito.mock(Ingredient::class.java)
@@ -102,7 +78,6 @@ class InputSlotViewTest {
         checkInput(ingredient.toIngredientStack(), listOf(PotionContents.createItemStack(Items.POTION, Potions.WATER)))
     }
 
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     @Test
     fun `二択の入力欄では両方の候補に要求数を反映するのだ`() {
         checkInput(listOf(Items.DIRT, Items.STONE).toIngredientStack(8), listOf(ItemStack(Items.DIRT, 8), ItemStack(Items.STONE, 8)))

@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:miragidian",
   "ingredients": [
-    {
-      "tag": "c:storage_blocks/miragidian"
-    }
+    "#c:storage_blocks/miragidian"
   ],
   "result": {
     "count": 9,

@@ -3,7 +3,6 @@ package miragefairy2024.mod.fairy
 import dev.architectury.event.events.common.TickEvent
 import miragefairy2024.ModContext
 import miragefairy2024.util.eyeBlockPos
-import miragefairy2024.util.getOrCreate
 import miragefairy2024.util.isValid
 import miragefairy2024.util.itemStacks
 import net.minecraft.core.BlockPos
@@ -98,18 +97,10 @@ fun initFairyDreamGain() {
                     val start = player.eyePosition
                     val pitch = player.xRot
                     val yaw = player.yRot
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    val d = Mth.cos(-yaw * (Mth.PI / 180) - Mth.PI)
-                    val a = Mth.sin(-yaw * (Mth.PI / 180) - Mth.PI)
-                    val e = -Mth.cos(-pitch * (Mth.PI / 180))
-                    val c = Mth.sin(-pitch * (Mth.PI / 180))
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     val d = Mth.cos((-yaw * (Mth.PI / 180.0F) - Mth.PI).toDouble())
                     val a = Mth.sin((-yaw * (Mth.PI / 180.0F) - Mth.PI).toDouble())
                     val e = -Mth.cos((-pitch * (Mth.PI / 180.0F)).toDouble())
                     val c = Mth.sin((-pitch * (Mth.PI / 180.0F)).toDouble())
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     val end = start.add(a * e * 32.0, c * 32.0, d * e * 32.0)
                     val raycastResult = level.clip(ClipContext(start, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player))
                     if (raycastResult.type == HitResult.Type.BLOCK) insertBlockPos(raycastResult.blockPos)

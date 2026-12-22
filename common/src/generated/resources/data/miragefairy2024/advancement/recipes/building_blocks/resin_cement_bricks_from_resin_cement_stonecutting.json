@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "minecraft:resin_cement_bricks_from_resin_cement_stonecutting"
+        "recipe": "miragefairy2024:resin_cement_bricks_from_resin_cement_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "minecraft:resin_cement_bricks_from_resin_cement_stonecutting"
+      "miragefairy2024:resin_cement_bricks_from_resin_cement_stonecutting"
     ]
   }
 }

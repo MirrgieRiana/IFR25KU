@@ -23,9 +23,7 @@ import miragefairy2024.util.ModelFacesData
 import miragefairy2024.util.ModelTexturesData
 import miragefairy2024.util.Registration
 import miragefairy2024.util.identifierOf
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.blockItemPropertiesOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
 import miragefairy2024.util.nether
@@ -36,9 +34,6 @@ import miragefairy2024.util.register
 import miragefairy2024.util.registerBlockAndItemTagGeneration
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerConfiguredFeature
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.registerCutoutRenderLayer
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerFeature
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerModelGeneration
@@ -49,17 +44,10 @@ import miragefairy2024.util.string
 import miragefairy2024.util.times
 import miragefairy2024.util.unaryPlus
 import miragefairy2024.util.uniformOre
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.withId
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext
 import net.minecraft.core.registries.BuiltInRegistries
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.TagKey
 import net.minecraft.util.valueproviders.UniformInt
@@ -258,19 +246,9 @@ enum class OreCard(
                 .requiresCorrectToolForDrops()
                 .strength(3.0F, 3.0F)
         }
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        OreBlock(UniformInt.of(experience.first, experience.second), settings)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         OreBlock(UniformInt.of(experience.first, experience.second), settings.withId(identifier))
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), Item.Properties()) }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val item = Registration(BuiltInRegistries.ITEM, identifier) { BlockItem(block.await(), blockItemPropertiesOf(identifier)) }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     val ore = Ore(Shape.ORE, material)
     val oreTexture = "block/" * MirageFairy2024.identifier(texturePath)
 }
@@ -303,9 +281,6 @@ fun initOresModule() {
                 ),
             )
         }
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        card.block.registerCutoutRenderLayer()
-        // MIGRATION2612_0 ----- DELETE END ----- //
 
         card.block.enJa(EnJa(card.enName, card.jaName))
         if (card.poemList != null) {

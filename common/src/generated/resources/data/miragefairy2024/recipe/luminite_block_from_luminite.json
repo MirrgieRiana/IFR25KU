@@ -3,36 +3,17 @@
   "category": "misc",
   "group": "miragefairy2024:luminite_block",
   "ingredients": [
-    {
-      "tag": "c:gems/luminite"
-    },
-    {
-      "tag": "c:gems/luminite"
-    },
-    {
-      "tag": "c:gems/luminite"
-    },
-    {
-      "tag": "c:gems/luminite"
-    },
-    {
-      "tag": "c:gems/luminite"
-    },
-    {
-      "tag": "c:gems/luminite"
-    },
-    {
-      "tag": "c:gems/luminite"
-    },
-    {
-      "tag": "c:gems/luminite"
-    },
-    {
-      "tag": "c:gems/luminite"
-    }
+    "#c:gems/luminite",
+    "#c:gems/luminite",
+    "#c:gems/luminite",
+    "#c:gems/luminite",
+    "#c:gems/luminite",
+    "#c:gems/luminite",
+    "#c:gems/luminite",
+    "#c:gems/luminite",
+    "#c:gems/luminite"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:luminite_block"
   }
 }

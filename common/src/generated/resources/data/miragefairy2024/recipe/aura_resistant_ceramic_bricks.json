@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:aura_resistant_ceramic_bricks",
   "key": {
-    "#": {
-      "item": "miragefairy2024:polished_aura_resistant_ceramic"
-    }
+    "#": "miragefairy2024:polished_aura_resistant_ceramic"
   },
   "pattern": [
     "##",

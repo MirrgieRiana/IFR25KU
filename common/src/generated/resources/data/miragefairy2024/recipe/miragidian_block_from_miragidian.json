@@ -3,36 +3,17 @@
   "category": "misc",
   "group": "miragefairy2024:miragidian_block",
   "ingredients": [
-    {
-      "tag": "c:gems/miragidian"
-    },
-    {
-      "tag": "c:gems/miragidian"
-    },
-    {
-      "tag": "c:gems/miragidian"
-    },
-    {
-      "tag": "c:gems/miragidian"
-    },
-    {
-      "tag": "c:gems/miragidian"
-    },
-    {
-      "tag": "c:gems/miragidian"
-    },
-    {
-      "tag": "c:gems/miragidian"
-    },
-    {
-      "tag": "c:gems/miragidian"
-    },
-    {
-      "tag": "c:gems/miragidian"
-    }
+    "#c:gems/miragidian",
+    "#c:gems/miragidian",
+    "#c:gems/miragidian",
+    "#c:gems/miragidian",
+    "#c:gems/miragidian",
+    "#c:gems/miragidian",
+    "#c:gems/miragidian",
+    "#c:gems/miragidian",
+    "#c:gems/miragidian"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:miragidian_block"
   }
 }

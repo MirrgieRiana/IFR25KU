@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:luminite",
   "ingredients": [
-    {
-      "tag": "c:storage_blocks/luminite"
-    }
+    "#c:storage_blocks/luminite"
   ],
   "result": {
     "count": 9,

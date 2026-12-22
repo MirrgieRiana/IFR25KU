@@ -8,9 +8,6 @@ import miragefairy2024.util.LootPool
 import miragefairy2024.util.apply2
 import miragefairy2024.util.get
 import miragefairy2024.util.registerComposterInput
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.registerCutoutRenderLayer
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerFlammable
 import miragefairy2024.util.registerLootTableGeneration
 import net.minecraft.core.registries.Registries
@@ -43,11 +40,6 @@ abstract class AbstractTreeLeavesBlockCard(configuration: TreeBlockConfiguration
     override fun init() {
         super.init()
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        // レンダリング
-        block.registerCutoutRenderLayer()
-
-        // MIGRATION2612_0 ----- DELETE END ----- //
         // レシピ
         block.registerLootTableGeneration { it, registries ->
             it.createLeavesDrops(block(), sapling().block(), 0.05F / 4F, 0.0625F / 4F, 0.083333336F / 4F, 0.1F / 4F).apply2 {

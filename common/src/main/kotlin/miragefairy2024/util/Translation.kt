@@ -47,12 +47,7 @@ fun <T : Any> TagKey<T>.enJa(name: EnJa) {
     ja { this.getTranslationKey2() to name.ja }
 }
 
-// MIGRATION2612_0 ----- DELETE START ----- //
-fun TagKey<*>.getTranslationKey2() = this.location().toLanguageKey("tag.${this.registry().location().toShortLanguageKey()}").replace('/', '.')
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 fun TagKey<*>.getTranslationKey2() = this.location().toLanguageKey("tag.${this.registry().identifier().toShortLanguageKey()}").replace('/', '.')
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 val TagKey<*>.displayName get() = text { translate(this@displayName.getTranslationKey2()) }
 

@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:plastic_tree_sap",
   "ingredients": [
-    {
-      "item": "miragefairy2024:plastic_tree_sap_block"
-    }
+    "miragefairy2024:plastic_tree_sap_block"
   ],
   "result": {
     "count": 9,

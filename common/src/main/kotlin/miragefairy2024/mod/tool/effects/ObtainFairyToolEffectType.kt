@@ -6,6 +6,7 @@ import miragefairy2024.mod.PoemType
 import miragefairy2024.mod.TextPoem
 import miragefairy2024.mod.enchantment.contents.withStickyMining
 import miragefairy2024.mod.fairy.FairyDreamRecipes
+import miragefairy2024.mod.fairy.FairyHistoryContainer
 import miragefairy2024.mod.fairy.createFairyItemStack
 import miragefairy2024.mod.fairy.fairyHistoryContainer
 import miragefairy2024.mod.fairy.getRandomFairy

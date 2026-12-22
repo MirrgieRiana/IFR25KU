@@ -45,7 +45,6 @@ object SavedItemStackDataFix {
             .update("miragefairy2024:soul_stream") { it.updateSoulStream() }
             .update("miragefairy2024:last_food") { it.updateLastFood() }
 
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         fun Dynamic<*>.updateNeoForgeAttachments(): Dynamic<*> {
             // Forgified Fabric API は 26.1.2 でアタッチメントの値を ID のパスと同じ名前のフィールドに入れるのだ～🌱
             fun Dynamic<*>.updateAttachment(path: String, transform: (Dynamic<*>) -> Dynamic<*>): Dynamic<*> {
@@ -68,24 +67,19 @@ object SavedItemStackDataFix {
                 .updateAttachment("telescope_mission") { it }
         }
 
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         fun <T> Dynamic<T>.updateEntity(): Dynamic<T> = this
             .update("fabric:attachments") { it.updateAttachments() }
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             .update("neoforge:attachments") { it.updateNeoForgeAttachments() }
-            // MIGRATION2612_0 +++++ ADD END +++++ */
             .updateList("Passengers") { it.updateEntity() }
 
         return when (type) {
             References.CHUNK -> data
                 .updateList("block_entities") { it.updateBlockEntity() }
 
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             References.STRUCTURE -> data
                 .updateList("blocks") { block -> block.update("nbt") { it.updateBlockEntity() } }
                 .updateList("entities") { entity -> entity.update("nbt") { it.updateEntity() } }
 
-            // MIGRATION2612_0 +++++ ADD END +++++ */
             References.PLAYER -> data
                 .updateEntity()
                 .update("RootVehicle") { vehicle -> vehicle.update("Entity") { it.updateEntity() } }

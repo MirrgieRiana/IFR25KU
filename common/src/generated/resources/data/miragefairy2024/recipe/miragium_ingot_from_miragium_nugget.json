@@ -3,36 +3,17 @@
   "category": "misc",
   "group": "miragefairy2024:miragium_ingot",
   "ingredients": [
-    {
-      "tag": "c:nuggets/miragium"
-    },
-    {
-      "tag": "c:nuggets/miragium"
-    },
-    {
-      "tag": "c:nuggets/miragium"
-    },
-    {
-      "tag": "c:nuggets/miragium"
-    },
-    {
-      "tag": "c:nuggets/miragium"
-    },
-    {
-      "tag": "c:nuggets/miragium"
-    },
-    {
-      "tag": "c:nuggets/miragium"
-    },
-    {
-      "tag": "c:nuggets/miragium"
-    },
-    {
-      "tag": "c:nuggets/miragium"
-    }
+    "#c:nuggets/miragium",
+    "#c:nuggets/miragium",
+    "#c:nuggets/miragium",
+    "#c:nuggets/miragium",
+    "#c:nuggets/miragium",
+    "#c:nuggets/miragium",
+    "#c:nuggets/miragium",
+    "#c:nuggets/miragium",
+    "#c:nuggets/miragium"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:miragium_ingot"
   }
 }

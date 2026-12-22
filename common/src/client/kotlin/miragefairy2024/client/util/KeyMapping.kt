@@ -7,18 +7,10 @@ import miragefairy2024.util.TextScope
 import net.minecraft.client.KeyMapping
 import net.minecraft.network.chat.Component
 
-// MIGRATION2612_0 ----- DELETE START ----- //
-/** @param category この文字列は識別と翻訳キーの両方に使われます。 */
-// MIGRATION2612_0 ----- DELETE END ----- //
 class KeyMappingCard(
     val nameTranslationKey: String,
     private val defaultKeyCode: Int,
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    private val category: String,
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     private val category: KeyMapping.Category,
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     private val listener: () -> Unit,
 ) {
     lateinit var keyMapping: KeyMapping

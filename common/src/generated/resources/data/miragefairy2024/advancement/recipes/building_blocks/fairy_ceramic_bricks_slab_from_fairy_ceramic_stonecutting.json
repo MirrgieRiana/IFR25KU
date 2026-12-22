@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "minecraft:fairy_ceramic_bricks_slab_from_fairy_ceramic_stonecutting"
+        "recipe": "miragefairy2024:fairy_ceramic_bricks_slab_from_fairy_ceramic_stonecutting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "minecraft:fairy_ceramic_bricks_slab_from_fairy_ceramic_stonecutting"
+      "miragefairy2024:fairy_ceramic_bricks_slab_from_fairy_ceramic_stonecutting"
     ]
   }
 }

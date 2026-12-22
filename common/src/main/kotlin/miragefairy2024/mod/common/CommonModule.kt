@@ -3,6 +3,7 @@ package miragefairy2024.mod.common
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType
 import dev.architectury.event.events.client.ClientCommandRegistrationEvent
 import dev.architectury.event.events.common.CommandRegistrationEvent
+import kotlin.jvm.optionals.getOrNull
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
@@ -40,18 +41,12 @@ import mirrg.kotlin.helium.join
 import net.minecraft.commands.Commands
 import net.minecraft.core.Holder
 import net.minecraft.core.registries.Registries
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.levelgen.GenerationStep
-import kotlin.jvm.optionals.getOrNull
 
 val mirageFairy2024ItemGroupCard = ItemGroupCard(
     MirageFairy2024.identifier("miragefairy2024"), "IFR25KU", "IFR25KU",
@@ -99,28 +94,16 @@ fun initCommonModule() {
 
     rootAdvancement.init()
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    platformProxy!!.registerModifyItemEnchantmentsHandler { itemStack, mutableItemEnchantments, enchantmentLookup ->
-        val item = itemStack.item as? ModifyItemEnchantmentsHandler ?: return@registerModifyItemEnchantmentsHandler
-        item.modifyItemEnchantments(itemStack, mutableItemEnchantments, enchantmentLookup)
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     platformProxy!!.registerModifyItemEnchantmentsHandler { itemInstance, mutableItemEnchantments, enchantmentLookup ->
         val item = itemInstance.typeHolder().value() as? ModifyItemEnchantmentsHandler ?: return@registerModifyItemEnchantmentsHandler
         item.modifyItemEnchantments(itemInstance, mutableItemEnchantments, enchantmentLookup)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     registerClientDebugItem("dump_biome_attributes", Blocks.OAK_SAPLING.toTextureSource(), 0xFFFF00FF.toInt()) { level, player, _, _ ->
         val lines = mutableListOf<List<String>>()
         level.registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach { biome ->
             lines += listOf(
-                // MIGRATION2612_0 ----- DELETE START ----- //
-                text { translate(biome.key().location().toLanguageKey("biome")) }.string,
-                // MIGRATION2612_0 ----- DELETE END ----- //
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 text { translate(biome.key().identifier().toLanguageKey("biome")) }.string,
-                // MIGRATION2612_0 +++++ ADD END +++++ */
                 "${biome.humidityCategory}",
                 "${biome.temperatureCategory}",
             )
@@ -133,12 +116,7 @@ fun initCommonModule() {
     }
     registerServerDebugItem("dump_biome_features", Blocks.SPRUCE_SAPLING.toTextureSource(), 0xFFFF00FF.toInt()) { level, player, _, _ ->
         fun Level.getBiomes() = this.registryAccess().lookupOrThrow(Registries.BIOME).listElements().toList()
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        fun Holder<*>.getId() = this.unwrapKey().getOrNull()?.location()?.string
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         fun Holder<*>.getId() = this.unwrapKey().getOrNull()?.identifier()?.string
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         fun Holder<Biome>.getPlacedFeatureSets() = this.value().generationSettings.features()
 
         // PlacedFeatureの単純リスト

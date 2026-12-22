@@ -19,34 +19,19 @@ import miragefairy2024.util.EnJa
 import miragefairy2024.util.HumidityCategory
 import miragefairy2024.util.Registration
 import miragefairy2024.util.TemperatureCategory
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.blockPropertiesOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.itemPropertiesOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerComposterInput
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.registerCutoutRenderLayer
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.tags.BlockTags
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.item.Item
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.IntegerProperty
@@ -54,14 +39,7 @@ import net.minecraft.world.level.material.PushReaction
 
 @Suppress("LeakingThis") // ブートストラップ問題のため解決不可能なので妥協する
 abstract class MagicPlantCard<B : MagicPlantBlock> {
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    companion object {
-        fun createCommonSettings(): BlockBehaviour.Properties = BlockBehaviour.Properties.of().noCollission().randomTicks().pushReaction(PushReaction.DESTROY)
-    }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     protected fun createCommonSettings(): BlockBehaviour.Properties = blockPropertiesOf(blockIdentifier).noCollision().randomTicks().pushReaction(PushReaction.DESTROY)
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     abstract fun getBlockPath(): String
     val blockIdentifier = MirageFairy2024.identifier(getBlockPath())
@@ -75,12 +53,7 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
     abstract fun getItemPath(): String
     val itemIdentifier = MirageFairy2024.identifier(getItemPath())
     abstract val itemName: EnJa
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val item = Registration(BuiltInRegistries.ITEM, itemIdentifier) { MagicPlantSeedItem(block.await(), Item.Properties()) }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val item = Registration(BuiltInRegistries.ITEM, itemIdentifier) { MagicPlantSeedItem(block.await(), itemPropertiesOf(itemIdentifier)) }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     private fun createBlockEntity(blockPos: BlockPos, blockState: BlockState) = MagicPlantBlockEntity(this, blockPos, blockState)
     val blockEntityType = Registration(BuiltInRegistries.BLOCK_ENTITY_TYPE, blockIdentifier) { BlockEntityType(::createBlockEntity, setOf(block.await())) }
@@ -112,9 +85,6 @@ abstract class MagicPlantCard<B : MagicPlantBlock> {
         item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         // 見た目
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        block.registerCutoutRenderLayer()
-        // MIGRATION2612_0 ----- DELETE END ----- //
         item.registerGeneratedModelGeneration()
 
         // 翻訳

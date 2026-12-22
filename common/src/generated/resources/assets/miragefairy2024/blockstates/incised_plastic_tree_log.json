@@ -5,8 +5,7 @@
       "y": 90
     },
     "facing=north": {
-      "model": "miragefairy2024:block/incised_plastic_tree_log",
-      "y": 0
+      "model": "miragefairy2024:block/incised_plastic_tree_log"
     },
     "facing=south": {
       "model": "miragefairy2024:block/incised_plastic_tree_log",

@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "miragefairy2024:noise",
   "ingredients": [
-    {
-      "tag": "c:storage_blocks/noise"
-    }
+    "#c:storage_blocks/noise"
   ],
   "result": {
     "count": 9,

@@ -11,9 +11,7 @@ import miragefairy2024.mod.magicplant.contents.TraitEffectKeyCard
 import miragefairy2024.util.Registration
 import miragefairy2024.util.get
 import miragefairy2024.util.getIdentifier
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.util.itemPropertiesOf
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.normal
 import miragefairy2024.util.randomInt
 import miragefairy2024.util.register
@@ -30,9 +28,7 @@ import net.minecraft.util.RandomSource
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.Item
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.item.ItemInstance
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.enchantment.EnchantmentHelper
 import net.minecraft.world.item.enchantment.Enchantments
@@ -60,12 +56,7 @@ abstract class SimpleMagicPlantCard<B : SimpleMagicPlantBlock> : MagicPlantCard<
     open fun getRareDrops(count: Int, random: RandomSource): List<ItemStack> = listOf()
     open fun getSpecialDrops(count: Int, random: RandomSource): List<ItemStack> = listOf()
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    val iconItem = Registration(BuiltInRegistries.ITEM, blockIdentifier * "_icon") { Item(Item.Properties()) }
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     val iconItem = Registration(BuiltInRegistries.ITEM, blockIdentifier * "_icon") { Item(itemPropertiesOf(blockIdentifier * "_icon")) }
-    // MIGRATION2612_0 +++++ ADD END +++++ */
 
     context(_: ModContext)
     override fun init() {
@@ -124,12 +115,7 @@ abstract class SimpleMagicPlantBlock(private val card: SimpleMagicPlantCard<*>, 
     override fun canPick(blockState: BlockState) = isMaxAge(blockState)
     override fun getBlockStateAfterPicking(blockState: BlockState) = withAge(0)
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun getAdditionalDrops(level: Level, blockPos: BlockPos, block: Block, blockState: BlockState, traitStacks: TraitStacks, traitEffects: MutableTraitEffects, randomTraitChances: Map<Trait, Double>, player: Player?, tool: ItemStack?): List<ItemStack> {
-    // MIGRATION2612_0 ----- DELETE END ----- //
-    /* MIGRATION2612_0 +++++ ADD START +++++ //
     override fun getAdditionalDrops(level: Level, blockPos: BlockPos, block: Block, blockState: BlockState, traitStacks: TraitStacks, traitEffects: MutableTraitEffects, randomTraitChances: Map<Trait, Double>, player: Player?, tool: ItemInstance?): List<ItemStack> {
-    // MIGRATION2612_0 +++++ ADD END +++++ */
         val drops = mutableListOf<ItemStack>()
 
         val fortune = if (tool != null) EnchantmentHelper.getItemEnchantmentLevel(level.registryAccess()[Registries.ENCHANTMENT, Enchantments.FORTUNE], tool).toDouble() else 0.0

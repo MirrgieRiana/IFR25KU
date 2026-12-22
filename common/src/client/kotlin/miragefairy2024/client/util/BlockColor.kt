@@ -1,5 +1,4 @@
 package miragefairy2024.client.util
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 
 import miragefairy2024.ModEvents
 import net.minecraft.client.color.block.BlockTintSource
@@ -19,4 +18,3 @@ fun registerBlockTintSources(register: (List<BlockTintSource>, Block) -> Unit) {
         register(listOf(tintSource), block)
     }
 }
-// MIGRATION2612_0 +++++ ADD END +++++ */

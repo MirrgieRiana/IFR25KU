@@ -1,5 +1,15 @@
 package miragefairy2024.client.neoforge
 
+import miragefairy2024.MirageFairy2024
+import miragefairy2024.client.mod.OutlineDrawState
+import miragefairy2024.client.mod.extractBlockPosesOutline
+import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.util.context.ContextKey
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent
+import net.neoforged.neoforge.common.NeoForge
+
 private val OUTLINE_DRAW_STATE = ContextKey<OutlineDrawState>(MirageFairy2024.identifier("block_poses_outline"))
 
 fun registerBlockPosesOutline() {

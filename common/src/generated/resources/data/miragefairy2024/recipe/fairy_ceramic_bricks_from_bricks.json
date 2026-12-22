@@ -3,12 +3,8 @@
   "category": "misc",
   "group": "miragefairy2024:fairy_ceramic_bricks",
   "key": {
-    "B": {
-      "item": "minecraft:bricks"
-    },
-    "F": {
-      "item": "miragefairy2024:fairy_scales"
-    }
+    "B": "minecraft:bricks",
+    "F": "miragefairy2024:fairy_scales"
   },
   "pattern": [
     "FB",

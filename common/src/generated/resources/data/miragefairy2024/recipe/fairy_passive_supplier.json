@@ -3,18 +3,10 @@
   "category": "misc",
   "group": "miragefairy2024:fairy_passive_supplier",
   "key": {
-    "#": {
-      "tag": "minecraft:planks"
-    },
-    "A": {
-      "item": "miragefairy2024:aura_stone"
-    },
-    "C": {
-      "item": "minecraft:barrel"
-    },
-    "D": {
-      "item": "minecraft:pink_dye"
-    }
+    "#": "#minecraft:planks",
+    "A": "miragefairy2024:aura_stone",
+    "C": "minecraft:barrel",
+    "D": "minecraft:pink_dye"
   },
   "pattern": [
     "#A#",
@@ -22,7 +14,6 @@
     "###"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:fairy_passive_supplier"
   }
 }

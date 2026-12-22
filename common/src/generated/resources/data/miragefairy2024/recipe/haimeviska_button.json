@@ -2,12 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "redstone",
   "ingredients": [
-    {
-      "item": "miragefairy2024:haimeviska_planks"
-    }
+    "miragefairy2024:haimeviska_planks"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:haimeviska_button"
   }
 }

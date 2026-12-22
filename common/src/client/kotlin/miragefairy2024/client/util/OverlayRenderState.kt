@@ -1,12 +1,8 @@
 package miragefairy2024.client.util
 
 import com.mojang.blaze3d.vertex.PoseStack
-import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.MultiBufferSource
-import net.minecraft.client.renderer.entity.ItemRenderer
-import net.minecraft.client.resources.model.BakedModel
-import net.minecraft.world.item.ItemDisplayContext
-import net.minecraft.world.item.ItemStack
+import net.minecraft.client.renderer.SubmitNodeCollector
+import net.minecraft.client.renderer.item.ItemStackRenderState
 import org.joml.Matrix4f
 
 class OverlayRenderState(

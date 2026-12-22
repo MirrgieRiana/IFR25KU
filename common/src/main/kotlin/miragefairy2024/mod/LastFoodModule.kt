@@ -9,7 +9,6 @@ import miragefairy2024.util.INSTANT_CODEC
 import miragefairy2024.util.INSTANT_STREAM_CODEC
 import miragefairy2024.util.get
 import miragefairy2024.util.optional
-import miragefairy2024.util.register
 import miragefairy2024.util.set
 import mirrg.kotlin.java.hydrogen.orNull
 import mirrg.kotlin.java.hydrogen.toOptional

@@ -5,32 +5,23 @@
   "inputs": [
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "miragefairy2024:fairy_plastic"
-      }
+      "Ingredient": "miragefairy2024:fairy_plastic"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "tag": "c:ingots/miragium"
-      }
+      "Ingredient": "#c:ingots/miragium"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "tag": "c:gems/magnetite"
-      }
+      "Ingredient": "#c:gems/magnetite"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:redstone"
-      }
+      "Ingredient": "minecraft:redstone"
     }
   ],
   "outputs": [
     {
-      "count": 1,
       "id": "miragefairy2024:xarpite"
     }
   ]

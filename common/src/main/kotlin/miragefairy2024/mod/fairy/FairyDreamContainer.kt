@@ -16,33 +16,22 @@ import miragefairy2024.util.list
 import miragefairy2024.util.mutate
 import miragefairy2024.util.obtain
 import miragefairy2024.util.opposite
-import miragefairy2024.util.register
 import miragefairy2024.util.registerServerDebugItem
 import miragefairy2024.util.sendToClient
+import miragefairy2024.util.set
 import miragefairy2024.util.string
 import miragefairy2024.util.success
-import miragefairy2024.util.sync
 import miragefairy2024.util.text
 import miragefairy2024.util.toTextureSource
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.minecraft.commands.Commands
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.commands.arguments.ResourceLocationArgument as IdentifierArgument
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.commands.arguments.IdentifierArgument
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.Items
@@ -63,12 +52,7 @@ fun initFairyDreamContainer() {
 
     registerServerDebugItem("debug_clear_fairy_dream", Items.STRING.toTextureSource(), 0xFF0000DD.toInt()) { level, player, _, _ ->
         player.fairyDreamContainer.set(FairyDreamContainer())
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        player.displayClientMessage(text { "Cleared fairy dream"() }, true)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         player.sendOverlayMessage(text { "Cleared fairy dream"() })
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
     registerServerDebugItem("debug_gain_fairy_dream", Items.STRING.toTextureSource(), 0xFF0000BB.toInt()) { level, player, hand, _ ->
         val fairyItemStack = player.getItemInHand(hand.opposite)
@@ -91,12 +75,7 @@ fun initFairyDreamContainer() {
         builder
             .then(
                 Commands.literal("dream")
-                    // MIGRATION2612_0 ----- DELETE START ----- //
-                    .requires { it.hasPermission(2) }
-                    // MIGRATION2612_0 ----- DELETE END ----- //
-                    /* MIGRATION2612_0 +++++ ADD START +++++ //
                     .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     .then(
                         Commands.literal("give")
                             .then(
@@ -121,12 +100,7 @@ fun initFairyDreamContainer() {
                                         val player = context.source.playerOrException
                                         if (!player.isAlive) throw deadPlayerCommandExceptionType.create(player.displayName)
                                         val id = context.getArgument("motif", Identifier::class.java)
-                                        // MIGRATION2612_0 ----- DELETE START ----- //
-                                        val motif = motifRegistry.get(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
-                                        // MIGRATION2612_0 ----- DELETE END ----- //
-                                        /* MIGRATION2612_0 +++++ ADD START +++++ //
                                         val motif = motifRegistry.getValue(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
-                                        // MIGRATION2612_0 +++++ ADD END +++++ */
                                         val count = player.gainFairyDream(setOf(motif))
                                         if (count == 1) {
                                             context.source.sendSuccess({ text { GIVE_ONE_SUCCESS_TRANSLATION(motif.displayName) } }, true)
@@ -162,12 +136,7 @@ fun initFairyDreamContainer() {
                                         val player = context.source.playerOrException
                                         if (!player.isAlive) throw deadPlayerCommandExceptionType.create(player.displayName)
                                         val id = context.getArgument("motif", Identifier::class.java)
-                                        // MIGRATION2612_0 ----- DELETE START ----- //
-                                        val motif = motifRegistry.get(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
-                                        // MIGRATION2612_0 ----- DELETE END ----- //
-                                        /* MIGRATION2612_0 +++++ ADD START +++++ //
                                         val motif = motifRegistry.getValue(id) ?: failure(text { UNKNOWN_MOTIF_TRANSLATION(id.string) })
-                                        // MIGRATION2612_0 +++++ ADD END +++++ */
                                         val have = player.fairyDreamContainer.getOrCreate()[motif]
                                         if (have) {
                                             player.fairyDreamContainer.mutate(FairyDreamContainer::copy) {
@@ -259,12 +228,7 @@ fun ServerPlayer.gainFairyDream(motifs: Set<Motif>): Int {
     actualAdditionalMotifs.forEach { motif ->
         if (motif.rare <= 9) {
             this.obtain(motif.createFairyItemStack())
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            this.displayClientMessage(text { GAIN_FAIRY_TRANSLATION(motif.displayName) }, true)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             this.sendOverlayMessage(text { GAIN_FAIRY_TRANSLATION(motif.displayName) })
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
         GainFairyDreamChannel.sendToClient(this, motif)
     }

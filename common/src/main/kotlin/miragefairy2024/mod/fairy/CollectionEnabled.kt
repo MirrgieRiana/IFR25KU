@@ -10,7 +10,6 @@ import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
 import miragefairy2024.util.get
 import miragefairy2024.util.invoke
-import miragefairy2024.util.register
 import miragefairy2024.util.registerServerPacketReceiver
 import miragefairy2024.util.set
 import miragefairy2024.util.text
@@ -52,12 +51,7 @@ fun initCollectionEnabled() {
         SetCollectionEnabledChannel.registerServerPacketReceiver { player, value ->
             player.collectionEnabled.set(value)
             player.sendAttachmentChangedEvent(COLLECTION_ENABLED_ATTACHMENT_TYPE)
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            player.displayClientMessage(text { if (value) COLLECTION_ENABLED_TRANSLATION() else COLLECTION_DISABLED_TRANSLATION() }, true)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             player.sendOverlayMessage(text { if (value) COLLECTION_ENABLED_TRANSLATION() else COLLECTION_DISABLED_TRANSLATION() })
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 

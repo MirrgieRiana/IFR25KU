@@ -4,9 +4,6 @@ import miragefairy2024.ModContext
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.util.registerBlockFamily
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.registerCutoutRenderLayer
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerLootTableGeneration
 import net.minecraft.world.item.DoubleHighBlockItem
 import net.minecraft.world.item.Item
@@ -28,11 +25,5 @@ class TreeDoorBlockCard(configuration: TreeBlockConfiguration, private val paren
 
         registerBlockFamily(parent, false) { it.door(block()) }
         block.registerLootTableGeneration { it, _ -> it.createDoorTable(block()) }
-        // MIGRATION2612_0 ----- DELETE START ----- //
-
-        // レンダリング
-        block.registerCutoutRenderLayer()
-
-        // MIGRATION2612_0 ----- DELETE END ----- //
     }
 }

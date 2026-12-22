@@ -10,10 +10,14 @@ import miragefairy2024.ModEvents
 import miragefairy2024.Modules
 import miragefairy2024.client.ClientProxyImpl
 import miragefairy2024.client.initClientModules
+import miragefairy2024.client.neoforge.collectCutoutBlockModels
+import miragefairy2024.client.neoforge.getCutoutBlockModel
 import miragefairy2024.client.neoforge.initNeoForgeClientModules
-/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.neoforge.registerBlockPosesOutline
+import miragefairy2024.client.neoforge.registerCutoutBlockModels
+import miragefairy2024.client.neoforge.registerItemModels
+import miragefairy2024.client.registerItemTintSources
 import miragefairy2024.client.util.registerBlockTintSources
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.clientProxy
 import miragefairy2024.platformProxy
 import miragefairy2024.util.Registration
@@ -26,9 +30,7 @@ import net.neoforged.fml.common.Mod
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
 import net.neoforged.fml.loading.FMLEnvironment
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.neoforged.neoforge.registries.RegisterEvent
 
 @Mod(MirageFairy2024.MOD_ID)
@@ -38,15 +40,9 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
             platformProxy = NeoForgePlatformProxy()
             Modules.init()
             initNeoForgeModule()
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            if (FMLEnvironment.dist == Dist.CLIENT) {
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             if (FMLEnvironment.getDist() == Dist.CLIENT) {
-            // MIGRATION2612_0 +++++ ADD END +++++ */
                 initClientModules()
                 initNeoForgeClientModules(modEventBus)
-                /* MIGRATION2612_0 +++++ ADD START +++++ //
                 registerItemModels(modEventBus)
                 registerCutoutBlockModels(modEventBus)
                 registerBlockPosesOutline()
@@ -60,7 +56,6 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
                         event.register(tintSources, block)
                     }
                 }
-                // MIGRATION2612_0 +++++ ADD END +++++ */
             }
         }
 

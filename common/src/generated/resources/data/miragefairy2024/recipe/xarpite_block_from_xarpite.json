@@ -3,36 +3,17 @@
   "category": "misc",
   "group": "miragefairy2024:xarpite_block",
   "ingredients": [
-    {
-      "tag": "c:gems/xarpite"
-    },
-    {
-      "tag": "c:gems/xarpite"
-    },
-    {
-      "tag": "c:gems/xarpite"
-    },
-    {
-      "tag": "c:gems/xarpite"
-    },
-    {
-      "tag": "c:gems/xarpite"
-    },
-    {
-      "tag": "c:gems/xarpite"
-    },
-    {
-      "tag": "c:gems/xarpite"
-    },
-    {
-      "tag": "c:gems/xarpite"
-    },
-    {
-      "tag": "c:gems/xarpite"
-    }
+    "#c:gems/xarpite",
+    "#c:gems/xarpite",
+    "#c:gems/xarpite",
+    "#c:gems/xarpite",
+    "#c:gems/xarpite",
+    "#c:gems/xarpite",
+    "#c:gems/xarpite",
+    "#c:gems/xarpite",
+    "#c:gems/xarpite"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:xarpite_block"
   }
 }

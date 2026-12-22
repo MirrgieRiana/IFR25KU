@@ -6,9 +6,9 @@ import miragefairy2024.mod.tree.TreeBlockConfiguration
 import miragefairy2024.mod.tree.createBaseWoodSetting
 import miragefairy2024.util.ModelData
 import miragefairy2024.util.ModelTexturesData
-import miragefairy2024.util.identifierOf
 import miragefairy2024.util.from
 import miragefairy2024.util.getIdentifier
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.on
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerFlammable

@@ -4,10 +4,10 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.passiveskill.effects.ElementPassiveSkillEffect.SPINE_DAMAGE_TYPE_TAG
 import miragefairy2024.util.EnJa
-import miragefairy2024.util.identifierOf
 import miragefairy2024.util.en
 import miragefairy2024.util.enJa
 import miragefairy2024.util.generator
+import miragefairy2024.util.identifierOf
 import miragefairy2024.util.ja
 import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerDynamicGeneration

@@ -3,36 +3,17 @@
   "category": "misc",
   "group": "miragefairy2024:noise_block",
   "ingredients": [
-    {
-      "tag": "c:gems/noise"
-    },
-    {
-      "tag": "c:gems/noise"
-    },
-    {
-      "tag": "c:gems/noise"
-    },
-    {
-      "tag": "c:gems/noise"
-    },
-    {
-      "tag": "c:gems/noise"
-    },
-    {
-      "tag": "c:gems/noise"
-    },
-    {
-      "tag": "c:gems/noise"
-    },
-    {
-      "tag": "c:gems/noise"
-    },
-    {
-      "tag": "c:gems/noise"
-    }
+    "#c:gems/noise",
+    "#c:gems/noise",
+    "#c:gems/noise",
+    "#c:gems/noise",
+    "#c:gems/noise",
+    "#c:gems/noise",
+    "#c:gems/noise",
+    "#c:gems/noise",
+    "#c:gems/noise"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:noise_block"
   }
 }

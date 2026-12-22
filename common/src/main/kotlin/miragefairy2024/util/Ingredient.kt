@@ -9,13 +9,7 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.crafting.Ingredient
 
 fun Item.toIngredient(): Ingredient = Ingredient.of(this)
-// MIGRATION2612_0 ----- DELETE START ----- //
-fun TagKey<Item>.toIngredient(): Ingredient = Ingredient.of(this)
-fun TagKey<Item>.toIngredient(items: HolderGetter<Item>): Ingredient = Ingredient.of(this)
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 fun TagKey<Item>.toIngredient(items: HolderGetter<Item>): Ingredient = Ingredient.of(items.getOrThrow(this))
-// MIGRATION2612_0 +++++ ADD END +++++ */
 
 @JvmName("toIngredientFromItems")
 fun Iterable<Item>.toIngredient(): Ingredient = Ingredient.of(*this.toList().toTypedArray())

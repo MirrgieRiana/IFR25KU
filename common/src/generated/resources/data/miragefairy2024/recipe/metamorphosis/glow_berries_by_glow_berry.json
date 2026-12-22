@@ -13,20 +13,15 @@
     },
     {
       "Amount": 4,
-      "Ingredient": {
-        "item": "miragefairy2024:aqua_vitae"
-      }
+      "Ingredient": "miragefairy2024:aqua_vitae"
     },
     {
       "Amount": 1,
-      "Ingredient": {
-        "item": "minecraft:dirt"
-      }
+      "Ingredient": "minecraft:dirt"
     }
   ],
   "outputs": [
     {
-      "count": 1,
       "id": "minecraft:glow_berries"
     }
   ]

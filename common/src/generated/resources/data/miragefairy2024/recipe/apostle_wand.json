@@ -3,19 +3,14 @@
   "category": "misc",
   "group": "miragefairy2024:apostle_wand",
   "key": {
-    "G": {
-      "tag": "c:ingots/gold"
-    },
-    "S": {
-      "item": "miragefairy2024:mirage_stem"
-    }
+    "G": "#c:ingots/gold",
+    "S": "miragefairy2024:mirage_stem"
   },
   "pattern": [
     " G",
     "S "
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:apostle_wand"
   }
 }

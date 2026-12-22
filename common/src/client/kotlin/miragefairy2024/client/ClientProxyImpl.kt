@@ -2,15 +2,14 @@ package miragefairy2024.client
 
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
+import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
 import dev.architectury.event.events.client.ClientTooltipEvent
-import dev.architectury.registry.client.rendering.ColorHandlerRegistry
-// MIGRATION2612_0 ----- DELETE START ----- //
-import dev.architectury.registry.client.rendering.RenderTypeRegistry
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.BlockColorProvider
 import miragefairy2024.ClientProxy
 import miragefairy2024.ItemColorProvider
 import miragefairy2024.MessageViewScreenDefinition
+import miragefairy2024.MirageFairy2024
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.client.mod.recipeviewer.vanilla.MessageViewScreen
@@ -22,41 +21,43 @@ import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
 import miragefairy2024.mod.recipeviewer.view.View
 import net.minecraft.client.Minecraft
+import net.minecraft.client.color.item.ItemTintSource
 import net.minecraft.client.gui.screens.MenuScreens
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.renderer.BiomeColors
-import net.minecraft.client.renderer.MultiBufferSource
-import net.minecraft.client.renderer.RenderType
-/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.block.BlockAndTintGetter
-// MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
-import net.minecraft.client.resources.model.BakedModel
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer
+import net.minecraft.client.renderer.item.ItemStackRenderState
+import net.minecraft.client.renderer.rendertype.RenderTypes
+import net.minecraft.client.renderer.state.level.CameraRenderState
+import net.minecraft.client.renderer.texture.OverlayTexture
+import net.minecraft.client.resources.model.geometry.QuadCollection
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.resources.ResourceLocation as Identifier
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.resources.Identifier
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.util.FormattedCharSequence
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.minecraft.world.level.BlockAndTintGetter
-// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.FoliageColor
 import net.minecraft.world.level.GrassColor
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
+import net.minecraft.world.phys.Vec3
+import org.joml.Matrix4f
 
 private val itemColorProviders = mutableMapOf<Identifier, ItemColorProvider>()
 
@@ -86,53 +87,25 @@ class ClientProxyImpl(private val cutoutModel: (Identifier) -> BlockStateModelPa
 
     override fun getItemTooltip(itemStack: ItemStack): List<Component> = Screen.getTooltipFromItem(Minecraft.getInstance(), itemStack)
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun registerCutoutRenderLayer(block: () -> Block) {
-        RenderTypeRegistry.register(RenderType.cutout(), block())
-    }
-
-    override fun registerTranslucentRenderLayer(block: () -> Block) {
-        RenderTypeRegistry.register(RenderType.translucent(), block())
-    }
-
-    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun getClientPlayer(): Player? = Minecraft.getInstance().player
 
     override fun getBlockColorProvider(block: Block): BlockColorProvider {
         return BlockColorProvider { blockState, level, blockPos, tintIndex ->
-            // MIGRATION2612_0 ----- DELETE START ----- //
-            Minecraft.getInstance().blockColors.getColor(blockState, level as BlockAndTintGetter?, blockPos, tintIndex)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
             val source = Minecraft.getInstance().blockColors.getTintSource(blockState, tintIndex) ?: return@BlockColorProvider -1
             if (level == null || blockPos == null) {
                 source.color(blockState)
             } else {
                 source.colorInWorld(blockState, level as BlockAndTintGetter, blockPos)
             }
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    override fun registerBlockColorProvider(block: () -> Block, provider: BlockColorProvider) {
-        ColorHandlerRegistry.registerBlockColors({ blockState, world, blockPos, tintIndex ->
-            provider(blockState, world, blockPos, tintIndex)
-        }, block())
-    }
-
-    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun getGrassBlockColorProvider() = BlockColorProvider { _, level, blockPos, _ ->
         if (level == null || blockPos == null) GrassColor.getDefaultColor() else BiomeColors.getAverageGrassColor(level as BlockAndTintGetter, blockPos)
     }
 
     override fun getFoliageBlockColorProvider() = BlockColorProvider { _, level, blockPos, _ ->
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        if (level == null || blockPos == null) FoliageColor.getDefaultColor() else BiomeColors.getAverageFoliageColor(level as BlockAndTintGetter, blockPos)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         if (level == null || blockPos == null) FoliageColor.FOLIAGE_DEFAULT else BiomeColors.getAverageFoliageColor(level as BlockAndTintGetter, blockPos)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun registerItemColorProvider(item: Item, provider: ItemColorProvider) {
@@ -166,12 +139,7 @@ class ClientProxyImpl(private val cutoutModel: (Identifier) -> BlockStateModelPa
     }
 
     override fun addToast(rootView: View) {
-        // MIGRATION2612_0 ----- DELETE START ----- //
-        Minecraft.getInstance().toasts.addToast(ViewToast(rootView))
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
         Minecraft.getInstance().toastManager.addToast(ViewToast(rootView))
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun ellipsizeText(text: FormattedText, maxWidth: Int, ellipsis: FormattedText): FormattedCharSequence = Minecraft.getInstance().font.ellipsize(text, maxWidth, ellipsis)

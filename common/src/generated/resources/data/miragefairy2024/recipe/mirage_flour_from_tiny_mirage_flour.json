@@ -2,36 +2,17 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "miragefairy2024:tiny_mirage_flour"
-    },
-    {
-      "item": "miragefairy2024:tiny_mirage_flour"
-    },
-    {
-      "item": "miragefairy2024:tiny_mirage_flour"
-    },
-    {
-      "item": "miragefairy2024:tiny_mirage_flour"
-    },
-    {
-      "item": "miragefairy2024:tiny_mirage_flour"
-    },
-    {
-      "item": "miragefairy2024:tiny_mirage_flour"
-    },
-    {
-      "item": "miragefairy2024:tiny_mirage_flour"
-    },
-    {
-      "item": "miragefairy2024:tiny_mirage_flour"
-    },
-    {
-      "item": "miragefairy2024:tiny_mirage_flour"
-    }
+    "miragefairy2024:tiny_mirage_flour",
+    "miragefairy2024:tiny_mirage_flour",
+    "miragefairy2024:tiny_mirage_flour",
+    "miragefairy2024:tiny_mirage_flour",
+    "miragefairy2024:tiny_mirage_flour",
+    "miragefairy2024:tiny_mirage_flour",
+    "miragefairy2024:tiny_mirage_flour",
+    "miragefairy2024:tiny_mirage_flour",
+    "miragefairy2024:tiny_mirage_flour"
   ],
   "result": {
-    "count": 1,
     "id": "miragefairy2024:mirage_flour"
   }
 }

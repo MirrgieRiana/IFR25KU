@@ -1,5 +1,12 @@
 package miragefairy2024.client.neoforge
 
+import miragefairy2024.client.getItemTints
+import miragefairy2024.client.hasItemColorProvider
+import miragefairy2024.client.util.CuboidItemModelOverlay
+import net.minecraft.client.renderer.item.CuboidItemModelWrapper
+import net.neoforged.bus.api.IEventBus
+import net.neoforged.neoforge.client.event.ModelEvent
+
 fun registerItemModels(modEventBus: IEventBus) {
     modEventBus.addListener(ModelEvent.ModifyBakingResult::class.java) { event ->
         event.bakingResult.itemStackModels().replaceAll { identifier, model ->
