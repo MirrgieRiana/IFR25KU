@@ -6,6 +6,7 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.common.CommandEvents
 import miragefairy2024.mod.common.deadPlayerCommandExceptionType
+import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.executesThrowable
 import miragefairy2024.util.failure
 import miragefairy2024.util.get
@@ -16,7 +17,6 @@ import miragefairy2024.util.list
 import miragefairy2024.util.mutate
 import miragefairy2024.util.obtain
 import miragefairy2024.util.opposite
-import miragefairy2024.util.register
 import miragefairy2024.util.registerServerDebugItem
 import miragefairy2024.util.sendToClient
 import miragefairy2024.util.string
@@ -24,9 +24,6 @@ import miragefairy2024.util.success
 import miragefairy2024.util.sync
 import miragefairy2024.util.text
 import miragefairy2024.util.toTextureSource
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.minecraft.commands.Commands
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.commands.arguments.ResourceLocationArgument as IdentifierArgument
@@ -47,12 +44,7 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.Items
 
-val FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE: AttachmentType<FairyDreamContainer> = AttachmentRegistry.create(MirageFairy2024.identifier("fairy_dream")) {
-    it.persistent(FairyDreamContainer.CODEC)
-    it.initializer(::FairyDreamContainer)
-    it.syncWith(FairyDreamContainer.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
+val FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("fairy_dream"), FairyDreamContainer.CODEC, FairyDreamContainer.STREAM_CODEC, true, ::FairyDreamContainer)
 
 val Entity.fairyDreamContainer get() = this[FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE]
 
