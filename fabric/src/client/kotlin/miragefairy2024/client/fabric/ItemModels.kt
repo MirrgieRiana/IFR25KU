@@ -9,11 +9,13 @@ import net.minecraft.client.renderer.item.CuboidItemModelWrapper
 import net.minecraft.client.resources.model.ModelBaker
 import net.minecraft.client.resources.model.ResolvedModel
 import net.minecraft.client.resources.model.geometry.QuadCollection
+import net.minecraft.core.registries.BuiltInRegistries
 
 fun registerItemModels() {
     ModelLoadingPlugin.register { context ->
         context.modifyItemModelBeforeBake().register { model, bakeContext ->
-            if (bakeContext.itemId() !in itemColorProviders || model !is CuboidItemModelWrapper.Unbaked) return@register model
+            val item = BuiltInRegistries.ITEM.getOptional(bakeContext.itemId()).orElse(null) ?: return@register model
+            if (item !in itemColorProviders || model !is CuboidItemModelWrapper.Unbaked) return@register model
             val baker: ModelBaker = bakeContext.bakingContext().blockModelBaker()
             val resolved: ResolvedModel = baker.getModel(model.model())
             val quads: QuadCollection = resolved.bakeTopGeometry(resolved.topTextureSlots, baker, BlockModelRotation.IDENTITY)
