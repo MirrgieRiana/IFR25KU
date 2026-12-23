@@ -3,8 +3,8 @@ package miragefairy2024.client
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import dev.architectury.event.events.client.ClientTooltipEvent
-import dev.architectury.registry.client.rendering.ColorHandlerRegistry
 // MIGRATION2612_0 ----- DELETE START ----- //
+import dev.architectury.registry.client.rendering.ColorHandlerRegistry
 import dev.architectury.registry.client.rendering.RenderTypeRegistry
 // MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.BlockColorProvider
@@ -17,6 +17,9 @@ import miragefairy2024.client.mod.recipeviewer.vanilla.MessageViewScreen
 import miragefairy2024.client.mod.recipeviewer.vanilla.ViewContainerScreen
 import miragefairy2024.client.util.ViewToast
 import miragefairy2024.client.util.ellipsize
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.util.itemColorProviders
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.util.stack
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
@@ -117,9 +120,14 @@ class ClientProxyImpl : ClientProxy<Screen> {
     }
 
     override fun registerItemColorProvider(item: Item, provider: ItemColorProvider) {
+        // MIGRATION2612_0 ----- DELETE START ----- //
         ColorHandlerRegistry.registerItemColors({ itemStack, tintIndex ->
             provider(itemStack, tintIndex)
         }, item)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        itemColorProviders[item] = provider
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun <T> registerRenderingProxyBlockEntityRendererFactory(blockEntityType: BlockEntityType<T>) where T : BlockEntity, T : RenderingProxyBlockEntity {
