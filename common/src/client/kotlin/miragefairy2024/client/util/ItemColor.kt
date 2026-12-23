@@ -19,8 +19,6 @@ fun registerItemTintSources(register: (Identifier, MapCodec<out ItemTintSource>)
     register(MirageFairy2024.identifier("registered_item_tint"), RegisteredItemTint.MAP_CODEC)
 }
 
-fun hasItemColorProvider(identifier: Identifier) = identifier in itemColorProviders
-
 fun getItemTints(quads: QuadCollection, existingTints: List<ItemTintSource>): List<ItemTintSource> {
     val tintCount = (quads.getAll().maxOfOrNull { it.materialInfo().tintIndex() } ?: -1) + 1
     if (tintCount <= existingTints.size) return existingTints
