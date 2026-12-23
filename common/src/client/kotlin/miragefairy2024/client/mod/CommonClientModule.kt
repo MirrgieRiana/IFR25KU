@@ -17,6 +17,7 @@ import miragefairy2024.MirageFairy2024
 // MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.ModContext
+import miragefairy2024.ModEvents
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.client.mixins.mixin.GameRendererAccessor
@@ -30,6 +31,7 @@ import miragefairy2024.mod.common.RenderBlockPosesOutlineListener
 import miragefairy2024.util.isValid
 import mirrg.kotlin.helium.max
 // MIGRATION2612_0 ----- DELETE START ----- //
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents as LevelRenderEvents
 // MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.KeyMapping
@@ -111,6 +113,12 @@ private val LINES_NO_DEPTH by lazy {
 // MIGRATION2612_0 ----- DELETE START ----- //
 context(_: ModContext)
 fun initCommonClientModule() {
+    ModelLoadingPlugin.register { context ->
+        ModEvents.onRegisterAdditionalBlockModel.fire {
+            context.addModels(it())
+        }
+    }
+
     CommonRenderingEvents.onRenderBlockPosesOutline.subscribe { listener ->
         LevelRenderEvents.LAST.register { context ->
             val minecraft = Minecraft.getInstance() ?: return@register
