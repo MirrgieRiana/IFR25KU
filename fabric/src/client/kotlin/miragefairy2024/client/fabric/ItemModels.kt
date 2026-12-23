@@ -2,7 +2,7 @@ package miragefairy2024.client.fabric
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 
 import miragefairy2024.client.util.getItemTints
-import miragefairy2024.client.util.hasItemColorProvider
+import miragefairy2024.client.util.itemColorProviders
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation
 import net.minecraft.client.renderer.item.CuboidItemModelWrapper
@@ -13,7 +13,7 @@ import net.minecraft.client.resources.model.geometry.QuadCollection
 fun registerItemModels() {
     ModelLoadingPlugin.register { context ->
         context.modifyItemModelBeforeBake().register { model, bakeContext ->
-            if (!hasItemColorProvider(bakeContext.itemId()) || model !is CuboidItemModelWrapper.Unbaked) return@register model
+            if (bakeContext.itemId() !in itemColorProviders || model !is CuboidItemModelWrapper.Unbaked) return@register model
             val baker: ModelBaker = bakeContext.bakingContext().blockModelBaker()
             val resolved: ResolvedModel = baker.getModel(model.model())
             val quads: QuadCollection = resolved.bakeTopGeometry(resolved.topTextureSlots, baker, BlockModelRotation.IDENTITY)
