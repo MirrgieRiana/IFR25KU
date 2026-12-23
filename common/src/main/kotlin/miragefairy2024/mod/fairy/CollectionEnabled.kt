@@ -21,7 +21,7 @@ import net.minecraft.world.entity.Entity
 val COLLECTION_ENABLED_TRANSLATION = Translation({ "${MirageFairy2024.identifier("collection_enabled").toLanguageKey()}" }, "Collection Enabled", "収集効果が有効")
 val COLLECTION_DISABLED_TRANSLATION = Translation({ "${MirageFairy2024.identifier("collection_disabled").toLanguageKey()}" }, "Collection Disabled", "収集効果が無効")
 
-val COLLECTION_ENABLED_ATTACHMENT_TYPE by lazy { EntityAttachmentType(MirageFairy2024.identifier("collection_enabled"), Codec.BOOL, ByteBufCodecs.BOOL, true) { true } }
+val COLLECTION_ENABLED_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("collection_enabled"), { Codec.BOOL }, { ByteBufCodecs.BOOL }, true) { true }
 
 val Entity.collectionEnabled get() = this[COLLECTION_ENABLED_ATTACHMENT_TYPE]
 
