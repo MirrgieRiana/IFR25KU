@@ -19,7 +19,7 @@ import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.Entity
 import java.math.BigInteger
 
-val FAIRY_HISTORY_CONTAINER_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("fairy_history_container"), FairyHistoryContainer.CODEC, FairyHistoryContainer.STREAM_CODEC, true, ::FairyHistoryContainer)
+val FAIRY_HISTORY_CONTAINER_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("fairy_history_container"), { FairyHistoryContainer.CODEC }, { FairyHistoryContainer.STREAM_CODEC }, true, ::FairyHistoryContainer)
 
 val Entity.fairyHistoryContainer get() = this[FAIRY_HISTORY_CONTAINER_ATTACHMENT_TYPE]
 

@@ -1,6 +1,9 @@
 package miragefairy2024.client.util
 
 import com.mojang.blaze3d.vertex.PoseStack
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.mixin.client.api.RenderItemHandler
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.client.Minecraft
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.MultiBufferSource
@@ -18,18 +21,33 @@ import net.minecraft.client.renderer.item.ItemStackRenderState
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.client.renderer.special.SpecialModelRenderer
 // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
+import net.minecraft.world.item.Item
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.block.state.BlockState
 // MIGRATION2612_0 ----- DELETE START ----- //
 import org.joml.Matrix4f
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.world.level.block.state.BlockState
 import org.joml.Matrix4fc
 import org.joml.Vector3fc
 import java.util.function.Consumer
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
+// MIGRATION2612_0 ----- DELETE START ----- //
+fun registerItemOverlay(matches: (Item) -> Boolean, addLayers: (ItemStack, OverlayRenderState) -> Unit) {
+    RenderItemHandler.listeners.add { stack, renderMode, leftHanded, matrices, vertexConsumers, light, overlay, model ->
+        if (!matches(stack.item)) return@add
+        matrices.stack {
+            model.transforms.getTransform(renderMode).apply(leftHanded, matrices)
+            addLayers(stack, OverlayRenderState(matrices, vertexConsumers, light, overlay))
+        }
+    }
+}
+
+// MIGRATION2612_0 ----- DELETE END ----- //
 class OverlayRenderState(
     // MIGRATION2612_0 ----- DELETE START ----- //
     private val matrices: PoseStack,
@@ -53,6 +71,15 @@ class OverlayRenderState(
             }
         }
     }
+
+    fun addBlock(blockState: BlockState, vararg transformations: Matrix4f) {
+        transformations.forEach { transformation ->
+            matrices.stack {
+                matrices.mulPose(transformation)
+                Minecraft.getInstance().blockRenderer.renderSingleBlock(blockState, matrices, vertexConsumers, light, overlay)
+            }
+        }
+    }
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     private class Layer(
@@ -70,12 +97,12 @@ class OverlayRenderState(
         addLayer(transformations.asList(), itemStackRenderState::submit)
     }
 
-    fun addBlock(blockState: BlockState, transformation: Matrix4fc, animated: Boolean) {
+    fun addBlock(blockState: BlockState, animated: Boolean, vararg transformations: Matrix4fc) {
         val blockModelRenderState = BlockModelRenderState()
         BlockModelResolver(Minecraft.getInstance().modelManager).update(blockModelRenderState, blockState, BLOCK_DISPLAY_CONTEXT)
         if (animated) output.setAnimated()
         output.appendModelIdentityElement(blockState)
-        addLayer(listOf(transformation), blockModelRenderState::submit)
+        addLayer(transformations.asList(), blockModelRenderState::submit)
     }
 
     private fun addLayer(transformations: List<Matrix4fc>, submit: (PoseStack, SubmitNodeCollector, Int, Int, Int) -> Unit) {
