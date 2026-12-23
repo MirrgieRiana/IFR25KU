@@ -2,12 +2,9 @@ package miragefairy2024.client.mod.fairyquest
 
 import com.mojang.math.Axis
 import miragefairy2024.ModContext
-import miragefairy2024.client.util.OverlayRenderState
-import miragefairy2024.client.util.stack
-import miragefairy2024.mixin.client.api.RenderItemHandler
+import miragefairy2024.client.util.registerItemOverlay
 import miragefairy2024.mod.fairyquest.FairyQuestCardCard
 import miragefairy2024.mod.fairyquest.getFairyQuestRecipe
-import miragefairy2024.util.isNotIn
 import net.minecraft.core.Direction
 import net.minecraft.util.Mth
 import net.minecraft.world.level.block.Blocks
@@ -22,14 +19,9 @@ private val BACK_ICON_TRANSFORMATION: Matrix4f = Matrix4f().translation(0F, 1F /
 
 context(_: ModContext)
 fun initFairyQuestClientModule() {
-    RenderItemHandler.listeners += RenderItemHandler { stack, renderMode, leftHanded, matrices, vertexConsumers, light, overlay, model ->
-        if (stack isNotIn FairyQuestCardCard.item()) return@RenderItemHandler
-        matrices.stack {
-            model.transforms.getTransform(renderMode).apply(leftHanded, matrices)
-            val layers = OverlayRenderState(matrices, vertexConsumers, light, overlay)
-            layers.addBlock(PORTAL_BLOCK_STATE, PORTAL_TRANSFORMATION)
-            val icon = stack.getFairyQuestRecipe()?.icon() ?: return@RenderItemHandler
-            layers.addItem(icon, FRONT_ICON_TRANSFORMATION, BACK_ICON_TRANSFORMATION)
-        }
+    registerItemOverlay({ it === FairyQuestCardCard.item() }) { stack, layers ->
+        layers.addBlock(PORTAL_BLOCK_STATE, PORTAL_TRANSFORMATION)
+        val icon = stack.getFairyQuestRecipe()?.icon() ?: return@registerItemOverlay
+        layers.addItem(icon, FRONT_ICON_TRANSFORMATION, BACK_ICON_TRANSFORMATION)
     }
 }
