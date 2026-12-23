@@ -21,7 +21,6 @@ import net.minecraft.resources.ResourceLocation as Identifier
 import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.Entity
-import java.util.function.Supplier
 
 class EntityAttachmentType<T : Any>(
     val identifier: Identifier,
@@ -32,7 +31,7 @@ class EntityAttachmentType<T : Any>(
 ) {
     private val attachmentType: AttachmentType<T> = AttachmentRegistry.create(identifier) {
         it.persistent(codec)
-        it.initializer(Supplier(initializer))
+        it.initializer(initializer)
         it.syncWith(streamCodec, AttachmentSyncPredicate.targetOnly())
         if (copyOnDeath) it.copyOnDeath()
     }
@@ -40,7 +39,11 @@ class EntityAttachmentType<T : Any>(
     fun get(entity: Entity) = entity.getAttached(attachmentType)
     fun getOrCreate(entity: Entity): T = entity.getAttachedOrCreate(attachmentType)
     fun set(entity: Entity, data: T?) {
-        if (data != null) entity.setAttached(attachmentType, data) else entity.removeAttached(attachmentType)
+        if (data != null) {
+            entity.setAttached(attachmentType, data)
+        } else {
+            entity.removeAttached(attachmentType)
+        }
     }
 
     context(_: ModContext)
