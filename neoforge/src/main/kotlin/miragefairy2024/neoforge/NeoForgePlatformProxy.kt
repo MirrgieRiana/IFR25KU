@@ -11,11 +11,10 @@ import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.enchanting.GetEnchantmentLevelEvent
 import net.neoforged.neoforge.registries.NeoForgeRegistries
 import net.neoforged.neoforge.registries.RegisterEvent
-import java.util.function.Supplier
 
 class NeoForgePlatformProxy(private val modEventBus: IEventBus) : PlatformProxy {
     override fun <T : Any> registerEntityAttachment(type: EntityAttachmentType<T>): EntityAttachmentType.Access<T> {
-        val builder: AttachmentType.Builder<T> = AttachmentType.builder(Supplier(type.initializer))
+        val builder: AttachmentType.Builder<T> = AttachmentType.builder(type.initializer)
         builder.serialize(type.codec())
         if (type.copyOnDeath) builder.copyOnDeath()
         val attachmentType: AttachmentType<T> = builder.sync({ holder, player -> holder === player }, type.streamCodec()).build()
@@ -26,7 +25,11 @@ class NeoForgePlatformProxy(private val modEventBus: IEventBus) : PlatformProxy 
             override fun get(entity: Entity) = entity.getExistingDataOrNull(attachmentType)
             override fun getOrCreate(entity: Entity): T = entity.getData(attachmentType)
             override fun set(entity: Entity, data: T?) {
-                if (data != null) entity.setData(attachmentType, data) else entity.removeData(attachmentType)
+                if (data != null) {
+                    entity.setData(attachmentType, data)
+                } else {
+                    entity.removeData(attachmentType)
+                }
             }
         }
     }
