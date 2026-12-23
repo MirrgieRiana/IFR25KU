@@ -4,11 +4,5 @@ package miragefairy2024.client
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
 import net.minecraft.resources.Identifier
 
-private val additionalBlockModelGetters = mutableMapOf<Identifier, () -> BlockStateModelPart>()
-
-fun registerAdditionalBlockModelGetter(identifier: Identifier, getter: () -> BlockStateModelPart) {
-    additionalBlockModelGetters[identifier] = getter
-}
-
-fun getAdditionalBlockModel(identifier: Identifier) = additionalBlockModelGetters.getValue(identifier)()
+val additionalBlockModelGetters = mutableMapOf<Identifier, () -> BlockStateModelPart>()
 // MIGRATION2612_0 +++++ ADD END +++++ */

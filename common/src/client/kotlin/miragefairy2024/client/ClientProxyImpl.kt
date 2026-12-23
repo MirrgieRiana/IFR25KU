@@ -234,7 +234,7 @@ private class RenderingProxyBlockEntityRenderer<T>(private val context: BlockEnt
                 Minecraft.getInstance().blockRenderer.modelRenderer.renderModel(matrices.last(), vertexConsumer, null, bakedModel, 1.0F, 1.0F, 1.0F, light, overlay)
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
-                val parts = listOf(getAdditionalBlockModel(identifier))
+                val parts = listOf(additionalBlockModelGetters.getValue(identifier)())
                 record { pose, collector ->
                     collector.submitBlockModel(pose, RenderTypes.cutoutMovingBlock(), parts, intArrayOf(), light, overlay, 0)
                 }
