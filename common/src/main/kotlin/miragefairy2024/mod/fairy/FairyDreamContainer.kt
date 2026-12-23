@@ -44,7 +44,7 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.Items
 
-val FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("fairy_dream"), { FairyDreamContainer.CODEC }, { FairyDreamContainer.STREAM_CODEC }, true, ::FairyDreamContainer)
+val FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE by lazy { EntityAttachmentType(MirageFairy2024.identifier("fairy_dream"), FairyDreamContainer.CODEC, FairyDreamContainer.STREAM_CODEC, true, ::FairyDreamContainer) }
 
 val Entity.fairyDreamContainer get() = this[FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE]
 
