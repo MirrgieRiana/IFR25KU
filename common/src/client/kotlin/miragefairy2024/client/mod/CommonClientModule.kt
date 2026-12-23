@@ -13,14 +13,14 @@ import com.mojang.blaze3d.vertex.VertexFormat
 import miragefairy2024.MirageFairy2024
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.ModContext
+// MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.ModEvents
+// MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.client.mixins.mixin.GameRendererAccessor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.mod.fairy.soulStreamKeyMappingCard
 import miragefairy2024.client.mod.fairy.toggleCollectionEnabledKeyMappingCard
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.client.registerAdditionalBlockModels
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.mod.common.CommonRenderingEvents
 import miragefairy2024.mod.common.KeyMappingType
 import miragefairy2024.mod.common.RenderBlockPosesOutlineContext
@@ -106,8 +106,8 @@ context(_: ModContext)
 fun initCommonClientModule() {
     // MIGRATION2612_0 ----- DELETE START ----- //
     ModelLoadingPlugin.register { context ->
-        registerAdditionalBlockModels {
-            context.addModels(it)
+        ModEvents.onRegisterAdditionalBlockModel.fire {
+            context.addModels(it())
         }
     }
 
