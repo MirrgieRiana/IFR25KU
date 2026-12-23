@@ -27,10 +27,12 @@ class OverlayRenderState(
         }
     }
 
-    fun addBlock(blockState: BlockState, transformation: Matrix4f) {
-        matrices.stack {
-            matrices.mulPose(transformation)
-            Minecraft.getInstance().blockRenderer.renderSingleBlock(blockState, matrices, vertexConsumers, light, overlay)
+    fun addBlock(blockState: BlockState, vararg transformations: Matrix4f) {
+        transformations.forEach { transformation ->
+            matrices.stack {
+                matrices.mulPose(transformation)
+                Minecraft.getInstance().blockRenderer.renderSingleBlock(blockState, matrices, vertexConsumers, light, overlay)
+            }
         }
     }
 }
