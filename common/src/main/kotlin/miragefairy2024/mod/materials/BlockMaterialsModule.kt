@@ -62,7 +62,9 @@ import miragefairy2024.util.registerChild
 import miragefairy2024.util.registerComposterInput
 import miragefairy2024.util.registerCompressionRecipeGeneration
 import miragefairy2024.util.registerCrossBlockModelGeneration
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.registerCutoutRenderLayer
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerFlammable
 import miragefairy2024.util.registerGeneratedModelGeneration
@@ -74,7 +76,9 @@ import miragefairy2024.util.registerShapelessRecipeGeneration
 import miragefairy2024.util.registerSingletonBlockStateGeneration
 import miragefairy2024.util.registerSmeltingRecipeGeneration
 import miragefairy2024.util.registerStonecutterRecipeGeneration
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.registerTranslucentRenderLayer
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerVariantsBlockStateGeneration
 import miragefairy2024.util.string
 import miragefairy2024.util.times
@@ -534,7 +538,12 @@ open class BlockMaterialCard(
         ) {
             override fun createBlockProperties(): BlockBehaviour.Properties = super.createBlockProperties().noOcclusion().lightLevel { 15 }.isRedstoneConductor { _, _, _ -> false }
             override suspend fun createBlock(properties: BlockBehaviour.Properties) = SemiOpaqueTransparentBlock(properties)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         }.translucent().sound(SoundType.GLASS).needTool(ToolType.PICKAXE, ToolLevel.IRON).beaconBase().init {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        }.sound(SoundType.GLASS).needTool(ToolType.PICKAXE, ToolLevel.IRON).beaconBase().init {
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             registerCompressionRecipeGeneration(MaterialCard.LUMINITE.item, { MaterialCard.LUMINITE.ore!!.ingredient(it) }, item, { ore!!.ingredient(it) })
         }
         val DRYWALL = !BlockMaterialCard(
@@ -574,7 +583,12 @@ open class BlockMaterialCard(
         ) {
             override suspend fun createBlock(properties: BlockBehaviour.Properties) = LocalVacuumDecayBlock(properties)
             context(_: ModContext) override fun initModelGeneration() = block.registerModelGeneration { createLocalVacuumDecayModel(block()) }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         }.cutout().sound(SoundType.SLIME_BLOCK).invincible().speed(0.5F)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        }.sound(SoundType.SLIME_BLOCK).invincible().speed(0.5F)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         val AURA_STONE = !BlockMaterialCard(
             "aura_stone", EnJa("Aura Stone", "霊氣石"),
             PoemList(3).poem(EnJa("It absorbs auras and seals them away", "呼吸する石。")),
@@ -626,7 +640,12 @@ open class BlockMaterialCard(
             }
 
             context(_: ModContext) override fun initModelGeneration() = Unit
+        // MIGRATION2612_0 ----- DELETE START ----- //
         }.cutout().sound(SoundType.GLASS).needTool(ToolType.PICKAXE, ToolLevel.STONE).soulStream().beaconBase().noSpawn().tag(BlockTags.IMPERMEABLE).init {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        }.sound(SoundType.GLASS).needTool(ToolType.PICKAXE, ToolLevel.STONE).soulStream().beaconBase().noSpawn().tag(BlockTags.IMPERMEABLE).init {
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             // インベントリ内のモデル
             registerModelGeneration({ "block/" * identifier }) { createFairyCrystalGlassBlockModel("block/" * identifier * "_frame") }
             // 枠パーツモデル
@@ -745,7 +764,12 @@ open class BlockMaterialCard(
             ) {
                 override fun createBlockProperties(): BlockBehaviour.Properties = super.createBlockProperties().noOcclusion().isRedstoneConductor { _, _, _ -> false }.isSuffocating { _, _, _ -> false }.isViewBlocking { _, _, _ -> false }.pushReaction(PushReaction.PUSH_ONLY)
                 override suspend fun createBlock(properties: BlockBehaviour.Properties) = SemiOpaqueTransparentBlock(properties)
+            // MIGRATION2612_0 ----- DELETE START ----- //
             }.translucent().sound(SoundType.TUFF).init {
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            }.sound(SoundType.TUFF).init {
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 registerCompressionRecipeGeneration(lower, { lower().toIngredient() }, item, { item().toIngredient() })
                 registerSimpleMachineRecipeGeneration(
                     AthanorRecipeCard,
@@ -824,7 +848,7 @@ open class BlockMaterialCard(
             }.translucent().sound(SoundType.HONEY_BLOCK).speed(0.4F).jump(0.5F).tag(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON).init {
             // MIGRATION2612_0 ----- DELETE END ----- //
             /* MIGRATION2612_0 +++++ ADD START +++++ //
-            }.translucent().sound(SoundType.HONEY_BLOCK).speed(0.4F).jump(0.5F).tag(BlockTags.SUPPORT_OVERRIDE_SNOW_LAYER).init {
+            }.sound(SoundType.HONEY_BLOCK).speed(0.4F).jump(0.5F).tag(BlockTags.SUPPORT_OVERRIDE_SNOW_LAYER).init {
             // MIGRATION2612_0 +++++ ADD END +++++ */
                 registerCompressionRecipeGeneration(lower, { lower().toIngredient() }, item, { item().toIngredient() })
             }
@@ -949,7 +973,12 @@ open class BlockMaterialCard(
                     })
                 }
             }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         }.cutout().sound(SoundType.GRASS).tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.SWORD_EFFICIENT, BlockTags.REPLACEABLE, BlockTags.REPLACEABLE_BY_TREES).init {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        }.sound(SoundType.GRASS).tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.SWORD_EFFICIENT, BlockTags.REPLACEABLE, BlockTags.REPLACEABLE_BY_TREES).init {
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             item.registerBlockGeneratedModelGeneration(block)
             block.registerFlammable(60, 100)
             registerShapelessRecipeGeneration(MaterialCard.FAIRY_SCALES.item) {
@@ -989,7 +1018,12 @@ open class BlockMaterialCard(
                     it.createGrassDrops(block())
                 }
             }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         }.cutout().sound(SoundType.GRASS).tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.SWORD_EFFICIENT, BlockTags.REPLACEABLE, BlockTags.REPLACEABLE_BY_TREES).init {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        }.sound(SoundType.GRASS).tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.SWORD_EFFICIENT, BlockTags.REPLACEABLE, BlockTags.REPLACEABLE_BY_TREES).init {
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             item.registerBlockGeneratedModelGeneration(block)
             block.registerFlammable(60, 100)
             item.registerComposterInput(0.3F)
@@ -1029,7 +1063,12 @@ open class BlockMaterialCard(
                     })
                 }
             }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         }.cutout().sound(SoundType.GRASS).tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.SWORD_EFFICIENT, BlockTags.REPLACEABLE, BlockTags.REPLACEABLE_BY_TREES).init {
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        }.sound(SoundType.GRASS).tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.SWORD_EFFICIENT, BlockTags.REPLACEABLE, BlockTags.REPLACEABLE_BY_TREES).init {
+        // MIGRATION2612_0 +++++ ADD END +++++ */
             item.registerBlockGeneratedModelGeneration(block)
             block.registerFlammable(60, 100)
             registerShapelessRecipeGeneration(MaterialCard.PLASTIC_TREE_SAP.item) {
@@ -1205,6 +1244,7 @@ private fun <T : BlockMaterialCard> T.init(initializer: context(ModContext) T.()
     }
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 private fun <T : BlockMaterialCard> T.cutout() = this.init {
     block.registerCutoutRenderLayer()
 }
@@ -1213,6 +1253,7 @@ private fun <T : BlockMaterialCard> T.translucent() = this.init {
     block.registerTranslucentRenderLayer()
 }
 
+// MIGRATION2612_0 ----- DELETE END ----- //
 @JvmName("blockTag")
 private fun <T : BlockMaterialCard> T.tag(vararg tags: TagKey<Block>) = this.init {
     tags.forEach {

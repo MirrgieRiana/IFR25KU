@@ -16,7 +16,6 @@ import miragefairy2024.util.mutate
 import miragefairy2024.util.obtain
 import miragefairy2024.util.plus
 import miragefairy2024.util.randomInt
-import miragefairy2024.util.register
 import miragefairy2024.util.removeItemStackFromMainInventoryAndOffhand
 import miragefairy2024.util.text
 import miragefairy2024.util.weightedRandom

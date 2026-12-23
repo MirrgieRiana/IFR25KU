@@ -8,14 +8,11 @@ import miragefairy2024.MessageViewScreenDefinition
 import miragefairy2024.ModContext
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.bootstrapMinecraftTestRegistries
+import miragefairy2024.client.mixins.api.ContainerScreenLayout
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.mixins.api.SlotPositionSetter
 import miragefairy2024.client.mod.recipeviewer.RenderOverflow
-import miragefairy2024.client.mod.recipeviewer.ViewRendererRegistry
-import miragefairy2024.client.mod.recipeviewer.common.ItemViewRenderer
-import miragefairy2024.client.mod.recipeviewer.common.MultiLineTextViewRenderer
-import miragefairy2024.client.mod.recipeviewer.common.NinePatchImageViewRenderer
-import miragefairy2024.client.mod.recipeviewer.common.TooltipBackgroundViewRenderer
+import miragefairy2024.client.mod.recipeviewer.initTestViewRenderers
 import miragefairy2024.client.util.ViewToast
 import miragefairy2024.mod.TooltipViewerScreenContent
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
@@ -30,15 +27,11 @@ import miragefairy2024.mod.recipeviewer.views.Child
 import miragefairy2024.mod.recipeviewer.views.DynamicView
 import miragefairy2024.mod.recipeviewer.views.EmptyView
 import miragefairy2024.mod.recipeviewer.views.FixedWidgetView
-import miragefairy2024.mod.recipeviewer.views.ItemView
 import miragefairy2024.mod.recipeviewer.views.ListView
 import miragefairy2024.mod.recipeviewer.views.MenuSlotView
-import miragefairy2024.mod.recipeviewer.views.MultiLineTextView
-import miragefairy2024.mod.recipeviewer.views.NinePatchImageView
 import miragefairy2024.mod.recipeviewer.views.SpaceView
 import miragefairy2024.mod.recipeviewer.views.StackView
 import miragefairy2024.mod.recipeviewer.views.TextButtonView
-import miragefairy2024.mod.recipeviewer.views.TooltipBackgroundView
 import miragefairy2024.mod.recipeviewer.views.XFlatScrollbarView
 import miragefairy2024.mod.recipeviewer.views.XInventoryScrollbarView
 import miragefairy2024.mod.recipeviewer.views.XListView
@@ -132,7 +125,19 @@ private class ClippedSlotView(val slot: Slot) : FixedWidgetView(IntPoint(40, 40)
     var clipBounds = IntRectangle.ZERO
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 private class ClippedSlotTestScreen(menu: AbstractContainerMenu, inventory: Inventory, private val view: ClippedSlotView) : ViewContainerScreen<AbstractContainerMenu>(menu, inventory, text { empty() }) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+private class ClippedSlotTestScreen(menu: AbstractContainerMenu, inventory: Inventory, private val view: ClippedSlotView) : ViewContainerScreen<AbstractContainerMenu>(menu, inventory, text { empty() }), ContainerScreenLayout {
+    var configuredImageSize: IntPoint? = null
+        private set
+
+    override fun `mirageFairy2024$setImageSize`(width: Int, height: Int) {
+        configuredImageSize = IntPoint(width, height)
+    }
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
     override fun createRootView(screenEventSource: ScreenEventSource) = view
 
     fun setClip(offsetX: Int, offsetY: Int) {
@@ -165,13 +170,10 @@ class VanillaViewPlacersTest {
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         bootstrapMinecraftTestRegistries()
         // MIGRATION2612_0 +++++ ADD END +++++ */
+        initTestViewRenderers()
         with(ModContext()) {
             initVanillaViewPlacers()
         }
-        ViewRendererRegistry.register(NinePatchImageView::class.java, NinePatchImageViewRenderer)
-        ViewRendererRegistry.register(TooltipBackgroundView::class.java, TooltipBackgroundViewRenderer)
-        ViewRendererRegistry.register(ItemView::class.java, ItemViewRenderer)
-        ViewRendererRegistry.register(MultiLineTextView::class.java, MultiLineTextViewRenderer)
         VANILLA_VIEW_PLACER_REGISTRY.register { context, view: ClippedSlotView, _ ->
             val remover = context.registerMenuSlotPlacement(view.slot.index) { view.clipBounds }
             object : ViewController {
@@ -355,6 +357,7 @@ class VanillaViewPlacersTest {
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
                 screen.init(100, 100)
+                Assertions.assertEquals(IntPoint(40, 40), screen.configuredImageSize)
                 // MIGRATION2612_0 +++++ ADD END +++++ */
                 listOf(IntPoint(-17, 0), IntPoint(32, 0), IntPoint(0, -17), IntPoint(0, 32)).forEach { (x, y) ->
                     screen.setClip(x, y)

@@ -4,7 +4,7 @@ description: 春日部つむぎとずんだもんがアタノールを使って�
 layout: theater
 header:
   teaser: ./athanor.teaser.webp
-tags: [ IFR劇場, アタノール, パン, 固形燃料, 砂糖, ハイメヴィスカの樹液, ヴェロペデリコラ ]
+tags: [ IFR劇場, アタノール, パン, 固形燃料, 砂糖, ハイメヴィスカの樹液, ヴェロペデリコラ, 世界観表現 ]
 ---
 
 {% image "./athanor.teaser.webp" alt="青空の下の草原に据えられ、正面に焚口が開き、上へ煙突が伸びた赤褐色のレンガ造りのアタノール" %}

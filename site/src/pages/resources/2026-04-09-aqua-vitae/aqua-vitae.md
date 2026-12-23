@@ -4,7 +4,7 @@ description: 春日部つむぎとずんだもんが生命の水をアタノー�
 layout: theater
 header:
   teaser: ./aqua-vitae.teaser.png
-tags: [ IFR劇場, 生命の水, アタノール, 豚肉, 肉, 土, 妖精 ]
+tags: [ IFR劇場, 生命の水, アタノール, 豚肉, 肉, 土, 妖精, 世界観表現 ]
 ---
 
 {% say tsumugi3 %}やっほ～！センパーイ、何してんの？{% endsay %}
