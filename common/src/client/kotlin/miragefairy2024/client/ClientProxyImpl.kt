@@ -37,9 +37,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
 import net.minecraft.client.resources.model.BakedModel
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.minecraft.core.registries.BuiltInRegistries
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -129,7 +126,7 @@ class ClientProxyImpl : ClientProxy<Screen> {
         }, item)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
-        itemColorProviders[BuiltInRegistries.ITEM.getKey(item)] = provider
+        itemColorProviders[item] = provider
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
