@@ -2,10 +2,12 @@ package miragefairy2024.client.mod
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.ModEvents
 import miragefairy2024.client.lib.MachineScreen
 import miragefairy2024.client.util.registerHandledScreen
 import miragefairy2024.mod.fairybuilding.FOLIA_TRANSLATION
 import miragefairy2024.mod.fairybuilding.FairyBuildingCard
+import miragefairy2024.mod.fairybuilding.FairyBuildingModelCard
 import miragefairy2024.mod.fairybuilding.FairyBuildingScreenHandler
 import miragefairy2024.mod.fairybuilding.FairyCollectorCard
 import miragefairy2024.mod.fairybuilding.FairyCollectorScreenHandler
@@ -27,6 +29,10 @@ import kotlin.math.roundToInt
 
 context(_: ModContext)
 fun initFairyBuildingClientModule() {
+    FairyBuildingModelCard.entries.forEach { card ->
+        ModEvents.onRegisterAdditionalBlockModel { card.identifier }
+    }
+
     FairyHouseCard.screenHandlerType.registerHandledScreen { gui, inventory, title -> FairyHouseScreen(FairyHouseCard, MachineScreen.Arguments(gui, inventory, title)) }
     FairyCollectorCard.screenHandlerType.registerHandledScreen { gui, inventory, title -> FairyCollectorScreen(FairyCollectorCard, MachineScreen.Arguments(gui, inventory, title)) }
 }

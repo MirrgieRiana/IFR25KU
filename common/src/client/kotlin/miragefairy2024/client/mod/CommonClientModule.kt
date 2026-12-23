@@ -13,12 +13,12 @@ import com.mojang.blaze3d.vertex.VertexFormat
 import miragefairy2024.MirageFairy2024
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.ModContext
+import miragefairy2024.ModEvents
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.client.mixins.mixin.GameRendererAccessor
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.mod.fairy.soulStreamKeyMappingCard
 import miragefairy2024.client.mod.fairy.toggleCollectionEnabledKeyMappingCard
-import miragefairy2024.client.registerAdditionalBlockModels
 import miragefairy2024.mod.common.CommonRenderingEvents
 import miragefairy2024.mod.common.KeyMappingType
 import miragefairy2024.mod.common.RenderBlockPosesOutlineContext
@@ -103,8 +103,8 @@ private val LINES_NO_DEPTH by lazy {
 context(_: ModContext)
 fun initCommonClientModule() {
     ModelLoadingPlugin.register { context ->
-        registerAdditionalBlockModels {
-            context.addModels(it)
+        ModEvents.onRegisterAdditionalBlockModel.fire {
+            context.addModels(it())
         }
     }
 
