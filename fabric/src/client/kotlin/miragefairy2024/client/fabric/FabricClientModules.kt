@@ -4,7 +4,7 @@ import miragefairy2024.ModContext
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.ModEvents
 import miragefairy2024.client.mod.OutlineDrawState
-import miragefairy2024.client.mod.extractBlockPosesOutline
+import miragefairy2024.client.mod.extractOutlineDrawState
 // MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.client.mod.particle.ParticleProviderRegistry
@@ -41,7 +41,7 @@ fun initFabricClientModules() {
         val outlineDrawStateKey: RenderStateDataKey<OutlineDrawState> = RenderStateDataKey.create()
 
         LevelRenderEvents.END_EXTRACTION.register { context ->
-            (context.levelState() as FabricRenderState).setData(outlineDrawStateKey, extractBlockPosesOutline(context.level()))
+            (context.levelState() as FabricRenderState).setData(outlineDrawStateKey, extractOutlineDrawState(context.level()))
         }
 
         LevelRenderEvents.END_MAIN.register { context ->

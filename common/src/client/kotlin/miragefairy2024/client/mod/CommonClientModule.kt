@@ -149,7 +149,7 @@ class OutlineDrawState(val outlines: List<Outline>, val lineWidth: Float) {
     }
 }
 
-fun extractBlockPosesOutline(level: ClientLevel): OutlineDrawState? {
+fun extractOutlineDrawState(level: ClientLevel): OutlineDrawState? {
     val minecraft: Minecraft = Minecraft.getInstance()
     val player = minecraft.player ?: return null
     if (!player.isValid) return null

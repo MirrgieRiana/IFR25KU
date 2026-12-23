@@ -11,7 +11,7 @@ import miragefairy2024.ModContext
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.ModEvents
 import miragefairy2024.client.mod.OutlineDrawState
-import miragefairy2024.client.mod.extractBlockPosesOutline
+import miragefairy2024.client.mod.extractOutlineDrawState
 // MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.client.mod.particle.ParticleProviderRegistry
@@ -68,7 +68,7 @@ fun initNeoForgeClientModules(modEventBus: IEventBus) {
         val outlineDrawStateKey = ContextKey<OutlineDrawState>(MirageFairy2024.identifier("block_poses_outline"))
 
         NeoForge.EVENT_BUS.addListener(ExtractLevelRenderStateEvent::class.java) { event ->
-            event.renderState.setRenderData(outlineDrawStateKey, extractBlockPosesOutline(event.level))
+            event.renderState.setRenderData(outlineDrawStateKey, extractOutlineDrawState(event.level))
         }
 
         NeoForge.EVENT_BUS.addListener(RenderLevelStageEvent.AfterTranslucentParticles::class.java) { event ->
