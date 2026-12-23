@@ -15,9 +15,9 @@ import net.neoforged.neoforge.registries.RegisterEvent
 class NeoForgePlatformProxy(private val modEventBus: IEventBus) : PlatformProxy {
     override fun <T : Any> registerEntityAttachment(type: EntityAttachmentType<T>): EntityAttachmentType.Access<T> {
         val builder: AttachmentType.Builder<T> = AttachmentType.builder(type.initializer)
-        builder.serialize(type.codec)
+        builder.serialize(type.codec())
         if (type.copyOnDeath) builder.copyOnDeath()
-        val attachmentType: AttachmentType<T> = builder.sync({ holder, player -> holder === player }, type.streamCodec).build()
+        val attachmentType: AttachmentType<T> = builder.sync({ holder, player -> holder === player }, type.streamCodec()).build()
         modEventBus.addListener(RegisterEvent::class.java) {
             it.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, type.identifier) { attachmentType }
         }

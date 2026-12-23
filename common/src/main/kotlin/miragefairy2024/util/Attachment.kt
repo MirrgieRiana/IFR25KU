@@ -16,8 +16,8 @@ import net.minecraft.world.entity.Entity
 
 class EntityAttachmentType<T : Any>(
     val identifier: Identifier,
-    val codec: Codec<T>,
-    val streamCodec: StreamCodec<in RegistryFriendlyByteBuf, T>,
+    val codec: () -> Codec<T>,
+    val streamCodec: () -> StreamCodec<in RegistryFriendlyByteBuf, T>,
     val copyOnDeath: Boolean,
     val initializer: () -> T,
 ) {
