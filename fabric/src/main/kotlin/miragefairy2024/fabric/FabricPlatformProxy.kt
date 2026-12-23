@@ -11,13 +11,12 @@ import net.minecraft.core.registries.Registries
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.ComposterBlock
-import java.util.function.Supplier
 
 class FabricPlatformProxy : PlatformProxy {
     override fun <T : Any> registerEntityAttachment(type: EntityAttachmentType<T>): EntityAttachmentType.Access<T> {
         val attachmentType: AttachmentType<T> = AttachmentRegistry.create(type.identifier) {
             it.persistent(type.codec())
-            it.initializer(Supplier(type.initializer))
+            it.initializer(type.initializer)
             it.syncWith(type.streamCodec(), AttachmentSyncPredicate.targetOnly())
             if (type.copyOnDeath) it.copyOnDeath()
         }
@@ -25,7 +24,11 @@ class FabricPlatformProxy : PlatformProxy {
             override fun get(entity: Entity) = entity.getAttached(attachmentType)
             override fun getOrCreate(entity: Entity): T = entity.getAttachedOrCreate(attachmentType)
             override fun set(entity: Entity, data: T?) {
-                if (data != null) entity.setAttached(attachmentType, data) else entity.removeAttached(attachmentType)
+                if (data != null) {
+                    entity.setAttached(attachmentType, data)
+                } else {
+                    entity.removeAttached(attachmentType)
+                }
             }
         }
     }
