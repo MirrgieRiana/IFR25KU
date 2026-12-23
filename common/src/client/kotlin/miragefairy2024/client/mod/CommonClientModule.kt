@@ -229,7 +229,7 @@ private fun extractBlockPosesOutline(listener: RenderBlockPosesOutlineListener, 
     return Outline(blockPosesOutline.blockPoses, FastColor.ARGB32.color(alpha, red, green, blue))
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    return Outline(blockPosesOutline.blockPoses.toSet(), ARGB.color(alpha, red, green, blue))
+    return Outline(blockPosesOutline.blockPoses, ARGB.color(alpha, red, green, blue))
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
