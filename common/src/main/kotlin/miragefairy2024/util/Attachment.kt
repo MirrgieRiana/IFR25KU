@@ -19,8 +19,8 @@ import net.minecraft.world.entity.Entity
 
 class EntityAttachmentType<T : Any>(
     val identifier: Identifier,
-    val codec: Codec<T>,
-    val streamCodec: StreamCodec<in RegistryFriendlyByteBuf, T>,
+    val codec: () -> Codec<T>,
+    val streamCodec: () -> StreamCodec<in RegistryFriendlyByteBuf, T>,
     val copyOnDeath: Boolean,
     val initializer: () -> T,
 ) {
@@ -31,7 +31,7 @@ class EntityAttachmentType<T : Any>(
     }
 
     /* MIGRATION2612_0 +++++ ADD START +++++ //
-    val neoForgeCodec: MapCodec<T> get() = this.codec.fieldOf(this.identifier.path)
+    val neoForgeCodec: MapCodec<T> get() = this.codec().fieldOf(this.identifier.path)
 
     // MIGRATION2612_0 +++++ ADD END +++++ */
     lateinit var access: Access<T>
