@@ -1,8 +1,8 @@
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 package miragefairy2024.client.fabric
 
+import miragefairy2024.ModEvents
 import miragefairy2024.client.registerAdditionalBlockModelGetter
-import miragefairy2024.client.registerAdditionalBlockModels
 import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
 import net.fabricmc.fabric.api.client.model.loading.v1.UnbakedExtraModel
@@ -13,7 +13,8 @@ import net.minecraft.client.resources.model.ModelBaker
 import net.minecraft.client.resources.model.ResolvableModel
 
 fun registerStandaloneBlockModels() {
-    registerAdditionalBlockModels { identifier ->
+    ModEvents.onRegisterAdditionalBlockModel.fire {
+        val identifier = it()
         val key: ExtraModelKey<BlockStateModelPart> = ExtraModelKey.create { identifier.toString() }
         ModelLoadingPlugin.register { context ->
             val variant = Variant(identifier)
