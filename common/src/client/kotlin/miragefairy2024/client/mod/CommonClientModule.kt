@@ -7,13 +7,16 @@ import com.mojang.blaze3d.pipeline.RenderPipeline
 // MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
+// MIGRATION2612_0 ----- DELETE END ----- //
+import com.mojang.blaze3d.vertex.VertexConsumer
+// MIGRATION2612_0 ----- DELETE START ----- //
 import com.mojang.blaze3d.vertex.VertexFormat
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.MirageFairy2024
 // MIGRATION2612_0 +++++ ADD END +++++ */
-import miragefairy2024.ModContext
 // MIGRATION2612_0 ----- DELETE START ----- //
+import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -31,16 +34,17 @@ import mirrg.kotlin.helium.max
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents as LevelRenderEvents
 // MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.multiplayer.ClientLevel
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.renderer.LevelRenderer
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.client.renderer.LightTexture
 // MIGRATION2612_0 ----- DELETE END ----- //
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderPipelines
 // MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -59,6 +63,10 @@ import net.minecraft.util.FastColor
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.util.ARGB
 import net.minecraft.util.LightCoordsUtil
+// MIGRATION2612_0 +++++ ADD END +++++ */
+import net.minecraft.world.phys.Vec3
+import org.joml.Matrix4f
+/* MIGRATION2612_0 +++++ ADD START +++++ //
 import java.util.Optional
 // MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -102,28 +110,22 @@ private val LINES_NO_DEPTH by lazy {
     )
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 context(_: ModContext)
 fun initCommonClientModule() {
-    // MIGRATION2612_0 ----- DELETE START ----- //
     ModelLoadingPlugin.register { context ->
         ModEvents.onRegisterAdditionalBlockModel.fire {
             context.addModels(it())
         }
     }
 
-    // MIGRATION2612_0 ----- DELETE END ----- //
     CommonRenderingEvents.onRenderBlockPosesOutline.subscribe { listener ->
         LevelRenderEvents.LAST.register { context ->
             val minecraft = Minecraft.getInstance() ?: return@register
             val level = minecraft.level ?: return@register
             val player = minecraft.player ?: return@register
             if (!player.isValid) return@register
-            // MIGRATION2612_0 ----- DELETE START ----- //
             if (!context.blockOutlines()) return@register
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            if (!(minecraft.gameRenderer as GameRendererAccessor).`mirageFairy2024$shouldRenderBlockOutline`()) return@register
-            // MIGRATION2612_0 +++++ ADD END +++++ */
 
             val outlineContext: RenderBlockPosesOutlineContext = object : RenderBlockPosesOutlineContext {
                 override val level get() = level
@@ -138,28 +140,76 @@ fun initCommonClientModule() {
             val vertexConsumer = context.consumers()!!.getBuffer(LINES_NO_DEPTH)
             val pose = poseStack.last().pose()
 
-            collectEdges(outline.blockPoses) { x0, y0, z0, x1, y1, z1 ->
-                // ワールド座標のままFloatにすると、原点から遠い場所では刻みが粗くなって線が震えてしまうから、Doubleでカメラからの相対位置にしてからFloatにするのだ～🌱
-                val relativeX0 = (x0 - cameraPosition.x).toFloat()
-                val relativeY0 = (y0 - cameraPosition.y).toFloat()
-                val relativeZ0 = (z0 - cameraPosition.z).toFloat()
-                val relativeX1 = (x1 - cameraPosition.x).toFloat()
-                val relativeY1 = (y1 - cameraPosition.y).toFloat()
-                val relativeZ1 = (z1 - cameraPosition.z).toFloat()
-                vertexConsumer
-                    .addVertex(pose, relativeX0, relativeY0, relativeZ0)
-                    .setColor(outline.color)
-                    .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
-                vertexConsumer
-                    .addVertex(pose, relativeX1, relativeY1, relativeZ1)
-                    .setColor(outline.color)
-                    .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
-            }
+            outline.render(vertexConsumer, pose, cameraPosition)
         }
     }
 }
 
-private class Outline(val blockPoses: Set<BlockPos>, val color: Int)
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+class OutlineDrawState(val outlines: List<Outline>, val lineWidth: Float) {
+    fun render(bufferSource: MultiBufferSource.BufferSource, pose: Matrix4f, cameraPosition: Vec3) {
+        val vertexConsumer: VertexConsumer = bufferSource.getBuffer(LINES_NO_DEPTH)
+        outlines.forEach { outline ->
+            outline.render(vertexConsumer, pose, cameraPosition, lineWidth)
+        }
+        bufferSource.endBatch(LINES_NO_DEPTH)
+    }
+}
+
+fun extractOutlineDrawState(level: ClientLevel): OutlineDrawState? {
+    val minecraft: Minecraft = Minecraft.getInstance()
+    val player = minecraft.player ?: return null
+    if (!player.isValid) return null
+    if (!(minecraft.gameRenderer as GameRendererAccessor).`mirageFairy2024$shouldRenderBlockOutline`()) return null
+
+    val outlineContext: RenderBlockPosesOutlineContext = object : RenderBlockPosesOutlineContext {
+        override val level get() = level
+        override val player get() = player
+        override val hitResult get() = minecraft.hitResult
+    }
+    val outlines = CommonRenderingEvents.onRenderBlockPosesOutline.getAllImmediately().mapNotNull { listener ->
+        extractBlockPosesOutline(listener, outlineContext)
+    }
+    if (outlines.isEmpty()) return null
+
+    return OutlineDrawState(outlines, minecraft.window.appropriateLineWidth)
+}
+
+// MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
+private class Outline(val blockPoses: Set<BlockPos>, val color: Int) {
+    fun render(vertexConsumer: VertexConsumer, pose: Matrix4f, cameraPosition: Vec3) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+class Outline(val blockPoses: Set<BlockPos>, val color: Int) {
+    fun render(vertexConsumer: VertexConsumer, pose: Matrix4f, cameraPosition: Vec3, lineWidth: Float) {
+// MIGRATION2612_0 +++++ ADD END +++++ */
+        collectEdges(blockPoses) { x0, y0, z0, x1, y1, z1 ->
+            // ワールド座標のままFloatにすると、原点から遠い場所では刻みが粗くなって線が震えてしまうから、Doubleでカメラからの相対位置にしてからFloatにするのだ～🌱
+            val relativeX0 = (x0 - cameraPosition.x).toFloat()
+            val relativeY0 = (y0 - cameraPosition.y).toFloat()
+            val relativeZ0 = (z0 - cameraPosition.z).toFloat()
+            val relativeX1 = (x1 - cameraPosition.x).toFloat()
+            val relativeY1 = (y1 - cameraPosition.y).toFloat()
+            val relativeZ1 = (z1 - cameraPosition.z).toFloat()
+            vertexConsumer
+                .addVertex(pose, relativeX0, relativeY0, relativeZ0)
+                .setColor(color)
+                .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                .setLineWidth(lineWidth)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
+            vertexConsumer
+                .addVertex(pose, relativeX1, relativeY1, relativeZ1)
+                .setColor(color)
+                .setNormal(relativeX1 - relativeX0, relativeY1 - relativeY0, relativeZ1 - relativeZ0)
+                /* MIGRATION2612_0 +++++ ADD START +++++ //
+                .setLineWidth(lineWidth)
+                // MIGRATION2612_0 +++++ ADD END +++++ */
+        }
+    }
+}
 
 private fun extractBlockPosesOutline(listener: RenderBlockPosesOutlineListener, context: RenderBlockPosesOutlineContext): Outline? {
     val blockPosesOutline = listener.getBlockPoses(context) ?: return null

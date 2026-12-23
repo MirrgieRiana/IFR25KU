@@ -1,6 +1,11 @@
 package miragefairy2024.client.fabric
 
 import miragefairy2024.ModContext
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.ModEvents
+import miragefairy2024.client.mod.OutlineDrawState
+import miragefairy2024.client.mod.extractOutlineDrawState
+// MIGRATION2612_0 +++++ ADD END +++++ */
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.client.mod.particle.ParticleProviderRegistry
 // MIGRATION2612_0 ----- DELETE END ----- //
@@ -13,6 +18,12 @@ import net.minecraft.client.particle.SpriteSet
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.core.particles.ParticleType
 // MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
+import net.minecraft.client.renderer.MultiBufferSource
+// MIGRATION2612_0 +++++ ADD END +++++ */
 
 context(_: ModContext)
 fun initFabricClientModules() {
@@ -25,5 +36,19 @@ fun initFabricClientModules() {
     // MIGRATION2612_0 ----- DELETE END ----- //
     /* MIGRATION2612_0 +++++ ADD START +++++ //
     registerParticleProviders()
+
+    ModEvents.onClientInit {
+        val outlineDrawStateKey: RenderStateDataKey<OutlineDrawState> = RenderStateDataKey.create()
+
+        LevelRenderEvents.END_EXTRACTION.register { context ->
+            (context.levelState() as FabricRenderState).setData(outlineDrawStateKey, extractOutlineDrawState(context.level()))
+        }
+
+        LevelRenderEvents.END_MAIN.register { context ->
+            val drawState = (context.levelState() as FabricRenderState).getData(outlineDrawStateKey) ?: return@register
+            val bufferSource: MultiBufferSource.BufferSource = context.bufferSource()
+            drawState.render(bufferSource, context.poseStack().last().pose(), context.levelState().cameraRenderState.pos)
+        }
+    }
     // MIGRATION2612_0 +++++ ADD END +++++ */
 }
