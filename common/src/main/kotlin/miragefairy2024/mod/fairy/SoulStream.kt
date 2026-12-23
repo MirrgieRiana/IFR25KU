@@ -92,7 +92,7 @@ fun initSoulStream() {
 
 // 拡張プレイヤーデータ
 
-val SOUL_STREAM_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("soul_stream"), { SoulStream.CODEC }, { SoulStream.STREAM_CODEC }, true, ::SoulStream)
+val SOUL_STREAM_ATTACHMENT_TYPE by lazy { EntityAttachmentType(MirageFairy2024.identifier("soul_stream"), SoulStream.CODEC, SoulStream.STREAM_CODEC, true, ::SoulStream) }
 
 val Entity.soulStream get() = this[SOUL_STREAM_ATTACHMENT_TYPE]
 

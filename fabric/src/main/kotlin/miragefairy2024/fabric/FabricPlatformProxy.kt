@@ -15,9 +15,9 @@ import net.minecraft.world.level.block.ComposterBlock
 class FabricPlatformProxy : PlatformProxy {
     override fun <T : Any> registerEntityAttachment(type: EntityAttachmentType<T>): EntityAttachmentType.Access<T> {
         val attachmentType: AttachmentType<T> = AttachmentRegistry.create(type.identifier) {
-            it.persistent(type.codec())
+            it.persistent(type.codec)
             it.initializer(type.initializer)
-            it.syncWith(type.streamCodec(), AttachmentSyncPredicate.targetOnly())
+            it.syncWith(type.streamCodec, AttachmentSyncPredicate.targetOnly())
             if (type.copyOnDeath) it.copyOnDeath()
         }
         return object : EntityAttachmentType.Access<T> {
