@@ -9,6 +9,9 @@ import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import miragefairy2024.Modules
 import miragefairy2024.client.ClientProxyImpl
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.additionalBlockModelGetters
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.initClientModules
 import miragefairy2024.client.neoforge.initNeoForgeClientModules
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -18,6 +21,10 @@ import miragefairy2024.clientProxy
 import miragefairy2024.platformProxy
 import miragefairy2024.util.Registration
 import miragefairy2024.util.RegistryEvents
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.Registry
 import net.neoforged.api.distmarker.Dist
 import net.neoforged.bus.api.IEventBus
@@ -27,7 +34,10 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
 import net.neoforged.fml.loading.FMLEnvironment
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import net.neoforged.neoforge.client.event.ModelEvent
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent
+import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.neoforged.neoforge.registries.RegisterEvent
 
@@ -47,6 +57,16 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
                 initClientModules()
                 initNeoForgeClientModules(modEventBus)
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
+                ModEvents.onRegisterAdditionalBlockModel.fire {
+                    val identifier = it()
+                    val key = StandaloneModelKey<BlockStateModelPart> { identifier.toString() }
+                    modEventBus.addListener(ModelEvent.RegisterStandalone::class.java) { event ->
+                        event.register(key, SimpleUnbakedStandaloneModel.simpleModelWrapper(identifier))
+                    }
+                    additionalBlockModelGetters[identifier] = {
+                        checkNotNull(Minecraft.getInstance().modelManager.getStandaloneModel(key)) { "Failed to load additional block model: $identifier" }
+                    }
+                }
                 modEventBus.addListener(RegisterColorHandlersEvent.BlockTintSources::class.java) { event ->
                     registerBlockTintSources { tintSources, block ->
                         event.register(tintSources, block)
