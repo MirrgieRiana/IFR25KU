@@ -16,13 +16,13 @@ class NeoForgePlatformProxy(private val modEventBus: IEventBus) : PlatformProxy 
     override fun <T : Any> registerEntityAttachment(type: EntityAttachmentType<T>): EntityAttachmentType.Access<T> {
         val builder: AttachmentType.Builder<T> = AttachmentType.builder(type.initializer)
         // MIGRATION2612_0 ----- DELETE START ----- //
-        builder.serialize(type.codec())
+        builder.serialize(type.codec)
         // MIGRATION2612_0 ----- DELETE END ----- //
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         builder.serialize(type.neoForgeCodec)
         // MIGRATION2612_0 +++++ ADD END +++++ */
         if (type.copyOnDeath) builder.copyOnDeath()
-        val attachmentType: AttachmentType<T> = builder.sync({ holder, player -> holder === player }, type.streamCodec()).build()
+        val attachmentType: AttachmentType<T> = builder.sync({ holder, player -> holder === player }, type.streamCodec).build()
         modEventBus.addListener(RegisterEvent::class.java) {
             it.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, type.identifier) { attachmentType }
         }
