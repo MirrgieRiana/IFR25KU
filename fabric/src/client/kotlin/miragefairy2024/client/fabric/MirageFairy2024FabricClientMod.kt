@@ -20,12 +20,7 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
             initFabricClientModules()
         }
 
-        // MIGRATION2612_0 ----- DELETE START ----- //
         clientProxy = ClientProxyImpl()
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        clientProxy = ClientProxyImpl(::getAdditionalBlockModel)
-        // MIGRATION2612_0 +++++ ADD END +++++ */
         ModEvents.onClientInit.fire { it() }
         /* MIGRATION2612_0 +++++ ADD START +++++ //
         registerStandaloneBlockModels()

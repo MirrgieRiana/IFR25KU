@@ -32,7 +32,6 @@ import net.minecraft.client.renderer.RenderType
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.block.BlockAndTintGetter
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
@@ -76,12 +75,7 @@ import net.minecraft.world.phys.Vec3
 import org.joml.Matrix4f
 // MIGRATION2612_0 +++++ ADD END +++++ */
 
-// MIGRATION2612_0 ----- DELETE START ----- //
 class ClientProxyImpl : ClientProxy<Screen> {
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-class ClientProxyImpl(private val getAdditionalBlockModel: (Identifier) -> BlockStateModelPart) : ClientProxy<Screen> {
-// MIGRATION2612_0 +++++ ADD END +++++ */
     override fun registerItemTooltipCallback(block: (stack: ItemStack, context: Item.TooltipContext, lines: MutableList<Component>) -> Unit) {
         ClientTooltipEvent.ITEM.register { stack, lines, context, _ ->
             block(stack, context, lines)
@@ -146,14 +140,7 @@ class ClientProxyImpl(private val getAdditionalBlockModel: (Identifier) -> Block
     }
 
     override fun <T> registerRenderingProxyBlockEntityRendererFactory(blockEntityType: BlockEntityType<T>) where T : BlockEntity, T : RenderingProxyBlockEntity {
-        // MIGRATION2612_0 ----- DELETE START ----- //
         BlockEntityRenderers.register(blockEntityType, ::RenderingProxyBlockEntityRenderer)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        BlockEntityRenderers.register(blockEntityType) { context ->
-            RenderingProxyBlockEntityRenderer<T>(context, getAdditionalBlockModel)
-        }
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun <M, T> registerViewScreen(menuType: MenuType<M>) where M : AbstractContainerMenu, M : ViewProviderMenu<T> {
@@ -199,10 +186,7 @@ private class RenderingProxyBlockEntityRenderState : BlockEntityRenderState() {
     val submissions = mutableListOf<(PoseStack, SubmitNodeCollector) -> Unit>()
 }
 
-private class RenderingProxyBlockEntityRenderer<T>(
-    private val context: BlockEntityRendererProvider.Context,
-    private val getAdditionalBlockModel: (Identifier) -> BlockStateModelPart,
-) : BlockEntityRenderer<T, RenderingProxyBlockEntityRenderState> where T : BlockEntity, T : RenderingProxyBlockEntity {
+private class RenderingProxyBlockEntityRenderer<T>(private val context: BlockEntityRendererProvider.Context) : BlockEntityRenderer<T, RenderingProxyBlockEntityRenderState> where T : BlockEntity, T : RenderingProxyBlockEntity {
     override fun createRenderState() = RenderingProxyBlockEntityRenderState()
 
     override fun extractRenderState(blockEntity: T, state: RenderingProxyBlockEntityRenderState, partialTicks: Float, cameraPosition: Vec3, breakProgress: ModelFeatureRenderer.CrumblingOverlay?) {
