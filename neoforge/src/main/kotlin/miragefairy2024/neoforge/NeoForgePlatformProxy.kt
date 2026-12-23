@@ -15,7 +15,12 @@ import net.neoforged.neoforge.registries.RegisterEvent
 class NeoForgePlatformProxy(private val modEventBus: IEventBus) : PlatformProxy {
     override fun <T : Any> registerEntityAttachment(type: EntityAttachmentType<T>): EntityAttachmentType.Access<T> {
         val attachmentType: AttachmentType<T> = AttachmentType.builder(type.initializer).also {
+            // MIGRATION2612_0 ----- DELETE START ----- //
             it.serialize(type.codec())
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            it.serialize(type.neoForgeCodec)
+            // MIGRATION2612_0 +++++ ADD END +++++ */
             if (type.copyOnDeath) it.copyOnDeath()
             it.sync({ holder, player -> holder === player }, type.streamCodec())
         }.build()

@@ -1,6 +1,9 @@
 package miragefairy2024.util
 
 import com.mojang.serialization.Codec
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import com.mojang.serialization.MapCodec
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import dev.architectury.event.events.common.PlayerEvent
 import miragefairy2024.ModContext
 import miragefairy2024.platformProxy
@@ -27,6 +30,10 @@ class EntityAttachmentType<T : Any>(
         fun set(entity: Entity, data: T?)
     }
 
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val neoForgeCodec: MapCodec<T> get() = this.codec().fieldOf(this.identifier.path)
+
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     lateinit var access: Access<T>
         private set
 
@@ -34,7 +41,12 @@ class EntityAttachmentType<T : Any>(
     fun register() {
         access = platformProxy!!.registerEntityAttachment(this)
         PlayerEvent.PLAYER_JOIN.register { player ->
+            // MIGRATION2612_0 ----- DELETE START ----- //
             player.server.execute {
+            // MIGRATION2612_0 ----- DELETE END ----- //
+            /* MIGRATION2612_0 +++++ ADD START +++++ //
+            player.level().server.execute {
+            // MIGRATION2612_0 +++++ ADD END +++++ */
                 player[this].sync()
             }
         }
