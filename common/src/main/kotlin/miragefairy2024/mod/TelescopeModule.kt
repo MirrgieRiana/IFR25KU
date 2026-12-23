@@ -387,7 +387,7 @@ class TelescopeBlockItem(telescope: TelescopeBlock, settings: Properties) : Bloc
 }
 
 
-val TELESCOPE_MISSION_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("telescope_mission"), TelescopeMission.CODEC, TelescopeMission.STREAM_CODEC, true, ::TelescopeMission)
+val TELESCOPE_MISSION_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("telescope_mission"), { TelescopeMission.CODEC }, { TelescopeMission.STREAM_CODEC }, true, ::TelescopeMission)
 
 val Entity.telescopeMission get() = this[TELESCOPE_MISSION_ATTACHMENT_TYPE]
 
