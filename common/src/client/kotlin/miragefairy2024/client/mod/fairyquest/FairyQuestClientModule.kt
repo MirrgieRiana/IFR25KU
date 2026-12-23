@@ -19,9 +19,9 @@ private val BACK_ICON_TRANSFORMATION: Matrix4f = Matrix4f().translation(0F, 1F /
 
 context(_: ModContext)
 fun initFairyQuestClientModule() {
-    registerItemOverlay({ it === FairyQuestCardCard.item() }) { stack, layers ->
+    registerItemOverlay({ it === FairyQuestCardCard.item() }) { itemStack, layers ->
         layers.addBlock(PORTAL_BLOCK_STATE, PORTAL_TRANSFORMATION)
-        val icon = stack.getFairyQuestRecipe()?.icon() ?: return@registerItemOverlay
+        val icon = itemStack.getFairyQuestRecipe()?.icon() ?: return@registerItemOverlay
         layers.addItem(icon, FRONT_ICON_TRANSFORMATION, BACK_ICON_TRANSFORMATION)
     }
 }

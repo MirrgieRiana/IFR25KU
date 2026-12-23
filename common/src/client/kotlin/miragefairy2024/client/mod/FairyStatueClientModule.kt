@@ -11,8 +11,8 @@ private val FAIRY_TRANSFORMATION: Matrix4f = Matrix4f().scaling(0.5F)
 
 context(_: ModContext)
 fun initFairyStatueClientModule() {
-    registerItemOverlay({ it is FairyStatueBlockItem }) { stack, layers ->
-        val fairyItemStack = stack.getFairyMotif()?.createFairyItemStack() ?: return@registerItemOverlay
+    registerItemOverlay({ it is FairyStatueBlockItem }) { itemStack, layers ->
+        val fairyItemStack = itemStack.getFairyMotif()?.createFairyItemStack() ?: return@registerItemOverlay
         layers.addItem(fairyItemStack, FAIRY_TRANSFORMATION)
     }
 }
