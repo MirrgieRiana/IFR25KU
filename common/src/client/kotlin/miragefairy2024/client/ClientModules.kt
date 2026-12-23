@@ -17,20 +17,9 @@ import miragefairy2024.client.mod.initTooltipViewerClientModule
 import miragefairy2024.client.mod.magicplant.initMagicPlantClientModule
 import miragefairy2024.client.mod.particle.initParticleClientModule
 import miragefairy2024.client.mod.recipeviewer.initRecipeViewerClientModule
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
-// MIGRATION2612_0 ----- DELETE END ----- //
 
 context(_: ModContext)
 fun initClientModules() {
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    ModelLoadingPlugin.register { context ->
-        registerAdditionalBlockModels {
-            context.addModels(it)
-        }
-    }
-
-    // MIGRATION2612_0 ----- DELETE END ----- //
     initCommonClientModule()
     initFairyQuestClientModule()
     initFairyClientModule()
