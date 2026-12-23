@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.entity.ItemRenderer
 import net.minecraft.client.resources.model.BakedModel
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.block.state.BlockState
 import org.joml.Matrix4f
 
 class OverlayRenderState(
@@ -22,6 +23,15 @@ class OverlayRenderState(
             matrices.stack {
                 matrices.mulPose(transformation)
                 itemRenderer.render(stack, ItemDisplayContext.GUI, false, matrices, vertexConsumers, light, overlay, model)
+            }
+        }
+    }
+
+    fun addBlock(blockState: BlockState, vararg transformations: Matrix4f) {
+        transformations.forEach { transformation ->
+            matrices.stack {
+                matrices.mulPose(transformation)
+                Minecraft.getInstance().blockRenderer.renderSingleBlock(blockState, matrices, vertexConsumers, light, overlay)
             }
         }
     }
