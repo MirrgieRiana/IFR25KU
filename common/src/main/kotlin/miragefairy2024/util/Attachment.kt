@@ -23,14 +23,7 @@ class EntityAttachmentType<T : Any>(
     private val copyOnDeath: Boolean,
     val initializer: () -> T,
 ) {
-    private val attachmentType: AttachmentType<T> by lazy {
-        AttachmentRegistry.create(identifier) {
-            it.persistent(codec())
-            it.initializer(initializer)
-            it.syncWith(streamCodec(), AttachmentSyncPredicate.targetOnly())
-            if (copyOnDeath) it.copyOnDeath()
-        }
-    }
+    private lateinit var attachmentType: AttachmentType<T>
 
     fun get(entity: Entity) = entity.getAttached(attachmentType)
     fun getOrCreate(entity: Entity): T = entity.getAttachedOrCreate(attachmentType)
@@ -44,7 +37,12 @@ class EntityAttachmentType<T : Any>(
 
     context(_: ModContext)
     fun register() {
-        attachmentType
+        attachmentType = AttachmentRegistry.create(identifier) {
+            it.persistent(codec())
+            it.initializer(initializer)
+            it.syncWith(streamCodec(), AttachmentSyncPredicate.targetOnly())
+            if (copyOnDeath) it.copyOnDeath()
+        }
         PlayerEvent.PLAYER_JOIN.register { player ->
             player.server.execute {
                 player[this].sync()
