@@ -1,17 +1,11 @@
 package miragefairy2024.util
 
 import com.mojang.serialization.Codec
+import dev.architectury.event.events.common.PlayerEvent
 import miragefairy2024.ModContext
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType
-// MIGRATION2612_0 ----- DELETE START ----- //
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents as ServerEntityLevelChangeEvents
-// MIGRATION2612_0 ----- DELETE END ----- //
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents
-// MIGRATION2612_0 +++++ ADD END +++++ */
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -49,12 +43,12 @@ class EntityAttachmentType<T : Any>(
             it.syncWith(streamCodec(), AttachmentSyncPredicate.targetOnly())
             if (copyOnDeath) it.copyOnDeath()
         }
-        ServerPlayConnectionEvents.JOIN.register { handler, _, server ->
-            server.execute {
-                handler.player[this].sync()
+        PlayerEvent.PLAYER_JOIN.register { player ->
+            player.server.execute {
+                player[this].sync()
             }
         }
-        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register { player, _, _ ->
+        PlayerEvent.CHANGE_DIMENSION.register { player, _, _ ->
             player[this].sync()
         }
     }
