@@ -18,16 +18,18 @@ import net.minecraft.world.entity.Entity
 
 class EntityAttachmentType<T : Any>(
     val identifier: Identifier,
-    codec: Codec<T>,
-    streamCodec: StreamCodec<in RegistryFriendlyByteBuf, T>,
-    copyOnDeath: Boolean,
+    private val codec: () -> Codec<T>,
+    private val streamCodec: () -> StreamCodec<in RegistryFriendlyByteBuf, T>,
+    private val copyOnDeath: Boolean,
     val initializer: () -> T,
 ) {
-    private val attachmentType: AttachmentType<T> = AttachmentRegistry.create(identifier) {
-        it.persistent(codec)
-        it.initializer(initializer)
-        it.syncWith(streamCodec, AttachmentSyncPredicate.targetOnly())
-        if (copyOnDeath) it.copyOnDeath()
+    private val attachmentType: AttachmentType<T> by lazy {
+        AttachmentRegistry.create(identifier) {
+            it.persistent(codec())
+            it.initializer(initializer)
+            it.syncWith(streamCodec(), AttachmentSyncPredicate.targetOnly())
+            if (copyOnDeath) it.copyOnDeath()
+        }
     }
 
     fun get(entity: Entity) = entity.getAttached(attachmentType)
@@ -42,6 +44,7 @@ class EntityAttachmentType<T : Any>(
 
     context(_: ModContext)
     fun register() {
+        attachmentType
         PlayerEvent.PLAYER_JOIN.register { player ->
             player.server.execute {
                 player[this].sync()

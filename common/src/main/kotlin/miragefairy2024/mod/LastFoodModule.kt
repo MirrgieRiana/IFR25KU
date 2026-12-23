@@ -33,7 +33,7 @@ fun initLastFoodModule() {
     }
 }
 
-val LAST_FOOD_ATTACHMENT_TYPE by lazy { EntityAttachmentType(MirageFairy2024.identifier("last_food"), LastFood.CODEC, LastFood.STREAM_CODEC, false, ::LastFood) }
+val LAST_FOOD_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("last_food"), { LastFood.CODEC }, { LastFood.STREAM_CODEC }, false, ::LastFood)
 
 val Entity.lastFood get() = this[LAST_FOOD_ATTACHMENT_TYPE]
 
