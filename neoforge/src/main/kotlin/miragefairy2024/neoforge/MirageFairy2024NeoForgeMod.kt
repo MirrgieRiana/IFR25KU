@@ -15,6 +15,7 @@ import miragefairy2024.client.additionalBlockModelGetters
 import miragefairy2024.client.initClientModules
 import miragefairy2024.client.neoforge.initNeoForgeClientModules
 /* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.util.CuboidItemModelOverlay
 import miragefairy2024.client.util.registerBlockTintSources
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.clientProxy
@@ -36,6 +37,7 @@ import net.neoforged.fml.loading.FMLEnvironment
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.neoforged.neoforge.client.event.ModelEvent
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent
+import net.neoforged.neoforge.client.event.RegisterItemModelsEvent
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey
 // MIGRATION2612_0 +++++ ADD END +++++ */
@@ -57,6 +59,9 @@ class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContai
                 initClientModules()
                 initNeoForgeClientModules(modEventBus)
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
+                modEventBus.addListener(RegisterItemModelsEvent::class.java) { event ->
+                    event.register(CuboidItemModelOverlay.IDENTIFIER, CuboidItemModelOverlay.CODEC)
+                }
                 ModEvents.onRegisterAdditionalBlockModel.fire {
                     val identifier = it()
                     val key = StandaloneModelKey<BlockStateModelPart> { identifier.toString() }
