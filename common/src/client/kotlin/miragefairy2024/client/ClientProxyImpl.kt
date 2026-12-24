@@ -219,6 +219,7 @@ private class RenderingProxyBlockEntityRenderer<T>(private val context: BlockEnt
                 Minecraft.getInstance().itemRenderer.renderStatic(itemStack, displayContext, light, overlay, matrices, vertexConsumers, blockEntity.level, 0)
                 // MIGRATION2612_0 ----- DELETE END ----- //
                 /* MIGRATION2612_0 +++++ ADD START +++++ //
+                if (itemStack.isEmpty) return
                 val itemStackRenderState = ItemStackRenderState()
                 context.itemModelResolver().updateForTopItem(itemStackRenderState, itemStack, displayContext, blockEntity.level, null, 0)
                 record { pose, collector ->
