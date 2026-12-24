@@ -64,20 +64,14 @@ class OverlayRenderState(
     fun addItem(stack: ItemStack, vararg transformations: Matrix4f) {
         val itemRenderer: ItemRenderer = Minecraft.getInstance().itemRenderer
         val model: BakedModel = itemRenderer.getModel(stack, null, null, 0)
-        transformations.forEach { transformation ->
-            matrices.stack {
-                matrices.mulPose(transformation)
-                itemRenderer.render(stack, ItemDisplayContext.GUI, false, matrices, vertexConsumers, light, overlay, model)
-            }
+        matrices.forEachTransformation(transformations) {
+            itemRenderer.render(stack, ItemDisplayContext.GUI, false, matrices, vertexConsumers, light, overlay, model)
         }
     }
 
     fun addBlock(blockState: BlockState, vararg transformations: Matrix4f) {
-        transformations.forEach { transformation ->
-            matrices.stack {
-                matrices.mulPose(transformation)
-                Minecraft.getInstance().blockRenderer.renderSingleBlock(blockState, matrices, vertexConsumers, light, overlay)
-            }
+        matrices.forEachTransformation(transformations) {
+            Minecraft.getInstance().blockRenderer.renderSingleBlock(blockState, matrices, vertexConsumers, light, overlay)
         }
     }
     // MIGRATION2612_0 ----- DELETE END ----- //
@@ -127,11 +121,8 @@ class OverlayRenderState(
         override fun submit(argument: List<Layer>?, poseStack: PoseStack, submitNodeCollector: SubmitNodeCollector, lightCoords: Int, overlayCoords: Int, hasFoil: Boolean, outlineColor: Int) {
             if (argument == null) return
             argument.forEach { layer ->
-                layer.transformations.forEach { transformation ->
-                    poseStack.stack {
-                        poseStack.mulPose(transformation)
-                        layer.submit(poseStack, submitNodeCollector, lightCoords, overlayCoords, outlineColor)
-                    }
+                poseStack.forEachTransformation(layer.transformations) {
+                    layer.submit(poseStack, submitNodeCollector, lightCoords, overlayCoords, outlineColor)
                 }
             }
         }
@@ -141,4 +132,18 @@ class OverlayRenderState(
         private val BLOCK_DISPLAY_CONTEXT: BlockDisplayContext = BlockDisplayContext.create()
     }
     // MIGRATION2612_0 +++++ ADD END +++++ */
+}
+
+// MIGRATION2612_0 ----- DELETE START ----- //
+private inline fun PoseStack.forEachTransformation(transformations: Array<out Matrix4f>, render: () -> Unit) {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+private inline fun PoseStack.forEachTransformation(transformations: List<Matrix4fc>, render: () -> Unit) {
+// MIGRATION2612_0 +++++ ADD END +++++ */
+    transformations.forEach { transformation ->
+        this.stack {
+            this.mulPose(transformation)
+            render()
+        }
+    }
 }
