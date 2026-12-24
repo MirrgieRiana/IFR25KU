@@ -45,7 +45,7 @@ import net.neoforged.neoforge.registries.RegisterEvent
 class MirageFairy2024NeoForgeMod(modEventBus: IEventBus, modContainer: ModContainer) {
     init {
         with(ModContext()) {
-            platformProxy = NeoForgePlatformProxy()
+            platformProxy = NeoForgePlatformProxy(modEventBus)
             Modules.init()
             initNeoForgeModule()
             // MIGRATION2612_0 ----- DELETE START ----- //
