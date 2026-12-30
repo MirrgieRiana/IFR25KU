@@ -50,7 +50,9 @@ object ObtainFairyToolEffectType : DoubleAddToolEffectType<ToolConfiguration>() 
             }
 
             // 妖精召喚履歴に追加
-            player.fairyHistoryContainer.mutate(FairyHistoryContainer::copy) { it[result.motif] += result.condensation * result.count.toBigInteger() }
+            player.fairyHistoryContainer.mutate(FairyHistoryContainer::copy) {
+                it[result.motif] += result.condensation * result.count.toBigInteger()
+            }
 
         }
         configuration.onKilledListeners += fail@{ _, entity, attacker, _ ->
@@ -69,7 +71,9 @@ object ObtainFairyToolEffectType : DoubleAddToolEffectType<ToolConfiguration>() 
             }
 
             // 妖精召喚履歴に追加
-            attacker.fairyHistoryContainer.mutate(FairyHistoryContainer::copy) { it[result.motif] += result.condensation * result.count.toBigInteger() }
+            attacker.fairyHistoryContainer.mutate(FairyHistoryContainer::copy) {
+                it[result.motif] += result.condensation * result.count.toBigInteger()
+            }
 
         }
     }

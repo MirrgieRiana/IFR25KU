@@ -17,6 +17,7 @@ import miragefairy2024.mod.particle.ParticleTypeCard
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
 import miragefairy2024.util.EnJa
+import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.INSTANT_CODEC
 import miragefairy2024.util.INSTANT_STREAM_CODEC
 import miragefairy2024.util.Registration
@@ -41,12 +42,11 @@ import miragefairy2024.util.optional
 import miragefairy2024.util.plus
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.registerCutoutRenderLayer
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.registerLegacyAttachmentSync
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerServerDebugItem
 import miragefairy2024.util.registerShapedRecipeGeneration
 import miragefairy2024.util.registerVariantsBlockStateGeneration
@@ -60,9 +60,6 @@ import mirrg.kotlin.hydrogen.formatAs
 import mirrg.kotlin.java.hydrogen.floorMod
 import mirrg.kotlin.java.hydrogen.orNull
 import mirrg.kotlin.java.hydrogen.toOptional
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
@@ -137,10 +134,8 @@ object TelescopeCard {
 context(_: ModContext)
 fun initTelescopeModule() {
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    TELESCOPE_MISSION_ATTACHMENT_TYPE.registerLegacyAttachmentSync()
+    TELESCOPE_MISSION_ATTACHMENT_TYPE.register()
 
-    // MIGRATION2612_0 ----- DELETE END ----- //
     Registration(BuiltInRegistries.BLOCK_TYPE, MirageFairy2024.identifier("telescope")) { TelescopeBlock.CODEC }.register()
 
     TelescopeCard.let { card ->
@@ -151,7 +146,9 @@ fun initTelescopeModule() {
         card.item.registerItemGroup(mirageFairy2024ItemGroupCard)
 
         card.block.registerVariantsBlockStateGeneration { normal("block/" * card.block().getIdentifier()).withHorizontalRotation(HorizontalDirectionalBlock.FACING) }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         card.block.registerCutoutRenderLayer()
+        // MIGRATION2612_0 ----- DELETE END ----- //
 
         card.block.enJa(EnJa("Minia's Telescope", "ミーニャの望遠鏡"))
         val poemList = PoemList(2)
@@ -389,12 +386,7 @@ class TelescopeBlockItem(telescope: TelescopeBlock, settings: Properties) : Bloc
 }
 
 
-val TELESCOPE_MISSION_ATTACHMENT_TYPE: AttachmentType<TelescopeMission> = AttachmentRegistry.create(MirageFairy2024.identifier("telescope_mission")) {
-    it.persistent(TelescopeMission.CODEC)
-    it.initializer(::TelescopeMission)
-    it.syncWith(TelescopeMission.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
+val TELESCOPE_MISSION_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("telescope_mission"), { TelescopeMission.CODEC }, { TelescopeMission.STREAM_CODEC }, true, ::TelescopeMission)
 
 val Entity.telescopeMission get() = this[TELESCOPE_MISSION_ATTACHMENT_TYPE]
 

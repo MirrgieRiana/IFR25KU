@@ -4,7 +4,7 @@ description: 春日部つむぎが紅天石の斧で木を切る話
 layout: theater
 header:
   teaser: ./xarpite-axe.teaser.png
-tags: [ IFR劇場, 紅天石の斧, 紅天石, 伐採, 一括伐採 ]
+tags: [ IFR劇場, 紅天石の斧, 紅天石, 伐採, 一括伐採, 世界観表現 ]
 ---
 
 {% image "./xarpite-gem.png" alt="プラスチックのような光沢を持ち赤く透き通る不規則な塊状をした紅天石" %}

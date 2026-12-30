@@ -40,7 +40,7 @@ object EmiClientEvents {
     val onRegisterGeneral = ReusableInitializationEventRegistry<(EmiRegistry) -> Unit>()
 }
 
-class EmiViewPlacerContext(val widgets: MutableList<Widget>, val containerWidget: EmiContainerWidget, val emiRecipe: EmiRecipe)
+class EmiViewPlacerContext(val widgets: MutableList<Widget>, val containerWidget: EmiContainerWidget, val emiRecipe: SupportedEmiRecipe<*>)
 
 val EMI_VIEW_PLACER_REGISTRY = ViewPlacerRegistry<EmiViewPlacerContext>()
 

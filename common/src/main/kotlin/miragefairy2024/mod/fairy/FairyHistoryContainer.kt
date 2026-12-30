@@ -2,8 +2,10 @@ package miragefairy2024.mod.fairy
 
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+import miragefairy2024.MirageFairy2024
 import miragefairy2024.util.BIG_INTEGER_CODEC
 import miragefairy2024.util.BIG_INTEGER_STREAM_CODEC
+import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.get
 import miragefairy2024.util.list
 import net.minecraft.network.RegistryFriendlyByteBuf
@@ -16,6 +18,8 @@ import net.minecraft.resources.Identifier
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.world.entity.Entity
 import java.math.BigInteger
+
+val FAIRY_HISTORY_CONTAINER_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("fairy_history_container"), { FairyHistoryContainer.CODEC }, { FairyHistoryContainer.STREAM_CODEC }, true, ::FairyHistoryContainer)
 
 val Entity.fairyHistoryContainer get() = this[FAIRY_HISTORY_CONTAINER_ATTACHMENT_TYPE]
 
@@ -75,5 +79,7 @@ class FairyHistoryContainer {
         }
     }
 
-    fun copy() = FairyHistoryContainer().also { it.map.putAll(map) }
+    fun copy() = FairyHistoryContainer().also {
+        it.map.putAll(map)
+    }
 }

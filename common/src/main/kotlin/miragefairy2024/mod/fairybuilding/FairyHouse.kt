@@ -14,6 +14,7 @@ import miragefairy2024.mod.poem
 import miragefairy2024.mod.tree.TreeBlockCard
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
+import miragefairy2024.util.ConventionalItemTags
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.Registration
 import miragefairy2024.util.createItemStack
@@ -21,7 +22,6 @@ import miragefairy2024.util.isIn
 import miragefairy2024.util.on
 import miragefairy2024.util.register
 import miragefairy2024.util.registerShapedRecipeGeneration
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries

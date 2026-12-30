@@ -21,14 +21,18 @@ import miragefairy2024.util.read
 import miragefairy2024.util.registerDefaultLootTableGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerVariantsBlockStateGeneration
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.store
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.times
 import miragefairy2024.util.toInventoryDelegate
 import miragefairy2024.util.withHorizontalRotation
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.Containers
 import net.minecraft.world.item.ItemStack
@@ -38,6 +42,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock
 import net.minecraft.world.level.block.state.BlockState
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.world.level.storage.ValueInput
+import net.minecraft.world.level.storage.ValueOutput
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import kotlin.jvm.optionals.getOrNull
 
@@ -150,14 +155,25 @@ abstract class SimpleMachineBlockEntity<E : SimpleMachineBlockEntity<E>>(private
         progress = data.progress
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun saveAdditional(nbt: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(nbt, registries)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    override fun saveAdditional(output: ValueOutput) {
+        super.saveAdditional(output)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
         val data = Data()
         data.craftingInventory = ItemStacks(craftingInventory)
         data.waitingInventory = ItemStacks(waitingInventory)
         data.progressMax = progressMax
         data.progress = progress
+        // MIGRATION2612_0 ----- DELETE START ----- //
         nbt.store(Data.CODEC, data, registries)
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        output.store(Data.CODEC, data)
+        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
     override fun setChanged() {

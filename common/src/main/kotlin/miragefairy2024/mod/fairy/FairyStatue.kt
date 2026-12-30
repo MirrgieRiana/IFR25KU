@@ -43,7 +43,9 @@ import miragefairy2024.util.read
 import miragefairy2024.util.red
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.registerCutoutRenderLayer
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerGeneratedModelGeneration
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerLootTableGeneration
@@ -210,7 +212,9 @@ fun initFairyStatue() {
                 ),
             )
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         card.block.registerCutoutRenderLayer()
+        // MIGRATION2612_0 ----- DELETE END ----- //
         card.blockEntityType.registerRenderingProxyBlockEntityRendererFactory()
         card.item.registerGeneratedModelGeneration()
 

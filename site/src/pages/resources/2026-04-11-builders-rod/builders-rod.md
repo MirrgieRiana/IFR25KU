@@ -4,7 +4,7 @@ description: 春日部つむぎがビルダーズロッドを試してみる話
 layout: theater
 header:
   teaser: ./builders-rod.teaser.webp
-tags: [ IFR劇場, ビルダーズロッド, 建築, 迷路, 丸石 ]
+tags: [ IFR劇場, ビルダーズロッド, 建築, 迷路, 丸石, 世界観表現 ]
 ---
 
 {% image "./builders-rod.teaser.webp" alt="青緑色の草地が斜面をなす妖精の樹海の中で、手前と奥の平らな場所に丸石が合わせて2個置かれている様子" %}

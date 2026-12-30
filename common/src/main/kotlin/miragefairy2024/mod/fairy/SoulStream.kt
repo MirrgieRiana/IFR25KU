@@ -7,6 +7,7 @@ import miragefairy2024.ModEvents
 import miragefairy2024.clientProxy
 import miragefairy2024.util.Channel
 import miragefairy2024.util.EnJa
+import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.ItemStacks
 import miragefairy2024.util.Registration
 import miragefairy2024.util.Translation
@@ -18,17 +19,11 @@ import miragefairy2024.util.invoke
 import miragefairy2024.util.isIn
 import miragefairy2024.util.quickMove
 import miragefairy2024.util.register
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.registerLegacyAttachmentSync
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerServerPacketReceiver
 import miragefairy2024.util.set
 import miragefairy2024.util.size
 import miragefairy2024.util.text
 import miragefairy2024.util.toItemTag
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory as ExtendedMenuProvider
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType as ExtendedMenuType
@@ -62,11 +57,9 @@ val SOUL_STREAM_CONTAINABLE_TAG = MirageFairy2024.identifier("soul_stream_contai
 context(_: ModContext)
 fun initSoulStream() {
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
     // プレイヤー追加データ
-    SOUL_STREAM_ATTACHMENT_TYPE.registerLegacyAttachmentSync()
+    SOUL_STREAM_ATTACHMENT_TYPE.register()
 
-    // MIGRATION2612_0 ----- DELETE END ----- //
     // ソウルストリームを開く要求パケット
     ModEvents.onInitialize {
         OpenSoulStreamChannel.registerServerPacketReceiver { player, _ ->
@@ -99,12 +92,7 @@ fun initSoulStream() {
 
 // 拡張プレイヤーデータ
 
-val SOUL_STREAM_ATTACHMENT_TYPE: AttachmentType<SoulStream> = AttachmentRegistry.create(MirageFairy2024.identifier("soul_stream")) {
-    it.persistent(SoulStream.CODEC)
-    it.initializer(::SoulStream)
-    it.syncWith(SoulStream.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
+val SOUL_STREAM_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("soul_stream"), { SoulStream.CODEC }, { SoulStream.STREAM_CODEC }, true, ::SoulStream)
 
 val Entity.soulStream get() = this[SOUL_STREAM_ATTACHMENT_TYPE]
 

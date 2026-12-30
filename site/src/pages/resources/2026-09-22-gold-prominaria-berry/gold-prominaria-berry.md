@@ -4,7 +4,7 @@ description: 春日部つむぎがゴールドプロミナリアの実から金�
 layout: theater
 header:
   teaser: ./gold-prominaria-berry.teaser.webp
-tags: [ IFR劇場, ゴールドプロミナリアの実, ゴールドプロミナリア, プロミナリアの実, プロミナリア, ネザー ]
+tags: [ IFR劇場, ゴールドプロミナリアの実, ゴールドプロミナリア, プロミナリアの実, プロミナリア, ネザー, 世界観表現 ]
 ---
 
 {% image "./gold-prominaria-berry.teaser.webp" alt="一面に溶岩が広がり、赤褐色のネザーラックの壁に金鉱石が露出しているネザーの様子" %}

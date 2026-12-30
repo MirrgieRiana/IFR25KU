@@ -43,6 +43,7 @@ import miragefairy2024.mod.tool.items.FairyToolProperties
 import miragefairy2024.mod.tool.items.FairyUncreationRodConfiguration
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
+import miragefairy2024.util.ConventionalItemTags
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.ItemGroupCard
 import miragefairy2024.util.ModelData
@@ -63,7 +64,6 @@ import miragefairy2024.util.toBlockTag
 import miragefairy2024.util.withId
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.helium.toUpperCamelCase
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.core.HolderSet
 // MIGRATION2612_0 +++++ ADD END +++++ */

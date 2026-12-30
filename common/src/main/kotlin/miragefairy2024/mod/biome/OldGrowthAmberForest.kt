@@ -8,6 +8,7 @@ import miragefairy2024.mod.tree.contents.plastictree.GIANT_PLASTIC_TREE_CONFIGUR
 import miragefairy2024.mod.tree.contents.plastictree.SMALL_PLASTIC_TREE_CONFIGURED_FEATURE_KEY
 import miragefairy2024.util.AdvancementCard
 import miragefairy2024.util.AdvancementCardType
+import miragefairy2024.util.ConventionalBiomeTags
 import miragefairy2024.util.EnJa
 import miragefairy2024.util.count
 import miragefairy2024.util.createItemStack
@@ -20,7 +21,6 @@ import miragefairy2024.util.square
 import miragefairy2024.util.surface
 import miragefairy2024.util.tree
 import miragefairy2024.util.with
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderGetter

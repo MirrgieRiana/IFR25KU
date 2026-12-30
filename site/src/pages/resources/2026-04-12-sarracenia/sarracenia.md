@@ -4,7 +4,7 @@ description: 春日部つむぎのサラセニアに妖精が訪れる話
 layout: theater
 header:
   teaser: ./sarracenia.teaser.webp
-tags: [ IFR劇場, サラセニア, 食虫植物, 砂糖, 妖精 ]
+tags: [ IFR劇場, サラセニア, 食虫植物, 砂糖, 妖精, 世界観表現 ]
 ---
 
 {% image "./sarracenia.teaser.webp" alt="薄暗い沼地バイオームに1株だけ生えた、赤みを帯びた黄緑色の葉とピンクの花びらを持つサラセニア" %}

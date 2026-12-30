@@ -8,6 +8,7 @@ import miragefairy2024.mod.fairy.SoulStream
 import miragefairy2024.mod.fairy.contains
 import miragefairy2024.mod.fairy.soulStream
 import miragefairy2024.mod.passiveskill.effects.ManaBoostPassiveSkillEffect
+import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.PLAYER_ARMOR_SLOTS
 import miragefairy2024.util.Translation
 import miragefairy2024.util.enJa
@@ -16,15 +17,9 @@ import miragefairy2024.util.get
 import miragefairy2024.util.getOrCreate
 import miragefairy2024.util.invoke
 import miragefairy2024.util.isValid
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.registerLegacyAttachmentSync
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.set
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.Slot
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -48,11 +43,9 @@ val PASSIVE_SKILL_EFFECTIVE_TRANSLATION = Translation({ "gui.${identifier.toLang
 context(_: ModContext)
 fun initPassiveSkillExecution() {
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
     // プレイヤー追加データ登録
-    PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE.registerLegacyAttachmentSync()
+    PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE.register()
 
-    // MIGRATION2612_0 ----- DELETE END ----- //
     // イベント処理
     TickEvent.SERVER_POST.register { server ->
         if (server.tickCount % 20 == 0) {
@@ -214,12 +207,7 @@ fun PassiveSkillResult.update(player: Player) {
 
 // PassiveSkillResult
 
-val PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE: AttachmentType<PassiveSkillResult> = AttachmentRegistry.create(MirageFairy2024.identifier("passive_skill_result")) {
-    it.persistent(PassiveSkillResult.CODEC)
-    it.initializer(::PassiveSkillResult)
-    it.syncWith(PassiveSkillResult.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
+val PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("passive_skill_result"), { PassiveSkillResult.CODEC }, { PassiveSkillResult.STREAM_CODEC }, true, ::PassiveSkillResult)
 
 val Entity.passiveSkillResult get() = this[PASSIVE_SKILL_RESULT_ATTACHMENT_TYPE]
 

@@ -4,7 +4,7 @@ description: ずんだもんと春日部つむぎがミラージュの葉でカ�
 layout: theater
 header:
   teaser: ./mirage-leaves.teaser.png
-tags: [ IFR劇場, ミラージュの葉, カバン ]
+tags: [ IFR劇場, ミラージュの葉, カバン, 世界観表現 ]
 ---
 
 {% say tsumugi3 %}センパーイ、何してんのっ？（ぽんっ{% endsay %}

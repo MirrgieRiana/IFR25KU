@@ -6,6 +6,7 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.mod.common.CommandEvents
 import miragefairy2024.mod.common.deadPlayerCommandExceptionType
+import miragefairy2024.util.EntityAttachmentType
 import miragefairy2024.util.executesThrowable
 import miragefairy2024.util.failure
 import miragefairy2024.util.get
@@ -16,9 +17,6 @@ import miragefairy2024.util.list
 import miragefairy2024.util.mutate
 import miragefairy2024.util.obtain
 import miragefairy2024.util.opposite
-// MIGRATION2612_0 ----- DELETE START ----- //
-import miragefairy2024.util.registerLegacyAttachmentSync
-// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerServerDebugItem
 import miragefairy2024.util.sendToClient
 import miragefairy2024.util.set
@@ -26,9 +24,6 @@ import miragefairy2024.util.string
 import miragefairy2024.util.success
 import miragefairy2024.util.text
 import miragefairy2024.util.toTextureSource
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType
 import net.minecraft.commands.Commands
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.commands.arguments.ResourceLocationArgument as IdentifierArgument
@@ -49,22 +44,15 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.Items
 
-val FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE: AttachmentType<FairyDreamContainer> = AttachmentRegistry.create(MirageFairy2024.identifier("fairy_dream")) {
-    it.persistent(FairyDreamContainer.CODEC)
-    it.initializer(::FairyDreamContainer)
-    it.syncWith(FairyDreamContainer.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-    it.copyOnDeath()
-}
+val FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.identifier("fairy_dream"), { FairyDreamContainer.CODEC }, { FairyDreamContainer.STREAM_CODEC }, true, ::FairyDreamContainer)
 
 val Entity.fairyDreamContainer get() = this[FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE]
 
 context(_: ModContext)
 fun initFairyDreamContainer() {
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
-    FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE.registerLegacyAttachmentSync()
+    FAIRY_DREAM_CONTAINER_ATTACHMENT_TYPE.register()
 
-    // MIGRATION2612_0 ----- DELETE END ----- //
     registerServerDebugItem("debug_clear_fairy_dream", Items.STRING.toTextureSource(), 0xFF0000DD.toInt()) { level, player, _, _ ->
         player.fairyDreamContainer.set(FairyDreamContainer())
         // MIGRATION2612_0 ----- DELETE START ----- //
@@ -80,10 +68,14 @@ fun initFairyDreamContainer() {
         val motif = fairyItemStack.getFairyMotif() ?: return@registerServerDebugItem
 
         if (!player.isShiftKeyDown) {
-            player.fairyDreamContainer.mutate(FairyDreamContainer::copy) { it[motif] = true }
+            player.fairyDreamContainer.mutate(FairyDreamContainer::copy) {
+                it[motif] = true
+            }
             GainFairyDreamChannel.sendToClient(player, motif)
         } else {
-            player.fairyDreamContainer.mutate(FairyDreamContainer::copy) { it[motif] = false }
+            player.fairyDreamContainer.mutate(FairyDreamContainer::copy) {
+                it[motif] = false
+            }
         }
     }
 
@@ -170,7 +162,9 @@ fun initFairyDreamContainer() {
                                         // MIGRATION2612_0 +++++ ADD END +++++ */
                                         val have = player.fairyDreamContainer.getOrCreate()[motif]
                                         if (have) {
-                                            player.fairyDreamContainer.mutate(FairyDreamContainer::copy) { it[motif] = false }
+                                            player.fairyDreamContainer.mutate(FairyDreamContainer::copy) {
+                                                it[motif] = false
+                                            }
                                             context.source.sendSuccess({ text { REMOVE_ONE_SUCCESS_TRANSLATION(motif.displayName) } }, true)
                                         } else {
                                             failure(text { DO_NOT_HAVE_DREAM_TRANSLATION(motif.displayName) })
@@ -235,7 +229,9 @@ class FairyDreamContainer {
         }
     }
 
-    fun copy() = FairyDreamContainer().also { it.map.addAll(map) }
+    fun copy() = FairyDreamContainer().also {
+        it.map.addAll(map)
+    }
 
 }
 
