@@ -17,7 +17,12 @@ private val FRONT_ICON_TRANSFORMATION: Matrix4f = Matrix4f().translation(0F, 1F 
 private val BACK_ICON_TRANSFORMATION: Matrix4f = Matrix4f().translation(0F, 1F / 16F, -0.02F).scale(0.45F, 0.45F, 0.01F).rotate(Axis.YP.rotation(Mth.TWO_PI * 0.5F))
 
 fun addFairyQuestOverlay(itemStack: ItemStack, layers: OverlayRenderState) {
+    // MIGRATION2612_0 ----- DELETE START ----- //
     layers.addBlock(PORTAL_BLOCK_STATE, PORTAL_TRANSFORMATION)
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    layers.addBlock(PORTAL_BLOCK_STATE, true, PORTAL_TRANSFORMATION)
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val icon = itemStack.getFairyQuestRecipe()?.icon() ?: return
     layers.addItem(icon, FRONT_ICON_TRANSFORMATION, BACK_ICON_TRANSFORMATION)
 }

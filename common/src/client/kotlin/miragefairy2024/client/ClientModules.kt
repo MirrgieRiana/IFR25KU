@@ -17,16 +17,18 @@ import miragefairy2024.client.mod.initTooltipViewerClientModule
 import miragefairy2024.client.mod.magicplant.initMagicPlantClientModule
 import miragefairy2024.client.mod.particle.initParticleClientModule
 import miragefairy2024.client.mod.recipeviewer.initRecipeViewerClientModule
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.client.util.registerItemOverlay
+// MIGRATION2612_0 ----- DELETE END ----- //
 
 context(_: ModContext)
 fun initClientModules() {
     // MIGRATION2612_0 ----- DELETE START ----- //
     initCommonClientModule()
-    // MIGRATION2612_0 ----- DELETE END ----- //
     ItemOverlay.entries.forEach { overlay ->
         registerItemOverlay(overlay.matches, overlay.addLayers)
     }
+    // MIGRATION2612_0 ----- DELETE END ----- //
     initFairyClientModule()
     initFairyBuildingClientModule()
     initMagicPlantClientModule()
