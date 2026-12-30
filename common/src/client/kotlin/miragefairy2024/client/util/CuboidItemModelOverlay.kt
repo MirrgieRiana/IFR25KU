@@ -5,8 +5,7 @@ import com.mojang.math.Transformation
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import miragefairy2024.MirageFairy2024
-import miragefairy2024.client.mod.addFairyStatueOverlay
-import miragefairy2024.client.mod.fairyquest.addFairyQuestOverlay
+import miragefairy2024.client.ItemOverlay
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.renderer.item.CuboidItemModelWrapper
 import net.minecraft.client.renderer.item.ItemModel
@@ -29,10 +28,11 @@ class CuboidItemModelOverlay private constructor(
     private val baseModel: ItemModel,
     private val properties: ModelRenderProperties,
     private val transformation: Matrix4fc,
-    private val overlay: Overlay,
+    private val overlay: ItemOverlay,
 ) : ItemModel {
     override fun update(output: ItemStackRenderState, item: ItemStack, resolver: ItemModelResolver, displayContext: ItemDisplayContext, level: ClientLevel?, owner: ItemOwner?, seed: Int) {
         baseModel.update(output, item, resolver, displayContext, level, owner, seed)
+        if (!overlay.matches(item.item)) return
         val layers = OverlayRenderState(output, resolver)
         overlay.addLayers(item, layers)
         layers.setupLayer(this) {
@@ -41,15 +41,7 @@ class CuboidItemModelOverlay private constructor(
         }
     }
 
-    enum class Overlay(private val id: String, val addLayers: (ItemStack, OverlayRenderState) -> Unit) : StringRepresentable {
-        FAIRY_STATUE("fairy_statue", ::addFairyStatueOverlay),
-        FAIRY_QUEST_CARD("fairy_quest_card", ::addFairyQuestOverlay),
-        ;
-
-        override fun getSerializedName() = id
-    }
-
-    private class Unbaked(val source: CuboidItemModelWrapper.Unbaked, val overlay: Overlay) : ItemModel.Unbaked {
+    private class Unbaked(val source: CuboidItemModelWrapper.Unbaked, val overlay: ItemOverlay) : ItemModel.Unbaked {
         override fun type() = CODEC
         override fun resolveDependencies(resolver: ResolvableModel.Resolver) = source.resolveDependencies(resolver)
 
@@ -68,11 +60,11 @@ class CuboidItemModelOverlay private constructor(
         val CODEC: MapCodec<out ItemModel.Unbaked> = RecordCodecBuilder.mapCodec<Unbaked> { instance ->
             instance.group(
                 CuboidItemModelWrapper.Unbaked.MAP_CODEC.forGetter { it.source },
-                StringRepresentable.fromEnum { Overlay.entries.toTypedArray() }.fieldOf("overlay").forGetter { it.overlay },
+                StringRepresentable.fromEnum { ItemOverlay.entries.toTypedArray() }.fieldOf("overlay").forGetter { it.overlay },
             ).apply(instance, ::Unbaked)
         }
 
-        fun createModel(modelIdentifier: Identifier, overlay: Overlay): ItemModel.Unbaked = Unbaked(CuboidItemModelWrapper.Unbaked(modelIdentifier, Optional.empty(), emptyList()), overlay)
+        fun createModel(modelIdentifier: Identifier, overlay: ItemOverlay): ItemModel.Unbaked = Unbaked(CuboidItemModelWrapper.Unbaked(modelIdentifier, Optional.empty(), emptyList()), overlay)
     }
 }
 // MIGRATION2612_0 +++++ ADD END +++++ */

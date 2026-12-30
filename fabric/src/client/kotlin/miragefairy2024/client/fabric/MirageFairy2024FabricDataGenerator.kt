@@ -8,11 +8,12 @@ import kotlinx.coroutines.runBlocking
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.ItemOverlay
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.client.util.CuboidItemModelOverlay
-import miragefairy2024.mod.fairy.FairyStatueBlockItem
-import miragefairy2024.mod.fairyquest.FairyQuestCardCard
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.getIdentifier
@@ -289,11 +290,7 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 override fun generateItemModels(itemModelGenerator: ItemModelGenerators) {
                     /* MIGRATION2612_0 +++++ ADD START +++++ //
                     fun submitItemModel(item: Item, modelIdentifier: Identifier) {
-                        val overlay = when {
-                            item is FairyStatueBlockItem -> CuboidItemModelOverlay.Overlay.FAIRY_STATUE
-                            item === FairyQuestCardCard.item() -> CuboidItemModelOverlay.Overlay.FAIRY_QUEST_CARD
-                            else -> null
-                        }
+                        val overlay = ItemOverlay.entries.firstOrNull { it.matches(item) }
                         val model = if (overlay != null) CuboidItemModelOverlay.createModel(modelIdentifier, overlay) else ItemModelUtils.plainModel(modelIdentifier)
                         itemModelGenerator.itemModelOutput.accept(item, model)
                     }
