@@ -221,6 +221,7 @@ class FairyDreamContainer {
 
     val entries: Set<Motif> get() = map
 
+    // TODO コンテナをイミュータブルにすると、更新後のコンテナを返す関数に置き換わるので、この代入演算子は不要になるのだ～🌱
     operator fun set(motif: Motif, value: Boolean) {
         if (value) {
             map += motif
@@ -229,6 +230,7 @@ class FairyDreamContainer {
         }
     }
 
+    // TODO コンテナをイミュータブルにすると、書き換え用のコピーを作るこの関数は不要になるのだ～🌱
     fun copy() = FairyDreamContainer().also {
         it.map.addAll(map)
     }

@@ -81,6 +81,7 @@ fun <T : Any> AttachmentDelegate<T>.modify(block: (T?) -> T?) {
     this.set(data2)
 }
 
+// TODO Attachment の値をイミュータブルにすると、更新後の値を `modify` で設定できるので、この関数は不要になるのだ～🌱
 fun <T : Any> AttachmentDelegate<T>.mutate(copy: (T) -> T, block: (T) -> Unit) {
     // 新しい値をセットして Attachment の同期を発生させるのだ～🌱
     val oldData = this.get()
