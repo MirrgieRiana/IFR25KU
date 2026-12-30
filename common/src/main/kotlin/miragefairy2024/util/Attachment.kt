@@ -4,7 +4,9 @@ import com.mojang.serialization.Codec
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import com.mojang.serialization.MapCodec
 // MIGRATION2612_0 +++++ ADD END +++++ */
+// MIGRATION2612_0 ----- DELETE START ----- //
 import dev.architectury.event.events.common.PlayerEvent
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.ModContext
 import miragefairy2024.platformProxy
 import net.minecraft.network.RegistryFriendlyByteBuf
@@ -40,19 +42,16 @@ class EntityAttachmentType<T : Any>(
     context(_: ModContext)
     fun register() {
         access = platformProxy!!.registerEntityAttachment(this)
+        // MIGRATION2612_0 ----- DELETE START ----- //
         PlayerEvent.PLAYER_JOIN.register { player ->
-            // MIGRATION2612_0 ----- DELETE START ----- //
             player.server.execute {
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            player.level().server.execute {
-            // MIGRATION2612_0 +++++ ADD END +++++ */
                 player[this].sync()
             }
         }
         PlayerEvent.CHANGE_DIMENSION.register { player, _, _ ->
             player[this].sync()
         }
+        // MIGRATION2612_0 ----- DELETE END ----- //
     }
 }
 
@@ -82,12 +81,17 @@ fun <T : Any> AttachmentDelegate<T>.modify(block: (T?) -> T?) {
     this.set(data2)
 }
 
-fun <T : Any> AttachmentDelegate<T>.mutate(block: (T) -> Unit) {
-    val data = this.get() ?: this.type.initializer()
+// TODO Attachment の値をイミュータブルにすると、更新後の値を `modify` で設定できるので、この関数は不要になるのだ～🌱
+fun <T : Any> AttachmentDelegate<T>.mutate(copy: (T) -> T, block: (T) -> Unit) {
+    // 新しい値をセットして Attachment の同期を発生させるのだ～🌱
+    val oldData = this.get()
+    val data = if (oldData != null) copy(oldData) else this.type.initializer()
     block(data)
     this.set(data)
 }
+// MIGRATION2612_0 ----- DELETE START ----- //
 
-fun <T : Any> AttachmentDelegate<T>.sync() {
+private fun <T : Any> AttachmentDelegate<T>.sync() {
     this.set(this.get())
 }
+// MIGRATION2612_0 ----- DELETE END ----- //

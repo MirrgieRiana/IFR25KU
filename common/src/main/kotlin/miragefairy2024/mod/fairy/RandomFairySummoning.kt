@@ -195,7 +195,9 @@ class RandomFairySummoningItem(val appearanceRateBonus: Double, settings: Proper
         player.obtain(result.motif.createFairyItemStack(condensation = result.condensation, count = result.count))
 
         // 妖精召喚履歴に追加
-        player.fairyHistoryContainer.mutate { it[result.motif] += result.condensation * result.count.toBigInteger() }
+        player.fairyHistoryContainer.mutate(FairyHistoryContainer::copy) {
+            it[result.motif] += result.condensation * result.count.toBigInteger()
+        }
 
         // エフェクト
         level.playSound(null, player.x, player.y, player.z, SoundEvents.DEEPSLATE_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F)

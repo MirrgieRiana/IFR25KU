@@ -66,6 +66,7 @@ class FairyHistoryContainer {
 
     operator fun get(motif: Motif): BigInteger = map.getOrElse(motif) { BigInteger.ZERO }
 
+    // TODO コンテナをイミュータブルにすると、更新後のコンテナを返す関数に置き換わるので、この代入演算子は不要になるのだ～🌱
     operator fun set(motif: Motif, count: BigInteger?) {
         if (count != null) {
             check(count >= BigInteger.ZERO)
@@ -77,5 +78,10 @@ class FairyHistoryContainer {
         } else {
             map.remove(motif)
         }
+    }
+
+    // TODO コンテナをイミュータブルにすると、書き換え用のコピーを作るこの関数は不要になるのだ～🌱
+    fun copy() = FairyHistoryContainer().also {
+        it.map.putAll(map)
     }
 }
