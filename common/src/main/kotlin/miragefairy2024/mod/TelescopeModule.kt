@@ -35,7 +35,6 @@ import miragefairy2024.util.getOrDefault
 import miragefairy2024.util.gray
 import miragefairy2024.util.green
 import miragefairy2024.util.invoke
-import miragefairy2024.util.mutate
 import miragefairy2024.util.normal
 import miragefairy2024.util.obtain
 import miragefairy2024.util.on
@@ -334,7 +333,7 @@ class TelescopeBlock(settings: Properties) : SimpleHorizontalFacingBlock(setting
 
         level.playSound(null, player.x, player.y, player.z, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.0F)
 
-        player.telescopeMission.mutate { it.lastUsedTime = now }
+        player.telescopeMission.set(TelescopeMission(now))
 
         return InteractionResult.CONSUME
     }
@@ -391,7 +390,7 @@ val TELESCOPE_MISSION_ATTACHMENT_TYPE = EntityAttachmentType(MirageFairy2024.ide
 
 val Entity.telescopeMission get() = this[TELESCOPE_MISSION_ATTACHMENT_TYPE]
 
-class TelescopeMission(var lastUsedTime: Instant? = null) {
+class TelescopeMission(val lastUsedTime: Instant? = null) {
     companion object {
         val CODEC: Codec<TelescopeMission> = RecordCodecBuilder.create { instance ->
             instance.group(
