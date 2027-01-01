@@ -9,6 +9,7 @@ import miragefairy2024.client.additionalBlockModelGetters
 import miragefairy2024.client.initClientModules
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import miragefairy2024.client.util.registerBlockTintSources
+import miragefairy2024.client.util.registerItemTintSources
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.clientProxy
 import net.fabricmc.api.ClientModInitializer
@@ -18,6 +19,7 @@ import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin
 import net.fabricmc.fabric.api.client.model.loading.v1.UnbakedExtraModel
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry
 import net.minecraft.client.Minecraft
+import net.minecraft.client.color.item.ItemTintSources
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart
 import net.minecraft.client.renderer.block.dispatch.Variant
 import net.minecraft.client.resources.model.ModelBaker
@@ -47,6 +49,9 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
             additionalBlockModelGetters[identifier] = {
                 checkNotNull(Minecraft.getInstance().modelManager.getModel(key)) { "Failed to load additional block model: $identifier" }
             }
+        }
+        registerItemTintSources { identifier, codec ->
+            ItemTintSources.ID_MAPPER.put(identifier, codec)
         }
         registerBlockTintSources { tintSources, block ->
             BlockColorRegistry.register(tintSources, block)
