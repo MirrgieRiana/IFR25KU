@@ -17,8 +17,8 @@ fun registerItemModels() {
             val item = BuiltInRegistries.ITEM.getOptional(bakeContext.itemId()).orElse(null) ?: return@register model
             if (item !in itemColorProviders || model !is CuboidItemModelWrapper.Unbaked) return@register model
             val baker: ModelBaker = bakeContext.bakingContext().blockModelBaker()
-            val resolved: ResolvedModel = baker.getModel(model.model())
-            val quads: QuadCollection = resolved.bakeTopGeometry(resolved.topTextureSlots, baker, BlockModelRotation.IDENTITY)
+            val resolvedModel: ResolvedModel = baker.getModel(model.model())
+            val quads: QuadCollection = resolvedModel.bakeTopGeometry(resolvedModel.topTextureSlots, baker, BlockModelRotation.IDENTITY)
             val tints = getItemTints(quads, model.tints())
             if (tints === model.tints()) model else CuboidItemModelWrapper.Unbaked(model.model(), model.transformation(), tints)
         }
