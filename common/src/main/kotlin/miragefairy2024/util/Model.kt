@@ -3,6 +3,9 @@ package miragefairy2024.util
 import com.google.gson.JsonElement
 import miragefairy2024.DataGenerationEvents
 import miragefairy2024.ModContext
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.mod.ItemTint
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.gson.hydrogen.jsonArray
 import mirrg.kotlin.gson.hydrogen.jsonElement
 import mirrg.kotlin.gson.hydrogen.jsonObject
@@ -144,9 +147,19 @@ fun createEmptyModel(particleTexture: Identifier): ModelData {
 
 context(_: ModContext)
 @JvmName("registerItemGeneratedModelGeneration")
+// MIGRATION2612_0 ----- DELETE START ----- //
 fun (() -> Item).registerGeneratedModelGeneration(textureIdentifierGetter: (Item) -> Identifier) = DataGenerationEvents.onGenerateFlatItemModel {
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+fun (() -> Item).registerGeneratedModelGeneration(vararg tints: ItemTint, textureIdentifierGetter: (Item) -> Identifier) = DataGenerationEvents.onGenerateFlatItemModel {
+// MIGRATION2612_0 +++++ ADD END +++++ */
     val item = this()
+    // MIGRATION2612_0 ----- DELETE START ----- //
     Pair(item, textureIdentifierGetter(item))
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    Triple(item, tints.toList(), textureIdentifierGetter(item))
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 context(_: ModContext)
@@ -162,8 +175,14 @@ fun registerModelGeneration(identifierGetter: () -> Identifier, modelDataCreator
 
 context(_: ModContext)
 @JvmName("registerItemModelGeneration")
+// MIGRATION2612_0 ----- DELETE START ----- //
 fun (() -> Item).registerModelGeneration(modelDataCreator: () -> ModelData) = DataGenerationEvents.onGenerateItemModel {
     Pair(this(), { modelDataCreator().toJsonElement() })
+// MIGRATION2612_0 ----- DELETE END ----- //
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+fun (() -> Item).registerModelGeneration(vararg tints: ItemTint, modelDataCreator: () -> ModelData) = DataGenerationEvents.onGenerateItemModel {
+    Triple(this(), tints.toList(), { modelDataCreator().toJsonElement() })
+// MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 context(_: ModContext)

@@ -9,6 +9,10 @@ import miragefairy2024.DataGenerationEvents
 import miragefairy2024.DataMapConsumer
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.client.fabric.mixins.api.TagsProviderApi
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.client.util.toItemTintSource
+import miragefairy2024.mod.ItemTint
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.TagGenerator
 import miragefairy2024.util.getIdentifier
 import miragefairy2024.util.string
@@ -78,6 +82,7 @@ import net.minecraft.client.data.models.model.TextureMapping
 import net.minecraft.client.data.models.model.TextureSlot
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher
 import net.minecraft.client.renderer.block.dispatch.Variant
+import net.minecraft.client.renderer.item.ItemModel
 import net.minecraft.client.resources.model.sprite.Material
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.data.recipes.RecipeOutput
@@ -281,26 +286,43 @@ object MirageFairy2024FabricDataGenerator : DataGeneratorEntrypoint {
                 }
 
                 override fun generateItemModels(itemModelGenerator: ItemModelGenerators) {
+                    /* MIGRATION2612_0 +++++ ADD START +++++ //
+                    fun createItemModel(modelIdentifier: Identifier, tints: List<ItemTint>): ItemModel.Unbaked {
+                        if (tints.isEmpty()) return ItemModelUtils.plainModel(modelIdentifier)
+                        return ItemModelUtils.tintedModel(modelIdentifier, *tints.map { it.toItemTintSource() }.toTypedArray())
+                    }
+
+                    // MIGRATION2612_0 +++++ ADD END +++++ */
                     DataGenerationEvents.onGenerateItemModel.fire {
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         val (item, creator) = it()
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        val (item, tints, creator) = it()
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                         val modelIdentifier = "item/" * item.getIdentifier()
                         // MIGRATION2612_0 ----- DELETE START ----- //
                         itemModelGenerator.output.accept(modelIdentifier) { creator() }
                         // MIGRATION2612_0 ----- DELETE END ----- //
                         /* MIGRATION2612_0 +++++ ADD START +++++ //
                         itemModelGenerator.modelOutput.accept(modelIdentifier) { creator() }
-                        itemModelGenerator.itemModelOutput.accept(item, ItemModelUtils.plainModel(modelIdentifier))
+                        itemModelGenerator.itemModelOutput.accept(item, createItemModel(modelIdentifier, tints))
                         // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
                     DataGenerationEvents.onGenerateFlatItemModel.fire {
+                        // MIGRATION2612_0 ----- DELETE START ----- //
                         val (item, texture) = it()
+                        // MIGRATION2612_0 ----- DELETE END ----- //
+                        /* MIGRATION2612_0 +++++ ADD START +++++ //
+                        val (item, tints, texture) = it()
+                        // MIGRATION2612_0 +++++ ADD END +++++ */
                         val modelIdentifier = "item/" * item.getIdentifier()
                         // MIGRATION2612_0 ----- DELETE START ----- //
                         ModelTemplates.FLAT_ITEM.create(modelIdentifier, TextureMapping().put(TextureSlot.LAYER0, texture), itemModelGenerator.output)
                         // MIGRATION2612_0 ----- DELETE END ----- //
                         /* MIGRATION2612_0 +++++ ADD START +++++ //
                         ModelTemplates.FLAT_ITEM.create(modelIdentifier, TextureMapping().put(TextureSlot.LAYER0, Material(texture)), itemModelGenerator.modelOutput)
-                        itemModelGenerator.itemModelOutput.accept(item, ItemModelUtils.plainModel(modelIdentifier))
+                        itemModelGenerator.itemModelOutput.accept(item, createItemModel(modelIdentifier, tints))
                         // MIGRATION2612_0 +++++ ADD END +++++ */
                     }
                 }

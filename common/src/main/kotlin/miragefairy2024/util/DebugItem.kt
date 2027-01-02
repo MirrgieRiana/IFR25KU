@@ -2,6 +2,9 @@ package miragefairy2024.util
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.mod.ItemTint
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import mirrg.kotlin.helium.toUpperCamelCase
 import net.minecraft.core.registries.BuiltInRegistries
@@ -67,8 +70,13 @@ fun registerDebugItem(path: String, icon: TextureSource = Items.BOOK.toTextureSo
     }
     item.register()
     item.registerItemGroup(mirageFairy2024ItemGroupCard)
+    // MIGRATION2612_0 ----- DELETE START ----- //
     item.registerGeneratedModelGeneration { icon.getTextureIdentifier() }
     item.registerColorProvider { _, _ -> color }
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    item.registerGeneratedModelGeneration(ItemTint.Constant(color)) { icon.getTextureIdentifier() }
+    // MIGRATION2612_0 +++++ ADD END +++++ */
 }
 
 context(_: ModContext)

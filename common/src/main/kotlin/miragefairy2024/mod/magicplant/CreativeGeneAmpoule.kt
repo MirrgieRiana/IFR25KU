@@ -2,6 +2,7 @@ package miragefairy2024.mod.magicplant
 
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.mod.ItemTint
 import miragefairy2024.mod.PoemList
 import miragefairy2024.mod.description
 import miragefairy2024.mod.magicplant.contents.TraitCard
@@ -22,7 +23,9 @@ import miragefairy2024.util.itemPropertiesOf
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.plus
 import miragefairy2024.util.register
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.registerColorProvider
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.sortedEntrySet
@@ -30,7 +33,6 @@ import miragefairy2024.util.string
 import miragefairy2024.util.style
 import miragefairy2024.util.text
 import mirrg.kotlin.helium.or
-import mirrg.kotlin.hydrogen.argbOf
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.world.InteractionHand
@@ -73,14 +75,15 @@ fun initCreativeGeneAmpoule() {
                 card.item().createItemStack().also { it.setTraitStacks(TraitStacks.of(TraitStack(trait, 1))) }
             }
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         card.item.registerModelGeneration { createCreativeGeneAmpouleModel() }
         card.item.registerColorProvider { itemStack, tintIndex ->
-            if (tintIndex == 1) {
-                argbOf(0xFF, itemStack.getTraitStacks().or { return@registerColorProvider 0xFFFFFFFF.toInt() }.traitStackList.firstOrNull().or { return@registerColorProvider 0xFFFFFFFF.toInt() }.trait.primaryEffect.color)
-            } else {
-                0xFFFFFFFF.toInt()
-            }
+            if (tintIndex == 1) ItemTint.Trait.getColor(itemStack) else -1
         }
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        card.item.registerModelGeneration(ItemTint.Constant(-1), ItemTint.Trait, ItemTint.Constant(-1)) { createCreativeGeneAmpouleModel() }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         card.item.enJa(EnJa("Creative Gene Ampoule", "アカーシャによる生命設計の針"))
         val poemList = PoemList(null)
             .poem("This allows you to freely edit traits.", "種類に従って球根を持つ草を生えさせよ。")
