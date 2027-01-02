@@ -50,6 +50,7 @@ object MirageFairy2024FabricClientMod : ClientModInitializer {
                 checkNotNull(Minecraft.getInstance().modelManager.getModel(key)) { "Failed to load additional block model: $identifier" }
             }
         }
+        registerItemModels()
         registerItemTintSources { identifier, codec ->
             ItemTintSources.ID_MAPPER.put(identifier, codec)
         }
