@@ -34,7 +34,9 @@ import miragefairy2024.util.register
 import miragefairy2024.util.registerBlockGeneratedModelGeneration
 import miragefairy2024.util.registerBlockStateGeneration
 import miragefairy2024.util.registerChild
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.registerColorProvider
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerConfiguredFeature
 // MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.registerCutoutRenderLayer
@@ -259,8 +261,13 @@ fun initDepositedSulfurModule() {
 
         card.block.registerSingletonBlockStateGeneration()
         card.block.registerModelGeneration { createEmptyModel("block/" * DepositedSulfurCard.identifier) }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         card.item.registerGeneratedModelGeneration { "block/" * DepositedSulfurCard.identifier }
         card.item.registerColorProvider { _, _ -> 0xFFFFA500.toInt() }
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        card.item.registerGeneratedModelGeneration(ItemTint.Constant(0xFFFFA500.toInt())) { "block/" * DepositedSulfurCard.identifier }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         card.block.enJa(EnJa("Solfatara", "硫気孔"))
 

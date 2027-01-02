@@ -3,6 +3,7 @@ package miragefairy2024.mod.fairyquest
 import com.mojang.serialization.MapCodec
 import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
+import miragefairy2024.mod.ItemTint
 import miragefairy2024.mod.common.mirageFairy2024ItemGroupCard
 import miragefairy2024.mod.common.rootAdvancement
 import miragefairy2024.mod.materials.MaterialCard
@@ -26,7 +27,9 @@ import miragefairy2024.util.itemPropertiesOf
 import miragefairy2024.util.on
 import miragefairy2024.util.red
 import miragefairy2024.util.register
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.registerColorProvider
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.registerShapelessRecipeGeneration
@@ -37,7 +40,6 @@ import miragefairy2024.util.text
 import miragefairy2024.util.toTemplate
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import mirrg.kotlin.helium.unit
-import mirrg.kotlin.hydrogen.argbOf
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
 // MIGRATION2612_0 ----- DELETE START ----- //
@@ -118,14 +120,15 @@ fun initFairyQuestCardItem() {
                 itemStack
             }
         }
+        // MIGRATION2612_0 ----- DELETE START ----- //
         card.item.registerModelGeneration { createFairyQuestCardModel() }
         card.item.registerColorProvider { itemStack, tintIndex ->
-            if (tintIndex == 0) {
-                itemStack.getFairyQuestRecipe()?.color?.let { argbOf(0xFF, it) } ?: 0xFFFF00FF.toInt()
-            } else {
-                0xFFFFFFFF.toInt()
-            }
+            if (tintIndex == 0) ItemTint.FairyQuest.getColor(itemStack) else -1
         }
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        card.item.registerModelGeneration(ItemTint.FairyQuest, ItemTint.Constant(-1)) { createFairyQuestCardModel() }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
         card.item.enJa(EnJa(card.enName, card.jaName))
         card.advancement.init()
         card.item.registerIdentificationDataComponentTypes { listOf(FAIRY_QUEST_RECIPE_DATA_COMPONENT_TYPE) }

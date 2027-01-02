@@ -9,7 +9,9 @@ import dev.architectury.registry.client.rendering.RenderTypeRegistry
 // MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.BlockColorProvider
 import miragefairy2024.ClientProxy
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.ItemColorProvider
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.MessageViewScreenDefinition
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
@@ -17,9 +19,6 @@ import miragefairy2024.client.mod.recipeviewer.vanilla.MessageViewScreen
 import miragefairy2024.client.mod.recipeviewer.vanilla.ViewContainerScreen
 import miragefairy2024.client.util.ViewToast
 import miragefairy2024.client.util.ellipsize
-/* MIGRATION2612_0 +++++ ADD START +++++ //
-import miragefairy2024.client.util.itemColorProviders
-// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.client.util.stack
 import miragefairy2024.mod.recipeviewer.vanilla.ScreenEventSource
 import miragefairy2024.mod.recipeviewer.vanilla.ViewProviderMenu
@@ -70,7 +69,9 @@ import net.minecraft.world.level.BlockAndTintGetter
 // MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.FoliageColor
 import net.minecraft.world.level.GrassColor
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.block.Block
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 /* MIGRATION2612_0 +++++ ADD START +++++ //
@@ -99,23 +100,13 @@ class ClientProxyImpl : ClientProxy<Screen> {
     // MIGRATION2612_0 ----- DELETE END ----- //
     override fun getClientPlayer(): Player? = Minecraft.getInstance().player
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun getBlockColorProvider(block: Block): BlockColorProvider {
         return BlockColorProvider { blockState, level, blockPos, tintIndex ->
-            // MIGRATION2612_0 ----- DELETE START ----- //
             Minecraft.getInstance().blockColors.getColor(blockState, level as BlockAndTintGetter?, blockPos, tintIndex)
-            // MIGRATION2612_0 ----- DELETE END ----- //
-            /* MIGRATION2612_0 +++++ ADD START +++++ //
-            val source = Minecraft.getInstance().blockColors.getTintSource(blockState, tintIndex) ?: return@BlockColorProvider -1
-            if (level == null || blockPos == null) {
-                source.color(blockState)
-            } else {
-                source.colorInWorld(blockState, level as BlockAndTintGetter, blockPos)
-            }
-            // MIGRATION2612_0 +++++ ADD END +++++ */
         }
     }
 
-    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun registerBlockColorProvider(block: () -> Block, provider: BlockColorProvider) {
         ColorHandlerRegistry.registerBlockColors({ blockState, world, blockPos, tintIndex ->
             provider(blockState, world, blockPos, tintIndex)
@@ -136,17 +127,14 @@ class ClientProxyImpl : ClientProxy<Screen> {
         // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
+    // MIGRATION2612_0 ----- DELETE START ----- //
     override fun registerItemColorProvider(item: Item, provider: ItemColorProvider) {
-        // MIGRATION2612_0 ----- DELETE START ----- //
         ColorHandlerRegistry.registerItemColors({ itemStack, tintIndex ->
             provider(itemStack, tintIndex)
         }, item)
-        // MIGRATION2612_0 ----- DELETE END ----- //
-        /* MIGRATION2612_0 +++++ ADD START +++++ //
-        itemColorProviders[item] = provider
-        // MIGRATION2612_0 +++++ ADD END +++++ */
     }
 
+    // MIGRATION2612_0 ----- DELETE END ----- //
     override fun <T> registerRenderingProxyBlockEntityRendererFactory(blockEntityType: BlockEntityType<T>) where T : BlockEntity, T : RenderingProxyBlockEntity {
         BlockEntityRenderers.register(blockEntityType, ::RenderingProxyBlockEntityRenderer)
     }

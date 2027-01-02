@@ -7,6 +7,7 @@ import miragefairy2024.MirageFairy2024
 import miragefairy2024.ModContext
 import miragefairy2024.clientProxy
 import miragefairy2024.mod.Emoji
+import miragefairy2024.mod.ItemTint
 import miragefairy2024.mod.invoke
 import miragefairy2024.mod.magicplant.contents.magicplants.MirageFlowerCard
 import miragefairy2024.mod.materials.MaterialCard
@@ -71,7 +72,9 @@ import miragefairy2024.util.plus
 import miragefairy2024.util.red
 import miragefairy2024.util.register
 import miragefairy2024.util.registerChild
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.util.registerColorProvider
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.util.registerItemGroup
 import miragefairy2024.util.registerModelGeneration
 import miragefairy2024.util.sortedEntrySet
@@ -80,7 +83,6 @@ import miragefairy2024.util.text
 import miragefairy2024.util.times
 import miragefairy2024.util.toHolderSetCodec
 import miragefairy2024.util.yellow
-import mirrg.kotlin.hydrogen.argbOf
 import mirrg.kotlin.hydrogen.formatAs
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer
@@ -101,8 +103,6 @@ import net.minecraft.advancements.critereon.SingleComponentItemPredicate
 /* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.advancements.criterion.MinMaxBounds
 import net.minecraft.advancements.criterion.SingleComponentItemPredicate
-// MIGRATION2612_0 +++++ ADD END +++++ */
-/* MIGRATION2612_0 +++++ ADD START +++++ //
 import net.minecraft.core.Holder
 // MIGRATION2612_0 +++++ ADD END +++++ */
 import net.minecraft.core.HolderSet
@@ -167,44 +167,15 @@ fun initFairyItem() {
             motifRegistry.sortedEntrySet.map { it.value.createFairyItemStack() }
         }
 
+        // MIGRATION2612_0 ----- DELETE START ----- //
         card.item.registerModelGeneration { createFairyModel() }
         card.item.registerColorProvider { itemStack, tintIndex ->
-            if (tintIndex == 4) {
-                val condensation = itemStack.getFairyCondensation()
-                when (getNiceCondensation(condensation).first) {
-                    0 -> 0xFFFF8E8E.toInt() // 赤
-                    1 -> 0xFFB90000.toInt()
-                    2 -> 0xFFAAAAFF.toInt() // 青
-                    3 -> 0xFF0000FF.toInt()
-                    4 -> 0xFF00D100.toInt() // 緑
-                    5 -> 0xFF007A00.toInt()
-                    6 -> 0xFFFFFF60.toInt() // 黄色
-                    7 -> 0xFF919100.toInt()
-                    8 -> 0xFF00D1D1.toInt() // 水色
-                    9 -> 0xFF009E9E.toInt()
-                    10 -> 0xFFFF87FF.toInt() // マゼンタ
-                    11 -> 0xFFDB00DB.toInt()
-                    12 -> 0xFFFFBB77.toInt() // オレンジ
-                    13 -> 0xFFCE6700.toInt()
-                    14 -> 0xFF66FFB2.toInt() // 草
-                    15 -> 0xFF00B758.toInt()
-                    16 -> 0xFFD1A3FF.toInt() // 紫
-                    17 -> 0xFFA347FF.toInt()
-                    18 -> 0xFFCECECE.toInt() // 灰色
-                    19 -> 0xFF919191.toInt()
-                    else -> 0xFF333333.toInt()
-                }
-            } else {
-                val motif = itemStack.getFairyMotif() ?: return@registerColorProvider 0xFFFF00FF.toInt()
-                when (tintIndex) {
-                    0 -> argbOf(0xFF, motif.skinColor)
-                    1 -> argbOf(0xFF, motif.frontColor)
-                    2 -> argbOf(0xFF, motif.backColor)
-                    3 -> argbOf(0xFF, motif.hairColor)
-                    else -> 0xFFFF00FF.toInt()
-                }
-            }
+            ItemTint.Fairy.entries.getOrNull(tintIndex)?.getColor(itemStack) ?: 0xFFFF00FF.toInt()
         }
+        // MIGRATION2612_0 ----- DELETE END ----- //
+        /* MIGRATION2612_0 +++++ ADD START +++++ //
+        card.item.registerModelGeneration(ItemTint.Fairy.SKIN, ItemTint.Fairy.FRONT, ItemTint.Fairy.BACK, ItemTint.Fairy.HAIR, ItemTint.Fairy.DRESS) { createFairyModel() }
+        // MIGRATION2612_0 +++++ ADD END +++++ */
 
         card.item.enJa(EnJa(card.enName, card.jaName))
 

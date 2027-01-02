@@ -20,7 +20,9 @@ import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.BlockGetter
+// MIGRATION2612_0 ----- DELETE START ----- //
 import net.minecraft.world.level.block.Block
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
@@ -36,13 +38,15 @@ interface ClientProxy<S : Any> {
     fun registerTranslucentRenderLayer(block: () -> Block)
     // MIGRATION2612_0 ----- DELETE END ----- //
     fun getClientPlayer(): Player?
-    fun getBlockColorProvider(block: Block): BlockColorProvider?
     // MIGRATION2612_0 ----- DELETE START ----- //
+    fun getBlockColorProvider(block: Block): BlockColorProvider?
     fun registerBlockColorProvider(block: () -> Block, provider: BlockColorProvider)
     // MIGRATION2612_0 ----- DELETE END ----- //
     fun getGrassBlockColorProvider(): BlockColorProvider
     fun getFoliageBlockColorProvider(): BlockColorProvider
+    // MIGRATION2612_0 ----- DELETE START ----- //
     fun registerItemColorProvider(item: Item, provider: ItemColorProvider)
+    // MIGRATION2612_0 ----- DELETE END ----- //
     fun <T> registerRenderingProxyBlockEntityRendererFactory(blockEntityType: BlockEntityType<T>) where T : BlockEntity, T : RenderingProxyBlockEntity
     fun <M, T> registerViewScreen(menuType: MenuType<M>) where M : AbstractContainerMenu, M : ViewProviderMenu<T>
     fun getCurrentScreen(): S?
@@ -62,10 +66,12 @@ fun interface BlockColorProvider {
     operator fun invoke(blockState: BlockState, level: BlockGetter?, blockPos: BlockPos?, tintIndex: Int): Int
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 fun interface ItemColorProvider {
     operator fun invoke(itemStack: ItemStack, tintIndex: Int): Int
 }
 
+// MIGRATION2612_0 ----- DELETE END ----- //
 interface RenderingProxy {
     fun stack(block: () -> Unit)
 

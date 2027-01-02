@@ -1,15 +1,19 @@
 package miragefairy2024.util
 
 import miragefairy2024.BlockColorProvider
+// MIGRATION2612_0 ----- DELETE START ----- //
 import miragefairy2024.ItemColorProvider
+// MIGRATION2612_0 ----- DELETE END ----- //
 import miragefairy2024.ModContext
 import miragefairy2024.ModEvents
 import miragefairy2024.RenderingProxy
 import miragefairy2024.RenderingProxyBlockEntity
 import miragefairy2024.clientProxy
+// MIGRATION2612_0 ----- DELETE START ----- //
 import mirrg.kotlin.helium.castOrThrow
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
+// MIGRATION2612_0 ----- DELETE END ----- //
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
@@ -48,6 +52,7 @@ fun (() -> Block).registerFoliageColorProvider() = this.registerColorProvider { 
     clientProxy!!.getFoliageBlockColorProvider().invoke(blockState, level, blockPos, tintIndex)
 }
 
+// MIGRATION2612_0 ----- DELETE START ----- //
 context(_: ModContext)
 fun (() -> Item).registerColorProvider(provider: ItemColorProvider) = ModEvents.onClientInit {
     clientProxy!!.registerItemColorProvider(this(), provider)
@@ -59,6 +64,7 @@ fun (() -> BlockItem).registerRedirectColorProvider() = this.registerColorProvid
     clientProxy!!.getBlockColorProvider(block)!!.invoke(block.defaultBlockState(), null, null, tintIndex)
 }
 
+// MIGRATION2612_0 ----- DELETE END ----- //
 
 fun RenderingProxy.renderItemStack(itemStack: ItemStack, dotX: Double, dotY: Double, dotZ: Double, scale: Float = 1.0F, rotate: Float = 0.0F) {
     this.stack {

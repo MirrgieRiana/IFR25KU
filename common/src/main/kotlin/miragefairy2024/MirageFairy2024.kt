@@ -1,6 +1,9 @@
 package miragefairy2024
 
 import com.google.gson.JsonElement
+/* MIGRATION2612_0 +++++ ADD START +++++ //
+import miragefairy2024.mod.ItemTint
+// MIGRATION2612_0 +++++ ADD END +++++ */
 import miragefairy2024.util.identifierOf
 // MIGRATION2612_0 ----- DELETE START ----- //
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider as FabricBlockLootSubProvider
@@ -54,8 +57,14 @@ object DataGenerationEvents {
     val onGenerateLogWithHorizontalBlockModel = InitializationEventRegistry<() -> Block>()
     val onGenerateWoodBlockModel = InitializationEventRegistry<() -> Pair<Block, Block>>()
     val onGenerateBlockState = InitializationEventRegistry<((Block, () -> JsonElement) -> Unit) -> Unit>()
+    // MIGRATION2612_0 ----- DELETE START ----- //
     val onGenerateItemModel = InitializationEventRegistry<() -> Pair<Item, () -> JsonElement>>()
     val onGenerateFlatItemModel = InitializationEventRegistry<() -> Pair<Item, Identifier>>()
+    // MIGRATION2612_0 ----- DELETE END ----- //
+    /* MIGRATION2612_0 +++++ ADD START +++++ //
+    val onGenerateItemModel = InitializationEventRegistry<() -> Triple<Item, List<ItemTint>, () -> JsonElement>>()
+    val onGenerateFlatItemModel = InitializationEventRegistry<() -> Triple<Item, List<ItemTint>, Identifier>>()
+    // MIGRATION2612_0 +++++ ADD END +++++ */
     val onGenerateBlockLootTable = InitializationEventRegistry<(FabricBlockLootSubProvider, HolderLookup.Provider) -> Unit>()
     val onGenerateChestLootTable = InitializationEventRegistry<((ResourceKey<LootTable>, LootTable.Builder) -> Unit, HolderLookup.Provider) -> Unit>()
     val onGenerateArchaeologyLootTable = InitializationEventRegistry<((ResourceKey<LootTable>, LootTable.Builder) -> Unit, HolderLookup.Provider) -> Unit>()
